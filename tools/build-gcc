@@ -56,15 +56,23 @@ case "${1:-}" in
         ;;
     optimize)
         [[ -f train.ok ]]
+        # Autoconf compiles unrelated programs repeatedly as conftest.c.
+        # Their counters must never be applied to the next configure run.
+        mkdir -p probes
+        find profiles -name '*#conftest.gcda' -exec mv -t probes -- {} +
         # GCC keys its .gcda files by their absolute object paths.
         if [[ ! -d instrumented ]]; then
             mv build instrumented
         fi
         configure_gcc --enable-link-serialization=1
-        flags="-O3 -g0 -fprofile-use=$work/profiles -fprofile-correction"
+        # Match the optimization level of the instrumentation pass. Changing
+        # it can change the CFG before counters are assigned (libbacktrace).
+        flags="-O2 -g0 -fprofile-use=$work/profiles -fprofile-correction"
         flags+=" -flto=jobserver -fno-reorder-blocks-and-partition"
+        # BOLT 19's instrumentation of a mold-linked AArch64 smoke test failed.
+        # This concerns rebuilding the compiler, not the user's linker choice.
         make -j"$jobs" all-gcc CFLAGS="$flags" CXXFLAGS="$flags" \
-            LDFLAGS="-fuse-ld=mold -Wl,--emit-relocs" >../optimize.log 2>&1
+            LDFLAGS="-fuse-ld=bfd -Wl,--emit-relocs" >../optimize.log 2>&1
         for exe in cc1 cc1plus; do
             test -x gcc/"$exe"
             readelf -SW gcc/"$exe" | grep ' .rela.text '

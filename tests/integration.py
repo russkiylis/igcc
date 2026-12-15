@@ -165,6 +165,43 @@ class Contracts(unittest.TestCase):
         self.cmd(CC, "unit.o", "-Wl,-T,layout.ld")
         self.cmd("./a.out")
 
+    def test_cache_policy(self):
+        for opts in (("-MMD",), ("-MD", "-MMD"), ("-MD", "-H"), ("-MD", "--coverage")):
+            r = self.cmd(CC, "-c", "unit.c", *opts, IGCC_TRACE="1")
+            self.assertIn("cache=off", r.stderr)
+        self.assertTrue((self.work / "unit.gcno").is_file())
+        for _ in range(2):
+            self.cmd(CC, "-c", "unit.c", IGCC_CACHE="1")
+        self.assertEqual(self.stats()["direct_cache_hit"], 1)
+        self.cmd(CC, "-c", "unit.c", IGCC_CACHE="1", CCACHE_NAMESPACE="other-project")
+        self.assertEqual(self.stats()["cache_miss"], 2)
+        for _ in range(2):
+            self.cmd(CC, "-c", "unit.c", "-MD", CCACHE_DISABLE="1")
+        self.assertEqual(self.stats()["direct_cache_hit"], 1)
+
+    def test_cross_toolchain_abi(self):
+        self.write("api.hpp", "#include <string>\nstd::string echo(std::string);\n")
+        self.write("lib.cpp", '#include "api.hpp"\nstd::string echo(std::string value) {'
+                              ' if(value.empty()) throw 42; return value + "!"; }\n')
+        self.write("use.cpp", '#include "api.hpp"\nint main() {'
+                              ' if(echo("igcc")!="igcc!") return 1;'
+                              ' try { echo(""); } catch(int x) { return x!=42; } return 1; }\n')
+        for lib, app in ((CPP, CXX), (CXX, CPP)):
+            for flags in ([], ["-flto"]):
+                self.cmd(lib, "-std=c++20", "-O2", *flags, "-c", "lib.cpp")
+                self.cmd(app, "-std=c++20", "-O2", *flags, "use.cpp", "lib.o", "-o", "mixed")
+                self.cmd("./mixed")
+
+    def test_assembly_and_openmp(self):
+        self.cmd(CC, "-S", "unit.c", "-o", "unit.S")
+        self.cmd(CC, "unit.S", "-o", "asm")
+        self.cmd("./asm")
+        self.write("parallel.c", "int main(void){int sum=0;\n"
+                                 "#pragma omp parallel for reduction(+:sum)\n"
+                                 "for(int i=0;i<10;++i) sum+=i; return sum!=45;}\n")
+        self.cmd(CC, "-O2", "-fopenmp", "parallel.c", "-o", "parallel")
+        self.cmd("./parallel", OMP_NUM_THREADS="2")
+
     def test_pch_and_sanitizers(self):
         self.write("common.hh", "#include <vector>\n")
         self.write("use.cpp", '#include "common.hh"\nint main(){std::vector<int> v{42};return v[0]!=42;}\n')

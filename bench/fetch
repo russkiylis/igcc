@@ -1,0 +1,6 @@
+#!/bin/bash
+set -euo pipefail
+dest=${UPSTREAM:-/var/tmp/igcc/upstream}
+mkdir -p "$dest"
+cd "$dest"
+apt-get source --only-source fmtlib zlib ninja-build

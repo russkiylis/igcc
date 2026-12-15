@@ -1,0 +1,43 @@
+#!/bin/bash
+# Optional post-link experiment. Separate from the GCC PGO result until validated.
+set -euo pipefail
+umask 022
+export LC_ALL=C PATH=/usr/bin:/bin
+unset GCC_EXEC_PREFIX LIBRARY_PATH COMPILER_PATH
+work=${WORK:-/var/tmp/igcc/pgo}
+sources=${TRAIN_SRC:-$(dirname "$work")/train-src}
+bolt=/usr/lib/llvm-19/bin/llvm-bolt
+out=${BOLT_OUT:-$work/bolt}
+[[ -f "$work/optimize.ok" && -x "$bolt" ]]
+mkdir -p "$out"/{instrument,profiles,final}
+for exe in cc1 cc1plus; do
+    echo "Instrumenting $exe"
+    [[ ! -e "$out/instrument/$exe" ]]
+    "$bolt" "$work/build/gcc/$exe" -o "$out/instrument/$exe" --thread-count=4 \
+        --instrument --instrumentation-file="$out/profiles/$exe.fdata" \
+        --instrumentation-file-append-pid >"$out/$exe.instrument.log" 2>&1
+done
+export COMPILER_PATH="$out/instrument"
+cd "$sources"
+png=(libpng1.6-*/)
+json=(libjsoncpp-*/)
+[[ ${#png[@]} = 1 && ${#json[@]} = 1 ]]
+for level in -O0 -O2; do
+    for src in pngrutil pngwutil; do
+        gcc -std=gnu17 -I"$work/train" -fPIC "$level" -c "$png$src.c" -o "$out/train.o"
+    done
+    for src in "${json}src/lib_json/json_reader.cpp" "$work/train/standard.cc"; do
+        g++ -std=c++20 -I"${json}include" -fPIC "$level" -c "$src" -o "$out/train.o"
+    done
+done
+unset COMPILER_PATH
+for exe in cc1 cc1plus; do
+    echo "Optimizing $exe"
+    files=("$out/profiles/$exe.fdata"*)
+    [[ ${#files[@]} = 4 ]]
+    merge-fdata-19 "${files[@]}" >"$out/$exe.fdata"
+    "$bolt" "$work/build/gcc/$exe" -o "$out/final/$exe" --thread-count=4 \
+        --data="$out/$exe.fdata" --reorder-blocks=ext-tsp --reorder-functions=cdsort \
+        --split-functions --split-all-cold --dyno-stats >"$out/$exe.optimize.log" 2>&1
+done
+echo "Candidates ready in $out/final"
