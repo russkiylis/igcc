@@ -1,0 +1,175 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+ * Keep GCC responsible for parsing the command line and running its specs.
+ * We only classify requests to decide when optional tools may be used.
+ */
+#define _POSIX_C_SOURCE 200809L
+#include <errno.h>
+#include <stdbool.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
+
+#ifndef FRONTENDS
+#define FRONTENDS "/usr/libexec/igcc/14"
+#endif
+#ifndef CACHE_KEY
+#define CACHE_KEY "development"
+#endif
+
+struct request {
+    bool stock, no_link, no_cache, compile, md, mmd;
+    bool custom_link, user_linker;
+    size_t objects;
+};
+
+static bool eq(const char *a, const char *b) { return strcmp(a, b) == 0; }
+static bool starts(const char *s, const char *p) {
+    return strncmp(s, p, strlen(p)) == 0;
+}
+static bool ends(const char *s, const char *suffix) {
+    const size_t n = strlen(s), len = strlen(suffix);
+    return n >= len && eq(s + n - len, suffix);
+}
+static bool enabled(const char *key) {
+    const char *v = getenv(key);
+    return v && eq(v, "1");
+}
+static void fail(const char *context) {
+    const int status = errno == ENOENT ? 127 : 126;
+    perror(context);
+    exit(status);
+}
+
+static bool takes_value(const char *a) {
+    static const char *const options[] = {
+        "-o", "-x", "-MF", "-MT", "-MQ", "-I", "-D", "-U", "-L", "-l",
+        "-include", "-imacros", "-isystem", "-idirafter", "-iquote",
+        "-iprefix", "-iwithprefix", "-iwithprefixbefore", "-isysroot",
+        "-Xassembler", "-Xpreprocessor", "--param", "-aux-info",
+        "-dumpdir", "-dumpbase", "-dumpbase-ext"
+    };
+    for (size_t i = 0; i < sizeof(options)/sizeof(options[0]); ++i)
+        if (eq(a, options[i])) return true;
+    return false;
+}
+
+static struct request classify(int argc, char **argv) {
+    struct request r = {0};
+    for (int i = 1; i < argc; ++i) {
+        const char *a = argv[i];
+        /* A response file may contain more options, including -B and -fuse-ld.
+           Leave expansion, nested files and their quoting to GCC itself. */
+        if (*a == '@' || starts(a, "-B") || starts(a, "-fplugin") ||
+            starts(a, "-specs") || starts(a, "--specs") || eq(a, "-wrapper") ||
+            eq(a, "-fcompare-debug") || eq(a, "--")) {
+            r.stock = true;
+            break;
+        }
+        if (eq(a, "-c")) r.compile = r.no_link = true;
+        if (eq(a, "-MD")) r.md = true;
+        if (eq(a, "-MMD")) r.mmd = true;
+        if (eq(a, "-E") || eq(a, "-S") || eq(a, "-M") || eq(a, "-MM") ||
+            eq(a, "-fsyntax-only") || eq(a, "-###") || eq(a, "-v") ||
+            starts(a, "-print-") || starts(a, "-dumpversion") ||
+            starts(a, "-dumpfullversion") || eq(a, "-dumpmachine") ||
+            eq(a, "-dumpspecs") || starts(a, "--help") || eq(a, "--version"))
+            r.no_link = r.no_cache = true;
+        if (starts(a, "-fuse-ld=")) r.user_linker = true;
+        if (starts(a, "-Wl,") || starts(a, "-T") || eq(a, "-Xlinker") ||
+            starts(a, "-static") || starts(a, "-nostdlib") || eq(a, "-r") ||
+            eq(a, "-no-pie") || eq(a, "-nostartfiles") || eq(a, "-nodefaultlibs") ||
+            starts(a, "-flto") || starts(a, "--sysroot") || starts(a, "-fsanitize") ||
+            starts(a, "-fopenmp") || starts(a, "-fuse-linker-plugin") ||
+            eq(a, "-shared") || eq(a, "-e") || eq(a, "-s"))
+            r.custom_link = true;
+        if (eq(a, "-") || starts(a, "-save-temps") || starts(a, "--save-temps") ||
+            starts(a, "-ftime") || starts(a, "-fdump") || starts(a, "-fprofile") ||
+            starts(a, "-fauto-profile") || starts(a, "-fmodules") ||
+            starts(a, "-fopt-info") || starts(a, "-fdiagnostics-format=") ||
+            starts(a, "-fstack-usage") || starts(a, "-fcallgraph-info") ||
+            starts(a, "-frepo") || starts(a, "-aux-info") || eq(a, "-H") ||
+            starts(a, "-Wp,") || eq(a, "-Xpreprocessor") || eq(a, "--coverage") ||
+            eq(a, "-ftest-coverage") || starts(a, "-include") ||
+            ends(a, "-header") || ends(a, ".h") || ends(a, ".hpp"))
+            r.no_cache = true;
+        if (takes_value(a) && i + 1 < argc) {
+            if (argv[i+1][0] == '@') r.stock = true;
+            if (eq(a, "-x") && ends(argv[i+1], "-header")) r.no_cache = true;
+            ++i;
+        } else if (*a != '-' && (ends(a, ".o") || ends(a, ".a"))) {
+            ++r.objects;
+        }
+    }
+    return r;
+}
+
+int main(int argc, char **argv) {
+    if (argc < 1) return 1;
+    const char *base = strrchr(argv[0], '/');
+    base = base ? base + 1 : argv[0];
+    const bool cxx = ends(base, "++");
+    char *driver = cxx ? "/usr/bin/g++-14" : "/usr/bin/gcc-14";
+    argv[0] = cxx ? "g++" : "gcc";
+
+    const struct request r = classify(argc, argv);
+    const bool stock = r.stock || enabled("IGCC_DISABLE") ||
+        getenv("GCC_EXEC_PREFIX") || getenv("COMPILER_PATH") ||
+        getenv("DEPENDENCIES_OUTPUT") || getenv("SUNPRO_DEPENDENCIES");
+    const char *cache_mode = getenv("IGCC_CACHE");
+    const bool depend = r.md && !r.mmd;
+    const bool cache = !stock && r.compile && !r.no_cache &&
+        !getenv("CCACHE_DISABLE") && !getenv("CCACHE_PREFIX") &&
+        ((cache_mode && eq(cache_mode, "1")) ||
+         (depend && (!cache_mode || eq(cache_mode, "auto"))));
+
+    const char *link = getenv("IGCC_LD");
+    char *link_arg = NULL;
+    if (!stock && !r.no_link && !r.user_linker) {
+        if (!link || eq(link, "auto")) {
+            if (!r.custom_link && r.objects >= 8 && !access("/usr/bin/ld.mold", X_OK))
+                link_arg = "-fuse-ld=mold";
+        } else if (eq(link, "mold")) link_arg = "-fuse-ld=mold";
+        else if (eq(link, "bfd")) link_arg = "-fuse-ld=bfd";
+        else if (eq(link, "gold")) link_arg = "-fuse-ld=gold";
+        else if (eq(link, "lld")) link_arg = "-fuse-ld=lld";
+        else if (!eq(link, "system")) {
+            fprintf(stderr, "igcc: IGCC_LD must be auto, system, mold, bfd, gold or lld\n");
+            return 2;
+        }
+    }
+    if (!stock && setenv("COMPILER_PATH", FRONTENDS, 1)) fail("igcc: COMPILER_PATH");
+    if (enabled("IGCC_TRACE"))
+        fprintf(stderr, "igcc: driver=%s frontend=%s cache=%s linker=%s\n", driver,
+                stock ? "system" : FRONTENDS, cache ? (depend ? "depend" : "on") : "off",
+                link_arg ? link_arg : (r.no_link ? "none" : "gcc"));
+
+    if (!cache && !link_arg) {
+        execv(driver, argv);
+        fail(driver);
+    }
+    /* Prepend instead of appending options: never consume a trailing -o. */
+    char **args = calloc((size_t)argc + 5, sizeof(*args));
+    if (!args) fail("igcc: calloc");
+    size_t n = 0;
+    if (cache) {
+        const char *ns = getenv("CCACHE_NAMESPACE");
+        const char prefix[] = "igcc-" CACHE_KEY ":";
+        char *key = malloc(sizeof(prefix) + (ns ? strlen(ns) : 0));
+        if (!key) fail("igcc: malloc");
+        strcpy(key, prefix);
+        if (ns) strcat(key, ns);
+        if (setenv("CCACHE_NAMESPACE", key, 1)) fail("igcc: CCACHE_NAMESPACE");
+        free(key);
+        args[n++] = "/usr/bin/ccache";
+        args[n++] = depend ? "depend_mode=true" : "depend_mode=false";
+        args[n++] = driver;
+    } else {
+        args[n++] = argv[0];
+        args[n++] = link_arg;
+    }
+    memcpy(args + n, argv + 1, (size_t)argc * sizeof(*args));
+    char *program = cache ? args[0] : driver;
+    execv(program, args);
+    fail(program);
+}

@@ -1,0 +1,75 @@
+#!/bin/bash
+# Rebuild the C and C++ GCC 14 front ends from Debian's patched source.
+set -euo pipefail
+export LC_ALL=C
+umask 022
+unset GCC_EXEC_PREFIX COMPILER_PATH LIBRARY_PATH CFLAGS CXXFLAGS LDFLAGS
+export PATH=/usr/bin:/bin
+work=${WORK:-/var/tmp/igcc/pgo}
+tools=$(dirname "$(realpath "$0")")
+jobs=${JOBS:-4}
+mkdir -p "$work"
+cd "$work"
+case "$work" in /*) ;; *) echo 'WORK must be absolute' >&2; exit 2;; esac
+target=$(gcc -dumpmachine)
+[[ $target = aarch64-linux-gnu && $(gcc -dumpfullversion) = 14.2.0 ]]
+version=$(dpkg-query -W -f='${Version}' gcc-14-source)
+[[ $version = "$(dpkg-query -W -f='${Version}' gcc-14)" ]]
+configure_gcc() {
+    if [[ ! -e stamps/02-patch-stamp ]]; then
+        cp -a /usr/src/gcc-14/. .
+        DEB_BUILD_OPTIONS='nonvptx nogcn' make -f debian/rules patch >unpack.log 2>&1
+    fi
+    mkdir -p build profiles
+    cd build
+    ../src/configure --prefix=/usr --with-gcc-major-version-only \
+        --program-suffix=-14 --program-prefix="$target-" --libdir=/usr/lib \
+        --libexecdir=/usr/libexec --enable-languages=c,c++ --disable-bootstrap \
+        --enable-shared --enable-linker-build-id --without-included-gettext \
+        --enable-threads=posix --enable-nls --enable-clocale=gnu \
+        --enable-libstdcxx-debug --enable-libstdcxx-time=yes --with-default-libstdcxx-abi=new \
+        --enable-libstdcxx-backtrace --enable-gnu-unique-object --disable-libquadmath \
+        --enable-plugin --enable-default-pie --with-system-zlib --enable-libphobos-checking=release \
+        --disable-libphobos --disable-libsanitizer --disable-werror --enable-multiarch \
+        --enable-fix-cortex-a53-843419 --with-arch-directory=arm64 "$@" \
+        --enable-checking=release --build="$target" --host="$target" --target="$target" \
+        --with-pkgversion="Debian $version" --with-bugurl=file:///usr/share/doc/gcc-14/README.Bugs \
+        CFLAGS='-O2 -g0' CXXFLAGS='-O2 -g0' LDFLAGS='-fuse-ld=mold' \
+        >../configure.log 2>&1
+}
+case "${1:-}" in
+    instrument)
+        [[ ! -d instrumented && ! -d build ]] || { echo "Use a fresh WORK directory" >&2; exit 1; }
+        configure_gcc
+        flags="-O2 -g0 -fprofile-generate=$work/profiles -fprofile-update=single"
+        make -j"$jobs" all-gcc CFLAGS="$flags" CXXFLAGS="$flags" \
+            LDFLAGS="-fuse-ld=mold -fprofile-generate=$work/profiles" >../instrument.log 2>&1
+        ;;
+    train)
+        [[ ! -d instrumented ]]
+        WORK="$work" bash "$tools/train-gcc" >train.log 2>&1
+        if grep -q 'libgcov profiling error' train.log; then
+            echo 'Profile corruption detected, see train.log' >&2
+            exit 1
+        fi
+        touch train.ok
+        ;;
+    optimize)
+        [[ -f train.ok ]]
+        # GCC keys its .gcda files by their absolute object paths.
+        if [[ ! -d instrumented ]]; then
+            mv build instrumented
+        fi
+        configure_gcc --enable-link-serialization=1
+        flags="-O3 -g0 -fprofile-use=$work/profiles -fprofile-correction"
+        flags+=" -flto=jobserver -fno-reorder-blocks-and-partition"
+        make -j"$jobs" all-gcc CFLAGS="$flags" CXXFLAGS="$flags" \
+            LDFLAGS="-fuse-ld=mold -Wl,--emit-relocs" >../optimize.log 2>&1
+        for exe in cc1 cc1plus; do
+            test -x gcc/"$exe"
+            readelf -SW gcc/"$exe" | grep ' .rela.text '
+        done
+        touch ../optimize.ok
+        ;;
+    *) echo "Usage: $0 instrument|train|optimize" >&2; exit 2 ;;
+esac

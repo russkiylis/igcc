@@ -1,0 +1,86 @@
+#!/bin/bash
+# Train serially. No benchmark projects in this corpus.
+set -euo pipefail
+export LC_ALL=C
+export PATH=/usr/bin:/bin
+unset GCC_EXEC_PREFIX COMPILER_PATH LIBRARY_PATH
+work=${WORK:-/var/tmp/igcc/pgo}
+sources=${TRAIN_SRC:-$(dirname "$work")/train-src}
+mkdir -p "$sources"
+cd "$sources"
+if ! compgen -G 'libjsoncpp-*/src/lib_json/json_reader.cpp' >/dev/null ||
+   ! compgen -G 'libpng1.6-*/pngread.c' >/dev/null; then
+    apt-get source libjsoncpp-dev libpng-dev
+fi
+png=(libpng1.6-*/)
+json=(libjsoncpp-*/)
+[[ ${#png[@]} = 1 && ${#json[@]} = 1 ]]
+mkdir -p "$work"/{train,train-bin}
+for tool in cc1 cc1plus; do
+    [[ -x "$work/build/gcc/$tool" ]]
+    ln -sfn "$work/build/gcc/$tool" "$work/train-bin/$tool"
+done
+export COMPILER_PATH="$work/train-bin"
+[[ $(gcc -print-prog-name=cc1) = "$COMPILER_PATH/cc1" ]]
+[[ $(g++ -print-prog-name=cc1plus) = "$COMPILER_PATH/cc1plus" ]]
+cp "${png}scripts/pnglibconf.h.prebuilt" "$work/train/pnglibconf.h"
+
+cat >"$work/train/standard.cc" <<'CPP'
+#include <algorithm>
+#include <array>
+#include <atomic>
+#include <chrono>
+#include <cmath>
+#include <complex>
+#include <filesystem>
+#include <iostream>
+#include <map>
+#include <memory>
+#include <numeric>
+#include <ranges>
+#include <sstream>
+#include <string>
+#include <variant>
+#include <vector>
+
+template<class R>
+auto histogram(const R& values) {
+    std::map<int, std::vector<double>> bins;
+    for (auto v : values)
+        bins[std::lround(std::abs(v))].push_back(std::arg(v));
+    std::vector<std::pair<int, double>> result;
+    for (auto& [k, row] : bins)
+        result.emplace_back(k, std::accumulate(row.begin(), row.end(), 0.0) / row.size());
+    std::ranges::sort(result);
+    return result;
+}
+int main() {
+    std::vector<std::complex<float>> points;
+    std::complex<float> z;
+    while (std::cin >> z)
+        points.push_back(z);
+    for (const auto& [k, a] : histogram(points))
+        std::cout << k << ' ' << a << '\n';
+}
+CPP
+for level in '-O0 -g' '-O2' '-O3 -DNDEBUG'; do
+    read -ra flags <<<"$level"
+    echo "train $level"
+    for f in pngread pngrtran pngwutil pngrutil png; do
+        gcc -std=gnu17 -I"$work/train" -Wall -fPIC "${flags[@]}" \
+            -c "$png$f.c" -o "$work/train/$f.o"
+    done
+    for f in "${json}src/lib_json/"json_{reader,value,writer}.cpp "$work/train/standard.cc"; do
+        g++ -std=c++20 -I"${json}include" -Wall -fPIC "${flags[@]}" \
+            -c "$f" -o "$work/train/$(basename "$f").o"
+    done
+done
+# Include tiny compiler invocations and preprocessing as well.
+for i in {1..5}; do
+    echo 'int square(int x) { return x*x; }' | gcc -O2 -x c -c - -o /dev/null
+    echo '#include <vector>' | g++ -std=c++20 -E -x c++ - >/dev/null
+done
+find "$work/profiles" -name '*.gcda' | wc -l
+du -sh "$work/profiles"
+find "$work/profiles" -name '*cp#parser.gcda' -size +1k | grep .
+find "$work/profiles" -name '*c#c-parser.gcda' -size +1k | grep .

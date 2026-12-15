@@ -1,0 +1,70 @@
+#!/bin/bash
+# Build a local native Debian package without modifying /usr.
+set -euo pipefail
+export LC_ALL=C
+umask 022
+cd "$(dirname "$(realpath "$0")")/.."
+repo=$PWD
+work=${WORK:-/var/tmp/igcc/pgo}
+version=${VERSION:-0.1.0}
+arch=$(dpkg --print-architecture)
+[[ $arch = arm64 && -f "$work/optimize.ok" ]] || {
+    echo "Requires Debian arm64 and a successful tools/build-gcc optimize" >&2
+    exit 1
+}
+compiler=${IGCC_BINARIES:-$work/build/gcc}
+gcc=$(dpkg-query -W -f='${Version}' gcc-14)
+[[ $gcc = "$(dpkg-query -W -f='${Version}' gcc-14-source)" ]]
+dpkg --validate-version "$version"
+mkdir -p build dist
+stage=$(mktemp -d "$repo/build/pack.XXXXXXXX")
+trap 'rm -rf -- "$stage"' EXIT
+pkg=$stage/igcc
+front=$pkg/usr/libexec/igcc/14
+doc=$pkg/usr/share/doc/igcc
+install -d "$front" "$doc" "$pkg"/{DEBIAN,usr/bin,usr/lib/igcc/bin,usr/share/man/man1}
+for tool in cc1 cc1plus; do
+    install -s -m755 "$compiler/$tool" "$front/$tool"
+    if nm -D "$front/$tool" 2>/dev/null | grep -q __gcov; then
+        echo "Unexpected gcov instrumentation in $tool" >&2
+        exit 1
+    fi
+done
+key=$(cd "$front" && sha256sum cc1 cc1plus | sha256sum | cut -c1-32)
+make BUILD="$stage/driver" CACHE_KEY="$key" all
+install -s -m755 "$stage/driver/igcc" "$pkg/usr/bin/igcc"
+ln -s igcc "$pkg/usr/bin/ig++"
+for name in gcc g++ cc c++; do
+    ln -s ../../../bin/igcc "$pkg/usr/lib/igcc/bin/$name"
+done
+{
+    echo 'igcc driver and build scripts'
+    echo 'License: GNU GPL version 3 or later. See /usr/share/common-licenses/GPL-3.'
+    echo 'cc1 and cc1plus are rebuilt from Debian gcc-14-source.'
+    echo
+    cat /usr/share/doc/gcc-14/copyright
+} >"$doc/copyright"
+gzip -n -9c packaging/igcc.1 >"$pkg/usr/share/man/man1/igcc.1.gz"
+ln -s igcc.1.gz "$pkg/usr/share/man/man1/ig++.1.gz"
+printf 'igcc %s\nDebian gcc-14-source %s\ncache key %s\n' \
+    "$version" "$gcc" "$key" >"$doc/build-info"
+if [[ -f README.md ]]; then gzip -n -9c README.md >"$doc/README.md.gz"; fi
+mkdir -p "$stage/debian"
+cp packaging/control "$stage/debian/control"
+# Determine runtime soname dependencies from the actual ELF files.
+deps=$(cd "$stage" && dpkg-shlibdeps -O igcc/usr/bin/igcc igcc/usr/libexec/igcc/14/cc1{,plus})
+deps=${deps#shlibs:Depends=}
+[[ "$deps" == *libc6* ]]
+{
+    echo "Version: $version"
+    echo "Section: devel"
+    echo "Priority: optional"
+    grep '^Maintainer:' packaging/control
+    echo "Installed-Size: $(du -ks "$pkg/usr" | cut -f1)"
+    sed -n '/^Package: /,$p' packaging/control | sed "s/@GCC@/$gcc/g;s/@LIBS@/$deps/"
+} >"$pkg/DEBIAN/control"
+(cd "$pkg" && find usr -type f -print0 | sort -z | xargs -0 md5sum >DEBIAN/md5sums)
+out="igcc_${version}_${arch}.deb"
+dpkg-deb --root-owner-group -Zxz -z6 --build "$pkg" "dist/$out"
+dpkg-deb --info "dist/$out"
+(cd dist && sha256sum "$out" >"$out.sha256")

@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.20)
+project(igcc_qt LANGUAGES CXX)
+set(CMAKE_AUTOMOC ON)
+find_package(Qt5 REQUIRED COMPONENTS Core)
+add_executable(qt_probe main.cpp)
+target_link_libraries(qt_probe PRIVATE Qt5::Core)
+enable_testing()
+add_test(NAME qt_probe COMMAND qt_probe)
