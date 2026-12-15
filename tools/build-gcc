@@ -20,6 +20,10 @@ configure_gcc() {
         cp -a /usr/src/gcc-14/. .
         DEB_BUILD_OPTIONS='nonvptx nogcn' make -f debian/rules patch >unpack.log 2>&1
     fi
+    if [[ ! -f stamps/igcc-ggc ]]; then
+        patch --batch --forward -d src -p1 <"$tools/../patches/ggc-headroom.patch"
+        touch stamps/igcc-ggc
+    fi
     mkdir -p build profiles
     cd build
     ../src/configure --prefix=/usr --with-gcc-major-version-only \
@@ -56,6 +60,7 @@ case "${1:-}" in
         ;;
     optimize)
         [[ -f train.ok ]]
+        rm -f optimize.ok
         # Autoconf compiles unrelated programs repeatedly as conftest.c.
         # Their counters must never be applied to the next configure run.
         mkdir -p probes

@@ -1,0 +1,626 @@
+{
+  "time": "2026-12-16 01:26:57 +0300",
+  "kernel": "6.12.95+deb13-arm64",
+  "machine": "aarch64",
+  "cpus": 4,
+  "versions": {
+    "gcc": "gcc (Debian 14.2.0-19) 14.2.0",
+    "g++": "g++ (Debian 14.2.0-19) 14.2.0",
+    "ccache": "ccache version 4.11.2",
+    "mold": "mold 2.37.1 (compatible with GNU ld)",
+    "ld.bfd": "GNU ld (GNU Binutils for Debian) 2.44",
+    "ld.lld": "Debian LLD 19.1.7 (compatible with GNU linkers)",
+    "ld.gold": "GNU gold (GNU Binutils for Debian 2.44) 1.16",
+    "cmake": "cmake version 3.31.6",
+    "ninja": "1.12.1"
+  },
+  "trials": [
+    {
+      "name": "link Ninja",
+      "rounds": 9,
+      "warmup": true,
+      "order": [
+        [
+          "lld",
+          "gold",
+          "mold",
+          "bfd"
+        ],
+        [
+          "bfd",
+          "mold",
+          "gold",
+          "lld"
+        ],
+        [
+          "lld",
+          "gold",
+          "bfd",
+          "mold"
+        ],
+        [
+          "mold",
+          "bfd",
+          "gold",
+          "lld"
+        ],
+        [
+          "bfd",
+          "lld",
+          "gold",
+          "mold"
+        ],
+        [
+          "mold",
+          "gold",
+          "lld",
+          "bfd"
+        ],
+        [
+          "gold",
+          "lld",
+          "mold",
+          "bfd"
+        ],
+        [
+          "bfd",
+          "mold",
+          "lld",
+          "gold"
+        ],
+        [
+          "mold",
+          "lld",
+          "gold",
+          "bfd"
+        ]
+      ],
+      "ms": {
+        "bfd": [
+          83.91725,
+          88.10508,
+          87.72179,
+          90.60825,
+          83.89812,
+          83.70792,
+          79.69046,
+          79.79604,
+          81.78629
+        ],
+        "gold": [
+          51.36892,
+          52.82104,
+          53.31608,
+          53.51025,
+          51.76204,
+          53.85563,
+          49.10708,
+          53.06162,
+          52.25071
+        ],
+        "lld": [
+          34.34304,
+          34.05246,
+          33.62179,
+          35.078,
+          33.70617,
+          34.83783,
+          33.26167,
+          37.606,
+          34.503
+        ],
+        "mold": [
+          29.441,
+          29.15804,
+          29.16875,
+          31.23654,
+          28.70271,
+          29.20092,
+          29.74413,
+          28.96096,
+          31.16133
+        ]
+      },
+      "median_ms": {
+        "bfd": 83.8981,
+        "gold": 52.821,
+        "lld": 34.343,
+        "mold": 29.2009
+      },
+      "speedup": {
+        "bfd": 1.0,
+        "gold": 1.5883,
+        "lld": 2.4429,
+        "mold": 2.8731
+      },
+      "objects": 29,
+      "bytes": 22248784
+    },
+    {
+      "name": "pipe zlib",
+      "rounds": 7,
+      "warmup": true,
+      "order": [
+        [
+          "pipe",
+          "default"
+        ],
+        [
+          "default",
+          "pipe"
+        ],
+        [
+          "pipe",
+          "default"
+        ],
+        [
+          "default",
+          "pipe"
+        ],
+        [
+          "default",
+          "pipe"
+        ],
+        [
+          "pipe",
+          "default"
+        ],
+        [
+          "default",
+          "pipe"
+        ]
+      ],
+      "ms": {
+        "default": [
+          250.61408,
+          244.521,
+          255.31692,
+          249.46042,
+          246.21279,
+          243.82171,
+          258.13504
+        ],
+        "pipe": [
+          243.39787,
+          243.30429,
+          242.91758,
+          239.09321,
+          239.83425,
+          241.28262,
+          248.9545
+        ]
+      },
+      "median_ms": {
+        "default": 249.4604,
+        "pipe": 242.9176
+      },
+      "speedup": {
+        "default": 1.0,
+        "pipe": 1.0269
+      }
+    },
+    {
+      "name": "pipe ninja",
+      "rounds": 7,
+      "warmup": true,
+      "order": [
+        [
+          "pipe",
+          "default"
+        ],
+        [
+          "default",
+          "pipe"
+        ],
+        [
+          "pipe",
+          "default"
+        ],
+        [
+          "default",
+          "pipe"
+        ],
+        [
+          "default",
+          "pipe"
+        ],
+        [
+          "pipe",
+          "default"
+        ],
+        [
+          "default",
+          "pipe"
+        ]
+      ],
+      "ms": {
+        "default": [
+          615.58271,
+          621.42192,
+          622.79029,
+          612.81725,
+          630.2275,
+          622.03387,
+          618.95687
+        ],
+        "pipe": [
+          574.79692,
+          574.02233,
+          567.31321,
+          568.58467,
+          577.75742,
+          579.93508,
+          556.38375
+        ]
+      },
+      "median_ms": {
+        "default": 621.4219,
+        "pipe": 574.0223
+      },
+      "speedup": {
+        "default": 1.0,
+        "pipe": 1.0826
+      }
+    },
+    {
+      "name": "pipe fmt",
+      "rounds": 7,
+      "warmup": true,
+      "order": [
+        [
+          "pipe",
+          "default"
+        ],
+        [
+          "default",
+          "pipe"
+        ],
+        [
+          "pipe",
+          "default"
+        ],
+        [
+          "default",
+          "pipe"
+        ],
+        [
+          "default",
+          "pipe"
+        ],
+        [
+          "pipe",
+          "default"
+        ],
+        [
+          "default",
+          "pipe"
+        ]
+      ],
+      "ms": {
+        "default": [
+          1852.61192,
+          1868.90896,
+          1840.10096,
+          1834.64675,
+          1833.44367,
+          1851.06071,
+          1851.891
+        ],
+        "pipe": [
+          1806.78046,
+          1833.82554,
+          1826.41358,
+          1834.415,
+          1901.50758,
+          1813.86758,
+          1806.55971
+        ]
+      },
+      "median_ms": {
+        "default": 1851.0607,
+        "pipe": 1826.4136
+      },
+      "speedup": {
+        "default": 1.0,
+        "pipe": 1.0135
+      }
+    },
+    {
+      "name": "malloc zlib",
+      "rounds": 7,
+      "warmup": true,
+      "order": [
+        [
+          "mimalloc",
+          "jemalloc",
+          "tcmalloc",
+          "glibc"
+        ],
+        [
+          "glibc",
+          "tcmalloc",
+          "jemalloc",
+          "mimalloc"
+        ],
+        [
+          "mimalloc",
+          "jemalloc",
+          "glibc",
+          "tcmalloc"
+        ],
+        [
+          "tcmalloc",
+          "glibc",
+          "jemalloc",
+          "mimalloc"
+        ],
+        [
+          "glibc",
+          "mimalloc",
+          "jemalloc",
+          "tcmalloc"
+        ],
+        [
+          "tcmalloc",
+          "jemalloc",
+          "mimalloc",
+          "glibc"
+        ],
+        [
+          "jemalloc",
+          "mimalloc",
+          "tcmalloc",
+          "glibc"
+        ]
+      ],
+      "ms": {
+        "glibc": [
+          236.61046,
+          239.85596,
+          237.29454,
+          235.11796,
+          234.50487,
+          232.70679,
+          236.78275
+        ],
+        "jemalloc": [
+          240.98742,
+          247.52163,
+          240.99417,
+          235.73454,
+          235.70154,
+          235.32575,
+          235.56996
+        ],
+        "mimalloc": [
+          234.63929,
+          235.78429,
+          232.28354,
+          234.24258,
+          232.67158,
+          232.57133,
+          232.64729
+        ],
+        "tcmalloc": [
+          240.59879,
+          236.11433,
+          233.78083,
+          233.62838,
+          237.643,
+          232.4035,
+          237.46725
+        ]
+      },
+      "median_ms": {
+        "glibc": 236.6105,
+        "jemalloc": 235.7345,
+        "mimalloc": 232.6716,
+        "tcmalloc": 236.1143
+      },
+      "speedup": {
+        "glibc": 1.0,
+        "jemalloc": 1.0037,
+        "mimalloc": 1.0169,
+        "tcmalloc": 1.0021
+      }
+    },
+    {
+      "name": "malloc ninja",
+      "rounds": 7,
+      "warmup": true,
+      "order": [
+        [
+          "mimalloc",
+          "jemalloc",
+          "tcmalloc",
+          "glibc"
+        ],
+        [
+          "glibc",
+          "tcmalloc",
+          "jemalloc",
+          "mimalloc"
+        ],
+        [
+          "mimalloc",
+          "jemalloc",
+          "glibc",
+          "tcmalloc"
+        ],
+        [
+          "tcmalloc",
+          "glibc",
+          "jemalloc",
+          "mimalloc"
+        ],
+        [
+          "glibc",
+          "mimalloc",
+          "jemalloc",
+          "tcmalloc"
+        ],
+        [
+          "tcmalloc",
+          "jemalloc",
+          "mimalloc",
+          "glibc"
+        ],
+        [
+          "jemalloc",
+          "mimalloc",
+          "tcmalloc",
+          "glibc"
+        ]
+      ],
+      "ms": {
+        "glibc": [
+          611.80113,
+          613.97133,
+          612.50463,
+          613.8615,
+          610.46367,
+          613.58192,
+          604.73546
+        ],
+        "jemalloc": [
+          621.09704,
+          617.72783,
+          608.233,
+          595.62688,
+          601.20525,
+          600.76871,
+          599.73458
+        ],
+        "mimalloc": [
+          627.14933,
+          640.28533,
+          602.04337,
+          607.23246,
+          594.0905,
+          607.18196,
+          605.5
+        ],
+        "tcmalloc": [
+          609.10729,
+          618.77292,
+          603.27283,
+          595.17658,
+          612.32033,
+          603.06567,
+          598.92658
+        ]
+      },
+      "median_ms": {
+        "glibc": 612.5046,
+        "jemalloc": 601.2052,
+        "mimalloc": 607.182,
+        "tcmalloc": 603.2728
+      },
+      "speedup": {
+        "glibc": 1.0,
+        "jemalloc": 1.0188,
+        "mimalloc": 1.0088,
+        "tcmalloc": 1.0153
+      }
+    },
+    {
+      "name": "malloc fmt",
+      "rounds": 7,
+      "warmup": true,
+      "order": [
+        [
+          "mimalloc",
+          "jemalloc",
+          "tcmalloc",
+          "glibc"
+        ],
+        [
+          "glibc",
+          "tcmalloc",
+          "jemalloc",
+          "mimalloc"
+        ],
+        [
+          "mimalloc",
+          "jemalloc",
+          "glibc",
+          "tcmalloc"
+        ],
+        [
+          "tcmalloc",
+          "glibc",
+          "jemalloc",
+          "mimalloc"
+        ],
+        [
+          "glibc",
+          "mimalloc",
+          "jemalloc",
+          "tcmalloc"
+        ],
+        [
+          "tcmalloc",
+          "jemalloc",
+          "mimalloc",
+          "glibc"
+        ],
+        [
+          "jemalloc",
+          "mimalloc",
+          "tcmalloc",
+          "glibc"
+        ]
+      ],
+      "ms": {
+        "glibc": [
+          1896.63075,
+          1880.97258,
+          1889.11879,
+          1911.49938,
+          1867.54242,
+          1893.48308,
+          1880.11296
+        ],
+        "jemalloc": [
+          1855.71046,
+          1856.58363,
+          1898.99667,
+          1889.24404,
+          1839.23354,
+          1871.54979,
+          1894.24267
+        ],
+        "mimalloc": [
+          1848.84425,
+          1821.83321,
+          1828.24529,
+          1918.92484,
+          1825.34513,
+          1847.80863,
+          1852.75733
+        ],
+        "tcmalloc": [
+          1819.87929,
+          1801.733,
+          1835.89833,
+          1861.90038,
+          1862.52321,
+          1846.96171,
+          1863.36658
+        ]
+      },
+      "median_ms": {
+        "glibc": 1889.1188,
+        "jemalloc": 1871.5498,
+        "mimalloc": 1847.8086,
+        "tcmalloc": 1846.9617
+      },
+      "speedup": {
+        "glibc": 1.0,
+        "jemalloc": 1.0094,
+        "mimalloc": 1.0224,
+        "tcmalloc": 1.0228
+      }
+    }
+  ]
+}

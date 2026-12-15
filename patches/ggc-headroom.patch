@@ -1,0 +1,15 @@
+--- a/gcc/ggc-common.cc
++++ b/gcc/ggc-common.cc
+@@ -1066,2 +1066,2 @@
+-  /* The heuristic is RAM/8, with a lower bound of 4M and an upper
+-     bound of 128M (when RAM >= 1GB).  */
++  /* Start with GCC's RAM/8 heuristic.  Apply the igcc cap only after
++     GCC has accounted for the process resource limits.  */
+@@ -1090 +1090,6 @@
+-  phys_kbytes = MIN (phys_kbytes, 128 * ONE_K);
++  /* igcc: retain the 128 MiB ceiling up to a 384 MiB per-process
++     budget, then grow gradually to 256 MiB.  At the usual expansion
++     factor of 100%, a collection may start at twice this value.
++     The command-line --param=ggc-min-heapsize still overrides this.  */
++  double cap = MIN (256 * ONE_K, MAX (128 * ONE_K, phys_kbytes / 3));
++  phys_kbytes = MIN (phys_kbytes, cap);

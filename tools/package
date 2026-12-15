@@ -25,7 +25,8 @@ doc=$pkg/usr/share/doc/igcc
 install -d "$front" "$doc" "$pkg"/{DEBIAN,usr/bin,usr/lib/igcc/bin,usr/share/man/man1}
 for tool in cc1 cc1plus; do
     install -s -m755 "$compiler/$tool" "$front/$tool"
-    if nm -D "$front/$tool" 2>/dev/null | grep -q __gcov; then
+    if nm -D "$front/$tool" 2>/dev/null | grep __gcov >/dev/null ||
+       grep -aFq '#build#gcc#' "$front/$tool"; then
         echo "Unexpected gcov instrumentation in $tool" >&2
         exit 1
     fi
@@ -48,7 +49,15 @@ gzip -n -9c packaging/igcc.1 >"$pkg/usr/share/man/man1/igcc.1.gz"
 ln -s igcc.1.gz "$pkg/usr/share/man/man1/ig++.1.gz"
 printf 'igcc %s\nDebian gcc-14-source %s\ncache key %s\n' \
     "$version" "$gcc" "$key" >"$doc/build-info"
-if [[ -f README.md ]]; then gzip -n -9c README.md >"$doc/README.md.gz"; fi
+for tool in cc1 cc1plus; do
+    method='PGO + LTO'
+    if readelf -SW "$front/$tool" | grep -F .note.bolt_info >/dev/null; then
+        method+=' + BOLT'
+    fi
+    printf '%s: %s\n' "$tool" "$method" >>"$doc/build-info"
+done
+(cd "$front" && sha256sum cc1 cc1plus) >>"$doc/build-info"
+gzip -n -9c README.md >"$doc/README.md.gz"
 mkdir -p "$stage/debian"
 cp packaging/control "$stage/debian/control"
 # Determine runtime soname dependencies from the actual ELF files.

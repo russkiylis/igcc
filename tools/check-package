@@ -1,0 +1,36 @@
+#!/bin/bash
+# Inspect without installing or executing any payload.
+set -euo pipefail
+export LC_ALL=C
+deb=$(realpath "${1:?Supply an igcc .deb}")
+tmp=$(mktemp -d)
+trap 'rm -rf -- "$tmp"' EXIT
+[[ $(dpkg-deb -f "$deb" Package) = igcc ]]
+[[ $(dpkg-deb -f "$deb" Architecture) = arm64 ]]
+dpkg-deb --raw-extract "$deb" "$tmp"
+cd "$tmp"
+md5sum --quiet -c DEBIAN/md5sums
+for file in DEBIAN/{preinst,postinst,prerm,postrm}; do [[ ! -e "$file" ]]; done
+expected=$(printf '%s\n' usr/bin/{igcc,ig++} usr/lib/igcc/bin/{cc,c++,gcc,g++} \
+    usr/libexec/igcc/14/{cc1,cc1plus} | sort)
+actual=$(find usr -not -path 'usr/share/*' ! -type d | sort)
+[[ "$actual" = "$expected" ]]
+for alias in usr/bin/ig++ usr/lib/igcc/bin/*; do
+    [[ -L $alias && "$alias" -ef usr/bin/igcc ]]
+done
+for bin in usr/bin/igcc usr/libexec/igcc/14/{cc1,cc1plus}; do
+    [[ -x "$bin" ]]
+    readelf -h "$bin" | grep 'Machine:.*AArch64'
+    readelf -d "$bin" >elf.dynamic
+    if grep -qE 'RPATH|RUNPATH|NEEDED.*(libgcov|libasan)' elf.dynamic; then
+        echo "Unexpected dynamic dependencies in $bin" >&2
+        exit 1
+    fi
+    if grep -aFq '#build#gcc#' "$bin"; then
+        echo "Instrumented compiler paths in $bin" >&2
+        exit 1
+    fi
+done
+if find usr -perm /6000 | grep .; then exit 1; fi
+gzip -t usr/share/man/man1/igcc.1.gz
+echo "Package contents OK"

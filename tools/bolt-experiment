@@ -8,11 +8,16 @@ work=${WORK:-/var/tmp/igcc/pgo}
 sources=${TRAIN_SRC:-$(dirname "$work")/train-src}
 bolt=/usr/lib/llvm-19/bin/llvm-bolt
 out=${BOLT_OUT:-$work/bolt}
-[[ -f "$work/optimize.ok" && -x "$bolt" ]]
+[[ -x "$bolt" ]]
+case "${1:-both}" in
+    both) [[ -f "$work/optimize.ok" ]]; targets=(cc1 cc1plus) ;;
+    cc1|cc1plus) targets=("$1") ;;
+    *) echo "Usage: $0 [cc1|cc1plus|both]" >&2; exit 2 ;;
+esac
 mkdir -p "$out"/{instrument,profiles,final}
-for exe in cc1 cc1plus; do
+for exe in "${targets[@]}"; do
     echo "Instrumenting $exe"
-    [[ ! -e "$out/instrument/$exe" ]]
+    [[ -x "$work/build/gcc/$exe" && ! -e "$out/instrument/$exe" ]]
     "$bolt" "$work/build/gcc/$exe" -o "$out/instrument/$exe" --thread-count=4 \
         --instrument --instrumentation-file="$out/profiles/$exe.fdata" \
         --instrumentation-file-append-pid >"$out/$exe.instrument.log" 2>&1
@@ -23,15 +28,19 @@ png=(libpng1.6-*/)
 json=(libjsoncpp-*/)
 [[ ${#png[@]} = 1 && ${#json[@]} = 1 ]]
 for level in -O0 -O2; do
-    for src in pngrutil pngwutil; do
-        gcc -std=gnu17 -I"$work/train" -fPIC "$level" -c "$png$src.c" -o "$out/train.o"
-    done
-    for src in "${json}src/lib_json/json_reader.cpp" "$work/train/standard.cc"; do
-        g++ -std=c++20 -I"${json}include" -fPIC "$level" -c "$src" -o "$out/train.o"
-    done
+    if [[ ${1:-both} != cc1plus ]]; then
+        for src in pngrutil pngwutil; do
+            gcc -std=gnu17 -I"$work/train" -fPIC "$level" -c "$png$src.c" -o "$out/train.o"
+        done
+    fi
+    if [[ ${1:-both} != cc1 ]]; then
+        for src in "${json}src/lib_json/json_reader.cpp" "$work/train/standard.cc"; do
+            g++ -std=c++20 -I"${json}include" -fPIC "$level" -c "$src" -o "$out/train.o"
+        done
+    fi
 done
 unset COMPILER_PATH
-for exe in cc1 cc1plus; do
+for exe in "${targets[@]}"; do
     echo "Optimizing $exe"
     files=("$out/profiles/$exe.fdata"*)
     [[ ${#files[@]} = 4 ]]

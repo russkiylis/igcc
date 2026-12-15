@@ -1,0 +1,217 @@
+{
+  "time": "2026-12-16 01:28:50 +0300",
+  "kernel": "6.12.95+deb13-arm64",
+  "machine": "aarch64",
+  "cpus": 4,
+  "versions": {
+    "gcc": "gcc (Debian 14.2.0-19) 14.2.0",
+    "g++": "g++ (Debian 14.2.0-19) 14.2.0",
+    "ccache": "ccache version 4.11.2",
+    "mold": "mold 2.37.1 (compatible with GNU ld)",
+    "ld.bfd": "GNU ld (GNU Binutils for Debian) 2.44",
+    "ld.lld": "Debian LLD 19.1.7 (compatible with GNU linkers)",
+    "ld.gold": "GNU gold (GNU Binutils for Debian 2.44) 1.16",
+    "cmake": "cmake version 3.31.6",
+    "ninja": "1.12.1"
+  },
+  "trials": [
+    {
+      "name": "Eigen debug",
+      "rounds": 5,
+      "warmup": true,
+      "order": [
+        [
+          "BOLT-262144",
+          "BOLT-default",
+          "BOLT-393216",
+          "GCC"
+        ],
+        [
+          "GCC",
+          "BOLT-393216",
+          "BOLT-default",
+          "BOLT-262144"
+        ],
+        [
+          "BOLT-262144",
+          "BOLT-default",
+          "GCC",
+          "BOLT-393216"
+        ],
+        [
+          "BOLT-393216",
+          "GCC",
+          "BOLT-default",
+          "BOLT-262144"
+        ],
+        [
+          "GCC",
+          "BOLT-262144",
+          "BOLT-default",
+          "BOLT-393216"
+        ]
+      ],
+      "ms": {
+        "GCC": [
+          1288.16037,
+          1329.23608,
+          1261.58433,
+          1283.11392,
+          1261.86229
+        ],
+        "BOLT-default": [
+          1202.9505,
+          1209.31758,
+          1196.93775,
+          1195.94967,
+          1216.83283
+        ],
+        "BOLT-262144": [
+          1139.98438,
+          1115.68979,
+          1109.63929,
+          1133.80008,
+          1137.56317
+        ],
+        "BOLT-393216": [
+          1119.93942,
+          1131.68821,
+          1115.22975,
+          1112.36588,
+          1122.78196
+        ]
+      },
+      "median_ms": {
+        "GCC": 1283.1139,
+        "BOLT-default": 1202.9505,
+        "BOLT-262144": 1133.8001,
+        "BOLT-393216": 1119.9394
+      },
+      "speedup": {
+        "GCC": 1.0,
+        "BOLT-default": 1.0666,
+        "BOLT-262144": 1.1317,
+        "BOLT-393216": 1.1457
+      },
+      "median_peak_kib": {
+        "GCC": 413736,
+        "BOLT-default": 414556,
+        "BOLT-262144": 446656,
+        "BOLT-393216": 446656
+      },
+      "sha256": {
+        "GCC": [
+          "5220300f5642535a8b9396175152691332b255dbb4ceee9d9cf0e220a04ee403"
+        ],
+        "BOLT-default": [
+          "5220300f5642535a8b9396175152691332b255dbb4ceee9d9cf0e220a04ee403"
+        ],
+        "BOLT-262144": [
+          "6440870c3ce42270d363dc62b14b9743360cc676551761d42ff88b784dcada1a"
+        ],
+        "BOLT-393216": [
+          "daefda3659443141ee54e2ef6fccc4493cd85803ef7c311ae67342b635b901ee"
+        ]
+      }
+    },
+    {
+      "name": "Eigen release",
+      "rounds": 5,
+      "warmup": true,
+      "order": [
+        [
+          "BOLT-262144",
+          "BOLT-default",
+          "BOLT-393216",
+          "GCC"
+        ],
+        [
+          "GCC",
+          "BOLT-393216",
+          "BOLT-default",
+          "BOLT-262144"
+        ],
+        [
+          "BOLT-262144",
+          "BOLT-default",
+          "GCC",
+          "BOLT-393216"
+        ],
+        [
+          "BOLT-393216",
+          "GCC",
+          "BOLT-default",
+          "BOLT-262144"
+        ],
+        [
+          "GCC",
+          "BOLT-262144",
+          "BOLT-default",
+          "BOLT-393216"
+        ]
+      ],
+      "ms": {
+        "GCC": [
+          1248.07146,
+          1209.48583,
+          1195.37917,
+          1197.67179,
+          1223.39754
+        ],
+        "BOLT-default": [
+          1229.27925,
+          1230.07788,
+          1192.46967,
+          1182.88775,
+          1277.28746
+        ],
+        "BOLT-262144": [
+          1133.48,
+          1136.20758,
+          1114.41821,
+          1100.54871,
+          1100.51933
+        ],
+        "BOLT-393216": [
+          1122.24246,
+          1140.24721,
+          1110.43171,
+          1102.487,
+          1128.94538
+        ]
+      },
+      "median_ms": {
+        "GCC": 1209.4858,
+        "BOLT-default": 1229.2793,
+        "BOLT-262144": 1114.4182,
+        "BOLT-393216": 1122.2425
+      },
+      "speedup": {
+        "GCC": 1.0,
+        "BOLT-default": 0.9839,
+        "BOLT-262144": 1.0853,
+        "BOLT-393216": 1.0777
+      },
+      "median_peak_kib": {
+        "GCC": 363112,
+        "BOLT-default": 364392,
+        "BOLT-262144": 388800,
+        "BOLT-393216": 388808
+      },
+      "sha256": {
+        "GCC": [
+          "f3f808a121c372d345fce13321283541b2176ce8107734b0a6578ef26d74c47d"
+        ],
+        "BOLT-default": [
+          "f3f808a121c372d345fce13321283541b2176ce8107734b0a6578ef26d74c47d"
+        ],
+        "BOLT-262144": [
+          "f3f808a121c372d345fce13321283541b2176ce8107734b0a6578ef26d74c47d"
+        ],
+        "BOLT-393216": [
+          "f3f808a121c372d345fce13321283541b2176ce8107734b0a6578ef26d74c47d"
+        ]
+      }
+    }
+  ]
+}

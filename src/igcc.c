@@ -8,6 +8,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
 #include <unistd.h>
 
 #ifndef FRONTENDS
@@ -19,7 +20,7 @@
 
 struct request {
     bool stock, no_link, no_cache, compile, md, mmd;
-    bool custom_link, user_linker;
+    bool custom_link, user_linker, debug, no_pipe;
     size_t objects;
 };
 
@@ -35,7 +36,7 @@ static bool enabled(const char *key) {
     const char *v = getenv(key);
     return v && eq(v, "1");
 }
-static void fail(const char *context) {
+static _Noreturn void fail(const char *context) {
     const int status = errno == ENOENT ? 127 : 126;
     perror(context);
     exit(status);
@@ -61,29 +62,37 @@ static struct request classify(int argc, char **argv) {
         /* A response file may contain more options, including -B and -fuse-ld.
            Leave expansion, nested files and their quoting to GCC itself. */
         if (*a == '@' || starts(a, "-B") || starts(a, "-fplugin") ||
+            starts(a, "-foffload") || starts(a, "-fopenacc") ||
             starts(a, "-specs") || starts(a, "--specs") || eq(a, "-wrapper") ||
-            eq(a, "-fcompare-debug") || eq(a, "--")) {
+            starts(a, "-fcompare-debug") || eq(a, "--")) {
             r.stock = true;
             break;
         }
         if (eq(a, "-c")) r.compile = r.no_link = true;
         if (eq(a, "-MD")) r.md = true;
         if (eq(a, "-MMD")) r.mmd = true;
+        if (starts(a, "-g")) r.debug = !eq(a, "-g0");
+        if (eq(a, "-pipe") || starts(a, "-Wa,") || eq(a, "-Xassembler") ||
+            eq(a, "-fno-integrated-cpp") || starts(a, "-x") ||
+            ends(a, ".s") || ends(a, ".S") || ends(a, ".sx"))
+            r.no_pipe = true;
         if (eq(a, "-E") || eq(a, "-S") || eq(a, "-M") || eq(a, "-MM") ||
-            eq(a, "-fsyntax-only") || eq(a, "-###") || eq(a, "-v") ||
+            eq(a, "-fsyntax-only") ||
             starts(a, "-print-") || starts(a, "-dumpversion") ||
             starts(a, "-dumpfullversion") || eq(a, "-dumpmachine") ||
             eq(a, "-dumpspecs") || starts(a, "--help") || eq(a, "--version"))
             r.no_link = r.no_cache = true;
         if (starts(a, "-fuse-ld=")) r.user_linker = true;
         if (starts(a, "-Wl,") || starts(a, "-T") || eq(a, "-Xlinker") ||
+            starts(a, "-l") || starts(a, "-L") || ends(a, ".a") ||
             starts(a, "-static") || starts(a, "-nostdlib") || eq(a, "-r") ||
             eq(a, "-no-pie") || eq(a, "-nostartfiles") || eq(a, "-nodefaultlibs") ||
             starts(a, "-flto") || starts(a, "--sysroot") || starts(a, "-fsanitize") ||
             starts(a, "-fopenmp") || starts(a, "-fuse-linker-plugin") ||
             eq(a, "-shared") || eq(a, "-e") || eq(a, "-s"))
             r.custom_link = true;
-        if (eq(a, "-") || starts(a, "-save-temps") || starts(a, "--save-temps") ||
+        if (eq(a, "-") || eq(a, "-v") || eq(a, "-###") ||
+            starts(a, "-save-temps") || starts(a, "--save-temps") ||
             starts(a, "-ftime") || starts(a, "-fdump") || starts(a, "-fprofile") ||
             starts(a, "-fauto-profile") || starts(a, "-fmodules") ||
             starts(a, "-fopt-info") || starts(a, "-fdiagnostics-format=") ||
@@ -97,11 +106,29 @@ static struct request classify(int argc, char **argv) {
             if (argv[i+1][0] == '@') r.stock = true;
             if (eq(a, "-x") && ends(argv[i+1], "-header")) r.no_cache = true;
             ++i;
-        } else if (*a != '-' && (ends(a, ".o") || ends(a, ".a"))) {
+        } else if (*a != '-' && ends(a, ".o")) {
             ++r.objects;
         }
     }
     return r;
+}
+
+/* On small links the parallel linker's startup cost can exceed the gain.
+   Stop inspecting input metadata as soon as there is enough work. */
+static bool large_link(int argc, char **argv) {
+    off_t remaining = 1024 * 1024;
+    for (int i = 1; i < argc; ++i) {
+        if (takes_value(argv[i])) {
+            ++i;
+        } else if (argv[i][0] != '-' && ends(argv[i], ".o")) {
+            struct stat st;
+            if (stat(argv[i], &st) == 0 && S_ISREG(st.st_mode)) {
+                remaining -= st.st_size;
+                if (remaining <= 0) return true;
+            }
+        }
+    }
+    return false;
 }
 
 int main(int argc, char **argv) {
@@ -122,12 +149,19 @@ int main(int argc, char **argv) {
         !getenv("CCACHE_DISABLE") && !getenv("CCACHE_PREFIX") &&
         ((cache_mode && eq(cache_mode, "1")) ||
          (depend && (!cache_mode || eq(cache_mode, "auto"))));
+    /* Debug info can make the intermediate assembly substantially larger.
+       Keep special outputs, PCH, assembler flags and explicit pipelines intact. */
+    const char *pipe_mode = getenv("IGCC_PIPE");
+    const bool pipeline = !stock && r.compile && !r.no_cache && !r.no_pipe &&
+        ((pipe_mode && eq(pipe_mode, "1")) ||
+         (r.debug && (!pipe_mode || eq(pipe_mode, "auto"))));
 
     const char *link = getenv("IGCC_LD");
     char *link_arg = NULL;
     if (!stock && !r.no_link && !r.user_linker) {
         if (!link || eq(link, "auto")) {
-            if (!r.custom_link && r.objects >= 8 && !access("/usr/bin/ld.mold", X_OK))
+            if (!r.custom_link && r.objects >= 8 && large_link(argc, argv) &&
+                !access("/usr/bin/ld.mold", X_OK))
                 link_arg = "-fuse-ld=mold";
         } else if (eq(link, "mold")) link_arg = "-fuse-ld=mold";
         else if (eq(link, "bfd")) link_arg = "-fuse-ld=bfd";
@@ -140,11 +174,12 @@ int main(int argc, char **argv) {
     }
     if (!stock && setenv("COMPILER_PATH", FRONTENDS, 1)) fail("igcc: COMPILER_PATH");
     if (enabled("IGCC_TRACE"))
-        fprintf(stderr, "igcc: driver=%s frontend=%s cache=%s linker=%s\n", driver,
+        fprintf(stderr, "igcc: driver=%s frontend=%s cache=%s pipe=%s linker=%s\n", driver,
                 stock ? "system" : FRONTENDS, cache ? (depend ? "depend" : "on") : "off",
+                pipeline ? "added" : "gcc",
                 link_arg ? link_arg : (r.no_link ? "none" : "gcc"));
 
-    if (!cache && !link_arg) {
+    if (!cache && !link_arg && !pipeline) {
         execv(driver, argv);
         fail(driver);
     }
@@ -166,8 +201,9 @@ int main(int argc, char **argv) {
         args[n++] = driver;
     } else {
         args[n++] = argv[0];
-        args[n++] = link_arg;
     }
+    if (link_arg) args[n++] = link_arg;
+    if (pipeline) args[n++] = "-pipe";
     memcpy(args + n, argv + 1, (size_t)argc * sizeof(*args));
     char *program = cache ? args[0] : driver;
     execv(program, args);

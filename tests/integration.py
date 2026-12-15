@@ -179,6 +179,43 @@ class Contracts(unittest.TestCase):
             self.cmd(CC, "-c", "unit.c", "-MD", CCACHE_DISABLE="1")
         self.assertEqual(self.stats()["direct_cache_hit"], 1)
 
+    def test_pipeline(self):
+        for flags, env, expected in [
+            (["-g"], {}, "added"), (["-g0"], {}, "gcc"), (["-pipe"], {}, "gcc"),
+            (["-g"], {"IGCC_PIPE": "0"}, "gcc"), ([], {"IGCC_PIPE": "1"}, "added"),
+            (["-g", "-save-temps=obj"], {}, "gcc"), (["-g", "-Wa,-L"], {}, "gcc")]:
+            trace = self.cmd(CC, "-c", *flags, "unit.c", IGCC_TRACE="1", **env).stderr
+            self.assertIn("pipe=" + expected, trace)
+
+    def test_auto_link(self):
+        self.cmd(CC, "-c", "unit.c")
+        self.write("empty.c", "/* no global symbols */\n")
+        self.cmd(CC, "-c", "empty.c")
+        self.write("large.c", "const unsigned char data[1048576] = { 1 };\n")
+        self.cmd(CC, "-c", "large.c")
+        def has_mold(*flags):
+            self.cmd(CC, "unit.o", *flags)
+            self.cmd("./a.out")
+            return "mold" in self.cmd("readelf", "-p", ".comment", "a.out").stdout
+        inputs = ["empty.o"] * 6 + ["large.o"]
+        self.assertFalse(has_mold(*(["empty.o"] * 7)))
+        self.assertTrue(has_mold(*inputs))
+        self.assertFalse(has_mold(*inputs, "-Wl,--as-needed"))
+        self.assertFalse(has_mold(*inputs, "-lm"))
+        self.assertFalse(has_mold(*inputs, "-fuse-ld=bfd"))
+
+    @unittest.skipUnless(INSTALLED, "requires tuned frontends")
+    def test_gc_limits_and_user_choice(self):
+        for cc, lang in [(CC, "c"), (CXX, "c++")]:
+            def threshold(prefix=(), flags=()):
+                output = self.cmd(*prefix, cc, "-Q", "-x", lang, "-c", "/dev/null",
+                                  "-o", "/dev/null", "--help=params", *flags).stdout
+                return int(next(row.split()[-1] for row in output.splitlines()
+                                if "ggc-min-heapsize" in row))
+            self.assertLessEqual(threshold(), 262144)
+            self.assertEqual(threshold(flags=["--param=ggc-min-heapsize=49152"]), 49152)
+            self.assertLessEqual(threshold(["prlimit", "--as=268435456", "--"]), 131072)
+
     def test_cross_toolchain_abi(self):
         self.write("api.hpp", "#include <string>\nstd::string echo(std::string);\n")
         self.write("lib.cpp", '#include "api.hpp"\nstd::string echo(std::string value) {'

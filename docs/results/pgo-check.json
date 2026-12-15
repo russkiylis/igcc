@@ -1,0 +1,46 @@
+{
+  "seed": 14020,
+  "cases_sha256": "0d3cdfb2e16102ed6c6a518fbc13afc7aa520ddb9eb64ffe039b6433c8c70a4c",
+  "groups": [
+    [
+      "gcc",
+      "gnu89",
+      "gcc.c-torture/execute/*.c"
+    ],
+    [
+      "g++",
+      "gnu++20",
+      "g++.dg/**/*.C"
+    ]
+  ],
+  "candidate": "/var/tmp/igcc/pgo/stripped/pgo",
+  "results": {
+    "gcc": {
+      "same_object": 395,
+      "same_rejection": 5
+    },
+    "g++": {
+      "same_object": 288,
+      "same_rejection": 111,
+      "different_or_ice": 1
+    }
+  },
+  "differences": [
+    [
+      "g++.dg/cpp0x/vt-88982.C",
+      "-Os",
+      [
+        1,
+        null,
+        "",
+        "/var/tmp/igcc/pgo/src/gcc/testsuite/g++.dg/cpp0x/vt-88982.C:15:27: internal compiler error: in tsubst_pack_expansion, at cp/pt.cc:13687\n   15 | A<int, short>::B<Int, Char> b;\n      |                           ^\n0xd5061f internal_error(char const*, ...)\n\t???:0\n0xd5070b fancy_abort(char const*, int, char const*)\n\t???:0\n0x131e073 tsubst_pack_expansion(tree_node*, tree_node*, int, tree_node*)\n\t???:0\n0x120543b coerce_template_parms(tree_node*, tree_node*, tree_node*, int, bool)\n\t???:0\n0x1202027 lookup_template_class(tree_node*, tree_node*, tree_node*, tree_node*, int, int)\n\t???:0\n0x1201043 finish_template_type(tree_node*, tree_node*, int)\n\t???:0\n0x179e577 c_parse_file()\n\t???:0\n0x178a927 c_common_parse_file()\n\t???:0\nPlease submit a full bug report, with preprocessed source (by using -freport-bug"
+      ],
+      [
+        1,
+        null,
+        "",
+        "/var/tmp/igcc/pgo/src/gcc/testsuite/g++.dg/cpp0x/vt-88982.C:15:27: internal compiler error: in tsubst_pack_expansion, at cp/pt.cc:13687\n   15 | A<int, short>::B<Int, Char> b;\n      |                           ^\n0xda43bb internal_error(char const*, ...)\n\t???:0\n0xda44a7 fancy_abort(char const*, int, char const*)\n\t???:0\n0x1152197 tsubst_pack_expansion(tree_node*, tree_node*, int, tree_node*)\n\t???:0\n0x106ca0f coerce_template_parms(tree_node*, tree_node*, tree_node*, int, bool)\n\t???:0\n0x1069583 lookup_template_class(tree_node*, tree_node*, tree_node*, tree_node*, int, int)\n\t???:0\n0x10682ef finish_template_type(tree_node*, tree_node*, int)\n\t???:0\n0x151363b c_parse_file()\n\t???:0\n0x150cf43 c_common_parse_file()\n\t???:0\nPlease submit a full bug report, with preprocessed source (by using -freport-bug"
+      ]
+    ]
+  ]
+}
