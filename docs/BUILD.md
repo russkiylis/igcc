@@ -8,6 +8,7 @@
 
 ```bash
 sudo tools/install-build-deps
+export IGCC_HOST=clang
 export WORK="$PWD/build/native-gcc"
 export TRAIN_SRC="$PWD/build/train-src"
 export UPSTREAM="$PWD/build/upstream"
@@ -16,14 +17,17 @@ tools/build-gcc prepare
 make compiler
 make bolt
 make release
-(cd dist && sha256sum -c igcc_0.1.2_arm64.deb.sha256)
-sudo apt install ./dist/igcc_0.1.2_arm64.deb
+(cd dist && sha256sum -c igcc_0.2.0_arm64.deb.sha256)
+sudo apt install ./dist/igcc_0.2.0_arm64.deb
 make test
+make source
 ```
 
 `make compiler` последовательно выполняет три вызова `tools/build-gcc` с аргументами `instrument`, `train` и `optimize`. В начале сборки применяются патчи Debian, затем [изменение порога сборщика мусора GCC](../patches/ggc-headroom.patch). Результат первого прохода устанавливать нельзя. Он пишет служебные счётчики на диск.
 
-`make bolt` отдельно профилирует программы компиляции после PGO и LTO, применяет BOLT к обеим. Для выпуска `make release` упаковывает именно эти файлы и проверяет содержимое через `tools/check-package`. Цель `make deb` позволяет собрать базовый вариант без BOLT. Не переименовывай эти два варианта в одну и ту же версию при сравнении. Например, для базового варианта можно выполнить `make deb VERSION=0.1.2~pgo`.
+`make bolt` отдельно профилирует программы компиляции после PGO и ThinLTO, применяет BOLT к обеим. В этой VM процессу потребовалось около 6,8 ГиБ физической памяти на пике. Для выпуска `make release` упаковывает именно эти файлы и проверяет содержимое через `tools/check-package`. Цель `make deb VERSION=0.2.0~pgo` позволяет собрать базовый вариант без BOLT с отдельным номером версии.
+
+Начиная с 0.2.0, по умолчанию сам GCC собирается с помощью Clang 19. Скрипт установки зависимостей включает `clang-19`, `llvm-19`, `lld-19` и `libclang-rt-19-dev`. Опция `-mtune=apple-m1` выбирает расписание команд при компиляции исходников самого GCC. При установке готового deb инструменты сборки LLVM не нужны.
 
 ## Что хранится в WORK
 
@@ -31,7 +35,9 @@ make test
 |---|---|
 | `src/` | GCC с патчами Debian и заголовком distro-defaults.h |
 | `instrumented/` | Дерево первого прохода после перехода к optimize |
-| `profiles/` | Данные gcda от первого прохода и учебных задач |
+| `host` | Компилятор для сборки GCC, clang или gcc |
+| `profiles/` | Данные profraw от учебных задач, в варианте gcc используются gcda |
+| `compiler.profdata` | Объединённые профили Clang |
 | `probes/` | Отложенные данные временных проверок Autoconf |
 | `train/` | Пример на C++20, настройки libpng и результаты обучения |
 | `build/gcc/` | Кандидаты cc1 и cc1plus после успешного optimize |
@@ -106,15 +112,20 @@ python3 bench/suite.py build/results/compare.json --frontends --eigen \
   --candidate "PGO=$WORK/build/gcc" --candidate "BOLT=$WORK/bolt/final"
 ```
 
-Для эксперимента по сборке GCC с помощью LLVM 19 выбери отдельный каталог. Здесь `-mtune=apple-m1` подбирает расписание команд для машины разработки и применяется только при компиляции исходников самого GCC. Штатные параметры пользовательского кода не меняются. В каталогах `profiles/` и `compiler.profdata` в этом варианте используются форматы LLVM. Их нельзя смешивать с профилями GNU.
+Для сравнения с вариантом 0.1.x, построенным самим GCC с PGO и полным LTO, используй отдельный каталог. Профили GNU и LLVM несовместимы. Проверку бинарников из разных каталогов можно провести без установки промежуточных пакетов.
 
 ```bash
-sudo apt install clang-19 lld-19 llvm-19 libclang-rt-19-dev
-export IGCC_HOST=clang
-export WORK="$PWD/build/llvm-pgo"
+export LLVM_WORK="$WORK"
+export IGCC_HOST=gcc
+export WORK="$PWD/build/gnu-pgo"
 make compiler
-python3 tests/differential.py build/results/llvm-plain-800.json \
-  --suite "$WORK/src/gcc/testsuite" --candidate "$WORK/build/gcc"
+make bolt
+python3 bench/suite.py build/results/host-files.json --frontends --eigen --rounds 7 \
+  --candidate "GCC+BOLT=$WORK/bolt/final" --candidate "Clang=$LLVM_WORK/build/gcc" \
+  --candidate "Clang+BOLT=$LLVM_WORK/bolt/final"
+python3 bench/suite.py build/results/host-projects.json --projects zlib fmtlib ninja-build --rounds 5 \
+  --candidate "GCC+BOLT=$WORK/bolt/final" --candidate "Clang=$LLVM_WORK/build/gcc" \
+  --candidate "Clang+BOLT=$LLVM_WORK/bolt/final"
 ```
 
 Универсальный тест своего проекта описан в [README](../README.md). В нём CMake конфигурируется заново для каждого прогона. Файловый кеш ядра Linux не очищается. Можно использовать `--rounds 1` для проверки команд, для содержательных выводов нужно несколько повторов.

@@ -2,7 +2,7 @@
 SHELL := /bin/bash
 CC := /usr/bin/gcc-14
 BUILD ?= build
-WORK ?= /var/tmp/igcc/pgo
+export WORK IGCC_HOST
 export VERSION ?= $(shell cat VERSION)
 FRONTENDS ?= /usr/libexec/igcc/14
 CACHE_KEY ?= development
@@ -21,9 +21,9 @@ $(BUILD)/ig++: $(BUILD)/igcc
 	ln -sf igcc "$@"
 
 compiler:
-	WORK="$(WORK)" tools/build-gcc instrument
-	WORK="$(WORK)" tools/build-gcc train
-	WORK="$(WORK)" tools/build-gcc optimize
+	tools/build-gcc instrument
+	tools/build-gcc train
+	tools/build-gcc optimize
 
 test-driver: all
 	IGCC_BINDIR="$(abspath $(BUILD))" python3 tests/integration.py
@@ -32,14 +32,14 @@ test:
 	IGCC_BINDIR=/usr/bin python3 tests/integration.py --installed
 
 deb:
-	WORK="$(WORK)" tools/package
+	tools/package
 
 bolt:
-	WORK="$(WORK)" tools/bolt-experiment
+	tools/bolt-experiment
 
 release:
-	WORK="$(WORK)" IGCC_BINARIES="$(WORK)/bolt/final" tools/package
+	tools/package --bolt
 	tools/check-package dist/igcc_$(VERSION)_arm64.deb
 
 source:
-	WORK="$(WORK)" tools/source-bundle
+	tools/source-bundle

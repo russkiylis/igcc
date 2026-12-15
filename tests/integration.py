@@ -209,6 +209,27 @@ class Contracts(unittest.TestCase):
             trace = self.cmd(CC, "-c", *flags, "unit.c", IGCC_TRACE="1", **env).stderr
             self.assertIn("pipe=" + expected, trace)
 
+    def test_one_step_debug(self):
+        for compiler, flags, expected in [
+            (CC, ["-g", "unit.c"], "added"),
+            (CXX, ["-std=c++20", "-O0", "-g", "unit.cpp"], "added"),
+            (CC, ["-O2", "unit.c"], "gcc"),
+            (CC, ["-g", "unit.c", "-Wa,-L"], "gcc"),
+            (CC, ["-g", "unit.c", "-save-temps=obj"], "gcc"),
+            (CC, ["-g", "unit.c", "-flto"], "gcc"),
+            (CC, ["-g", "unit.c", "-lm"], "gcc"),
+            (CC, ["-g", "-x", "c", "unit.c"], "gcc")]:
+            with self.subTest(flags=flags):
+                trace = self.cmd(compiler, *flags, "-o", "app", IGCC_TRACE="1").stderr
+                self.assertIn("pipe=" + expected, trace)
+                self.cmd("./app")
+        self.cmd(CC, "-c", "unit.c")
+        trace = self.cmd(CC, "-g", "unit.o", "-o", "output.c", IGCC_TRACE="1").stderr
+        self.assertIn("pipe=gcc", trace)
+        for mode in ("-E", "-S", "-fsyntax-only"):
+            trace = self.cmd(CC, "-g", mode, "unit.c", IGCC_TRACE="1").stderr
+            self.assertIn("pipe=gcc", trace)
+
     def test_auto_link(self):
         self.cmd(CC, "-c", "unit.c")
         self.write("empty.c", "/* no global symbols */\n")

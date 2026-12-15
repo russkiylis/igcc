@@ -1,0 +1,642 @@
+{
+  "time": "2026-12-16 02:45:21 +0300",
+  "kernel": "6.12.95+deb13-arm64",
+  "machine": "aarch64",
+  "cpus": 4,
+  "versions": {
+    "gcc": "gcc (Debian 14.2.0-19) 14.2.0",
+    "g++": "g++ (Debian 14.2.0-19) 14.2.0",
+    "ccache": "ccache version 4.11.2",
+    "mold": "mold 2.37.1 (compatible with GNU ld)",
+    "ld.bfd": "GNU ld (GNU Binutils for Debian) 2.44",
+    "ld.lld": "Debian LLD 19.1.7 (compatible with GNU linkers)",
+    "ld.gold": "GNU gold (GNU Binutils for Debian 2.44) 1.16",
+    "cmake": "cmake version 3.31.6",
+    "ninja": "1.12.1",
+    "installed_igcc": [
+      "igcc 0.1.2",
+      "Debian gcc-14-source 14.2.0-19",
+      "cache key 42720c5707c7573ae58b94e459146644",
+      "cc1: PGO + LTO + BOLT",
+      "cc1plus: PGO + LTO + BOLT",
+      "c1dadcdf38b0c0c604d415c9ac313889bafd3e346d92cdf5769261c1f1bccc46  cc1",
+      "502cdc803f6fa8195121c2acde32b159df70f9fd3bc05611442ac22fc07e6660  cc1plus"
+    ]
+  },
+  "trials": [
+    {
+      "name": "compile zlib",
+      "rounds": 7,
+      "warmup": true,
+      "order": [
+        [
+          "Clang",
+          "GCC+BOLT",
+          "Clang+BOLT",
+          "Debian"
+        ],
+        [
+          "Debian",
+          "Clang+BOLT",
+          "GCC+BOLT",
+          "Clang"
+        ],
+        [
+          "Clang",
+          "GCC+BOLT",
+          "Debian",
+          "Clang+BOLT"
+        ],
+        [
+          "Clang+BOLT",
+          "Debian",
+          "GCC+BOLT",
+          "Clang"
+        ],
+        [
+          "Debian",
+          "Clang",
+          "GCC+BOLT",
+          "Clang+BOLT"
+        ],
+        [
+          "Clang+BOLT",
+          "GCC+BOLT",
+          "Clang",
+          "Debian"
+        ],
+        [
+          "GCC+BOLT",
+          "Clang",
+          "Clang+BOLT",
+          "Debian"
+        ]
+      ],
+      "ms": {
+        "Debian": [
+          238.87154,
+          244.59146,
+          239.36204,
+          236.09775,
+          230.0025,
+          240.82513,
+          243.80983
+        ],
+        "GCC+BOLT": [
+          235.87458,
+          232.49254,
+          234.07167,
+          232.93625,
+          236.19517,
+          235.06321,
+          244.67404
+        ],
+        "Clang": [
+          229.24363,
+          229.81804,
+          335.16271,
+          232.12688,
+          230.86488,
+          229.96825,
+          234.74796
+        ],
+        "Clang+BOLT": [
+          226.74142,
+          229.61908,
+          227.21208,
+          229.38938,
+          226.48308,
+          226.15138,
+          234.19967
+        ]
+      },
+      "median_ms": {
+        "Debian": 239.362,
+        "GCC+BOLT": 235.0632,
+        "Clang": 230.8649,
+        "Clang+BOLT": 227.2121
+      },
+      "speedup": {
+        "Debian": 1.0,
+        "GCC+BOLT": 1.0183,
+        "Clang": 1.0368,
+        "Clang+BOLT": 1.0535
+      },
+      "object_sha256": {
+        "Debian": [
+          "293add8b0d7cfb7c6071e5b018e3a59ef97497fa8be182697c5babbfad42fab7"
+        ],
+        "GCC+BOLT": [
+          "293add8b0d7cfb7c6071e5b018e3a59ef97497fa8be182697c5babbfad42fab7"
+        ],
+        "Clang": [
+          "293add8b0d7cfb7c6071e5b018e3a59ef97497fa8be182697c5babbfad42fab7"
+        ],
+        "Clang+BOLT": [
+          "293add8b0d7cfb7c6071e5b018e3a59ef97497fa8be182697c5babbfad42fab7"
+        ]
+      },
+      "flags": [
+        "-O2",
+        "-c",
+        "/var/tmp/igcc/upstream/zlib-1.3.dfsg+really1.3.1/deflate.c"
+      ]
+    },
+    {
+      "name": "compile ninja",
+      "rounds": 7,
+      "warmup": true,
+      "order": [
+        [
+          "Clang",
+          "GCC+BOLT",
+          "Clang+BOLT",
+          "Debian"
+        ],
+        [
+          "Debian",
+          "Clang+BOLT",
+          "GCC+BOLT",
+          "Clang"
+        ],
+        [
+          "Clang",
+          "GCC+BOLT",
+          "Debian",
+          "Clang+BOLT"
+        ],
+        [
+          "Clang+BOLT",
+          "Debian",
+          "GCC+BOLT",
+          "Clang"
+        ],
+        [
+          "Debian",
+          "Clang",
+          "GCC+BOLT",
+          "Clang+BOLT"
+        ],
+        [
+          "Clang+BOLT",
+          "GCC+BOLT",
+          "Clang",
+          "Debian"
+        ],
+        [
+          "GCC+BOLT",
+          "Clang",
+          "Clang+BOLT",
+          "Debian"
+        ]
+      ],
+      "ms": {
+        "Debian": [
+          640.09567,
+          679.56321,
+          618.60471,
+          620.15783,
+          618.70533,
+          616.26071,
+          632.288
+        ],
+        "GCC+BOLT": [
+          622.80413,
+          607.14196,
+          615.33042,
+          609.08675,
+          610.72825,
+          608.14646,
+          618.0315
+        ],
+        "Clang": [
+          595.11487,
+          603.9825,
+          597.10242,
+          587.28108,
+          584.06533,
+          586.46846,
+          586.34367
+        ],
+        "Clang+BOLT": [
+          613.60233,
+          608.35417,
+          591.54179,
+          576.27696,
+          589.33829,
+          579.76671,
+          579.57717
+        ]
+      },
+      "median_ms": {
+        "Debian": 620.1578,
+        "GCC+BOLT": 610.7283,
+        "Clang": 587.2811,
+        "Clang+BOLT": 589.3383
+      },
+      "speedup": {
+        "Debian": 1.0,
+        "GCC+BOLT": 1.0154,
+        "Clang": 1.056,
+        "Clang+BOLT": 1.0523
+      },
+      "object_sha256": {
+        "Debian": [
+          "fbb19eb09f3fdce5df56e5b6f81493e86d66d6618f2292e78bf3c8437dd4004e"
+        ],
+        "GCC+BOLT": [
+          "fbb19eb09f3fdce5df56e5b6f81493e86d66d6618f2292e78bf3c8437dd4004e"
+        ],
+        "Clang": [
+          "fbb19eb09f3fdce5df56e5b6f81493e86d66d6618f2292e78bf3c8437dd4004e"
+        ],
+        "Clang+BOLT": [
+          "fbb19eb09f3fdce5df56e5b6f81493e86d66d6618f2292e78bf3c8437dd4004e"
+        ]
+      },
+      "flags": [
+        "-std=c++17",
+        "-O0",
+        "-g",
+        "-c",
+        "/var/tmp/igcc/upstream/ninja-build-1.12.1/src/build.cc"
+      ]
+    },
+    {
+      "name": "compile fmt",
+      "rounds": 7,
+      "warmup": true,
+      "order": [
+        [
+          "Clang",
+          "GCC+BOLT",
+          "Clang+BOLT",
+          "Debian"
+        ],
+        [
+          "Debian",
+          "Clang+BOLT",
+          "GCC+BOLT",
+          "Clang"
+        ],
+        [
+          "Clang",
+          "GCC+BOLT",
+          "Debian",
+          "Clang+BOLT"
+        ],
+        [
+          "Clang+BOLT",
+          "Debian",
+          "GCC+BOLT",
+          "Clang"
+        ],
+        [
+          "Debian",
+          "Clang",
+          "GCC+BOLT",
+          "Clang+BOLT"
+        ],
+        [
+          "Clang+BOLT",
+          "GCC+BOLT",
+          "Clang",
+          "Debian"
+        ],
+        [
+          "GCC+BOLT",
+          "Clang",
+          "Clang+BOLT",
+          "Debian"
+        ]
+      ],
+      "ms": {
+        "Debian": [
+          1927.23904,
+          1967.4385,
+          1970.01217,
+          1922.11817,
+          1940.43463,
+          1912.11712,
+          1915.52109
+        ],
+        "GCC+BOLT": [
+          1896.64129,
+          1930.06596,
+          1993.33558,
+          1909.689,
+          1903.82154,
+          1900.11408,
+          1933.51596
+        ],
+        "Clang": [
+          1873.38996,
+          1893.60396,
+          1884.45267,
+          1865.67488,
+          1870.16079,
+          1847.89767,
+          1891.87704
+        ],
+        "Clang+BOLT": [
+          1885.46238,
+          1903.59492,
+          1837.61263,
+          1824.4975,
+          1842.91188,
+          1868.98371,
+          1839.51083
+        ]
+      },
+      "median_ms": {
+        "Debian": 1927.239,
+        "GCC+BOLT": 1909.689,
+        "Clang": 1873.39,
+        "Clang+BOLT": 1842.9119
+      },
+      "speedup": {
+        "Debian": 1.0,
+        "GCC+BOLT": 1.0092,
+        "Clang": 1.0287,
+        "Clang+BOLT": 1.0458
+      },
+      "object_sha256": {
+        "Debian": [
+          "28ad49b7c86341f9be75303c009122ea73f507f1e28e8be13a9c68d7b6ce83dd"
+        ],
+        "GCC+BOLT": [
+          "28ad49b7c86341f9be75303c009122ea73f507f1e28e8be13a9c68d7b6ce83dd"
+        ],
+        "Clang": [
+          "28ad49b7c86341f9be75303c009122ea73f507f1e28e8be13a9c68d7b6ce83dd"
+        ],
+        "Clang+BOLT": [
+          "28ad49b7c86341f9be75303c009122ea73f507f1e28e8be13a9c68d7b6ce83dd"
+        ]
+      },
+      "flags": [
+        "-std=c++20",
+        "-O2",
+        "-I",
+        "/var/tmp/igcc/upstream/fmtlib-10.1.1+ds1/include",
+        "-c",
+        "/var/tmp/igcc/upstream/fmtlib-10.1.1+ds1/src/format.cc"
+      ]
+    },
+    {
+      "name": "compile Eigen debug",
+      "rounds": 7,
+      "warmup": true,
+      "order": [
+        [
+          "Clang",
+          "GCC+BOLT",
+          "Clang+BOLT",
+          "Debian"
+        ],
+        [
+          "Debian",
+          "Clang+BOLT",
+          "GCC+BOLT",
+          "Clang"
+        ],
+        [
+          "Clang",
+          "GCC+BOLT",
+          "Debian",
+          "Clang+BOLT"
+        ],
+        [
+          "Clang+BOLT",
+          "Debian",
+          "GCC+BOLT",
+          "Clang"
+        ],
+        [
+          "Debian",
+          "Clang",
+          "GCC+BOLT",
+          "Clang+BOLT"
+        ],
+        [
+          "Clang+BOLT",
+          "GCC+BOLT",
+          "Clang",
+          "Debian"
+        ],
+        [
+          "GCC+BOLT",
+          "Clang",
+          "Clang+BOLT",
+          "Debian"
+        ]
+      ],
+      "ms": {
+        "Debian": [
+          1502.15558,
+          1497.0755,
+          1474.22167,
+          1514.31633,
+          1498.61362,
+          1493.85929,
+          1492.333
+        ],
+        "GCC+BOLT": [
+          1385.16408,
+          1406.55833,
+          1365.92442,
+          1365.73046,
+          1404.18137,
+          1388.45071,
+          1366.08471
+        ],
+        "Clang": [
+          1466.1555,
+          1336.39179,
+          1350.1565,
+          1313.12288,
+          1386.94933,
+          1349.76433,
+          1309.10875
+        ],
+        "Clang+BOLT": [
+          1356.97346,
+          1382.33808,
+          1299.06575,
+          1297.08192,
+          1304.14138,
+          1326.26538,
+          1391.70675
+        ]
+      },
+      "median_ms": {
+        "Debian": 1497.0755,
+        "GCC+BOLT": 1385.1641,
+        "Clang": 1349.7643,
+        "Clang+BOLT": 1326.2654
+      },
+      "speedup": {
+        "Debian": 1.0,
+        "GCC+BOLT": 1.0808,
+        "Clang": 1.1091,
+        "Clang+BOLT": 1.1288
+      },
+      "object_sha256": {
+        "Debian": [
+          "becf7739d2bc2940eacc9455cd9781cc97f499118f95f06a5626a6c8a8a752ce"
+        ],
+        "GCC+BOLT": [
+          "becf7739d2bc2940eacc9455cd9781cc97f499118f95f06a5626a6c8a8a752ce"
+        ],
+        "Clang": [
+          "becf7739d2bc2940eacc9455cd9781cc97f499118f95f06a5626a6c8a8a752ce"
+        ],
+        "Clang+BOLT": [
+          "becf7739d2bc2940eacc9455cd9781cc97f499118f95f06a5626a6c8a8a752ce"
+        ]
+      },
+      "flags": [
+        "-std=c++20",
+        "-I/usr/include/eigen3",
+        "-O0",
+        "-g",
+        "-c",
+        "/var/tmp/igcc/source/bench/eigen.cpp"
+      ]
+    },
+    {
+      "name": "compile Eigen release",
+      "rounds": 7,
+      "warmup": true,
+      "order": [
+        [
+          "Clang",
+          "GCC+BOLT",
+          "Clang+BOLT",
+          "Debian"
+        ],
+        [
+          "Debian",
+          "Clang+BOLT",
+          "GCC+BOLT",
+          "Clang"
+        ],
+        [
+          "Clang",
+          "GCC+BOLT",
+          "Debian",
+          "Clang+BOLT"
+        ],
+        [
+          "Clang+BOLT",
+          "Debian",
+          "GCC+BOLT",
+          "Clang"
+        ],
+        [
+          "Debian",
+          "Clang",
+          "GCC+BOLT",
+          "Clang+BOLT"
+        ],
+        [
+          "Clang+BOLT",
+          "GCC+BOLT",
+          "Clang",
+          "Debian"
+        ],
+        [
+          "GCC+BOLT",
+          "Clang",
+          "Clang+BOLT",
+          "Debian"
+        ]
+      ],
+      "ms": {
+        "Debian": [
+          1429.07371,
+          1420.32112,
+          1408.85121,
+          1450.90733,
+          1408.35008,
+          1487.11608,
+          1430.09812
+        ],
+        "GCC+BOLT": [
+          1304.12396,
+          1315.91121,
+          1288.11038,
+          1301.94871,
+          1295.87329,
+          1315.37842,
+          1311.06667
+        ],
+        "Clang": [
+          1275.01742,
+          1273.49333,
+          1281.40963,
+          1305.84279,
+          1268.43442,
+          1281.0555,
+          1243.3545
+        ],
+        "Clang+BOLT": [
+          1278.02442,
+          1250.55087,
+          1237.51658,
+          1218.70712,
+          1229.76788,
+          1260.1265,
+          1259.87583
+        ]
+      },
+      "median_ms": {
+        "Debian": 1429.0737,
+        "GCC+BOLT": 1304.124,
+        "Clang": 1275.0174,
+        "Clang+BOLT": 1250.5509
+      },
+      "speedup": {
+        "Debian": 1.0,
+        "GCC+BOLT": 1.0958,
+        "Clang": 1.1208,
+        "Clang+BOLT": 1.1428
+      },
+      "object_sha256": {
+        "Debian": [
+          "f3f808a121c372d345fce13321283541b2176ce8107734b0a6578ef26d74c47d"
+        ],
+        "GCC+BOLT": [
+          "f3f808a121c372d345fce13321283541b2176ce8107734b0a6578ef26d74c47d"
+        ],
+        "Clang": [
+          "f3f808a121c372d345fce13321283541b2176ce8107734b0a6578ef26d74c47d"
+        ],
+        "Clang+BOLT": [
+          "f3f808a121c372d345fce13321283541b2176ce8107734b0a6578ef26d74c47d"
+        ]
+      },
+      "flags": [
+        "-std=c++20",
+        "-I/usr/include/eigen3",
+        "-O2",
+        "-c",
+        "/var/tmp/igcc/source/bench/eigen.cpp"
+      ]
+    }
+  ],
+  "candidate_sha256": {
+    "GCC+BOLT": {
+      "cc1": "974c51b69901bde2f8a4fa319f93cd35880f3767d841d7e90ac662c9bf3bef79",
+      "cc1plus": "0cbdcc877923169a12864e204798d34cabab856e988aeade40ff975fb789c07d"
+    },
+    "Clang": {
+      "cc1": "ec187c5b3edb884c899612f7ea2501a3cc782f28bf00e26e2dce1ce9302e9a6e",
+      "cc1plus": "fe56e57448b4bf275828bca853f7df96fded0d6e571659f8b3bf7bf8db66d27e"
+    },
+    "Clang+BOLT": {
+      "cc1": "9534b6eddcc700724d3acbf4d8343e8647d4f084306a687b15abfea0beba593f",
+      "cc1plus": "60ce3c9ee0d9bffc4173124b9b471ac76182f3c458f25d23719883940fd5d93f"
+    }
+  }
+}

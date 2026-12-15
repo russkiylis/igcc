@@ -4,7 +4,7 @@ set -euo pipefail
 export LC_ALL=C
 export PATH=/usr/bin:/bin
 unset GCC_EXEC_PREFIX COMPILER_PATH LIBRARY_PATH
-work=${WORK:-/var/tmp/igcc/pgo}
+. "$(dirname "$(realpath "$0")")/settings.sh"
 sources=${TRAIN_SRC:-$(dirname "$work")/train-src}
 bundle=$(dirname "$(realpath "$0")")/../corpus
 mkdir -p "$sources"
@@ -95,7 +95,7 @@ for i in {1..5}; do
     echo '#include <vector>' | g++ -std=c++20 -E -x c++ - >/dev/null
 done
 du -sh "$work/profiles"
-if [[ ${IGCC_HOST:-gcc} == clang ]]; then
+if [[ $IGCC_HOST == clang ]]; then
     find "$work/profiles" -name 'gcc-*.profraw' -size +1k | grep .
 else
     find "$work/profiles" -name '*.gcda' | wc -l

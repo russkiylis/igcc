@@ -1,0 +1,361 @@
+{
+  "time": "2026-12-16 02:49:43 +0300",
+  "kernel": "6.12.95+deb13-arm64",
+  "machine": "aarch64",
+  "cpus": 4,
+  "versions": {
+    "gcc": "gcc (Debian 14.2.0-19) 14.2.0",
+    "g++": "g++ (Debian 14.2.0-19) 14.2.0",
+    "ccache": "ccache version 4.11.2",
+    "mold": "mold 2.37.1 (compatible with GNU ld)",
+    "ld.bfd": "GNU ld (GNU Binutils for Debian) 2.44",
+    "ld.lld": "Debian LLD 19.1.7 (compatible with GNU linkers)",
+    "ld.gold": "GNU gold (GNU Binutils for Debian 2.44) 1.16",
+    "cmake": "cmake version 3.31.6",
+    "ninja": "1.12.1",
+    "installed_igcc": [
+      "igcc 0.1.2",
+      "Debian gcc-14-source 14.2.0-19",
+      "cache key 42720c5707c7573ae58b94e459146644",
+      "cc1: PGO + LTO + BOLT",
+      "cc1plus: PGO + LTO + BOLT",
+      "c1dadcdf38b0c0c604d415c9ac313889bafd3e346d92cdf5769261c1f1bccc46  cc1",
+      "502cdc803f6fa8195121c2acde32b159df70f9fd3bc05611442ac22fc07e6660  cc1plus"
+    ]
+  },
+  "trials": [
+    {
+      "name": "core zlib",
+      "rounds": 5,
+      "warmup": true,
+      "order": [
+        [
+          "Clang",
+          "GCC+BOLT",
+          "Clang+BOLT",
+          "Debian"
+        ],
+        [
+          "Debian",
+          "Clang+BOLT",
+          "GCC+BOLT",
+          "Clang"
+        ],
+        [
+          "Clang",
+          "GCC+BOLT",
+          "Debian",
+          "Clang+BOLT"
+        ],
+        [
+          "Clang+BOLT",
+          "Debian",
+          "GCC+BOLT",
+          "Clang"
+        ],
+        [
+          "Debian",
+          "Clang",
+          "GCC+BOLT",
+          "Clang+BOLT"
+        ]
+      ],
+      "ms": {
+        "Debian": [
+          1619.85429,
+          1648.72183,
+          1681.33913,
+          1596.06192,
+          1620.757
+        ],
+        "GCC+BOLT": [
+          1506.60629,
+          1575.05725,
+          1587.14946,
+          1702.16025,
+          1647.94184
+        ],
+        "Clang": [
+          1465.24592,
+          1748.22917,
+          1585.27888,
+          1563.825,
+          1580.38154
+        ],
+        "Clang+BOLT": [
+          1520.28375,
+          1533.02642,
+          1592.89188,
+          1513.76167,
+          1607.22196
+        ]
+      },
+      "median_ms": {
+        "Debian": 1620.757,
+        "GCC+BOLT": 1587.1495,
+        "Clang": 1580.3815,
+        "Clang+BOLT": 1533.0264
+      },
+      "speedup": {
+        "Debian": 1.0,
+        "GCC+BOLT": 1.0212,
+        "Clang": 1.0255,
+        "Clang+BOLT": 1.0572
+      },
+      "sources": "zlib-1.3.dfsg+really1.3.1",
+      "config": "RelWithDebInfo",
+      "ninja_jobs": 4,
+      "object_hashes": {
+        "CMakeFiles/example.dir/test/example.c.o": "08290afc4678862f44edcdfc00deed2478fcc105ee01b24cf855631b71c031c1",
+        "CMakeFiles/example64.dir/test/example.c.o": "4ca411abd9e5c3320101b660eb8547787411f905661355f7cad4113ac4a0be64",
+        "CMakeFiles/minigzip.dir/test/minigzip.c.o": "d795d2a2e31a074921805f790ae41e4a05759dd3dd984dd5f122e1ce6f5e3983",
+        "CMakeFiles/minigzip64.dir/test/minigzip.c.o": "c8d1f1c1f04b9345e0028d48699bcfcd0d0b5d833abe3ddcc4fd85bcbc55b220",
+        "CMakeFiles/zlib.dir/adler32.c.o": "f06319e3c45d630529d13992438d404a1d3c01ee52fa09156747b84ca0a48e17",
+        "CMakeFiles/zlib.dir/compress.c.o": "8b6f06cc24f8b3a59aed1e7caa8fa46d24d7fad237703a80b46a70727a152d14",
+        "CMakeFiles/zlib.dir/crc32.c.o": "5516c1257af91a908b381283c9206cc04a14b6b026f1041f36c554ee6ba37346",
+        "CMakeFiles/zlib.dir/deflate.c.o": "657384c687b5695d137aa6e68ab0283ea25f12a37d9d1b9e01c6bdd9aeb51c2d",
+        "CMakeFiles/zlib.dir/gzclose.c.o": "a66e08182643bb578e1c77466abb5dd9cefd05a099c9e99cbd5aa5be25e41c19",
+        "CMakeFiles/zlib.dir/gzlib.c.o": "fc7258da8340a3231f24cf938f89f59cdaea39db4754a2f8502cd1d8f9b08d37",
+        "CMakeFiles/zlib.dir/gzread.c.o": "d96d3a1768c785580726bc1ce00ffda1cb28a26f40f2985e8c14471a3c97e3b3",
+        "CMakeFiles/zlib.dir/gzwrite.c.o": "c101682d7ab226e9f03da9f1acf37d2a7e5882336e08ffeb7df097012c41f998",
+        "CMakeFiles/zlib.dir/infback.c.o": "c21eef97d5ff75623cd39fd70be72f2b49d5bc1e41cc7b49b86b1818544cda70",
+        "CMakeFiles/zlib.dir/inffast.c.o": "944f4c03ebdd4cf1bb5ab72f4f76b8046b65658f70495a0671527da49630c80d",
+        "CMakeFiles/zlib.dir/inflate.c.o": "75efeb722b2d241af8eef84d70d1dca8244890c0fdea70a2ed884717e965d916",
+        "CMakeFiles/zlib.dir/inftrees.c.o": "ff55d3e54965a3c58d9f1f909deb9c8ae5da8e0c38c05c605a8adf34f2dfc6ac",
+        "CMakeFiles/zlib.dir/trees.c.o": "9b331185ed71ab28743f2b9d3b4048732aa82773a1641da12db6be351319c1ba",
+        "CMakeFiles/zlib.dir/uncompr.c.o": "0161dbe2f439431249b666382d59acf635a42d223fe06f955b91f59b24704a4a",
+        "CMakeFiles/zlib.dir/zutil.c.o": "65227467d77b3a9167abbab02ac8b9d3c8ea840d544d5872a6d925d337841293",
+        "CMakeFiles/zlibstatic.dir/adler32.c.o": "c3d6fdb2bac65932e758e390733a65459966b74aad03d4e88f5bfc3dd2a4ecc2",
+        "CMakeFiles/zlibstatic.dir/compress.c.o": "51badc02546c99d7f6a7f5da78c5248a6ffd8ff842cae9a623500b3fb28ba260",
+        "CMakeFiles/zlibstatic.dir/crc32.c.o": "f43d8d26500838b9de9b5e4d94beecd2b77d8cb644686eadde3fdb26a50d8719",
+        "CMakeFiles/zlibstatic.dir/deflate.c.o": "aeff2441995b0dbdea706e001abc0c74229a818d749fd4e3c557b704106e9f9c",
+        "CMakeFiles/zlibstatic.dir/gzclose.c.o": "059f29613c3eabb3f76bca62b28fe15b46a4d49483042f6e371ff50578dbfaf0",
+        "CMakeFiles/zlibstatic.dir/gzlib.c.o": "d6db075ec95db24a3f71a1e6a6540fcbad6787646a395691ae2ec56c6f045cc0",
+        "CMakeFiles/zlibstatic.dir/gzread.c.o": "b1416a1ac78f9b3ee73f6d7fa22e3b8be0086238ac1672d67ac5ad6338f1a63e",
+        "CMakeFiles/zlibstatic.dir/gzwrite.c.o": "b111914dc47a075897f85cf7b7952f673f275f11fe202a06f0d08b85f8507043",
+        "CMakeFiles/zlibstatic.dir/infback.c.o": "433b4e0818d79a2b1eb01fd0b1820c348965fad43f4d5cd6a33d981cecfab68d",
+        "CMakeFiles/zlibstatic.dir/inffast.c.o": "668d9a1be2dcb1fed56ce5162e366292454a98290162e56505bc85da10a8f7ad",
+        "CMakeFiles/zlibstatic.dir/inflate.c.o": "56e306a98e65c72e3ea23fec0b385a403dbc5c906faf956873de92c3d24d542f",
+        "CMakeFiles/zlibstatic.dir/inftrees.c.o": "48d2b381eb4ad4e9ce51688fd9310faaee0309d778285ebb9ac7eab41ebe5d48",
+        "CMakeFiles/zlibstatic.dir/trees.c.o": "dd4292d6a7ac296599f79571ba7f75cdb3928bcf08b32043ae8523f7fb6b7995",
+        "CMakeFiles/zlibstatic.dir/uncompr.c.o": "48f891606f6b901c7117f8e1a38518a03d66828f69ef4cb8c6371b51947212cb",
+        "CMakeFiles/zlibstatic.dir/zutil.c.o": "f8779275748e55aeca402effa1820e11c92f40bfc5af1077e1675b4b85d1acbc"
+      }
+    },
+    {
+      "name": "core fmtlib",
+      "rounds": 5,
+      "warmup": true,
+      "order": [
+        [
+          "Clang",
+          "GCC+BOLT",
+          "Clang+BOLT",
+          "Debian"
+        ],
+        [
+          "Debian",
+          "Clang+BOLT",
+          "GCC+BOLT",
+          "Clang"
+        ],
+        [
+          "Clang",
+          "GCC+BOLT",
+          "Debian",
+          "Clang+BOLT"
+        ],
+        [
+          "Clang+BOLT",
+          "Debian",
+          "GCC+BOLT",
+          "Clang"
+        ],
+        [
+          "Debian",
+          "Clang",
+          "GCC+BOLT",
+          "Clang+BOLT"
+        ]
+      ],
+      "ms": {
+        "Debian": [
+          2599.68729,
+          2698.71429,
+          2519.78329,
+          2495.82804,
+          2453.34754
+        ],
+        "GCC+BOLT": [
+          2580.2745,
+          2570.52921,
+          2581.50033,
+          2510.26925,
+          2468.31696
+        ],
+        "Clang": [
+          2530.0365,
+          2501.47317,
+          2477.644,
+          2461.93521,
+          2401.7565
+        ],
+        "Clang+BOLT": [
+          2458.88825,
+          2446.255,
+          2474.82225,
+          2399.06788,
+          2468.55538
+        ]
+      },
+      "median_ms": {
+        "Debian": 2519.7833,
+        "GCC+BOLT": 2570.5292,
+        "Clang": 2477.644,
+        "Clang+BOLT": 2458.8882
+      },
+      "speedup": {
+        "Debian": 1.0,
+        "GCC+BOLT": 0.9803,
+        "Clang": 1.017,
+        "Clang+BOLT": 1.0248
+      },
+      "sources": "fmtlib-10.1.1+ds1",
+      "config": "RelWithDebInfo",
+      "ninja_jobs": 4,
+      "object_hashes": {
+        "CMakeFiles/fmt.dir/src/format.cc.o": "d77e0c27e9d742f97f35703fe0f2fec00553945ca469aa4003c5691519747302",
+        "CMakeFiles/fmt.dir/src/os.cc.o": "c0c963fdf2b044dcf07056ab4b278ac17ed2c672183ab8dc5f4819aba2b50ca2"
+      }
+    },
+    {
+      "name": "core ninja-build",
+      "rounds": 5,
+      "warmup": true,
+      "order": [
+        [
+          "Clang",
+          "GCC+BOLT",
+          "Clang+BOLT",
+          "Debian"
+        ],
+        [
+          "Debian",
+          "Clang+BOLT",
+          "GCC+BOLT",
+          "Clang"
+        ],
+        [
+          "Clang",
+          "GCC+BOLT",
+          "Debian",
+          "Clang+BOLT"
+        ],
+        [
+          "Clang+BOLT",
+          "Debian",
+          "GCC+BOLT",
+          "Clang"
+        ],
+        [
+          "Debian",
+          "Clang",
+          "GCC+BOLT",
+          "Clang+BOLT"
+        ]
+      ],
+      "ms": {
+        "Debian": [
+          6882.38904,
+          6759.99863,
+          6926.67625,
+          6700.99154,
+          7101.62821
+        ],
+        "GCC+BOLT": [
+          6899.9758,
+          6868.43167,
+          7022.82871,
+          7062.36942,
+          7147.45396
+        ],
+        "Clang": [
+          6792.4538,
+          6530.46155,
+          6479.83,
+          6503.49375,
+          6608.95575
+        ],
+        "Clang+BOLT": [
+          6512.68292,
+          6535.42217,
+          6543.43634,
+          6590.6135,
+          7018.74971
+        ]
+      },
+      "median_ms": {
+        "Debian": 6882.389,
+        "GCC+BOLT": 7022.8287,
+        "Clang": 6530.4615,
+        "Clang+BOLT": 6543.4363
+      },
+      "speedup": {
+        "Debian": 1.0,
+        "GCC+BOLT": 0.98,
+        "Clang": 1.0539,
+        "Clang+BOLT": 1.0518
+      },
+      "sources": "ninja-build-1.12.1",
+      "config": "RelWithDebInfo",
+      "ninja_jobs": 4,
+      "object_hashes": {
+        "CMakeFiles/_CMakeLTOTest-CXX/bin/CMakeFiles/boo.dir/main.cpp.o": "8fb663c7614e4aebff3b13e6b4186e8f18c96ac144ef0e5acea5bba067c0db82",
+        "CMakeFiles/_CMakeLTOTest-CXX/bin/CMakeFiles/foo.dir/foo.cpp.o": "0c87165528b37eb5513a13429e296b2900c0bcc87fd8dbdf23b7cd5304719d1c",
+        "CMakeFiles/libninja-re2c.dir/depfile_parser.cc.o": "2bfdbc7e7d9ccd1d2e6e326a63e83fbb217267921d5140599e880ec26266efd7",
+        "CMakeFiles/libninja-re2c.dir/lexer.cc.o": "853df2ef77fa05445cd99ba81e7b923803566111ed14f8ba27b1c6025093d0c6",
+        "CMakeFiles/libninja.dir/src/build.cc.o": "289889a3416536cc158cdbe30aef324f01930a08b1d2426fa392bba735a08b33",
+        "CMakeFiles/libninja.dir/src/build_log.cc.o": "7907d4bf010b372f5391ef669371153b55868ab5210d8e5e2b9cdbe31b045a23",
+        "CMakeFiles/libninja.dir/src/clean.cc.o": "fd6b649e8581d4faa6aa2035fbf736de39c5cd09229c8710f71dcede46b0848a",
+        "CMakeFiles/libninja.dir/src/clparser.cc.o": "3521c487bd831091c9ab35055168c7b2d22b655147970e00a481d7840b073e9e",
+        "CMakeFiles/libninja.dir/src/debug_flags.cc.o": "45669c9d65d109e40ce23ee8ead357e8c71d8c8279797d5a124c676b26fbb8ce",
+        "CMakeFiles/libninja.dir/src/deps_log.cc.o": "ea46e4c42089d02ad1e8da62f303c74ab1b1acfa0981e9cfba704cd6ef4eb2f8",
+        "CMakeFiles/libninja.dir/src/disk_interface.cc.o": "775af7a7cf9aa95f06e131fc2b8a8ee1d76ed22e4ee02aa8324c0b82ffd0d752",
+        "CMakeFiles/libninja.dir/src/dyndep.cc.o": "532cebca12fd2319d6d958e4f8ebff9adc8c749189dcc48ee9154118ee0e999e",
+        "CMakeFiles/libninja.dir/src/dyndep_parser.cc.o": "3d4137e27b8b991e482a949f352cf93143d9dd22c9d4f27f2380ca492fb312c5",
+        "CMakeFiles/libninja.dir/src/edit_distance.cc.o": "ae7b2df2a380c85e5d2637fcb4abe6fe9d7def4904eaedaa8874d7cd79a5d518",
+        "CMakeFiles/libninja.dir/src/eval_env.cc.o": "4cbf617480c31570a75719682e0117fabdf4f02dd950abc0dba82ec6fba2462a",
+        "CMakeFiles/libninja.dir/src/graph.cc.o": "1b291e09539f4567d333d272f26796565e943f8675da13890663742b620c350e",
+        "CMakeFiles/libninja.dir/src/graphviz.cc.o": "c89716e986c7e4f0bf416db378a20a81dcd321e9ba8e6a948c7c4c906ce577cf",
+        "CMakeFiles/libninja.dir/src/json.cc.o": "cb43c9b50bf3aea70597f70e0c82112c4c4be9bbbd2cbc4ddd94d91b9e7360c7",
+        "CMakeFiles/libninja.dir/src/line_printer.cc.o": "8eb52c2dded2b9dc06fe5a824b502a7f46d5d55ee12af82d07e97eddbdd7003b",
+        "CMakeFiles/libninja.dir/src/manifest_parser.cc.o": "69e5f213175957850b34a9fc5313eea68798767e6b4b7a881638be8ec6042b39",
+        "CMakeFiles/libninja.dir/src/metrics.cc.o": "52fa6cf66833d89c430be96cd9e60c89fa2843858527db1017ba9ddf0c62920d",
+        "CMakeFiles/libninja.dir/src/missing_deps.cc.o": "095c74a1fd9f31eae5c467c6e78f2aee9c3242ac62c213d605ef5d4c761ff1e2",
+        "CMakeFiles/libninja.dir/src/parser.cc.o": "d4a9fc98b722cf1985819597772dfdc772d45f1a9cbf68fdc81015f16b3d9852",
+        "CMakeFiles/libninja.dir/src/state.cc.o": "7cdacba9aa404beabf076efc2c8b5aa413bdd5564b74fcf374d15cd7bb093d3e",
+        "CMakeFiles/libninja.dir/src/status.cc.o": "bc141175d74fd473981a0f720a379990462274be59fa8990e41d844ac4854eb1",
+        "CMakeFiles/libninja.dir/src/string_piece_util.cc.o": "723cc418a947b2c8dbfd6ba649f7a55b3e03f02498a48ba116a6bf3538433d49",
+        "CMakeFiles/libninja.dir/src/subprocess-posix.cc.o": "9b7fa00d8a5eddc12ec6a12f5248a6b9d3508a7ea438480650f3e069fbcc058f",
+        "CMakeFiles/libninja.dir/src/util.cc.o": "737553b96917ff572fa374373a04344cb751fb2748a3b0b5e79fc019d9327381",
+        "CMakeFiles/libninja.dir/src/version.cc.o": "ddf4fda4859b50572443dd5daf9d4ab11ce14c929c55849f32814d4d0b6e2f16",
+        "CMakeFiles/ninja.dir/src/browse.cc.o": "36dec977ecc099050a697f298a1253c40561fd9ec9b768f1436d7ab4cfc63ebf",
+        "CMakeFiles/ninja.dir/src/ninja.cc.o": "65ebb7ccc2846957a6548cfefac991af4fa695a113d6bb594567dd244df05207"
+      }
+    }
+  ],
+  "candidate_sha256": {
+    "GCC+BOLT": {
+      "cc1": "974c51b69901bde2f8a4fa319f93cd35880f3767d841d7e90ac662c9bf3bef79",
+      "cc1plus": "0cbdcc877923169a12864e204798d34cabab856e988aeade40ff975fb789c07d"
+    },
+    "Clang": {
+      "cc1": "ec187c5b3edb884c899612f7ea2501a3cc782f28bf00e26e2dce1ce9302e9a6e",
+      "cc1plus": "fe56e57448b4bf275828bca853f7df96fded0d6e571659f8b3bf7bf8db66d27e"
+    },
+    "Clang+BOLT": {
+      "cc1": "9534b6eddcc700724d3acbf4d8343e8647d4f084306a687b15abfea0beba593f",
+      "cc1plus": "60ce3c9ee0d9bffc4173124b9b471ac76182f3c458f25d23719883940fd5d93f"
+    }
+  }
+}

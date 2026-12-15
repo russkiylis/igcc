@@ -4,7 +4,7 @@ set -euo pipefail
 umask 022
 export LC_ALL=C PATH=/usr/bin:/bin
 unset GCC_EXEC_PREFIX LIBRARY_PATH COMPILER_PATH
-work=${WORK:-/var/tmp/igcc/pgo}
+. "$(dirname "$(realpath "$0")")/settings.sh"
 sources=${TRAIN_SRC:-$(dirname "$work")/train-src}
 bolt=/usr/lib/llvm-19/bin/llvm-bolt
 out=${BOLT_OUT:-$work/bolt}

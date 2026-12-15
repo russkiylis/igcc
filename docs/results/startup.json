@@ -1,0 +1,271 @@
+{
+  "time": "2026-12-16 02:49:46 +0300",
+  "kernel": "6.12.95+deb13-arm64",
+  "machine": "aarch64",
+  "cpus": 4,
+  "versions": {
+    "gcc": "gcc (Debian 14.2.0-19) 14.2.0",
+    "g++": "g++ (Debian 14.2.0-19) 14.2.0",
+    "ccache": "ccache version 4.11.2",
+    "mold": "mold 2.37.1 (compatible with GNU ld)",
+    "ld.bfd": "GNU ld (GNU Binutils for Debian) 2.44",
+    "ld.lld": "Debian LLD 19.1.7 (compatible with GNU linkers)",
+    "ld.gold": "GNU gold (GNU Binutils for Debian 2.44) 1.16",
+    "cmake": "cmake version 3.31.6",
+    "ninja": "1.12.1",
+    "installed_igcc": [
+      "igcc 0.1.2",
+      "Debian gcc-14-source 14.2.0-19",
+      "cache key 42720c5707c7573ae58b94e459146644",
+      "cc1: PGO + LTO + BOLT",
+      "cc1plus: PGO + LTO + BOLT",
+      "c1dadcdf38b0c0c604d415c9ac313889bafd3e346d92cdf5769261c1f1bccc46  cc1",
+      "502cdc803f6fa8195121c2acde32b159df70f9fd3bc05611442ac22fc07e6660  cc1plus"
+    ]
+  },
+  "trials": [
+    {
+      "name": "exec true (25 calls/round)",
+      "rounds": 11,
+      "warmup": true,
+      "order": [
+        [
+          "dash",
+          "Python",
+          "Clang C",
+          "AArch64 asm",
+          "C++",
+          "static glibc C",
+          "direct",
+          "C"
+        ],
+        [
+          "C",
+          "direct",
+          "static glibc C",
+          "C++",
+          "AArch64 asm",
+          "Clang C",
+          "Python",
+          "dash"
+        ],
+        [
+          "C++",
+          "dash",
+          "static glibc C",
+          "C",
+          "AArch64 asm",
+          "Python",
+          "Clang C",
+          "direct"
+        ],
+        [
+          "direct",
+          "Clang C",
+          "Python",
+          "AArch64 asm",
+          "C",
+          "static glibc C",
+          "dash",
+          "C++"
+        ],
+        [
+          "AArch64 asm",
+          "static glibc C",
+          "Python",
+          "C",
+          "Clang C",
+          "dash",
+          "C++",
+          "direct"
+        ],
+        [
+          "direct",
+          "C++",
+          "dash",
+          "Clang C",
+          "C",
+          "Python",
+          "static glibc C",
+          "AArch64 asm"
+        ],
+        [
+          "dash",
+          "C++",
+          "direct",
+          "AArch64 asm",
+          "C",
+          "static glibc C",
+          "Python",
+          "Clang C"
+        ],
+        [
+          "Clang C",
+          "Python",
+          "static glibc C",
+          "C",
+          "AArch64 asm",
+          "direct",
+          "C++",
+          "dash"
+        ],
+        [
+          "direct",
+          "static glibc C",
+          "dash",
+          "C",
+          "Python",
+          "Clang C",
+          "C++",
+          "AArch64 asm"
+        ],
+        [
+          "AArch64 asm",
+          "C++",
+          "Clang C",
+          "Python",
+          "C",
+          "dash",
+          "static glibc C",
+          "direct"
+        ],
+        [
+          "dash",
+          "Python",
+          "static glibc C",
+          "C",
+          "AArch64 asm",
+          "direct",
+          "C++",
+          "Clang C"
+        ]
+      ],
+      "ms": {
+        "direct": [
+          0.20392,
+          0.19827,
+          0.19991,
+          0.20121,
+          0.20075,
+          0.20313,
+          0.2039,
+          0.23051,
+          0.20332,
+          0.18762,
+          0.18742
+        ],
+        "C": [
+          0.34379,
+          0.32866,
+          0.31003,
+          0.30919,
+          0.32129,
+          0.30334,
+          0.31763,
+          0.31222,
+          0.36248,
+          0.29932,
+          0.29032
+        ],
+        "C++": [
+          0.33387,
+          0.30785,
+          0.30973,
+          0.31635,
+          0.30967,
+          0.32826,
+          0.30911,
+          0.31495,
+          0.30886,
+          0.31679,
+          0.28611
+        ],
+        "dash": [
+          0.38868,
+          0.38387,
+          0.36976,
+          0.39369,
+          0.37581,
+          0.38259,
+          0.38137,
+          0.43691,
+          0.39846,
+          0.35061,
+          0.36116
+        ],
+        "Python": [
+          6.21394,
+          6.17081,
+          6.12301,
+          6.12593,
+          6.1089,
+          6.1804,
+          6.69044,
+          6.30749,
+          6.36325,
+          5.92118,
+          5.77795
+        ],
+        "static glibc C": [
+          0.27951,
+          0.2625,
+          0.26524,
+          0.27529,
+          0.26189,
+          0.28543,
+          0.25944,
+          0.32771,
+          0.33242,
+          0.25167,
+          0.26543
+        ],
+        "Clang C": [
+          0.33229,
+          0.3035,
+          0.32024,
+          0.30911,
+          0.30787,
+          0.3096,
+          0.2843,
+          0.28236,
+          0.32519,
+          0.31313,
+          0.28576
+        ],
+        "AArch64 asm": [
+          0.22713,
+          0.21687,
+          0.22369,
+          0.23661,
+          0.21762,
+          0.22463,
+          0.21714,
+          0.23854,
+          0.22334,
+          0.22317,
+          0.20318
+        ]
+      },
+      "median_ms": {
+        "direct": 0.2012,
+        "C": 0.3122,
+        "C++": 0.3097,
+        "dash": 0.3826,
+        "Python": 6.1708,
+        "static glibc C": 0.2654,
+        "Clang C": 0.3091,
+        "AArch64 asm": 0.2233
+      },
+      "speedup": {
+        "direct": 1.0,
+        "C": 0.6445,
+        "C++": 0.6497,
+        "dash": 0.5259,
+        "Python": 0.0326,
+        "static glibc C": 0.7581,
+        "Clang C": 0.6509,
+        "AArch64 asm": 0.901
+      }
+    }
+  ]
+}

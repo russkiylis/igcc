@@ -5,14 +5,18 @@ export LC_ALL=C
 umask 022
 cd "$(dirname "$(realpath "$0")")/.."
 repo=$PWD
-work=${WORK:-/var/tmp/igcc/pgo}
+. ./tools/settings.sh
 version=${VERSION:-$(cat VERSION)}
 arch=$(dpkg --print-architecture)
 [[ $arch = arm64 && -f "$work/optimize.ok" ]] || {
     echo "Requires Debian arm64 and a successful tools/build-gcc optimize" >&2
     exit 1
 }
-compiler=${IGCC_BINARIES:-$work/build/gcc}
+case "${1:-}" in
+    --bolt) compiler=${IGCC_BINARIES:-$work/bolt/final} ;;
+    '') compiler=${IGCC_BINARIES:-$work/build/gcc} ;;
+    *) echo 'Usage: tools/package [--bolt]' >&2; exit 2 ;;
+esac
 gcc=$(dpkg-query -W -f='${Version}' gcc-14)
 [[ $gcc = "$(dpkg-query -W -f='${Version}' g++-14)" ]]
 [[ $gcc = "$(dpkg-parsechangelog -l"$work/debian/changelog" -SVersion)" ]]
@@ -55,11 +59,17 @@ printf 'igcc %s\nDebian gcc-14-source %s\ncache key %s\n' \
     "$version" "$gcc" "$key" >"$doc/build-info"
 for tool in cc1 cc1plus; do
     method='PGO + LTO'
+    if grep -Fiq clang "$stage/$tool.log"; then method='PGO + ThinLTO'; fi
     if readelf -SW "$front/$tool" | grep -F .note.bolt_info >/dev/null; then
         method+=' + BOLT'
+    elif [[ ${1:-} == --bolt ]]; then
+        echo "$tool has no BOLT metadata" >&2
+        exit 1
     fi
     printf '%s: %s\n' "$tool" "$method" >>"$doc/build-info"
 done
+sed -n '2s/^[[:space:]]*compiled by GNU C version \([^,]*\),.*/Compiler built with: \1/p' \
+    "$stage/cc1plus.log" >>"$doc/build-info"
 (cd "$front" && sha256sum cc1 cc1plus) >>"$doc/build-info"
 gzip -n -9c README.md >"$doc/README.md.gz"
 mkdir -p "$stage/debian"

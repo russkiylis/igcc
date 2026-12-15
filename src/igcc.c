@@ -21,7 +21,7 @@
 
 struct request {
     bool stock, no_link, no_cache, compile, md, mmd;
-    bool custom_link, user_linker, debug, no_pipe;
+    bool custom_link, user_linker, debug, no_pipe, source;
     size_t objects;
 };
 
@@ -165,6 +165,10 @@ static struct request classify(int argc, char **argv) {
             ++i;
         } else if (*a != '-' && ends(a, ".o")) {
             ++r.objects;
+        } else if (*a != '-' && (ends(a, ".c") || ends(a, ".C") ||
+                   ends(a, ".cpp") || ends(a, ".cc") || ends(a, ".cxx") ||
+                   ends(a, ".c++"))) {
+            r.source = true;
         }
     }
     return r;
@@ -209,7 +213,8 @@ int main(int argc, char **argv) {
     /* Debug info can make the intermediate assembly substantially larger.
        Keep special outputs, PCH, assembler flags and explicit pipelines intact. */
     const char *pipe_mode = getenv("IGCC_PIPE");
-    const bool pipeline = !stock && r.compile && !r.no_cache && !r.no_pipe &&
+    const bool simple_build = r.source && !r.no_link && !r.custom_link && !r.user_linker;
+    const bool pipeline = !stock && (r.compile || simple_build) && !r.no_cache && !r.no_pipe &&
         ((pipe_mode && eq(pipe_mode, "1")) ||
          (r.debug && (!pipe_mode || eq(pipe_mode, "auto"))));
 

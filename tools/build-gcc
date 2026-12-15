@@ -5,10 +5,9 @@ export LC_ALL=C
 umask 022
 unset GCC_EXEC_PREFIX COMPILER_PATH LIBRARY_PATH CFLAGS CXXFLAGS LDFLAGS CC CXX LLVM_PROFILE_FILE
 export PATH=/usr/bin:/bin
-work=${WORK:-/var/tmp/igcc/pgo}
 tools=$(dirname "$(realpath "$0")")
+. "$tools/settings.sh"
 jobs=${JOBS:-4}
-case "$work" in /*) ;; *) echo 'WORK must be absolute' >&2; exit 2;; esac
 mkdir -p "$work"
 cd "$work"
 target=$(gcc -dumpmachine)
@@ -20,17 +19,11 @@ fi
 version=$(dpkg-parsechangelog -l"$debian_source/debian/changelog" -SVersion)
 [[ $version = "$(dpkg-query -W -f='${Version}' gcc-14)" ]]
 [[ $version = "$(dpkg-query -W -f='${Version}' g++-14)" ]]
-# The optional LLVM host experiment builds the same GCC source. The user's
-# translation units are always compiled by the resulting GNU front ends.
-case "${IGCC_HOST:-gcc}" in
-    gcc) host=gcc ;;
-    clang)
-        host=clang
-        export CC=clang-19 CXX=clang++-19 AR=llvm-ar-19 RANLIB=llvm-ranlib-19 NM=llvm-nm-19
-        host_flags="-O3 -g0 -mtune=apple-m1 -fno-semantic-interposition"
-        ;;
-    *) echo 'IGCC_HOST must be gcc or clang' >&2; exit 2;;
-esac
+host=$IGCC_HOST
+if [[ $host == clang ]]; then
+    export CC=clang-19 CXX=clang++-19 AR=llvm-ar-19 RANLIB=llvm-ranlib-19 NM=llvm-nm-19
+    host_flags="-O3 -g0 -mtune=apple-m1 -fno-semantic-interposition"
+fi
 if [[ -f host ]]; then
     [[ $(cat host) == "$host" ]] || { echo 'Use a separate WORK for each host' >&2; exit 1; }
 elif [[ $host == clang && (-d build || -d instrumented) ]]; then

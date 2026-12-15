@@ -2,10 +2,14 @@
 # Debian 13. Enable matching deb-src entries for the training corpus.
 set -eu
 cd "$(dirname "$0")/.."
+. ./tools/settings.sh
 if [ -f debian-source/debian/changelog ]; then
     set -- sharutils gawk lsb-release m4 libtool
 else
     set -- gcc-14-source
+fi
+if [ "$IGCC_HOST" = clang ]; then
+    set -- "$@" clang-19 llvm-19 libclang-rt-19-dev lld-19
 fi
 apt-get update
 apt-get install -y --no-install-recommends \

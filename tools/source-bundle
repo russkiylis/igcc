@@ -4,7 +4,7 @@ set -euo pipefail
 export LC_ALL=C
 umask 022
 cd "$(dirname "$(realpath "$0")")/.."
-work=${WORK:-/var/tmp/igcc/pgo}
+. ./tools/settings.sh
 train=${TRAIN_SRC:-$(dirname "$work")/train-src}
 version=${VERSION:-$(cat VERSION)}
 dpkg --validate-version "$version"
