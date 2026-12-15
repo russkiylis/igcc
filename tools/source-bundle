@@ -6,7 +6,7 @@ umask 022
 cd "$(dirname "$(realpath "$0")")/.."
 work=${WORK:-/var/tmp/igcc/pgo}
 train=${TRAIN_SRC:-$(dirname "$work")/train-src}
-version=${VERSION:-0.1.0}
+version=${VERSION:-$(cat VERSION)}
 dpkg --validate-version "$version"
 base=igcc-${version}
 mkdir -p build dist
@@ -14,7 +14,7 @@ stage=$(mktemp -d "$PWD/build/src.XXXXXXXX")
 trap 'rm -rf -- "$stage"' EXIT
 src=$stage/$base
 mkdir -p "$src"/{debian-source,corpus}
-cp -R COPYING Makefile README.md bench docs packaging patches src tests tools "$src/"
+cp -R COPYING Makefile VERSION README.md bench docs packaging patches src tests tools "$src/"
 find "$src" -type d -name __pycache__ -prune -exec rm -rf -- {} +
 cp -a /usr/src/gcc-14/. "$src/debian-source/"
 cp "$train"/*.dsc "$train"/*.tar.* "$src/corpus/"

@@ -35,6 +35,8 @@ Mode 0 disables adding -pipe. Mode 1 also enables it without debug information.
 .B IGCC_LD=auto|system|mold|bfd|gold|lld
 The default auto mode selects mold for simple links of eight or more
 object files with a total size of at least one MiB.
+CMake's -Wl,--dependency-file=FILE is supported for these links.
+Other -Wl options keep the driver's linker choice in auto mode.
 An explicit -fuse-ld option takes priority. The system mode keeps GCC's choice.
 Gold and LLD must be installed separately.
 .SH EXAMPLES

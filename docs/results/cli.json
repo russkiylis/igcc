@@ -1,0 +1,361 @@
+{
+  "time": "2026-12-16 02:04:07 +0300",
+  "kernel": "6.12.95+deb13-arm64",
+  "machine": "aarch64",
+  "cpus": 4,
+  "versions": {
+    "gcc": "gcc (Debian 14.2.0-19) 14.2.0",
+    "g++": "g++ (Debian 14.2.0-19) 14.2.0",
+    "ccache": "ccache version 4.11.2",
+    "mold": "mold 2.37.1 (compatible with GNU ld)",
+    "ld.bfd": "GNU ld (GNU Binutils for Debian) 2.44",
+    "ld.lld": "Debian LLD 19.1.7 (compatible with GNU linkers)",
+    "ld.gold": "GNU gold (GNU Binutils for Debian 2.44) 1.16",
+    "cmake": "cmake version 3.31.6",
+    "ninja": "1.12.1",
+    "installed_igcc": [
+      "igcc 0.1.1",
+      "Debian gcc-14-source 14.2.0-19",
+      "cache key 42720c5707c7573ae58b94e459146644",
+      "cc1: PGO + LTO + BOLT",
+      "cc1plus: PGO + LTO + BOLT",
+      "c1dadcdf38b0c0c604d415c9ac313889bafd3e346d92cdf5769261c1f1bccc46  cc1",
+      "502cdc803f6fa8195121c2acde32b159df70f9fd3bc05611442ac22fc07e6660  cc1plus"
+    ]
+  },
+  "trials": [
+    {
+      "name": "version",
+      "rounds": 15,
+      "warmup": true,
+      "order": [
+        [
+          "igcc",
+          "gcc"
+        ],
+        [
+          "gcc",
+          "igcc"
+        ],
+        [
+          "igcc",
+          "gcc"
+        ],
+        [
+          "gcc",
+          "igcc"
+        ],
+        [
+          "gcc",
+          "igcc"
+        ],
+        [
+          "igcc",
+          "gcc"
+        ],
+        [
+          "gcc",
+          "igcc"
+        ],
+        [
+          "igcc",
+          "gcc"
+        ],
+        [
+          "gcc",
+          "igcc"
+        ],
+        [
+          "igcc",
+          "gcc"
+        ],
+        [
+          "gcc",
+          "igcc"
+        ],
+        [
+          "igcc",
+          "gcc"
+        ],
+        [
+          "gcc",
+          "igcc"
+        ],
+        [
+          "igcc",
+          "gcc"
+        ],
+        [
+          "gcc",
+          "igcc"
+        ]
+      ],
+      "ms": {
+        "gcc": [
+          0.30412,
+          0.34488,
+          0.26665,
+          0.26574,
+          0.31205,
+          0.30206,
+          0.3019,
+          0.2534,
+          0.24016,
+          0.23493,
+          0.22935,
+          0.27859,
+          0.30261,
+          0.27366,
+          0.23827
+        ],
+        "igcc": [
+          0.33495,
+          0.38039,
+          0.35752,
+          0.46781,
+          0.50324,
+          0.43515,
+          0.42652,
+          0.40205,
+          0.35714,
+          0.34834,
+          0.39438,
+          0.40667,
+          0.34582,
+          0.38351,
+          0.44348
+        ]
+      },
+      "median_ms": {
+        "gcc": 0.2737,
+        "igcc": 0.3944
+      },
+      "speedup": {
+        "gcc": 1.0,
+        "igcc": 0.694
+      }
+    },
+    {
+      "name": "tiny C compile",
+      "rounds": 15,
+      "warmup": true,
+      "order": [
+        [
+          "igcc",
+          "gcc"
+        ],
+        [
+          "gcc",
+          "igcc"
+        ],
+        [
+          "igcc",
+          "gcc"
+        ],
+        [
+          "gcc",
+          "igcc"
+        ],
+        [
+          "gcc",
+          "igcc"
+        ],
+        [
+          "igcc",
+          "gcc"
+        ],
+        [
+          "gcc",
+          "igcc"
+        ],
+        [
+          "igcc",
+          "gcc"
+        ],
+        [
+          "gcc",
+          "igcc"
+        ],
+        [
+          "igcc",
+          "gcc"
+        ],
+        [
+          "gcc",
+          "igcc"
+        ],
+        [
+          "igcc",
+          "gcc"
+        ],
+        [
+          "gcc",
+          "igcc"
+        ],
+        [
+          "igcc",
+          "gcc"
+        ],
+        [
+          "gcc",
+          "igcc"
+        ]
+      ],
+      "ms": {
+        "gcc": [
+          7.9215,
+          8.26617,
+          8.28617,
+          8.13775,
+          7.74812,
+          18.08817,
+          14.27337,
+          7.43783,
+          7.61133,
+          8.44254,
+          7.67638,
+          8.13754,
+          7.80079,
+          10.42192,
+          8.45983
+        ],
+        "igcc": [
+          8.33842,
+          8.08463,
+          7.43429,
+          8.74354,
+          9.29533,
+          17.48192,
+          7.56746,
+          7.94958,
+          7.24812,
+          7.23092,
+          7.15096,
+          7.23658,
+          7.64179,
+          8.19804,
+          11.53138
+        ]
+      },
+      "median_ms": {
+        "gcc": 8.1378,
+        "igcc": 7.9496
+      },
+      "speedup": {
+        "gcc": 1.0,
+        "igcc": 1.0237
+      }
+    },
+    {
+      "name": "tiny C compile + link",
+      "rounds": 15,
+      "warmup": true,
+      "order": [
+        [
+          "igcc",
+          "gcc"
+        ],
+        [
+          "gcc",
+          "igcc"
+        ],
+        [
+          "igcc",
+          "gcc"
+        ],
+        [
+          "gcc",
+          "igcc"
+        ],
+        [
+          "gcc",
+          "igcc"
+        ],
+        [
+          "igcc",
+          "gcc"
+        ],
+        [
+          "gcc",
+          "igcc"
+        ],
+        [
+          "igcc",
+          "gcc"
+        ],
+        [
+          "gcc",
+          "igcc"
+        ],
+        [
+          "igcc",
+          "gcc"
+        ],
+        [
+          "gcc",
+          "igcc"
+        ],
+        [
+          "igcc",
+          "gcc"
+        ],
+        [
+          "gcc",
+          "igcc"
+        ],
+        [
+          "igcc",
+          "gcc"
+        ],
+        [
+          "gcc",
+          "igcc"
+        ]
+      ],
+      "ms": {
+        "gcc": [
+          15.33587,
+          16.78875,
+          16.99871,
+          16.89483,
+          17.66846,
+          15.60896,
+          17.37963,
+          17.71358,
+          18.66875,
+          15.86604,
+          20.16133,
+          18.79838,
+          15.44108,
+          18.52629,
+          19.01675
+        ],
+        "igcc": [
+          15.76763,
+          16.94508,
+          17.51296,
+          19.27242,
+          17.25983,
+          17.68296,
+          18.89217,
+          18.80017,
+          19.95512,
+          17.99967,
+          16.26417,
+          15.27925,
+          17.48079,
+          17.75833,
+          16.79292
+        ]
+      },
+      "median_ms": {
+        "gcc": 17.3796,
+        "igcc": 17.513
+      },
+      "speedup": {
+        "gcc": 1.0,
+        "igcc": 0.9924
+      }
+    }
+  ]
+}

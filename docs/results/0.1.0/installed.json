@@ -1,0 +1,244 @@
+{
+  "time": "2026-12-16 01:45:41 +0300",
+  "kernel": "6.12.95+deb13-arm64",
+  "machine": "aarch64",
+  "cpus": 4,
+  "versions": {
+    "gcc": "gcc (Debian 14.2.0-19) 14.2.0",
+    "g++": "g++ (Debian 14.2.0-19) 14.2.0",
+    "ccache": "ccache version 4.11.2",
+    "mold": "mold 2.37.1 (compatible with GNU ld)",
+    "ld.bfd": "GNU ld (GNU Binutils for Debian) 2.44",
+    "ld.lld": "Debian LLD 19.1.7 (compatible with GNU linkers)",
+    "ld.gold": "GNU gold (GNU Binutils for Debian 2.44) 1.16",
+    "cmake": "cmake version 3.31.6",
+    "ninja": "1.12.1"
+  },
+  "trials": [
+    {
+      "name": "compile zlib",
+      "rounds": 9,
+      "warmup": true,
+      "order": [
+        [
+          "igcc",
+          "Debian"
+        ],
+        [
+          "Debian",
+          "igcc"
+        ],
+        [
+          "igcc",
+          "Debian"
+        ],
+        [
+          "Debian",
+          "igcc"
+        ],
+        [
+          "Debian",
+          "igcc"
+        ],
+        [
+          "igcc",
+          "Debian"
+        ],
+        [
+          "Debian",
+          "igcc"
+        ],
+        [
+          "igcc",
+          "Debian"
+        ],
+        [
+          "Debian",
+          "igcc"
+        ]
+      ],
+      "ms": {
+        "Debian": [
+          299.70854,
+          300.13558,
+          277.96438,
+          279.21562,
+          275.71933,
+          264.76771,
+          262.71142,
+          263.82362,
+          261.43008
+        ],
+        "igcc": [
+          295.53638,
+          284.92317,
+          278.61208,
+          276.74412,
+          275.69804,
+          268.27317,
+          256.77592,
+          256.43817,
+          256.38325
+        ]
+      },
+      "median_ms": {
+        "Debian": 275.7193,
+        "igcc": 275.698
+      },
+      "speedup": {
+        "Debian": 1.0,
+        "igcc": 1.0001
+      }
+    },
+    {
+      "name": "compile ninja",
+      "rounds": 9,
+      "warmup": true,
+      "order": [
+        [
+          "igcc",
+          "Debian"
+        ],
+        [
+          "Debian",
+          "igcc"
+        ],
+        [
+          "igcc",
+          "Debian"
+        ],
+        [
+          "Debian",
+          "igcc"
+        ],
+        [
+          "Debian",
+          "igcc"
+        ],
+        [
+          "igcc",
+          "Debian"
+        ],
+        [
+          "Debian",
+          "igcc"
+        ],
+        [
+          "igcc",
+          "Debian"
+        ],
+        [
+          "Debian",
+          "igcc"
+        ]
+      ],
+      "ms": {
+        "Debian": [
+          680.01492,
+          690.83904,
+          661.27954,
+          643.65121,
+          645.70775,
+          634.33888,
+          623.46363,
+          667.96775,
+          661.86979
+        ],
+        "igcc": [
+          625.933,
+          611.803,
+          607.88579,
+          586.95029,
+          585.20108,
+          588.36667,
+          570.48788,
+          597.16896,
+          584.42738
+        ]
+      },
+      "median_ms": {
+        "Debian": 661.2795,
+        "igcc": 588.3667
+      },
+      "speedup": {
+        "Debian": 1.0,
+        "igcc": 1.1239
+      }
+    },
+    {
+      "name": "compile fmt",
+      "rounds": 9,
+      "warmup": true,
+      "order": [
+        [
+          "igcc",
+          "Debian"
+        ],
+        [
+          "Debian",
+          "igcc"
+        ],
+        [
+          "igcc",
+          "Debian"
+        ],
+        [
+          "Debian",
+          "igcc"
+        ],
+        [
+          "Debian",
+          "igcc"
+        ],
+        [
+          "igcc",
+          "Debian"
+        ],
+        [
+          "Debian",
+          "igcc"
+        ],
+        [
+          "igcc",
+          "Debian"
+        ],
+        [
+          "Debian",
+          "igcc"
+        ]
+      ],
+      "ms": {
+        "Debian": [
+          1926.96346,
+          1897.26171,
+          1928.17471,
+          1909.68979,
+          1862.21759,
+          1896.23754,
+          1875.17379,
+          1922.93417,
+          1958.53079
+        ],
+        "igcc": [
+          1833.70767,
+          1831.87321,
+          1858.61671,
+          1835.52958,
+          1900.43809,
+          1850.716,
+          1887.50708,
+          1878.55417,
+          1849.38492
+        ]
+      },
+      "median_ms": {
+        "Debian": 1909.6898,
+        "igcc": 1850.716
+      },
+      "speedup": {
+        "Debian": 1.0,
+        "igcc": 1.0319
+      }
+    }
+  ]
+}

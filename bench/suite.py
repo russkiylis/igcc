@@ -2,6 +2,7 @@
 """Measure installed igcc, including forced cold and forced repeated builds."""
 import argparse
 from functools import partial
+import hashlib
 from pathlib import Path
 import shutil
 import tempfile
@@ -10,12 +11,28 @@ from common import measure, run, save, source, timed
 from components import workloads
 
 
+def isolate(root, candidates):
+    # GCC also searches COMPILER_PATH/include. Only expose the two binaries,
+    # never headers or auxiliary programs from the GCC build tree.
+    isolated = {}
+    for i, (label, path) in enumerate(candidates):
+        if label == "Debian" or label in isolated:
+            raise ValueError("duplicate candidate: " + label)
+        directory = root / f"candidate-{i}"
+        directory.mkdir()
+        for frontend in ("cc1", "cc1plus"):
+            (directory / frontend).symlink_to((Path(path) / frontend).resolve(strict=True))
+        isolated[label] = str(directory)
+    return isolated
+
+
 def frontends(root, rounds, candidates):
+    isolated = isolate(root, candidates)
     for name, command in workloads():
         cc, *flags = command
         args = [*flags, "-o", root / "test.o"]
         cases = {"Debian": partial(timed, cc, *args)}
-        for label, path in candidates:
+        for label, path in isolated.items():
             cases[label] = partial(timed, cc, *args, env={"COMPILER_PATH": path})
         if not candidates:
             cases["igcc"] = partial(timed, "i"+cc, *args,
@@ -23,7 +40,7 @@ def frontends(root, rounds, candidates):
         yield measure("compile " + name, cases, rounds)
 
 
-def project(name, root, rounds, jobs):
+def project(name, root, rounds, jobs, candidates=(), config="RelWithDebInfo"):
     opts, target = {
         "zlib": (["-DZLIB_BUILD_EXAMPLES=ON"], "all"),
         "ninja-build": (["-DBUILD_TESTING=OFF"], "ninja"),
@@ -31,13 +48,19 @@ def project(name, root, rounds, jobs):
     }[name]
     src = root / name
     shutil.copytree(source(name), src)
+    if name == "zlib" and not (src / "win32/zlib1.rc").exists():
+        # Debian's DFSG archive omits this Windows-only resource. Adapt only
+        # the disposable copy, identically for both Linux builds.
+        run("sed", "-i", r"/^ *win32\/zlib1\.rc /d", src / "CMakeLists.txt")
     build = root / ("build-" + name)
     cache = root / ("cache-" + name)
     common = {"CCACHE_DIR": str(cache)}
     tools = {"Debian": ("gcc", "g++"), "igcc": ("igcc", "ig++")}
+    if candidates:
+        del tools["igcc"]
     for label, (cc, cxx) in tools.items():
         out = build / label
-        run("cmake", "-S", src, "-B", out, "-G", "Ninja", "-DCMAKE_BUILD_TYPE=RelWithDebInfo",
+        run("cmake", "-S", src, "-B", out, "-G", "Ninja", "-DCMAKE_BUILD_TYPE="+config,
             "-DCMAKE_C_COMPILER=/usr/bin/"+cc, "-DCMAKE_CXX_COMPILER=/usr/bin/"+cxx,
             *opts, env=common | {"IGCC_CACHE": "0"})
 
@@ -53,6 +76,36 @@ def project(name, root, rounds, jobs):
 
     def clean(out):
         run("ninja", "-C", out, "-t", "clean")
+
+    if candidates:
+        # Same driver, build directory, paths in DWARF and linker for all.
+        # No launcher or cache. Detect changes to any object in the target.
+        out = build / "Debian"
+        options = {"Debian": {}}
+        options.update({k: {"COMPILER_PATH": v} for k, v in isolate(build, candidates).items()})
+        expected = {}
+        def candidate_build(label):
+            clean(out)
+            env = options[label] | {"SOURCE_DATE_EPOCH": "1760000000"}
+            elapsed = timed("ninja", "-C", out, "-j", str(jobs), target, env=env)
+            check(out)
+            digests = {str(p.relative_to(out)): hashlib.sha256(p.read_bytes()).hexdigest()
+                       for p in sorted((out / "CMakeFiles").rglob("*.o"))
+                       if any(x.endswith(".dir") for x in p.parts)}
+            if not digests:
+                raise RuntimeError("no project objects")
+            if not expected:
+                expected.update(digests)
+            if digests != expected:
+                differences = sorted(p for p in set(expected) | set(digests)
+                                     if expected.get(p) != digests.get(p))
+                raise RuntimeError(f"{label}: differing objects: {differences!r}")
+            return elapsed
+        cases = {k: partial(candidate_build, k) for k in options}
+        result = measure("core " + name, cases, rounds)
+        result.update(sources=source(name).name, config=config, ninja_jobs=jobs,
+                      object_hashes=expected)
+        return result
 
     def build_once(label, mode):
         out = build / label
@@ -88,9 +141,12 @@ def project(name, root, rounds, jobs):
     result = measure("rebuild " + name, cases, rounds)
     result["hot_stats"] = dict(line.split() for line in
         run("ccache", "--print-stats", env={"CCACHE_DIR": str(hot)}, read=True).splitlines())
-    if int(result["hot_stats"]["direct_cache_hit"]) == 0:
-        raise RuntimeError("No direct cache hits in warm build")
+    misses = int(result["hot_stats"]["cache_miss"])
+    hits = int(result["hot_stats"]["direct_cache_hit"])
+    if not misses or hits != misses * rounds:
+        raise RuntimeError(f"Unexpected warm build: {misses} misses, {hits} direct hits")
     result["sources"] = source(name).name
+    result["config"] = config
     result["objects"] = len(list((build / "igcc").rglob("*.o")))
     result["ninja_jobs"] = jobs
     return result
@@ -103,6 +159,8 @@ if __name__ == "__main__":
     p.add_argument("--candidate", action="append", default=[], help="name=/absolute/COMPILER_PATH")
     p.add_argument("--projects", nargs="*", choices=["zlib", "ninja-build", "fmtlib"])
     p.add_argument("--jobs", type=int, default=4)
+    p.add_argument("--config", default="RelWithDebInfo",
+                   choices=["Debug", "RelWithDebInfo", "Release", "MinSizeRel"])
     p.add_argument("--rounds", type=int, default=5)
     args = p.parse_args()
     if not args.frontends and not args.projects:
@@ -116,5 +174,5 @@ if __name__ == "__main__":
                 trials.append(result)
                 save(args.output, trials)
         for name in args.projects or []:
-            trials.append(project(name, root, args.rounds, args.jobs))
+            trials.append(project(name, root, args.rounds, args.jobs, candidates, args.config))
             save(args.output, trials)

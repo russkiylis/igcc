@@ -1,0 +1,263 @@
+{
+  "time": "2026-12-16 01:54:12 +0300",
+  "kernel": "6.12.95+deb13-arm64",
+  "machine": "aarch64",
+  "cpus": 4,
+  "versions": {
+    "gcc": "gcc (Debian 14.2.0-19) 14.2.0",
+    "g++": "g++ (Debian 14.2.0-19) 14.2.0",
+    "ccache": "ccache version 4.11.2",
+    "mold": "mold 2.37.1 (compatible with GNU ld)",
+    "ld.bfd": "GNU ld (GNU Binutils for Debian) 2.44",
+    "ld.lld": "Debian LLD 19.1.7 (compatible with GNU linkers)",
+    "ld.gold": "GNU gold (GNU Binutils for Debian 2.44) 1.16",
+    "cmake": "cmake version 3.31.6",
+    "ninja": "1.12.1"
+  },
+  "trials": [
+    {
+      "name": "empty",
+      "rounds": 5,
+      "warmup": true,
+      "order": [
+        [
+          "igcc",
+          "gcc-tools",
+          "igcc-no-pipe",
+          "gcc"
+        ],
+        [
+          "gcc",
+          "igcc-no-pipe",
+          "gcc-tools",
+          "igcc"
+        ],
+        [
+          "igcc",
+          "gcc-tools",
+          "gcc",
+          "igcc-no-pipe"
+        ],
+        [
+          "igcc-no-pipe",
+          "gcc",
+          "gcc-tools",
+          "igcc"
+        ],
+        [
+          "gcc",
+          "igcc",
+          "gcc-tools",
+          "igcc-no-pipe"
+        ]
+      ],
+      "ms": {
+        "gcc": [
+          4137.71659,
+          4156.36963,
+          4169.60963,
+          4476.37459,
+          4637.96121
+        ],
+        "gcc-tools": [
+          4091.49013,
+          4458.67634,
+          4168.30196,
+          4545.113,
+          4591.72629
+        ],
+        "igcc": [
+          4106.75229,
+          4311.50963,
+          4219.41346,
+          4422.91792,
+          4596.99284
+        ],
+        "igcc-no-pipe": [
+          4175.53917,
+          4190.60221,
+          4579.48317,
+          4460.89142,
+          4560.75488
+        ]
+      },
+      "median_ms": {
+        "gcc": 4169.6096,
+        "gcc-tools": 4458.6763,
+        "igcc": 4311.5096,
+        "igcc-no-pipe": 4460.8914
+      },
+      "speedup": {
+        "gcc": 1.0,
+        "gcc-tools": 0.9352,
+        "igcc": 0.9671,
+        "igcc-no-pipe": 0.9347
+      }
+    },
+    {
+      "name": "edit",
+      "rounds": 5,
+      "warmup": true,
+      "order": [
+        [
+          "igcc",
+          "gcc-tools",
+          "igcc-no-pipe",
+          "gcc"
+        ],
+        [
+          "gcc",
+          "igcc-no-pipe",
+          "gcc-tools",
+          "igcc"
+        ],
+        [
+          "igcc",
+          "gcc-tools",
+          "gcc",
+          "igcc-no-pipe"
+        ],
+        [
+          "igcc-no-pipe",
+          "gcc",
+          "gcc-tools",
+          "igcc"
+        ],
+        [
+          "gcc",
+          "igcc",
+          "gcc-tools",
+          "igcc-no-pipe"
+        ]
+      ],
+      "ms": {
+        "gcc": [
+          1156.97967,
+          1158.23717,
+          1174.93046,
+          1195.74008,
+          1180.48804
+        ],
+        "gcc-tools": [
+          1153.82542,
+          1133.00179,
+          1132.13663,
+          1140.13008,
+          1174.74896
+        ],
+        "igcc": [
+          1124.39975,
+          1106.49379,
+          1099.16921,
+          1110.48258,
+          1126.79492
+        ],
+        "igcc-no-pipe": [
+          1135.24375,
+          1134.39108,
+          1138.09004,
+          1140.99254,
+          1223.00592
+        ]
+      },
+      "median_ms": {
+        "gcc": 1174.9305,
+        "gcc-tools": 1140.1301,
+        "igcc": 1110.4826,
+        "igcc-no-pipe": 1138.09
+      },
+      "speedup": {
+        "gcc": 1.0,
+        "gcc-tools": 1.0305,
+        "igcc": 1.058,
+        "igcc-no-pipe": 1.0324
+      }
+    },
+    {
+      "name": "warm",
+      "rounds": 5,
+      "warmup": true,
+      "order": [
+        [
+          "igcc",
+          "gcc-tools",
+          "igcc-no-pipe",
+          "gcc"
+        ],
+        [
+          "gcc",
+          "igcc-no-pipe",
+          "gcc-tools",
+          "igcc"
+        ],
+        [
+          "igcc",
+          "gcc-tools",
+          "gcc",
+          "igcc-no-pipe"
+        ],
+        [
+          "igcc-no-pipe",
+          "gcc",
+          "gcc-tools",
+          "igcc"
+        ],
+        [
+          "gcc",
+          "igcc",
+          "gcc-tools",
+          "igcc-no-pipe"
+        ]
+      ],
+      "ms": {
+        "gcc": [
+          6356.36959,
+          7552.03513,
+          8081.30254,
+          8770.12225,
+          10156.35388
+        ],
+        "gcc-tools": [
+          60.28912,
+          66.6245,
+          74.45275,
+          94.44237,
+          107.62792
+        ],
+        "igcc": [
+          62.31425,
+          69.94875,
+          74.9355,
+          131.07771,
+          95.84733
+        ],
+        "igcc-no-pipe": [
+          63.81179,
+          72.05892,
+          72.49592,
+          100.93996,
+          124.586
+        ]
+      },
+      "median_ms": {
+        "gcc": 8081.3025,
+        "gcc-tools": 74.4527,
+        "igcc": 74.9355,
+        "igcc-no-pipe": 72.4959
+      },
+      "speedup": {
+        "gcc": 1.0,
+        "gcc-tools": 108.5428,
+        "igcc": 107.8434,
+        "igcc-no-pipe": 111.4725
+      }
+    }
+  ],
+  "elfs": {
+    "gcc": "String dump of section '.comment':\n  [     0]  GCC: (Debian 14.2.0-19) 14.2.0",
+    "gcc-tools": "String dump of section '.comment':\n  [     0]  mold 2.37.1 (compatible with GNU ld)\n  [    25]  GCC: (Debian 14.2.0-19) 14.2.0",
+    "igcc": "String dump of section '.comment':\n  [     0]  mold 2.37.1 (compatible with GNU ld)\n  [    25]  GCC: (Debian 14.2.0-19) 14.2.0",
+    "igcc-no-pipe": "String dump of section '.comment':\n  [     0]  mold 2.37.1 (compatible with GNU ld)\n  [    25]  GCC: (Debian 14.2.0-19) 14.2.0"
+  },
+  "version": "ninja-build-1.12.1"
+}

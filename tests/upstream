@@ -18,7 +18,11 @@ for name in zlib ninja-build fmtlib; do
     build="$tmp/build-$name"
     opts=()
     case "$name" in
-        zlib) opts=(-DZLIB_BUILD_EXAMPLES=ON) ;;
+        zlib)
+            opts=(-DZLIB_BUILD_EXAMPLES=ON)
+            if [[ ! -f "$tmp/$name/win32/zlib1.rc" ]]; then
+                sed -i '/^ *win32\/zlib1\.rc /d' "$tmp/$name/CMakeLists.txt"
+            fi ;;
         ninja-build) opts=(-DBUILD_TESTING=ON -DFETCHCONTENT_FULLY_DISCONNECTED=ON) ;;
         fmtlib) opts=(-DFMT_TEST=ON -DFMT_DOC=OFF) ;;
     esac

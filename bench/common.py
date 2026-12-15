@@ -66,6 +66,9 @@ def save(dest, trials, **extra):
     for cc in ("gcc", "g++", "ccache", "mold", "ld.bfd", "ld.lld", "ld.gold", "cmake", "ninja"):
         if Path("/usr/bin", cc).exists():
             versions[cc] = run(cc, "--version", read=True).splitlines()[0]
+    build_info = Path("/usr/share/doc/igcc/build-info")
+    if build_info.is_file():
+        versions["installed_igcc"] = build_info.read_text().splitlines()
     doc = dict(time=time.strftime("%Y-%m-%d %H:%M:%S %z"), kernel=platform.release(),
                machine=platform.machine(), cpus=os.cpu_count(), versions=versions,
                trials=trials, **extra)

@@ -104,8 +104,13 @@ class Contracts(unittest.TestCase):
                 q = self.cmd(driver, *args, data=code, ok=ok)
                 self.assertEqual((q.returncode, q.stdout, q.stderr),
                                  (p.returncode, p.stdout, p.stderr))
-            self.assertIn("unrecognized", self.cmd(driver, "-fno-such-flag-igcc=1",
-                                                   "-c", "unit.c", ok=False).stderr)
+            for flags in [[], ["-MD"]]:
+                argv = ("-fno-such-flag-igcc=1", *flags, "-c", "unit.c" if base == C else "unit.cpp")
+                p = self.cmd(base, *argv, ok=False)
+                q = self.cmd(driver, *argv, ok=False)
+                self.assertIn("unrecognized", q.stderr)
+                self.assertEqual((q.returncode, q.stdout, q.stderr),
+                                 (p.returncode, p.stdout, p.stderr))
 
     def test_spaces_response_files_and_side_effects(self):
         self.write("x y.c", "#ifndef VALUE\n#error missing\n#endif\nint f(void) {return VALUE;}\n")
@@ -179,6 +184,21 @@ class Contracts(unittest.TestCase):
             self.cmd(CC, "-c", "unit.c", "-MD", CCACHE_DISABLE="1")
         self.assertEqual(self.stats()["direct_cache_hit"], 1)
 
+    def test_inaccessible_cache(self):
+        for key in ("CCACHE_DIR", "CCACHE_CONFIGPATH", "XDG_CACHE_HOME", "XDG_CONFIG_HOME"):
+            self.env.pop(key, None)
+        blocked = str(self.work / "unit.c" / "cannot-create")
+        for env in [{"HOME": "/proc/igcc-missing-home"},
+                    {"CCACHE_DIR": blocked},
+                    {"CCACHE_DIR": str(self.work / "good"), "CCACHE_TEMPDIR": blocked},
+                    {"XDG_CACHE_HOME": blocked, "HOME": str(self.work)}]:
+            with self.subTest(env=env):
+                trace = self.cmd(CC, "-MD", "-g", "-c", "unit.c", IGCC_TRACE="1", **env)
+                self.assertIn("cache=off", trace.stderr)
+                for path in ("unit.o", "unit.d"):
+                    self.assertTrue((self.work / path).stat().st_size)
+                    (self.work / path).unlink()
+
     def test_pipeline(self):
         for flags, env, expected in [
             (["-g"], {}, "added"), (["-g0"], {}, "gcc"), (["-pipe"], {}, "gcc"),
@@ -200,6 +220,9 @@ class Contracts(unittest.TestCase):
         inputs = ["empty.o"] * 6 + ["large.o"]
         self.assertFalse(has_mold(*(["empty.o"] * 7)))
         self.assertTrue(has_mold(*inputs))
+        self.assertTrue(has_mold(*inputs, "-Wl,--dependency-file=link.d"))
+        self.assertIn("large.o", (self.work / "link.d").read_text())
+        self.assertFalse(has_mold(*inputs, "-Wl,--dependency-file=link2.d,--as-needed"))
         self.assertFalse(has_mold(*inputs, "-Wl,--as-needed"))
         self.assertFalse(has_mold(*inputs, "-lm"))
         self.assertFalse(has_mold(*inputs, "-fuse-ld=bfd"))
@@ -268,8 +291,10 @@ class Contracts(unittest.TestCase):
     @unittest.skipUnless(INSTALLED, "requires installed package")
     def test_path_shims(self):
         path = "/usr/lib/igcc/bin:/usr/bin:/bin"
+        self.write("unit.cpp", '#include <iostream>\nint main(){std::cout << "ok";}\n')
         for cmd, source in (("gcc", "unit.c"), ("cc", "unit.c"), ("g++", "unit.cpp"), ("c++", "unit.cpp")):
-            self.assertIn("igcc:", self.cmd(cmd, "-c", source, PATH=path, IGCC_TRACE="1").stderr)
+            self.assertIn("igcc:", self.cmd(cmd, source, "-o", "shim", PATH=path, IGCC_TRACE="1").stderr)
+            self.assertEqual(self.cmd("./shim").stdout, "ok" if cmd.endswith("++") else "")
             self.assertTrue(shutil.which(cmd, path=path).startswith("/usr/lib/igcc/"))
 
 

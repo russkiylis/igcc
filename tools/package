@@ -6,7 +6,7 @@ umask 022
 cd "$(dirname "$(realpath "$0")")/.."
 repo=$PWD
 work=${WORK:-/var/tmp/igcc/pgo}
-version=${VERSION:-0.1.0}
+version=${VERSION:-$(cat VERSION)}
 arch=$(dpkg --print-architecture)
 [[ $arch = arm64 && -f "$work/optimize.ok" ]] || {
     echo "Requires Debian arm64 and a successful tools/build-gcc optimize" >&2

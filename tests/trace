@@ -1,0 +1,37 @@
+#!/bin/bash
+# Verify the executable chain independently from the driver's own trace output.
+set -euo pipefail
+export LC_ALL=C PATH=/usr/bin:/bin
+unset IGCC_DISABLE IGCC_CACHE IGCC_LD IGCC_TRACE IGCC_PIPE GCC_EXEC_PREFIX COMPILER_PATH
+unset CCACHE_DISABLE CCACHE_PREFIX CCACHE_TEMPDIR
+dir=$(mktemp -d)
+trap 'rm -rf -- "$dir"' EXIT
+cd "$dir"
+export CCACHE_CONFIGPATH=/dev/null CCACHE_DIR="$dir/cache"
+for pair in 'igcc cc1 c' 'ig++ cc1plus cpp'; do
+    read -r cc frontend ext <<<"$pair"
+    echo 'int main(void) { return 0; }' >"test.$ext"
+    for step in miss hit; do
+        strace -f -qq -s 512 -e trace=execve -o raw.log "$cc" -MD -g \
+            -c "test.$ext" -o out.o
+        awk -F'"' '/execve\(/ && / = 0$/ {print $2}' raw.log >exec.log
+        printf '%s %s\n' "$cc" "$step"
+        cat exec.log
+        grep -Fxq /usr/bin/ccache exec.log
+        if [[ $step == miss ]]; then
+            grep -Fxq "/usr/libexec/igcc/14/$frontend" exec.log
+            grep -Eq '/as$' exec.log
+        else
+            if grep -Eq '/(cc1|cc1plus|as)$' exec.log; then exit 1; fi
+        fi
+        test -s out.d
+        mv out.o "$step.o"
+        mv out.d "$step.d"
+    done
+    cmp miss.o hit.o
+    cmp miss.d hit.d
+done
+ccache --print-stats | awk '
+    $1 == "cache_miss" {misses=$2; print}
+    $1 == "direct_cache_hit" {hits=$2; print}
+    END {exit !(hits==2 && misses==2)}'

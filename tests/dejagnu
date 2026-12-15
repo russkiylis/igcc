@@ -1,0 +1,37 @@
+#!/bin/bash
+# Run selected GCC DejaGNU suites against installed drivers. Use a normal account.
+set -euo pipefail
+export LC_ALL=C PATH=/usr/bin:/bin
+unset IGCC_DISABLE IGCC_PIPE IGCC_CACHE IGCC_LD IGCC_TRACE GCC_EXEC_PREFIX COMPILER_PATH
+export IGCC_SUITE=$(realpath "${1:?Supply GCC source root}")/gcc/testsuite
+logs=$(realpath -m "${2:?Supply a new output directory}")
+tool=${3:?gcc or g++}
+case "$tool" in gcc|g++) ;; *) exit 2;; esac
+shift 3
+[[ -d "$IGCC_SUITE/lib" && ! -e "$logs" && $# -gt 0 ]]
+mkdir -p "$logs"
+cd "$logs"
+export CCACHE_DIR="$PWD/cache" CCACHE_CONFIGPATH=/dev/null
+# Same native config as GCC contrib/test_installed, with an alternate
+# compiler for binary interface tests and explicit runtest exit status.
+cat >site.exp <<'TCL'
+set rootme "."
+set tmpdir [pwd]
+set srcdir $env(IGCC_SUITE)
+set CFLAGS ""
+set CXXFLAGS ""
+set GCC_UNDER_TEST "/usr/bin/igcc"
+set GXX_UNDER_TEST "/usr/bin/ig++"
+set ALT_CC_UNDER_TEST "/usr/bin/gcc"
+set ALT_CXX_UNDER_TEST "/usr/bin/g++"
+set HOSTCC "/usr/bin/gcc"
+set HOSTCXX "/usr/bin/g++"
+set HOSTCFLAGS ""
+set HOSTCXXFLAGS ""
+TCL
+if [[ ${BASELINE:-0} == 1 ]]; then
+    sed -i 's@/usr/bin/ig@/usr/bin/g@g' site.exp
+fi
+runtest --tool "$tool" "$@" 2>&1 | tee run.log
+grep -q '^PASS:' "$tool.sum"
+if grep -E '^(FAIL|XPASS|UNRESOLVED|ERROR):' "$tool.sum"; then exit 1; fi

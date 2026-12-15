@@ -4,6 +4,7 @@
  */
 #define _POSIX_C_SOURCE 200809L
 #include <errno.h>
+#include <limits.h>
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -55,6 +56,61 @@ static bool takes_value(const char *a) {
     return false;
 }
 
+/* CMake 3.31 requests an ld depfile even for a plain executable.
+   GCC splits -Wl on commas. Do not hide any further linker options. */
+static bool link_depfile(const char *a) {
+    const char prefix[] = "-Wl,--dependency-file=";
+    if (!starts(a, prefix)) return false;
+    const char *file = a + sizeof(prefix) - 1;
+    return *file && strchr(file, ',') == NULL;
+}
+
+/* An unavailable home is common for build users. Do not let an optional
+   cache break a valid GCC invocation. Check the closest existing parent
+   without creating any directories or retrying a failed compilation. */
+static bool writable_dir(const char *base, const char *suffix) {
+    char path[PATH_MAX];
+    if (!base || !*base) return false;
+    const int n = snprintf(path, sizeof(path), "%s%s", base, suffix);
+    if (n < 0 || (size_t)n >= sizeof(path)) return false;
+    struct stat st;
+    while (stat(path, &st) != 0) {
+        if (errno != ENOENT || lstat(path, &st) == 0) return false;
+        char *slash = strrchr(path, '/');
+        if (!slash) return access(".", W_OK | X_OK) == 0;
+        if (slash == path) return false;
+        *slash = '\0';
+    }
+    return S_ISDIR(st.st_mode) && access(path, W_OK | X_OK) == 0;
+}
+
+static bool cache_available(void) {
+    const char *tmp = getenv("CCACHE_TEMPDIR");
+    if (tmp && !writable_dir(tmp, "")) return false;
+    const char *dir = getenv("CCACHE_DIR");
+    if (dir) return writable_dir(dir, "");
+    const char *home = getenv("HOME");
+    const char *xdg = getenv("XDG_CACHE_HOME");
+    if (!home || !*home) return false;
+    char legacy[PATH_MAX];
+    const int n = snprintf(legacy, sizeof(legacy), "%s/.ccache", home);
+    if (n < 0 || (size_t)n >= sizeof(legacy)) return false;
+    if (!access(legacy, F_OK)) return writable_dir(legacy, "");
+    if (xdg && *xdg) return writable_dir(xdg, "/ccache");
+    return !access(home, X_OK) && writable_dir(home, "/.cache/ccache");
+}
+
+/* ccache passes the compiler path as argv[0]. Prefer the conventional
+   program name in diagnostics only when it is the very same executable. */
+static char *cache_driver(bool cxx, char *pinned) {
+    char *name = cxx ? "/usr/bin/g++" : "/usr/bin/gcc";
+    struct stat a, b;
+    if (stat(name, &a) == 0 && stat(pinned, &b) == 0 &&
+        a.st_dev == b.st_dev && a.st_ino == b.st_ino)
+        return name;
+    return pinned;
+}
+
 static struct request classify(int argc, char **argv) {
     struct request r = {0};
     for (int i = 1; i < argc; ++i) {
@@ -83,7 +139,8 @@ static struct request classify(int argc, char **argv) {
             eq(a, "-dumpspecs") || starts(a, "--help") || eq(a, "--version"))
             r.no_link = r.no_cache = true;
         if (starts(a, "-fuse-ld=")) r.user_linker = true;
-        if (starts(a, "-Wl,") || starts(a, "-T") || eq(a, "-Xlinker") ||
+        if ((starts(a, "-Wl,") && !link_depfile(a)) ||
+            starts(a, "-T") || eq(a, "-Xlinker") ||
             starts(a, "-l") || starts(a, "-L") || ends(a, ".a") ||
             starts(a, "-static") || starts(a, "-nostdlib") || eq(a, "-r") ||
             eq(a, "-no-pie") || eq(a, "-nostartfiles") || eq(a, "-nodefaultlibs") ||
@@ -148,7 +205,7 @@ int main(int argc, char **argv) {
     const bool cache = !stock && r.compile && !r.no_cache &&
         !getenv("CCACHE_DISABLE") && !getenv("CCACHE_PREFIX") &&
         ((cache_mode && eq(cache_mode, "1")) ||
-         (depend && (!cache_mode || eq(cache_mode, "auto"))));
+         (depend && (!cache_mode || eq(cache_mode, "auto")))) && cache_available();
     /* Debug info can make the intermediate assembly substantially larger.
        Keep special outputs, PCH, assembler flags and explicit pipelines intact. */
     const char *pipe_mode = getenv("IGCC_PIPE");
@@ -198,7 +255,7 @@ int main(int argc, char **argv) {
         free(key);
         args[n++] = "/usr/bin/ccache";
         args[n++] = depend ? "depend_mode=true" : "depend_mode=false";
-        args[n++] = driver;
+        args[n++] = cache_driver(cxx, driver);
     } else {
         args[n++] = argv[0];
     }

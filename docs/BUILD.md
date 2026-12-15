@@ -10,16 +10,17 @@
 sudo tools/install-build-deps
 export WORK=/var/tmp/igcc/pgo
 export JOBS=4
-tools/build-gcc instrument
-tools/build-gcc train
-tools/build-gcc optimize
-make deb
-tools/check-package dist/igcc_0.1.0_arm64.deb
-sudo apt install ./dist/igcc_0.1.0_arm64.deb
+make compiler
+make bolt
+make release
+(cd dist && sha256sum -c igcc_0.1.2_arm64.deb.sha256)
+sudo apt install ./dist/igcc_0.1.2_arm64.deb
 make test
 ```
 
-Альтернативная команда `make compiler` последовательно выполняет три вызова `tools/build-gcc`. Результат первого прохода устанавливать нельзя. Он пишет служебные счётчики на диск. Команда `make deb` требует успешного завершающего прохода и формирует контрольную сумму в dist.
+`make compiler` последовательно выполняет три вызова `tools/build-gcc` с аргументами `instrument`, `train` и `optimize`. В начале сборки применяются патчи Debian, затем [изменение порога сборщика мусора GCC](../patches/ggc-headroom.patch). Результат первого прохода устанавливать нельзя. Он пишет служебные счётчики на диск.
+
+`make bolt` отдельно профилирует программы компиляции после PGO и LTO, применяет BOLT к обеим. Для выпуска `make release` упаковывает именно эти файлы и проверяет содержимое через `tools/check-package`. Цель `make deb` позволяет собрать базовый вариант без BOLT. Не переименовывай эти два варианта в одну и ту же версию при сравнении. Например, для базового варианта можно выполнить `make deb VERSION=0.1.2~pgo`.
 
 ## Что хранится в WORK
 
@@ -31,6 +32,8 @@ make test
 | `probes/` | Отложенные данные временных проверок Autoconf |
 | `train/` | Пример на C++20, настройки libpng и результаты обучения |
 | `build/gcc/` | Кандидаты cc1 и cc1plus после успешного optimize |
+| `bolt/final/` | Результаты обработки бинарников BOLT |
+| `bolt/*.fdata` | Объединённые профили для BOLT |
 | `*.log` | Диагностика стадий. При ошибке проверь соответствующий файл |
 | `optimize.ok` | Отметка о завершении сборки обоих кандидатов |
 
@@ -45,14 +48,26 @@ make test
 ## Проверки и замеры
 
 ```bash
-sudo apt install re2c qtbase5-dev binutils-gold lld
+sudo apt install re2c qtbase5-dev binutils-gold lld libeigen3-dev libgtest-dev dejagnu strace
 bench/fetch
 mkdir -p build/results
-python3 tests/differential.py build/results/diff.json --suite "$WORK/src/gcc/testsuite"
+tests/trace
+tests/upstream build/results/upstream
+tests/dejagnu "$WORK/src" build/results/compat-gcc gcc compat.exp
+tests/dejagnu "$WORK/src" build/results/compat-g++ g++ compat.exp
+tests/dejagnu "$WORK/src" build/results/extra-gcc gcc pch.exp lto.exp
+tests/dejagnu "$WORK/src" build/results/extra-g++ g++ pch.exp lto.exp
+tests/dejagnu "$WORK/src" build/results/torture-gcc gcc execute.exp
+python3 tests/differential.py build/results/diff-800.json --suite "$WORK/src/gcc/testsuite"
+python3 tests/differential.py build/results/diff-3000.json --suite "$WORK/src/gcc/testsuite" --count 1500
 python3 bench/phases.py build/results/debian-phases.json
 python3 bench/components.py build/results/components.json --rounds 9
-python3 bench/suite.py build/results/compile.json --frontends --rounds 7
+python3 bench/suite.py build/results/installed.json --frontends --rounds 9
+python3 bench/ggc.py build/results/eigen.json --installed --rounds 7
+python3 bench/cli.py build/results/cli.json
+python3 bench/oneshot.py build/results/oneshot.json --rounds 7
 python3 bench/suite.py build/results/projects.json --projects zlib fmtlib ninja-build --rounds 5
+python3 bench/iteration.py build/results/iteration.json --rounds 5
 ```
 
 Каталог исходников для измерений задаёт `UPSTREAM`, по умолчанию `/var/tmp/igcc/upstream`. В нём ожидается по одной версии zlib, fmtlib и ninja-build. Для тренировки берутся другие исходники. Не запускай параллельно с сериями сборку компилятора. Время основной команды измеряет Python через монотонные часы, в JSON записываются все повторы.
@@ -61,11 +76,12 @@ python3 bench/suite.py build/results/projects.json --projects zlib fmtlib ninja-
 
 `tests/differential.py` берёт фиксированную выборку из gcc.c-torture и g++.dg, сравнивает коды возврата, stdout, stderr и SHA-256 объектных файлов при фиксированных параметрах. Программы из выборки не запускаются. Директивы DejaGNU не интерпретируются. Это проверка эквивалентности поведения двух компиляторов на выбранных входах. Количество одинаковых отказов выделяется отдельно.
 
+`tests/dejagnu` запускает [наборы GCC через DejaGNU](https://gcc.gnu.org/install/test.html) из установленного пакета исходников. Для [проверки совместимости](https://gcc.gnu.org/onlinedocs/gccint/compat-Testing.html) исполняемые программы собираются из отдельных файлов штатным и изменённым GCC в разных сочетаниях. Файлы для запуска `runtest` формируются по образцу `contrib/test_installed` из GCC 14.2. Каждому запуску нужен отдельный новый каталог логов. Чтобы проверить исходное поведение двух одинаковых системных компиляторов, добавь к вызову переменную окружения `BASELINE=1`. Для выполнения тестов с запуском полученных программ используй обычную учётную запись.
+
 ## Дополнительные эксперименты
 
 ```bash
-sudo apt install bolt-19 libjemalloc2 libmimalloc3 libtcmalloc-minimal4t64
-tools/bolt-experiment
+sudo apt install libjemalloc2 libmimalloc3 libtcmalloc-minimal4t64
 python3 bench/suite.py build/results/candidates.json --frontends --rounds 7 \
   --candidate "PGO=$WORK/build/gcc" --candidate "BOLT=$WORK/bolt/final"
 python3 bench/tuning.py build/results/tuning.json --pipe --ninja --allocators
