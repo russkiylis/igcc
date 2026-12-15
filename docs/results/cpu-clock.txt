@@ -1,0 +1,41 @@
+perf record -e cpu-clock:u -F 999 -- /usr/bin/g++ -std=c++17 -O2 -g -c upstream/ninja-build-1.12.1/src/build.cc -o checks/cpu-clock.o
+# To display the perf.data header info, please use --header/--header-only options.
+#
+#
+# Total Lost Samples: 0
+#
+# Samples: 3K of event 'cpu-clock:u'
+# Event count (approx.): 3660660657
+#
+# Overhead  Command  Shared Object
+# ........  .......  .........................
+#
+    86.44%  cc1plus  cc1plus
+     6.86%  cc1plus  libc.so.6
+     5.00%  as       aarch64-linux-gnu-as
+     0.98%  as       libc.so.6
+#
+#
+# To display the perf.data header info, please use --header/--header-only options.
+#
+#
+# Total Lost Samples: 0
+#
+# Samples: 3K of event 'cpu-clock:u'
+# Event count (approx.): 3660660657
+#
+# Overhead  Symbol                                                                                                                                                                                                                                                                                             IPC   [IPC Coverage]
+# ........  .................................................................................................................................................................................................................................................................................................  ....................
+#
+     1.64%  [.] variably_modified_type_p(tree_node*, tree_node*)                                                                                                                                                                                                                                               -      -
+     1.59%  [.] push_to_top_level()                                                                                                                                                                                                                                                                            -      -
+     1.15%  [.] cfree                                                                                                                                                                                                                                                                                          -      -
+     0.96%  [.] ggc_internal_alloc(unsigned long, void (*)(void*), unsigned long, unsigned long)                                                                                                                                                                                                               -      -
+     0.93%  [.] bitmap_set_bit(bitmap_head*, int)                                                                                                                                                                                                                                                              -      -
+     0.90%  [.] walk_tree_1(tree_node**, tree_node* (*)(tree_node**, int*, void*), void*, hash_set<tree_node*, false, default_hash_traits<tree_node*> >*, tree_node* (*)(tree_node**, int*, tree_node* (*)(tree_node**, int*, void*), void*, hash_set<tree_node*, false, default_hash_traits<tree_node*> >*))  -      -
+     0.71%  [.] htab_find_slot_with_hash                                                                                                                                                                                                                                                                       -      -
+     0.71%  [.] iterative_hash_template_arg(tree_node*, unsigned int)                                                                                                                                                                                                                                          -      -
+     0.68%  [.] strcmp                                                                                                                                                                                                                                                                                         -      -
+     0.60%  [.] tsubst(tree_node*, tree_node*, int, tree_node*)                                                                                                                                                                                                                                                -      -
+#
+#

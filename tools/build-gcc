@@ -3,27 +3,55 @@
 set -euo pipefail
 export LC_ALL=C
 umask 022
-unset GCC_EXEC_PREFIX COMPILER_PATH LIBRARY_PATH CFLAGS CXXFLAGS LDFLAGS
+unset GCC_EXEC_PREFIX COMPILER_PATH LIBRARY_PATH CFLAGS CXXFLAGS LDFLAGS CC CXX LLVM_PROFILE_FILE
 export PATH=/usr/bin:/bin
 work=${WORK:-/var/tmp/igcc/pgo}
 tools=$(dirname "$(realpath "$0")")
 jobs=${JOBS:-4}
+case "$work" in /*) ;; *) echo 'WORK must be absolute' >&2; exit 2;; esac
 mkdir -p "$work"
 cd "$work"
-case "$work" in /*) ;; *) echo 'WORK must be absolute' >&2; exit 2;; esac
 target=$(gcc -dumpmachine)
 [[ $target = aarch64-linux-gnu && $(gcc -dumpfullversion) = 14.2.0 ]]
-version=$(dpkg-query -W -f='${Version}' gcc-14-source)
+debian_source=$tools/../debian-source
+if [[ ! -f "$debian_source/debian/changelog" ]]; then
+    debian_source=/usr/src/gcc-14
+fi
+version=$(dpkg-parsechangelog -l"$debian_source/debian/changelog" -SVersion)
 [[ $version = "$(dpkg-query -W -f='${Version}' gcc-14)" ]]
-configure_gcc() {
+[[ $version = "$(dpkg-query -W -f='${Version}' g++-14)" ]]
+# The optional LLVM host experiment builds the same GCC source. The user's
+# translation units are always compiled by the resulting GNU front ends.
+case "${IGCC_HOST:-gcc}" in
+    gcc) host=gcc ;;
+    clang)
+        host=clang
+        export CC=clang-19 CXX=clang++-19 AR=llvm-ar-19 RANLIB=llvm-ranlib-19 NM=llvm-nm-19
+        host_flags="-O3 -g0 -mtune=apple-m1 -fno-semantic-interposition"
+        ;;
+    *) echo 'IGCC_HOST must be gcc or clang' >&2; exit 2;;
+esac
+if [[ -f host ]]; then
+    [[ $(cat host) == "$host" ]] || { echo 'Use a separate WORK for each host' >&2; exit 1; }
+elif [[ $host == clang && (-d build || -d instrumented) ]]; then
+    echo 'Use a fresh WORK for the LLVM host experiment' >&2
+    exit 1
+else
+    echo "$host" >host
+fi
+prepare_sources() {
     if [[ ! -e stamps/02-patch-stamp ]]; then
-        cp -a /usr/src/gcc-14/. .
+        cp -a "$debian_source"/. .
         DEB_BUILD_OPTIONS='nonvptx nogcn' make -f debian/rules patch >unpack.log 2>&1
     fi
+    [[ $version = "$(dpkg-parsechangelog -ldebian/changelog -SVersion)" ]]
     if [[ ! -f stamps/igcc-ggc ]]; then
         patch --batch --forward -d src -p1 <"$tools/../patches/ggc-headroom.patch"
         touch stamps/igcc-ggc
     fi
+}
+configure_gcc() {
+    prepare_sources
     mkdir -p build profiles
     cd build
     ../src/configure --prefix=/usr --with-gcc-major-version-only \
@@ -40,21 +68,50 @@ configure_gcc() {
         --with-pkgversion="Debian $version" --with-bugurl=file:///usr/share/doc/gcc-14/README.Bugs \
         CFLAGS='-O2 -g0' CXXFLAGS='-O2 -g0' LDFLAGS='-fuse-ld=mold' \
         >../configure.log 2>&1
+    if [[ $host == clang ]]; then
+        # libtool's configure probe builds a table of global symbols.
+        # Instrumenting that probe adds a discarded __llvm_profile_raw_version
+        # COMDAT to the table and corrupts export-symbols-regex detection.
+        make -j"$jobs" configure-lto-plugin CFLAGS='-O2 -g0' CXXFLAGS='-O2 -g0' \
+            LDFLAGS='-fuse-ld=lld-19' >../configure-plugin.log 2>&1
+        grep -q '^lt_cv_sys_global_symbol_pipe=.*sed' lto-plugin/config.log
+    fi
 }
 case "${1:-}" in
+    prepare)
+        prepare_sources
+        WORK="$work" "$tools/train-gcc" prepare
+        ;;
     instrument)
         [[ ! -d instrumented && ! -d build ]] || { echo "Use a fresh WORK directory" >&2; exit 1; }
         configure_gcc
         flags="-O2 -g0 -fprofile-generate=$work/profiles -fprofile-update=single"
+        ldflags="-fuse-ld=mold -fprofile-generate=$work/profiles"
+        if [[ $host == clang ]]; then
+            # Host generator programs run during make. Their profiles are
+            # independent from the two programs invoked in the train phase.
+            mkdir -p probes
+            flags="$host_flags -fprofile-generate=$work/probes"
+            ldflags="-fuse-ld=lld-19 -fprofile-generate=$work/probes"
+        fi
         make -j"$jobs" all-gcc CFLAGS="$flags" CXXFLAGS="$flags" \
-            LDFLAGS="-fuse-ld=mold -fprofile-generate=$work/profiles" >../instrument.log 2>&1
+            LDFLAGS="$ldflags" >../instrument.log 2>&1
         ;;
     train)
         [[ ! -d instrumented ]]
+        if [[ $host == clang ]]; then
+            export LLVM_PROFILE_FILE="$work/profiles/gcc-%m.profraw"
+        fi
         WORK="$work" bash "$tools/train-gcc" >train.log 2>&1
         if grep -q 'libgcov profiling error' train.log; then
             echo 'Profile corruption detected, see train.log' >&2
             exit 1
+        fi
+        if [[ $host == clang ]]; then
+            raw=(profiles/gcc-*.profraw)
+            [[ ${#raw[@]} == 2 ]]
+            llvm-profdata-19 merge -o compiler.profdata "${raw[@]}"
+            llvm-profdata-19 show compiler.profdata | tee -a train.log
         fi
         touch train.ok
         ;;
@@ -76,13 +133,20 @@ case "${1:-}" in
         flags+=" -flto=jobserver -fno-reorder-blocks-and-partition"
         # BOLT 19's instrumentation of a mold-linked AArch64 smoke test failed.
         # This concerns rebuilding the compiler, not the user's linker choice.
+        ldflags="-fuse-ld=bfd -Wl,--emit-relocs"
+        if [[ $host == clang ]]; then
+            flags="$host_flags -fprofile-use=$work/compiler.profdata -flto=thin"
+            flags+=" -ffunction-sections -fdata-sections"
+            ldflags="-fuse-ld=lld-19 -Wl,--emit-relocs,--thinlto-jobs=$jobs"
+            ldflags+=",--thinlto-cache-dir=$work/thin-cache"
+        fi
         make -j"$jobs" all-gcc CFLAGS="$flags" CXXFLAGS="$flags" \
-            LDFLAGS="-fuse-ld=bfd -Wl,--emit-relocs" >../optimize.log 2>&1
+            LDFLAGS="$ldflags" >../optimize.log 2>&1
         for exe in cc1 cc1plus; do
             test -x gcc/"$exe"
             readelf -SW gcc/"$exe" | grep ' .rela.text '
         done
         touch ../optimize.ok
         ;;
-    *) echo "Usage: $0 instrument|train|optimize" >&2; exit 2 ;;
+    *) echo "Usage: $0 prepare|instrument|train|optimize" >&2; exit 2 ;;
 esac

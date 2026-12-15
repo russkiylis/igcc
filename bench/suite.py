@@ -7,7 +7,7 @@ from pathlib import Path
 import shutil
 import tempfile
 
-from common import measure, run, save, source, timed
+from common import ROOT, measure, run, save, source, timed
 from components import workloads
 
 
@@ -26,18 +26,34 @@ def isolate(root, candidates):
     return isolated
 
 
-def frontends(root, rounds, candidates):
+def frontends(root, rounds, candidates, eigen=False):
     isolated = isolate(root, candidates)
-    for name, command in workloads():
+    variants = {"Debian": {}}
+    variants.update({k: {"COMPILER_PATH": v} for k, v in isolated.items()})
+    if not candidates:
+        variants["igcc"] = {"IGCC_CACHE": "0", "IGCC_LD": "system"}
+    jobs = list(workloads())
+    if eigen:
+        for config, extra in (("debug", ["-O0", "-g"]), ("release", ["-O2"])):
+            jobs.append(("Eigen " + config, ["g++", "-std=c++20", "-I/usr/include/eigen3",
+                                            *extra, "-c", ROOT/"eigen.cpp"]))
+    for name, command in jobs:
         cc, *flags = command
-        args = [*flags, "-o", root / "test.o"]
-        cases = {"Debian": partial(timed, cc, *args)}
-        for label, path in isolated.items():
-            cases[label] = partial(timed, cc, *args, env={"COMPILER_PATH": path})
-        if not candidates:
-            cases["igcc"] = partial(timed, "i"+cc, *args,
-                                    env={"IGCC_CACHE": "0", "IGCC_LD": "system"})
-        yield measure("compile " + name, cases, rounds)
+        output = root / "test.o"
+        hashes = {k: set() for k in variants}
+        def compile_one(label):
+            driver = "i"+cc if not candidates and label == "igcc" else cc
+            output.unlink(missing_ok=True)
+            elapsed = timed(driver, *flags, "-o", output, env=variants[label])
+            hashes[label].add(hashlib.sha256(output.read_bytes()).hexdigest())
+            return elapsed
+        cases = {k: partial(compile_one, k) for k in variants}
+        result = measure("compile " + name, cases, rounds)
+        result["object_sha256"] = {k: sorted(h) for k, h in hashes.items()}
+        result["flags"] = [str(x) for x in flags]
+        yield result
+        if len(set.union(*hashes.values())) != 1:
+            raise RuntimeError(f"{name}: differing object bytes, see result file")
 
 
 def project(name, root, rounds, jobs, candidates=(), config="RelWithDebInfo"):
@@ -156,6 +172,7 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("output")
     p.add_argument("--frontends", action="store_true")
+    p.add_argument("--eigen", action="store_true", help="include Eigen in --frontends")
     p.add_argument("--candidate", action="append", default=[], help="name=/absolute/COMPILER_PATH")
     p.add_argument("--projects", nargs="*", choices=["zlib", "ninja-build", "fmtlib"])
     p.add_argument("--jobs", type=int, default=4)
@@ -166,13 +183,15 @@ if __name__ == "__main__":
     if not args.frontends and not args.projects:
         p.error("Specify --frontends and/or --projects")
     candidates = [spec.split("=", 1) for spec in args.candidate]
+    digests = {k: {name: hashlib.sha256((Path(d)/name).read_bytes()).hexdigest()
+                   for name in ("cc1", "cc1plus")} for k, d in candidates}
     trials = []
     with tempfile.TemporaryDirectory(dir="/var/tmp", prefix="bench-igcc-") as tmp:
         root = Path(tmp)
         if args.frontends:
-            for result in frontends(root, args.rounds, candidates):
+            for result in frontends(root, args.rounds, candidates, args.eigen):
                 trials.append(result)
-                save(args.output, trials)
+                save(args.output, trials, candidate_sha256=digests)
         for name in args.projects or []:
             trials.append(project(name, root, args.rounds, args.jobs, candidates, args.config))
-            save(args.output, trials)
+            save(args.output, trials, candidate_sha256=digests)

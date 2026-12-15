@@ -8,7 +8,7 @@ FRONTENDS ?= /usr/libexec/igcc/14
 CACHE_KEY ?= development
 WARN = -std=c17 -Wpedantic -Wall -Wextra -Werror -Wformat=2 -Wshadow
 OPT = -O3 -flto -D_FORTIFY_SOURCE=3 -fstack-protector-strong -fPIE -pie -Wl,-z,relro,-z,now
-.PHONY: all test test-driver deb compiler bolt release
+.PHONY: all test test-driver deb compiler bolt release source
 all: $(BUILD)/igcc $(BUILD)/ig++
 
 $(BUILD)/igcc: src/igcc.c Makefile
@@ -40,3 +40,6 @@ bolt:
 release:
 	WORK="$(WORK)" IGCC_BINARIES="$(WORK)/bolt/final" tools/package
 	tools/check-package dist/igcc_$(VERSION)_arm64.deb
+
+source:
+	WORK="$(WORK)" tools/source-bundle

@@ -26,7 +26,8 @@ for bin in usr/bin/igcc usr/libexec/igcc/14/{cc1,cc1plus}; do
         echo "Unexpected dynamic dependencies in $bin" >&2
         exit 1
     fi
-    if grep -aFq '#build#gcc#' "$bin"; then
+    if grep -aFq '#build#gcc#' "$bin" ||
+       readelf -SW "$bin" | grep -F __llvm_prf_ >/dev/null; then
         echo "Instrumented compiler paths in $bin" >&2
         exit 1
     fi

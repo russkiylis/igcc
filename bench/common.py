@@ -20,7 +20,8 @@ def run(*args, env=None, cwd=None, read=False):
     p = sp.run(args, env=ENV | (env or {}), cwd=cwd, text=True,
                stdout=sp.PIPE if read else sp.DEVNULL, stderr=sp.PIPE)
     if p.returncode:
-        raise RuntimeError(f"{args[:10]} -> {p.returncode}\n{p.stderr[-3000:]}")
+        diagnostic = (p.stdout or "")[-2500:] + p.stderr[-3000:]
+        raise RuntimeError(f"{args[:10]} -> {p.returncode}\n{diagnostic}")
     return p.stdout.strip() if read else None
 
 

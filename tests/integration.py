@@ -11,6 +11,8 @@ import unittest
 
 SUITE = Path(__file__).resolve().parent
 INSTALLED = "--installed" in sys.argv
+TUNED = INSTALLED or "IGCC_TEST_FRONTENDS" in os.environ
+FRONTENDS = Path(os.getenv("IGCC_TEST_FRONTENDS", "/usr/libexec/igcc/14"))
 BINDIR = Path(os.getenv("IGCC_BINDIR", "/usr/bin")).absolute()
 CC, CXX = str(BINDIR / "igcc"), str(BINDIR / "ig++")
 C, CPP = "/usr/bin/gcc", "/usr/bin/g++"
@@ -60,8 +62,8 @@ class Contracts(unittest.TestCase):
             arg = "-print-prog-name=" + exe
             original = self.cmd(base, arg).stdout
             actual = self.cmd(driver, arg).stdout.strip()
-            if INSTALLED:
-                self.assertEqual(actual, "/usr/libexec/igcc/14/" + exe)
+            if TUNED:
+                self.assertEqual(actual, str(FRONTENDS / exe))
                 self.assertNotEqual(Path(actual).read_bytes(),
                                     Path(original.strip()).read_bytes())
             self.assertIn(actual, self.cmd(driver, "-###", "-c", src).stderr)
@@ -227,7 +229,7 @@ class Contracts(unittest.TestCase):
         self.assertFalse(has_mold(*inputs, "-lm"))
         self.assertFalse(has_mold(*inputs, "-fuse-ld=bfd"))
 
-    @unittest.skipUnless(INSTALLED, "requires tuned frontends")
+    @unittest.skipUnless(TUNED, "requires tuned frontends")
     def test_gc_limits_and_user_choice(self):
         for cc, lang in [(CC, "c"), (CXX, "c++")]:
             def threshold(prefix=(), flags=()):
@@ -262,6 +264,57 @@ class Contracts(unittest.TestCase):
         self.cmd(CC, "-O2", "-fopenmp", "parallel.c", "-o", "parallel")
         self.cmd("./parallel", OMP_NUM_THREADS="2")
 
+    def test_cpp_modules(self):
+        self.write("api.cpp", "export module answer;\nexport int evaluate(int n) {return 2*n;}\n")
+        self.write("import.cpp", "import answer;\nint main(){return evaluate(21) != 42;}\n")
+        flags = ["-std=c++20", "-fmodules-ts"]
+        result = self.cmd(CXX, *flags, "-MD", "-c", "api.cpp", IGCC_TRACE="1")
+        self.assertIn("cache=off", result.stderr)
+        self.assertTrue((self.work / "gcm.cache/answer.gcm").is_file())
+        self.cmd(CXX, *flags, "import.cpp", "api.o", "-o", "import")
+        self.cmd("./import")
+
+    def test_language_dialects(self):
+        self.write("language.c", "typedef int vec __attribute__((vector_size(16)));\n"
+                                 "int main(void){vec v={1,2,3,4}; typeof(v) x=v+v;"
+                                 "return (int)({typeof(x[0]) n=x[1]; n;})!=4;}\n")
+        self.write("language.cpp", "#include <expected>\n"
+                                   "constexpr int val(){if consteval {return 21;} else {return 42;}}\n"
+                                   "static_assert(val()==21);\nint main(){std::expected<int,int> x=val();"
+                                   "return x.value()!=42;}\n")
+        for cc, mode, src in [(CC, "-std=gnu23", "language.c"),
+                              (CXX, "-std=c++23", "language.cpp")]:
+            self.cmd(cc, mode, "-O2", "-Wall", "-Werror", src, "-o", "dialect")
+            self.cmd("./dialect")
+
+    def test_auxiliary_outputs_and_specs(self):
+        self.write("define.specs", "*cpp:\n+ -DIGCC_SPECS_TEST=42\n\n")
+        self.write("custom.c", "#if IGCC_SPECS_TEST != 42\n#error specs not used\n#endif\n")
+        trace = self.cmd(CC, "-specs=define.specs", "-MD", "-c", "custom.c", IGCC_TRACE="1")
+        self.assertIn("frontend=system", trace.stderr)
+        trace = self.cmd(CC, "-MD", "-c", "-O2", "-fstack-usage", "-fdump-tree-optimized",
+                         "unit.c", IGCC_TRACE="1")
+        self.assertIn("cache=off", trace.stderr)
+        self.assertIn("main", (self.work / "unit.su").read_text())
+        self.assertEqual(len(list(self.work.glob("unit.c.*.optimized"))), 1)
+        self.write("warn.c", "int f(void) { int unused; return 1; }\n")
+        flags = ["-Wall", "-MD", "-c", "-fdiagnostics-color=never", "warn.c"]
+        expected = self.cmd(C, *flags).stderr
+        self.assertIn("unused", expected)
+        for _ in range(2):
+            self.assertEqual(self.cmd(CC, *flags).stderr, expected)
+
+    def test_relocatable_and_static(self):
+        self.cmd(CC, "-c", "unit.c")
+        self.cmd(CC, "-r", "unit.o", "-o", "part.o")
+        self.cmd(CC, "-static", "part.o", "-o", "program")
+        self.assertNotIn("INTERP", self.cmd("readelf", "-l", "program").stdout)
+        self.cmd("./program")
+        for name in ["bfd", "lld", "gold", "mold"]:
+            if shutil.which("ld." + name):
+                self.cmd(CC, "part.o", "-o", "program", IGCC_LD=name)
+                self.cmd("./program")
+
     def test_pch_and_sanitizers(self):
         self.write("common.hh", "#include <vector>\n")
         self.write("use.cpp", '#include "common.hh"\nint main(){std::vector<int> v{42};return v[0]!=42;}\n')
@@ -282,6 +335,37 @@ class Contracts(unittest.TestCase):
                 self.cmd("cmake", "--build", out, "-j", "4")
                 self.cmd("ctest", "--test-dir", out, "--output-on-failure")
 
+    @unittest.skipUnless(shutil.which("autoconf"), "requires autoconf")
+    def test_autoconf(self):
+        self.write("configure.ac", """AC_INIT([igcc-check], [1.0])
+AC_PROG_CC
+AC_PROG_CXX
+AS_IF([test "x$GCC" != xyes], [AC_MSG_ERROR([could not identify GNU C])])
+AS_IF([test "x$GXX" != xyes], [AC_MSG_ERROR([could not identify GNU C++])])
+AC_LANG_PUSH([C++])
+AC_RUN_IFELSE([AC_LANG_PROGRAM([[#include <string>]],
+    [[return __GNUC__ != 14 || std::string("ok").size() != 2;]])],
+    [], [AC_MSG_ERROR([could not run C++ test])])
+AC_LANG_POP([C++])
+AC_OUTPUT
+""")
+        self.cmd("autoconf")
+        self.cmd("./configure")
+        log = (self.work / "config.log").read_text()
+        self.assertIn(CC, log)
+        self.assertIn(CXX, log)
+
+    @unittest.skipUnless(Path("/usr/lib/qt5/bin/qmake").exists(), "requires Qt5 qmake")
+    def test_qmake(self):
+        self.write("probe.cpp", (SUITE / "qt/main.cpp").read_text().replace("main.moc", "probe.moc"))
+        self.write("probe.pro", "QT = core\nCONFIG += console c++17\n"
+                                "TARGET = qmake_probe\nSOURCES += probe.cpp\n")
+        self.cmd("/usr/lib/qt5/bin/qmake", "probe.pro", "QMAKE_CC="+CC,
+                 "QMAKE_CXX="+CXX, "QMAKE_LINK="+CXX)
+        output = self.cmd("make", "-j2").stdout
+        self.assertIn(CXX, output)
+        self.cmd("./qmake_probe")
+
     @unittest.skipUnless(shutil.which("moc"), "Qt5 development files not installed")
     def test_qt(self):
         self.cmd("cmake", "-S", str(SUITE / "qt"), "-B", "qt", "-G", "Ninja")
@@ -296,6 +380,22 @@ class Contracts(unittest.TestCase):
             self.assertIn("igcc:", self.cmd(cmd, source, "-o", "shim", PATH=path, IGCC_TRACE="1").stderr)
             self.assertEqual(self.cmd("./shim").stdout, "ok" if cmd.endswith("++") else "")
             self.assertTrue(shutil.which(cmd, path=path).startswith("/usr/lib/igcc/"))
+        # Also cover projects relying solely on the names cc and c++.
+        self.env.pop("CC")
+        self.env.pop("CXX")
+        self.write("CMakeLists.txt", """cmake_minimum_required(VERSION 3.20)
+project(default_names LANGUAGES C CXX)
+add_executable(cprog unit.c)
+add_executable(cppprog unit.cpp)
+""")
+        config = self.cmd("cmake", "-S", ".", "-B", "default", "-G", "Ninja", PATH=path)
+        self.assertEqual(config.stdout.count("compiler identification is GNU 14."), 2)
+        data = (self.work / "default/CMakeCache.txt").read_text()
+        for language in ("C", "CXX"):
+            self.assertIn("CMAKE_"+language+"_COMPILER:FILEPATH=/usr/lib/igcc/bin/", data)
+        self.cmd("cmake", "--build", "default", PATH=path)
+        self.cmd("./default/cprog")
+        self.assertEqual(self.cmd("./default/cppprog").stdout, "ok")
 
 
 if __name__ == "__main__":

@@ -21,6 +21,10 @@ p.add_argument("--candidate", type=Path, help="override GCC's COMPILER_PATH inst
 args = p.parse_args()
 rng = random.Random(14020)
 env = dict(PATH="/usr/bin:/bin", LC_ALL="C", SOURCE_DATE_EPOCH="1760000000", IGCC_CACHE="0")
+if args.candidate:
+    isolated = tempfile.TemporaryDirectory()
+    for program in ("cc1", "cc1plus"):
+        (Path(isolated.name)/program).symlink_to((args.candidate/program).resolve(strict=True))
 groups = [("gcc", "gnu89", "gcc.c-torture/execute/*.c"),
           ("g++", "gnu++20", "g++.dg/**/*.C")]
 cases = []
@@ -43,7 +47,7 @@ def check(case):
             obj = hashlib.sha256(out.read_bytes()).hexdigest() if out.exists() else None
             return run.returncode, obj, run.stdout, run.stderr
         base = result(driver, env)
-        trial = (result(driver, env | {"COMPILER_PATH": str(args.candidate)})
+        trial = (result(driver, env | {"COMPILER_PATH": isolated.name})
                  if args.candidate else result("i"+driver, env))
         ice = b"internal compiler error"
         if base != trial or base[0] not in (0, 1) or ice in base[3]:
@@ -86,6 +90,8 @@ with ThreadPoolExecutor(max_workers=args.jobs) as pool:
             upstream.append(detail)
         elif detail:
             errors.append(detail)
+if args.candidate:
+    isolated.cleanup()
 summary = dict(seed=14020, cases_sha256=hashlib.sha256(json.dumps(cases).encode()).hexdigest(),
                groups=groups, candidate=str(args.candidate or "installed"), results=counts,
                upstream_crashes=upstream, assembler_temp_names=temp_names, differences=errors)

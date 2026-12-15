@@ -9,7 +9,7 @@ import tempfile
 from common import run, timed, measure, save, source
 
 
-def language(d, rounds):
+def language(d, rounds, extended=False):
     # Exact same argv forwarding operation. Does not claim a language ranking.
     src = d / "exec.c"
     src.write_text("#include <unistd.h>\nint main(int n, char** v){"
@@ -19,6 +19,18 @@ def language(d, rounds):
     dispatch = {"direct": [], "C": [d / "c"], "C++": [d / "cxx"],
                 "dash": ["dash", "-c", 'exec "$@"', "--"],
                 "Python": ["python3", "-c", "import os,sys;os.execv(sys.argv[1],sys.argv[1:])"]}
+    if extended:
+        run("gcc", "-O3", "-s", "-static-pie", src, "-o", d/"static")
+        run("clang-19", "-O3", "-s", src, "-o", d/"clang")
+        run("gcc", "-nostdlib", "-static", "-s", "-Wl,-z,noexecstack",
+            Path(__file__).with_name("dispatch.S"), "-o", d/"asm")
+        dispatch.update({"static glibc C": [d/"static"], "Clang C": [d/"clang"],
+                         "AArch64 asm": [d/"asm"]})
+        for prefix in dispatch.values():
+            check = run(*prefix, "/usr/bin/printenv", "IGCC_PROBE",
+                        env={"IGCC_PROBE": "pass"}, read=True)
+            if check != "pass":
+                raise RuntimeError(f"bad environment forwarding via {prefix}")
     def batch(prefix):
         return sum(timed(*prefix, "/usr/bin/true") for _ in range(25)) / 25
     yield measure("exec true (25 calls/round)", {k: partial(batch, p)
@@ -74,11 +86,14 @@ if __name__ == "__main__":
     p.add_argument("output")
     p.add_argument("--rounds", type=int, default=9)
     p.add_argument("--allocators", action="store_true")
+    p.add_argument("--startup-only", action="store_true",
+                   help="extended AArch64, static glibc and Clang launch comparison")
     args = p.parse_args()
     with tempfile.TemporaryDirectory() as tmp:
         d = Path(tmp)
-        trials = list(language(d, args.rounds))
-        trials.extend(linkers(d, args.rounds))
+        trials = list(language(d, args.rounds, args.startup_only))
+        if not args.startup_only:
+            trials.extend(linkers(d, args.rounds))
         save(args.output, trials)
         if args.allocators:
             trials.extend(allocators(d, args.rounds))

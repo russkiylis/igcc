@@ -6,15 +6,29 @@ export PATH=/usr/bin:/bin
 unset GCC_EXEC_PREFIX COMPILER_PATH LIBRARY_PATH
 work=${WORK:-/var/tmp/igcc/pgo}
 sources=${TRAIN_SRC:-$(dirname "$work")/train-src}
+bundle=$(dirname "$(realpath "$0")")/../corpus
 mkdir -p "$sources"
 cd "$sources"
 if ! compgen -G 'libjsoncpp-*/src/lib_json/json_reader.cpp' >/dev/null ||
    ! compgen -G 'libpng1.6-*/pngread.c' >/dev/null; then
-    apt-get source libjsoncpp-dev libpng-dev
+    if [[ -d "$bundle" ]]; then
+        (cd "$bundle" && sha256sum -c SHA256SUMS)
+        for pkg in libjsoncpp libpng1.6; do
+            if ! compgen -G "$pkg-*/" >/dev/null; then
+                files=("$bundle"/"$pkg"_*.dsc)
+                [[ ${#files[@]} = 1 && -f ${files[0]} ]]
+                dpkg-source -x "${files[0]}"
+            fi
+        done
+    else
+        apt-get source libjsoncpp-dev libpng-dev
+    fi
 fi
 png=(libpng1.6-*/)
 json=(libjsoncpp-*/)
 [[ ${#png[@]} = 1 && ${#json[@]} = 1 ]]
+[[ -f "${png}pngread.c" && -f "${json}src/lib_json/json_reader.cpp" ]]
+if [[ ${1:-} = prepare ]]; then exit 0; fi
 mkdir -p "$work"/{train,train-bin}
 for tool in cc1 cc1plus; do
     [[ -x "$work/build/gcc/$tool" ]]
@@ -80,7 +94,11 @@ for i in {1..5}; do
     echo 'int square(int x) { return x*x; }' | gcc -O2 -x c -c - -o /dev/null
     echo '#include <vector>' | g++ -std=c++20 -E -x c++ - >/dev/null
 done
-find "$work/profiles" -name '*.gcda' | wc -l
 du -sh "$work/profiles"
-find "$work/profiles" -name '*cp#parser.gcda' -size +1k | grep .
-find "$work/profiles" -name '*c#c-parser.gcda' -size +1k | grep .
+if [[ ${IGCC_HOST:-gcc} == clang ]]; then
+    find "$work/profiles" -name 'gcc-*.profraw' -size +1k | grep .
+else
+    find "$work/profiles" -name '*.gcda' | wc -l
+    find "$work/profiles" -name '*cp#parser.gcda' -size +1k | grep .
+    find "$work/profiles" -name '*c#c-parser.gcda' -size +1k | grep .
+fi

@@ -3,7 +3,8 @@
 set -euo pipefail
 export LC_ALL=C PATH=/usr/bin:/bin
 export CC=/usr/bin/igcc CXX=/usr/bin/ig++
-unset IGCC_DISABLE IGCC_CACHE IGCC_LD IGCC_TRACE GCC_EXEC_PREFIX COMPILER_PATH
+unset IGCC_DISABLE IGCC_CACHE IGCC_LD IGCC_TRACE IGCC_PIPE GCC_EXEC_PREFIX COMPILER_PATH
+unset CCACHE_DISABLE CCACHE_PREFIX CCACHE_TEMPDIR
 sources=${UPSTREAM:-/var/tmp/igcc/upstream}
 logs=${1:?Specify a directory for test logs}
 mkdir -p "$logs"
@@ -37,5 +38,15 @@ for name in zlib ninja-build fmtlib; do
         errors=$((errors + 1))
     fi
 done
+echo "Testing zlib with configure and GNU Make"
+cp -R "$sources"/zlib-*/ "$tmp/zlib-make"
+log="$logs/zlib-make.log"
+if (cd "$tmp/zlib-make" && ./configure --prefix="$tmp/install" &&
+    make -j"${JOBS:-4}" && make check) >"$log" 2>&1; then
+    tail -4 "$log"
+else
+    tail -25 "$log"
+    errors=$((errors + 1))
+fi
 ccache -s
 exit "$errors"

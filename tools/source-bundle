@@ -16,12 +16,23 @@ src=$stage/$base
 mkdir -p "$src"/{debian-source,corpus}
 cp -R COPYING Makefile VERSION README.md bench docs packaging patches src tests tools "$src/"
 find "$src" -type d -name __pycache__ -prune -exec rm -rf -- {} +
-cp -a /usr/src/gcc-14/. "$src/debian-source/"
+origin=/usr/src/gcc-14
+if [[ -f debian-source/debian/changelog ]]; then origin=$PWD/debian-source; fi
+[[ $(dpkg-parsechangelog -l"$origin/debian/changelog" -SVersion) = \
+   "$(dpkg-parsechangelog -l"$work/debian/changelog" -SVersion)" ]]
+cp -a "$origin"/. "$src/debian-source/"
+if [[ -d corpus ]]; then train=$PWD/corpus; fi
 cp "$train"/*.dsc "$train"/*.tar.* "$src/corpus/"
-dpkg-query -W gcc-14-source g++-14 gcc-14 binutils mold ccache libisl-dev \
+(cd "$src/corpus" && sha256sum *.dsc *.tar.* >SHA256SUMS)
+dpkg-query -W g++-14 gcc-14 binutils mold ccache bolt-19 libisl-dev \
     libgmp-dev libmpfr-dev libmpc-dev >"$src/versions.txt"
 # Keep build profiles for inspection. Their names encode the original WORK path.
 tar -czf "$src/profile-data.tar.gz" -C "$work" profiles
+if [[ -f "$work/host" ]]; then cp "$work/host" "$src/host"; else echo gcc >"$src/host"; fi
+if [[ $(cat "$src/host") == clang ]]; then
+    cp "$work/compiler.profdata" "$src/"
+    dpkg-query -W clang-19 llvm-19 lld-19 >>"$src/versions.txt"
+fi
 if [[ -d "$work/bolt/final" && -s "$work/bolt/cc1plus.fdata" ]]; then
     tar -czf "$src/bolt-data.tar.gz" -C "$work/bolt" cc1.fdata cc1plus.fdata
 fi

@@ -2,14 +2,17 @@
 
 ## Исходные условия
 
-Гостевая Debian 13 trixie arm64, GCC и G++ 14.2.0-19, тот же выпуск `gcc-14-source`. Для тренировки и замеров нужны исходные пакеты, поэтому в APT должны быть включены соответствующие записи deb-src. На машине разработки доступны 4 vCPU и 7,7 ГиБ RAM. Для тяжёлых этапов использовался локальный диск Linux. Сборку в общих папках хоста лучше не запускать.
+Гостевая Debian 13 trixie arm64, GCC и G++ 14.2.0-19, тот же выпуск `gcc-14-source`. При работе из Git для тренировки и замеров нужны соответствующие записи deb-src в APT. В архив исходников включены сам GCC и исходники обучения. Для дополнительных проектов из `bench/fetch` по-прежнему нужен deb-src. На машине разработки доступны 4 vCPU и 7,7 ГиБ RAM. Для тяжёлых этапов использовался локальный диск Linux. Сборку в общих папках хоста лучше не запускать.
 
-Выполняй команды из корня проекта. Для установки пакетов нужны права администратора. Исходники и результаты сборки можно хранить в любом доступном каталоге с абсолютным путём без пробелов. В примерах ниже путь совпадает с использованным для измерений. Для нового запуска нужен свободный рабочий каталог.
+Выполняй команды из корня проекта на диске Linux. Для установки пакетов нужны права администратора. Для остального достаточно обычной учётной записи. Исходники и результаты можно хранить в любом доступном каталоге с абсолютным путём без пробелов. Для нового запуска нужен свободный рабочий каталог.
 
 ```bash
 sudo tools/install-build-deps
-export WORK=/var/tmp/igcc/pgo
+export WORK="$PWD/build/native-gcc"
+export TRAIN_SRC="$PWD/build/train-src"
+export UPSTREAM="$PWD/build/upstream"
 export JOBS=4
+tools/build-gcc prepare
 make compiler
 make bolt
 make release
@@ -43,12 +46,14 @@ make test
 
 Скрипт `tools/package` упаковывает два бинарника GCC без отладочной таблицы символов, вычисляет их общий ключ для ccache и собирает с ним драйвер на C. Зависимости библиотек вычисляет `dpkg-shlibdeps`. У пакета нет скриптов установки и удаления. Новые имена расположены в `/usr/bin`, необязательные стандартные имена находятся в `/usr/lib/igcc/bin`.
 
-`tools/source-bundle` создаёт отдельный архив с кодом проекта, исходниками GCC из Debian, материалами тренировки, скриптами и профилями. В распакованном архиве каталог `debian-source/` соответствует содержимому `/usr/src/gcc-14`. В каталоге `corpus/` находятся исходные пакеты обучения. Чтобы обойтись без их повторной загрузки, перед стадией train распакуй каждый файл dsc командой `dpkg-source -x` в каталоге для TRAIN_SRC и задай эту переменную абсолютным путём. Повторная тренировка может давать другие счётчики. Побайтовая воспроизводимость самого пакета не предполагается.
+`make source` создаёт архив с кодом проекта, исходниками GCC из Debian, материалами тренировки, скриптами и профилями. В распакованном архиве каталог `debian-source/` соответствует содержимому `/usr/src/gcc-14`. В `corpus/` находятся исходные пакеты обучения. Команда `tools/build-gcc prepare` применяет патчи Debian и igcc, сверяет SHA-256 файлов обучения и распаковывает их через `dpkg-source`. При работе из Git с пустым каталогом обучения вместо распаковки из архива используется `apt-get source`.
+
+Если на машине нет ключей сопровождающих Debian, `dpkg-source` может предупредить о невозможности проверить встроенную подпись dsc. Для поставленного набора дополнительно сверены SHA-256 всех шести файлов с индексами APT. [Хеши файлов обучения](results/corpus.sha256) приложены. Внешнюю контрольную сумму всего архива следует проверять до распаковки. Счётчики зависят от условий сбора профиля, побайтовая воспроизводимость всего пакета при повторном обучении не проверялась.
 
 ## Проверки и замеры
 
 ```bash
-sudo apt install re2c qtbase5-dev binutils-gold lld libeigen3-dev libgtest-dev dejagnu strace
+sudo apt install re2c qtbase5-dev qt5-qmake autoconf binutils-gold lld libeigen3-dev libgtest-dev dejagnu strace clang-19
 bench/fetch
 mkdir -p build/results
 tests/trace
@@ -62,15 +67,17 @@ python3 tests/differential.py build/results/diff-800.json --suite "$WORK/src/gcc
 python3 tests/differential.py build/results/diff-3000.json --suite "$WORK/src/gcc/testsuite" --count 1500
 python3 bench/phases.py build/results/debian-phases.json
 python3 bench/components.py build/results/components.json --rounds 9
+python3 bench/components.py build/results/startup.json --startup-only --rounds 11
 python3 bench/suite.py build/results/installed.json --frontends --rounds 9
 python3 bench/ggc.py build/results/eigen.json --installed --rounds 7
 python3 bench/cli.py build/results/cli.json
 python3 bench/oneshot.py build/results/oneshot.json --rounds 7
+python3 bench/qcustomplot.py build/results/qcustomplot.json --rounds 5 --check-debug
 python3 bench/suite.py build/results/projects.json --projects zlib fmtlib ninja-build --rounds 5
 python3 bench/iteration.py build/results/iteration.json --rounds 5
 ```
 
-Каталог исходников для измерений задаёт `UPSTREAM`, по умолчанию `/var/tmp/igcc/upstream`. В нём ожидается по одной версии zlib, fmtlib и ninja-build. Для тренировки берутся другие исходники. Не запускай параллельно с сериями сборку компилятора. Время основной команды измеряет Python через монотонные часы, в JSON записываются все повторы.
+Каталог исходников для измерений задаёт `UPSTREAM`, по умолчанию `/var/tmp/igcc/upstream`. В нём ожидается по одной версии zlib, fmtlib, ninja-build и qcustomplot. Для тренировки берутся другие исходники. Для расширенного теста запуска с `--startup-only` нужен также `clang-19`. Не запускай параллельно с сериями сборку компилятора. Время основной команды измеряет Python через монотонные часы, в JSON записываются все повторы.
 
 `make test-driver` проверяет локально собранный драйвер. Если приватные программы компиляции ещё не установлены, GCC найдёт штатные. Поэтому выпуск проверяется отдельно через `make test`, где проверяется путь к новым исполняемым файлам и отличие от системных бинарников.
 
@@ -88,3 +95,26 @@ python3 bench/tuning.py build/results/tuning.json --pipe --ninja --allocators
 ```
 
 BOLT требует неочищенные бинарники, таблицу символов и релокации. Его результаты находятся отдельно от базового прохода. Для выбора другого проверенного каталога с двумя программами при упаковке предусмотрен параметр окружения `IGCC_BINARIES`. Изменение отпечатка бинарников меняет пространство имён кеша. Пробные подстановки аллокаторов применяются только внутри тестового процесса.
+
+## Как сравнивать разные сборки самого GCC
+
+Тесты с `--candidate` запускают один и тот же драйвер Debian. Для каждого варианта создаются две ссылки на cc1 и cc1plus в отдельном временном каталоге. Остальные программы нового дерева GCC в путь поиска не добавляются. В режиме проектов сохраняются один каталог сборки, один комплект флагов и штатный линковщик. Скрипт сверяет SHA-256 объектных файлов проекта после каждого прогона. Подготовка, проверка и подсчёт хешей выполняются вне таймера.
+
+```bash
+python3 bench/suite.py build/results/compare.json --frontends --eigen \
+  --projects zlib fmtlib ninja-build --rounds 5 \
+  --candidate "PGO=$WORK/build/gcc" --candidate "BOLT=$WORK/bolt/final"
+```
+
+Для эксперимента по сборке GCC с помощью LLVM 19 выбери отдельный каталог. Здесь `-mtune=apple-m1` подбирает расписание команд для машины разработки и применяется только при компиляции исходников самого GCC. Штатные параметры пользовательского кода не меняются. В каталогах `profiles/` и `compiler.profdata` в этом варианте используются форматы LLVM. Их нельзя смешивать с профилями GNU.
+
+```bash
+sudo apt install clang-19 lld-19 llvm-19 libclang-rt-19-dev
+export IGCC_HOST=clang
+export WORK="$PWD/build/llvm-pgo"
+make compiler
+python3 tests/differential.py build/results/llvm-plain-800.json \
+  --suite "$WORK/src/gcc/testsuite" --candidate "$WORK/build/gcc"
+```
+
+Универсальный тест своего проекта описан в [README](../README.md). В нём CMake конфигурируется заново для каждого прогона. Файловый кеш ядра Linux не очищается. Можно использовать `--rounds 1` для проверки команд, для содержательных выводов нужно несколько повторов.

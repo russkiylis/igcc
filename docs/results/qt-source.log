@@ -1,0 +1,9 @@
+Debug, qcustomplot.cpp, same CMake command with system G++ or ig++
+9166e4f279916f5a431a86092692a28f22b35bd15dd13dd9fdb60aa7a76e114b  qdebug/g++.log
+9166e4f279916f5a431a86092692a28f22b35bd15dd13dd9fdb60aa7a76e114b  qdebug/ig++.log
+      4 -Werror=deprecated-declarations
+      1 -Werror=implicit-fallthrough=
+RelWithDebInfo, library built by ig++ and client built by system G++
+-- The CXX compiler identification is GNU 14.2.0
+[4/5] Linking CXX shared library libQCustomPlot.so.2.1.0
+PASS QCustomPlot library compiled by ig++ loaded into a g++ client

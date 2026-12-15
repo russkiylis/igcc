@@ -14,7 +14,8 @@ arch=$(dpkg --print-architecture)
 }
 compiler=${IGCC_BINARIES:-$work/build/gcc}
 gcc=$(dpkg-query -W -f='${Version}' gcc-14)
-[[ $gcc = "$(dpkg-query -W -f='${Version}' gcc-14-source)" ]]
+[[ $gcc = "$(dpkg-query -W -f='${Version}' g++-14)" ]]
+[[ $gcc = "$(dpkg-parsechangelog -l"$work/debian/changelog" -SVersion)" ]]
 dpkg --validate-version "$version"
 mkdir -p build dist
 stage=$(mktemp -d "$repo/build/pack.XXXXXXXX")
@@ -25,11 +26,14 @@ doc=$pkg/usr/share/doc/igcc
 install -d "$front" "$doc" "$pkg"/{DEBIAN,usr/bin,usr/lib/igcc/bin,usr/share/man/man1}
 for tool in cc1 cc1plus; do
     install -s -m755 "$compiler/$tool" "$front/$tool"
-    if nm -D "$front/$tool" 2>/dev/null | grep __gcov >/dev/null ||
+    if readelf -SW "$front/$tool" | grep -F __llvm_prf_ >/dev/null ||
+       nm -D "$front/$tool" 2>/dev/null | grep __gcov >/dev/null ||
        grep -aFq '#build#gcc#' "$front/$tool"; then
-        echo "Unexpected gcov instrumentation in $tool" >&2
+        echo "Unexpected training instrumentation in $tool" >&2
         exit 1
     fi
+    "$front/$tool" -quiet -version -fsyntax-only /dev/null >"$stage/$tool.log" 2>&1
+    grep -Fq "(Debian $gcc) version 14.2.0 (aarch64-linux-gnu)" "$stage/$tool.log"
 done
 key=$(cd "$front" && sha256sum cc1 cc1plus | sha256sum | cut -c1-32)
 make BUILD="$stage/driver" CACHE_KEY="$key" all
