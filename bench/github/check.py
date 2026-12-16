@@ -93,7 +93,7 @@ def pair(root, project):
 
 def timing(folder, label, objects):
     report = read(folder / f"{label}-build.time").decode()
-    require(re.search(r"(?m)^\s*Exit status: 0$", report), label)
+    require(re.search(r"(?m)^\s*Exit status: 0$", report) and "terminated by signal" not in report, label)
     require(f"ninja -C {label} -j10 all" in report, label)
     wall = re.search(r"Elapsed .*?\): ([0-9.:]+)", report)[1]
     seconds = 0.
@@ -118,8 +118,19 @@ def timing(folder, label, objects):
         categories[classify(objects[out][1])] += ms
     return dict(seconds=round(seconds, 3), object_count=len(durations),
                 last_edge_ms=last, sum_object_ms=categories,
-                slowest=[(ms, k) for ms, k in sorted(((v, k) for k, v in durations.items()),
+                slowest=[[ms, k] for ms, k in sorted(((v, k) for k, v in durations.items()),
                                                      reverse=True)[:10]])
+
+
+def diagnostics(folder, label):
+    text = read(folder / f"{label}-build.log").decode(errors="replace")
+    text = text.replace("/" + label + "/", "/BUILD/")
+    require("ninja: build stopped:" not in text, label)
+    warnings = Counter(line for line in text.splitlines() if "warning:" in line.lower())
+    return dict(cxx=text.count("] Building CXX object "), c=text.count("] Building C object "),
+                link_steps=text.count("] Linking "), spirv_messages=text.count("Failed to run spirv-opt"),
+                locale_messages=text.count('Detected locale "C"'),
+                warnings=sum(warnings.values())), warnings
 
 
 def main():
@@ -132,8 +143,16 @@ def main():
     for proj in opts.project or ("real", "ide"):
         objects, info = pair(opts.root, proj)
         if opts.runs:
+            warnings = []
             for name in ("gcc", "igcc"):
-                info[name] = timing(opts.runs, f"{proj}-{name}", objects)
+                label = f"{proj}-{name}"
+                info[name] = timing(opts.runs, label, objects)
+                stats, lines = diagnostics(opts.runs, label)
+                require(stats["cxx"] == info["languages"]["C++"] and stats["c"] == info["languages"]["C"], label)
+                info[name]["logged"] = stats
+                warnings.append(lines)
+            info["only_gcc_warnings"] = sum((warnings[0]-warnings[1]).values())
+            info["only_igcc_warnings"] = sum((warnings[1]-warnings[0]).values())
             info["speedup"] = round(info["gcc"]["seconds"] / info["igcc"]["seconds"], 5)
         result[proj] = info
     print(json.dumps(result, indent=2, sort_keys=True))

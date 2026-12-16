@@ -79,6 +79,25 @@ class DashboardTest(unittest.TestCase):
         self.addCleanup(result.close)
         return result
 
+    def test_large_builds_only_known_numeric_fields(self):
+        file = self.board / "report.json"
+        row = dict(commands=8691, clean=[[2207.02, 1935.53]], qml=1305,
+                   edits_rounds=4, caption="not public",
+                   edits={s: [1510, 1290, 1] for s in ("cpp", "qml", "header", "idle")})
+        file.write_text(json.dumps(dict(real=row, unknown=row)))
+        data, = server.large_builds(file)
+        self.assertEqual(data["project"], "real")
+        self.assertEqual(data["edits"]["cpp"], [1510, 1290, 1])
+        self.assertNotIn("caption", data)
+        for key, bad in (("commands", 3), ("clean", [[1, 0]]), ("clean", [["x", 1]]),
+                         ("clean", [[float("inf"), 10]]), ("clean", [[True, 7]]),
+                         ("identical", 51), ("passed", 1)):
+            file.write_text(json.dumps({"real": dict(row, **{key: bad})}))
+            self.assertEqual(server.large_builds(file), [])
+        row["edits"]["cpp"][0] = "secret"
+        file.write_text(json.dumps(dict(real=row)))
+        self.assertNotIn("edits", server.large_builds(file)[0])
+
     def test_disconnected_board_and_stale_sample(self):
         empty = server.state()
         self.assertEqual(empty["machines"], {"x86": {}, "arm": {}, "pc": {}})

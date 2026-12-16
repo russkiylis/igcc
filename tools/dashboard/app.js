@@ -100,6 +100,11 @@ function showOverview(){
  $("local").textContent=stamp(f.ts);
  $("machines").innerHTML=Object.keys(hosts).map(node).join("");
  $("recent").innerHTML=data.events.slice(0,7).map(e=>row(e,true)).join("")||'<div class="empty">Действий пока нет</div>';
+ if(data.github?.length){
+  $("quick").innerHTML='<div class="bar"><h2>Сборка с нуля</h2><a href="#results/github" class="link">Все замеры ↗</a></div><div class="subtle">Ryzen · mold · без PCH и кеша</div>'+
+  data.github.map(r=>'<div class="metric"><span>'+projectTitle(r)+'</span><strong>'+ratio({ratio:runMedian(r.clean,0)/runMedian(r.clean,1)})+'</strong></div>').join("");
+  return;
+ }
  const r=data.reports[0];
  $("quick").innerHTML='<div class="bar"><h2>Последний замер</h2><a href="#results" class="link">Подробнее ↗</a></div>'+(r?'<div class="subtle">'+esc(r.package)+' · '+names[r.machine]+' · '+caseName(r.kind)+' · без PCH</div>'+(r.noisy?'<p class="warn provisional">Большой разброс, требуется повтор</p>':"")+["clean","fresh"].filter(k=>r.steps[k]).map(k=>'<div class="metric"><span>'+steps[k]+'</span><strong>'+ratio(r.steps[k])+'</strong></div>').join(""):'<p class="subtle">Ожидаю проверенный результат</p>');
 }
@@ -136,10 +141,55 @@ function reuseReport(r) {
  '<p class="subtle">После отмены правки на линковку ушло '+fmt(back.link_ms,1)+' мс из '+fmt(back.ms,1)+' мс. При возврате всех объектов из кеша — '+fmt(warm.link_ms,1)+' мс из '+fmt(warm.ms,1)+' мс. Размер кеша igcc в этот момент — '+fmt(warm.cache_kib/1024,1)+' МиБ.</p>'+
  '<p class="subtle">По времени приведены медианы, по попаданиям — суммы за все круги. Коэффициент выше ×1 означает, что igcc быстрее. В обоих режимах с кешем проверены одинаковые счётчики попаданий. Хеши всех возвращённых .o совпали с исходными в каждом каталоге.</p>'+reportNote(r)+'</section>';
 }
+const projectTitle = r=>r.project==="real"?"Qt 6.8.2":"Qt Creator 16.0.1";
+const runMedian = (runs,col)=>runs.reduce((sum,pair)=>sum+pair[col],0)/runs.length;
+function duration(seconds) {
+ const ticks = Math.round(seconds*100);
+ return Math.floor(ticks/6000)+":"+String(Math.floor(ticks/100)%60).padStart(2,"0")+","+String(ticks%100).padStart(2,"0");
+}
+function projectReport(r){
+ const count=n=>n.toLocaleString("ru-RU");
+ const g=runMedian(r.clean,0), i=runMedian(r.clean,1), longest=Math.max(g,i);
+ const progress=(name,v,col)=>'<div class="build-strip"><b>'+name+'</b><svg viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true"><rect fill="var(--line)" width="100" height="8" rx=".6"/><rect fill="var(--'+col+')" width="'+100*v/longest+'" height="8" rx=".6"/></svg><strong>'+duration(v)+'</strong></div>';
+ const elapsed=g-i, delta=Math.abs(elapsed/g)*100;
+ const score=(elapsed>=0?"Сэкономлено ":"Дольше на ")+duration(Math.abs(elapsed))+" · "+fmt(delta,1)+"%";
+ const passes=r.clean.map((v,j)=>"Пара "+(j+1)+" · "+duration(v[0])+" / "+duration(v[1])).join("　");
+ const proof=[];
+ if(r.warnings!=null)proof.push("Совпали предупреждения в первом сравнении · "+r.warnings);
+ if(r.identical!=null){
+  proof.push("Совпало сразу "+count(r.identical)+" объектов, при повторе в одном каталоге ещё "+count(r.replayed));
+  if(r.different)proof.push("Отличаются байты у "+count(r.different)+" объектов");
+  if(r.untested)proof.push("Не проверено "+count(r.untested)+" объектов");
+ }
+ if(r.checks!=null)proof.push("CTest на двух сборках · "+r.passed+" из "+r.checks);
+ const editTable=()=>{
+   if(!r.edits)return "";
+   const labels={cpp:"Файл C++",qml:"Разметка QML",header:"Заголовок с Q_OBJECT",idle:"Без правок"};
+   const timed=["cpp","qml","header"];
+   const sum=k=>timed.reduce((s,name)=>s+r.edits[name][k],0);
+   const line=(name,a,b,n="—",total=false)=>'<tr'+(total?' class="total"':'')+'><td>'+name+'</td><td>'+n+'</td><td>'+fmt(a/1000,3)+'</td><td>'+fmt(b/1000,3)+'</td><td class="'+(a>=b?"ok":"warn")+'">'+(n===0?"—":ratio({ratio:a/b}))+'</td></tr>';
+   return '<div class="table"><table aria-label="Пересборка после правки"><thead><tr><th>Сценарий</th><th>Объекты</th><th>GCC, с</th><th>igcc, с</th><th>Ускорение</th></tr></thead><tbody>'+
+   ["idle",...timed].map(k=>line(labels[k],...r.edits[k])).join("")+line("Сумма трёх правок",sum(0),sum(1),"—",true)+'</tbody></table></div><p class="subtle">Медианы новых правок · повторов '+r.edits_rounds+'. Запуск без изменений показан отдельно. Время включает генераторы и линковку.</p>';
+ };
+ const info=[count(r.commands)+" компиляций"];
+ if(r.sources!=null)info.push(count(r.sources)+" из исходников");
+ if(r.qml!=null)info.push(count(r.qml)+" из qmlcache");
+ return '<section class="panel report github"><div class="bar"><div><h2>'+projectTitle(r)+'</h2><div class="project-facts">'+info.join(" · ")+'</div></div><div class="build-score '+(i<=g?"ok":"warn")+'">'+ratio({ratio:g/i})+'</div></div>'+
+ '<div class="build-compare"><div>'+progress("GCC",g,"blue")+progress("igcc",i,"a")+'</div><div class="build-delta"><span>С нуля · мин:сек,сотые</span><strong>'+score+'</strong><span>'+(r.clean.length===1?"Первая пара измерений":"Медианы двух пар, порядок обратный")+'</span></div></div>'+
+ (r.clean.length>1?'<p class="subtle">'+passes+' · GCC / igcc</p>':"")+editTable()+
+ (proof.length?'<ul class="project-proof">'+proof.map(s=>'<li>'+s+'</li>').join("")+'</ul>':"")+'</section>';
+}
 function showResults(){
+ const isLarge=location.hash==="#results/github";
  const isWarm = location.hash === "#results/cache";
  $("rebuildCache").setAttribute("aria-current", isWarm?"page":"false");
- $("rebuildClean").setAttribute("aria-current", !isWarm?"page":"false");
+ $("rebuildClean").setAttribute("aria-current", !isWarm&&!isLarge?"page":"false");
+ $("rebuildGithub").setAttribute("aria-current", isLarge?"page":"false");
+ if(isLarge){
+  $("resultsLead").textContent="GCC 14.2 и igcc 0.4.0 на Ryzen 5 3600. Одинаковые команды Ninja -j10 и mold. Без PCH, unity и кеша объектов. Конфигурация CMake в замер не входит.";
+  $("reports").innerHTML=(data.github||[]).map(projectReport).join("")||'<p class="subtle">Жду завершения первой пары.</p>';
+  return;
+ }
  $("resultsLead").textContent=isWarm
   ? "Отдельно замерены отмена правки и возврат всех объектов после ninja -t clean. База сравнения — GCC с тем же ccache и без него. Сборка без PCH и группировки файлов."
   : "Тестовые проекты без PCH и группировки файлов. Внутри пары одна машина, один линковщик и одинаковый список пересобранных файлов. Попаданий в кеш в этих замерах нет.";

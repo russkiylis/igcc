@@ -307,6 +307,48 @@ def parallel_tasks(base, now):
     return rows
 
 
+def large_builds(path):
+    """Only expose bounded aggregate numbers from the checked public report."""
+    data = datafile(path, {})
+    results = []
+    for project, count in (("real", 8691), ("ide", 3374)):
+        row = data.get(project)
+        if not isinstance(row, dict) or row.get("commands") != count:
+            continue
+        passes = row.get("clean")
+        if not isinstance(passes, list) or len(passes) not in (1, 2):
+            continue
+        times = []
+        for pair in passes:
+            if isinstance(pair, list) and len(pair) == 2 and all(number(t, .1, 86400) for t in pair):
+                times.append(pair)
+        if len(times) != len(passes):
+            continue
+        item = dict(project=project, commands=count, clean=times)
+        for field in ("qml", "identical", "replayed", "different", "untested", "warnings",
+                      "checks", "passed", "edits_rounds", "sources"):
+            n = row.get(field)
+            if type(n) is int and 0 <= n <= count:
+                item[field] = n
+        if sum(item.get(k, 0) for k in ("identical", "replayed", "different", "untested")) not in (0, count):
+            continue
+        if item.get("passed", 0) > item.get("checks", 0):
+            continue
+        edits = row.get("edits")
+        if isinstance(edits, dict) and item.get("edits_rounds") in (2, 4, 6, 8):
+            steps = {}
+            for name in ("cpp", "qml", "header", "idle"):
+                values = edits.get(name)
+                if (isinstance(values, list) and len(values) == 3
+                        and type(values[2]) is int and 0 <= values[2] <= count
+                        and all(number(t, .001, 86400000) for t in values[:2])):
+                    steps[name] = values
+            if len(steps) == 4:
+                item["edits"] = steps
+        results.append(item)
+    return results
+
+
 def state(base=DATA):
     now = time.time()
     events = []
@@ -351,7 +393,8 @@ def state(base=DATA):
                                "Это выборка с интервалом в несколько секунд. Она может пропускать короткие команды."))
     inputs.sort(key=lambda x: x["ts"], reverse=True)
     return dict(now=now, machines=machines, parallel=parallel_tasks(base, now),
-                inputs=inputs[:400], events=events[:1800], focus=focus, reports=reports, reuse=reuse)
+                inputs=inputs[:400], events=events[:1800], focus=focus, reports=reports, reuse=reuse,
+                github=large_builds(HERE.parents[1]/"releases/0.4.0/github/summary.json"))
 
 
 class Handler(BaseHTTPRequestHandler):

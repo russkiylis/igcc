@@ -3,7 +3,6 @@ from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import patch
-import json
 import check
 import edits
 
@@ -44,6 +43,18 @@ class GitHubBuild(unittest.TestCase):
         self.time.write_text(self.time.read_text().replace("status: 0", "status: 1"))
         with self.assertRaises(ValueError):
             self.run_check()
+
+    def test_equal_warnings_ignore_only_the_build_root_and_order(self):
+        for label in ("real-gcc", "real-igcc"):
+            lines = [f"/test/{label}/x.cpp: warning: x", "Warning: y", "warning: x",
+                     "[8/8 1.234] Building CXX object foo.cpp.o"]
+            content = "\n".join(lines if label == "real-gcc" else reversed(lines))
+            (self.root / (label + "-build.log")).write_text(content)
+        a = check.diagnostics(self.root, "real-gcc")
+        b = check.diagnostics(self.root, "real-igcc")
+        self.assertEqual(a, b)
+        self.assertEqual(a[0]["warnings"], 3)
+        self.assertEqual(a[0]["cxx"], 1)
 
     def test_changed_flag_rejected(self):
         other = {"x.cpp.o": ("C++", "SRC/x.cpp", "-O1 -c x.cpp")}

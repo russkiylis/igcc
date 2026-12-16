@@ -1,0 +1,112 @@
+#!/usr/bin/env python3
+"""Regenerate the numeric dashboard summary from verified local evidence."""
+import argparse
+import json
+import lzma
+from pathlib import Path
+import xml.etree.ElementTree as ET
+
+import check
+import edits
+import objects
+
+
+def clean(base, project, plan, details):
+    times = []
+    for tag, folder in (("clean", "runs"), ("repeat", "repeat")):
+        report = base / f"{project}-{tag}.json"
+        if not report.exists():
+            check.require(tag == "repeat", project)
+            break
+        data = json.loads(report.read_text())[project]
+        for field, value in details.items():
+            check.require(data[field] == value, (tag, project, field))
+        pair = []
+        warnings = []
+        for driver in ("gcc", "igcc"):
+            label = project + "-" + driver
+            timing = check.timing(base / folder, label, plan)
+            recorded, messages = check.diagnostics(base / folder, label)
+            timing["logged"] = recorded
+            check.require(data[driver] == timing, (project, tag, driver))
+            check.require(recorded["cxx"] == details["languages"]["C++"]
+                          and recorded["c"] == details["languages"]["C"], label)
+            pair.append(timing["seconds"])
+            warnings.append(messages)
+        for i, key in enumerate(("only_gcc_warnings", "only_igcc_warnings")):
+            check.require(sum((warnings[i] - warnings[1-i]).values()) == data[key], key)
+        check.require(data["speedup"] == round(pair[0]/pair[1], 5), "ratio")
+        times.append(pair)
+    return times
+
+
+def changes(base, project):
+    file = base / f"{project}-edits.json"
+    if not file.exists():
+        return {}
+    data = json.loads(file.read_text())
+    check.require(data["project"] == project and data["target"] == "all", file)
+    summary = edits.verify(data)
+    result = {}
+    for step in ("cpp", "qml", "header", "idle"):
+        vals = summary[step]
+        count, = {len(row["samples"][0]["objects"]) for row in data["pairs"] if row["step"] == step}
+        result[step] = [round(vals["gcc_ms"], 4), round(vals["igcc_ms"], 4), count]
+    return dict(edits=result, edits_rounds=data["rounds"])
+
+
+def tests(base, project):
+    if project != "real" or not (base / "tests").is_dir():
+        return {}
+    status = []
+    for driver in ("gcc", "igcc"):
+        root = ET.fromstring(check.read(base / "tests" / (driver + ".xml")))
+        cases = root.findall(".//testcase")
+        check.require(len(cases) == 24, "sample size")
+        status.append({c.get("name"): c.get("status") == "run" and not any(
+            c.find(tag) is not None for tag in ("failure", "error", "skipped")) for c in cases})
+    check.require(len(status[0]) == 24 and status[0].keys() == status[1].keys(), "test names")
+    return dict(checks=24, passed=sum(status[0][k] and status[1][k] for k in status[0]))
+
+
+def generate(base):
+    results = {}
+    for project in ("real", "ide"):
+        if not (base / f"{project}-clean.json").exists():
+            continue
+        plan, info = check.pair(base / "plans", project)
+        results[project] = row = dict(commands=len(plan), qml=info["classes"]["qmlcache"],
+                                      sources=info["classes"]["source"],
+                                      clean=clean(base, project, plan, info))
+        row.update(changes(base, project), **tests(base, project))
+        raw = base / (project+"-objects.json.xz")
+        if raw.exists():
+            counts = objects.verify(raw, plan, info)
+            row.update(identical=counts["identical"], replayed=counts["identical_after_replay"],
+                       different=counts["different"], untested=counts["untested"])
+        first = json.loads((base / f"{project}-clean.json").read_text())[project]
+        if not (first["only_igcc_warnings"] or first["only_gcc_warnings"]):
+            row["warnings"] = first["gcc"]["logged"]["warnings"]
+    check.require(results, "No completed pairs")
+    if (base / "shaders.json.xz").is_file():
+        shaders = json.loads(lzma.decompress((base / "shaders.json.xz").read_bytes()))
+        data = shaders["real-gcc"]
+        check.require(data == shaders["real-igcc"] and len(data) == 309
+                      and all(entry[0] >= 1 for entry in data.values()), "shader replay")
+    return results
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--write", action="store_true")
+    opts = ap.parse_args()
+    folder = Path(__file__).resolve().parents[2] / "releases/0.4.0/github"
+    generated = json.dumps(generate(folder), sort_keys=True, indent=2) + "\n"
+    out = folder / "summary.json"
+    if opts.write:
+        tmp = out.with_suffix(".new")
+        tmp.write_text(generated)
+        tmp.replace(out)
+    else:
+        check.require(out.read_text() == generated, "summary.json is stale")
+    print(generated, end="")
