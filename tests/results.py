@@ -16,7 +16,7 @@ sys.path.insert(0, str(ROOT / "bench"))
 import report  # noqa: E402
 import release_tables  # noqa: E402
 
-VERSION = (ROOT / "VERSION").read_text().strip()
+VERSION = report.MEASURED_VERSION
 DATA = ROOT / "docs/results" / VERSION
 COUNTERS = {"expected passes": "PASS", "unexpected failures": "FAIL",
             "expected failures": "XFAIL", "unsupported tests": "UNSUPPORTED",
@@ -40,6 +40,38 @@ def summary(name):
 
 
 class Evidence(unittest.TestCase):
+    def test_offload_correction(self):
+        fixed = DATA.parent / "0.2.3"
+        package = (fixed / "packaging.log").read_text()
+        minbase = (fixed / "minbase.log").read_text()
+        sha = re.search(r"^([0-9a-f]{64})  /tmp/igcc.deb$", minbase, re.M)[1]
+        self.assertEqual(package.count(sha + "  igcc_0.2.3_arm64.deb"), 2)
+        self.assertIn(sha, (ROOT / "docs/VALIDATION.md").read_text())
+        self.assertIn("PASS OpenMP device metadata for C and C++", minbase)
+        self.assertIn("PASS removal, system toolchain retained", minbase)
+        old = (DATA / "installed-package.log").read_text()
+        for name in ("cc1", "cc1plus"):
+            digest = re.search(r"^([0-9a-f]{64})  " + name + "$", old, re.M)[1]
+            self.assertIn(f"{digest}  libexec/igcc/14/{name}\n", package)
+        outcomes = Counter()
+        for name in ("c", "cxx"):
+            lines = (fixed / (name + "-gomp.log")).read_text().splitlines()
+            self.assertEqual(lines[:2], lines[2:4])
+            self.assertIn("Identical outcome records", lines[4])
+            for field in lines[1].split():
+                kind, count = field.split("=")
+                outcomes[kind] += int(count)
+        self.assertEqual(outcomes, {"PASS": 29008, "FAIL": 24, "UNSUPPORTED": 119, "XFAIL": 67})
+        self.assertEqual(sum(outcomes.values()), 29218)
+        self.assertIn("ig++ bytes 2543 offload table 0", (fixed / "offload-before.log").read_text())
+        proof = (fixed / "offload-staged.log").read_text()
+        self.assertEqual(proof.count("Identical .offload_var_table with .xword: g d b c f e"), 8)
+        self.assertEqual(proof.count(".ifcvt identical "), 4)
+        self.assertEqual(proof.count(".gimple identical "), 8)
+        self.assertEqual(proof.count("Unseeded assembly differs"), 5)
+        seeded = re.findall(r"^g(?:cc|\+\+) and i.* -frandom-seed=igcc .+\n.*\n.*\nAssembly identical ", proof, re.M)
+        self.assertEqual(len(seeded), 6)
+
     def test_markdown(self):
         for path, tables in release_tables.TABLES.items():
             docs = (ROOT / "docs" / path).read_text().splitlines()

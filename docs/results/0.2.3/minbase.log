@@ -1,0 +1,29 @@
+Debian 13.8 arm64 minbase
+Base packages: 78
+No existing C/C++ compiler, ccache, CMake or Ninja
+781aeda65b2e9b8fa6bbaa595df195212056d436d447cb8ba86e3d554a717712  /tmp/igcc.deb
+igcc	0.2.3
+gcc absent
+g++ absent
+gcc-14 present
+g++-14 present
+Compile as uid 65534
+aarch64-linux-gnu
+/usr/libexec/igcc/14/cc1
+/usr/libexec/igcc/14/cc1plus
+igcc: driver=/usr/bin/gcc-14 frontend=/usr/libexec/igcc/14 cache=depend pipe=added linker=none
+igcc: driver=/usr/bin/g++-14 frontend=/usr/libexec/igcc/14 cache=depend pipe=added linker=none
+igcc: driver=/usr/bin/gcc-14 frontend=/usr/libexec/igcc/14 cache=depend pipe=added linker=none
+igcc: driver=/usr/bin/g++-14 frontend=/usr/libexec/igcc/14 cache=depend pipe=added linker=none
+cache_miss	2
+direct_cache_hit	2
+PASS plain C and C++20, cache, dependency files and mold
+igcc: driver=/usr/bin/gcc-14 frontend=system cache=off pipe=gcc linker=gcc
+igcc: driver=/usr/bin/g++-14 frontend=system cache=off pipe=gcc linker=gcc
+PASS OpenMP device metadata for C and C++ without unversioned GCC commands
+-- The C compiler identification is GNU 14.2.0
+-- The CXX compiler identification is GNU 14.2.0
+100% tests passed, 0 tests failed out of 1
+ninja: no work to do.
+PASS CMake, Ninja, IPO, PCH and CTest
+PASS removal, system toolchain retained

@@ -363,6 +363,35 @@ class Contracts(unittest.TestCase):
         self.cmd(CC, "-O2", "-fopenmp", "parallel.c", "-o", "parallel")
         self.cmd("./parallel", OMP_NUM_THREADS="2")
 
+    def test_openmp_device_metadata(self):
+        # A host-only parallel loop works even when the compiler silently
+        # omits offload data. Check the actual table and the complete output.
+        for stock, tool, name, exe in ((C, CC, "device.c", "cc1"),
+                                       (CPP, CXX, "device.cpp", "cc1plus")):
+            self.write(name, "int sample = 42;\n#pragma omp declare target to(sample)\n")
+            flags = ["-fopenmp", "-frandom-seed=igcc", "-S", name, "-o", "device.s"]
+            self.cmd(stock, *flags)
+            path = self.work / "device.s"
+            reference = path.read_bytes()
+            self.assertIn(b".offload_var_table:", reference)
+            path.unlink()
+            trace = self.cmd(tool, *flags, IGCC_TRACE="1")
+            self.assertEqual(path.read_bytes(), reference)
+            self.assertIn("frontend=system cache=off pipe=gcc", trace.stderr)
+            query = "-print-prog-name=" + exe
+            for arg in ("-fopenmp", "-fopenmp-simd", "-fopenacc", "-foffload=disable"):
+                self.assertEqual(self.cmd(tool, arg, query).stdout,
+                                 self.cmd(stock, arg, query).stdout)
+            flags = ["-O2", "-g", "-fopenmp", "-MD", "-frandom-seed=igcc",
+                     "-c", name, "-o", "device.o"]
+            self.cmd(stock, *flags)
+            path = self.work / "device.o"
+            reference = path.read_bytes()
+            path.unlink()
+            trace = self.cmd(tool, *flags, IGCC_TRACE="1", IGCC_CACHE="1", IGCC_PIPE="1")
+            self.assertIn("frontend=system cache=off pipe=gcc", trace.stderr)
+            self.assertEqual(path.read_bytes(), reference)
+
     def test_cpp_modules(self):
         self.write("api.cpp", "export module answer;\nexport int evaluate(int n) {return 2*n;}\n")
         self.write("import.cpp", "import answer;\nint main(){return evaluate(21) != 42;}\n")

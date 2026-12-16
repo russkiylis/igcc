@@ -118,7 +118,10 @@ static struct request classify(int argc, char **argv) {
         const char *a = argv[i];
         /* A response file may contain more options, including -B and -fuse-ld.
            Leave expansion, nested files and their quoting to GCC itself. */
+        /* Debian's native cc1s also emit nvptx offload metadata. A plain
+           -fopenmp can request that table without an explicit -foffload. */
         if (*a == '@' || starts(a, "-B") || starts(a, "-fplugin") ||
+            starts(a, "-fopenmp") ||
             starts(a, "-foffload") || starts(a, "-fopenacc") ||
             starts(a, "-specs") || starts(a, "--specs") || eq(a, "-wrapper") ||
             starts(a, "-fcompare-debug") || eq(a, "--")) {
@@ -146,7 +149,7 @@ static struct request classify(int argc, char **argv) {
             starts(a, "-static") || starts(a, "-nostdlib") || eq(a, "-r") ||
             eq(a, "-no-pie") || eq(a, "-nostartfiles") || eq(a, "-nodefaultlibs") ||
             starts(a, "-flto") || starts(a, "--sysroot") || starts(a, "-fsanitize") ||
-            starts(a, "-fopenmp") || starts(a, "-fuse-linker-plugin") ||
+            starts(a, "-fuse-linker-plugin") ||
             eq(a, "-shared") || eq(a, "-e") || eq(a, "-s"))
             r.custom_link = true;
         if (eq(a, "-") || eq(a, "-v") || eq(a, "-###") ||

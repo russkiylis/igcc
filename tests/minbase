@@ -84,6 +84,16 @@ IGCC_LD=mold ig++ 1-main.o 1-answer.o -o linked
 readelf -p .comment linked | grep 'mold'
 ./linked
 echo 'PASS plain C and C++20, cache, dependency files and mold'
+for language in c cpp; do
+    if test "$language" = c; then cc=gcc-14; tuned=igcc; else cc=g++-14; tuned=ig++; fi
+    printf 'int sample = 42;\n#pragma omp declare target to(sample)\n' > "sample.$language"
+    "$cc" -fopenmp -frandom-seed=igcc -S "sample.$language" -o sample.s
+    mv sample.s reference.s
+    IGCC_TRACE=1 "$tuned" -fopenmp -frandom-seed=igcc -S "sample.$language" -o sample.s
+    grep -Fq '.offload_var_table:' sample.s
+    cmp reference.s sample.s
+done
+echo 'PASS OpenMP device metadata for C and C++ without unversioned GCC commands'
 SMOKE
 chroot "$root" /usr/bin/env -i PATH=/usr/sbin:/usr/bin:/sbin:/bin HOME=/root \
     DEBIAN_FRONTEND=noninteractive LC_ALL=C apt-get -o Dpkg::Use-Pty=0 \

@@ -1,3 +1,11 @@
+igcc (0.2.3) unstable; urgency=medium
+
+  * Delegate OpenMP options to the system GCC toolchain to preserve offload
+    tables, even without an explicit -foffload option.
+  * Verify C and C++ assembly and object files with a fixed random seed.
+
+ -- igcc local builds <igcc@localhost.invalid>  Wed, 16 Dec 2026 07:27:00 +0300
+
 igcc (0.2.2-1) unstable; urgency=medium
 
   * Generate binary control data with dpkg-gencontrol so Installed-Size

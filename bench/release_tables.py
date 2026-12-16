@@ -4,10 +4,10 @@ from pathlib import Path
 import json
 from statistics import geometric_mean, median
 
-from report import duration, num, trial
+from report import MEASURED_VERSION, duration, num, trial
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = (ROOT / "VERSION").read_text().strip()
+VERSION = MEASURED_VERSION
 DATA = ROOT / "docs/results" / VERSION
 
 

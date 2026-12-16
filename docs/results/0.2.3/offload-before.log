@@ -1,0 +1,9 @@
+OpenMP regression before 0.2.3
+igcc 0.2.2-1 on the main VM, new test on the installed package
+FAIL: test_openmp_device_metadata (__main__.Contracts.test_openmp_device_metadata)
+AssertionError: b'\t.[33 chars]\n\t.text\n\t.global\tsample\n\t.data\n\t.alig[156 chars]ts\n' != b'\t.[33 chars]\n\t.section\t.gnu.offload_lto_.inline.766a0ba[3882
+Ran 1 test in 0.048s
+FAILED (failures=1)
+The two files below were compiled for C++98 on 0.2.2-1.
+g++ bytes 14187 offload table 1
+ig++ bytes 2543 offload table 0

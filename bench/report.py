@@ -8,6 +8,8 @@ from pathlib import Path
 import statistics
 
 ROOT = Path(__file__).resolve().parent
+# The complete timings predate the OpenMP routing fix in 0.2.3.
+MEASURED_VERSION = "0.2.2-1"
 SECTIONS = {
     "projects": ("Проекты · RelWithDebInfo",
                  "Перед каждым запуском Ninja удалены продукты сборки. Время настройки CMake "
@@ -330,7 +332,7 @@ def main():
     p.add_argument("output", type=Path)
     p.add_argument("json", nargs="*", type=Path, help="default: installed release measurements")
     args = p.parse_args()
-    version = (ROOT.parent / "VERSION").read_text().strip()
+    version = MEASURED_VERSION
     default = ROOT.parent / "docs/results" / version
     paths = args.json or [default / f"{key}.json" for key in SECTIONS]
     html = render(paths, research=None if args.json else default.parent)
