@@ -1,0 +1,30 @@
+--- a/gcc/cp/pt.cc
++++ b/gcc/cp/pt.cc
+@@ -1712,0 +1713,18 @@
++/* Specialize libiberty's iterative_hash for the three common scalar
++   inputs.  Keep its byte order, seed and length contribution exactly,
++   including on hosts with a different byte order.  */
++template<typename T>
++static inline hashval_t
++hash_template_word (const T &word, hashval_t seed)
++{
++  if (sizeof (word) != 4 || CHAR_BIT != 8 || sizeof (hashval_t) != 4)
++    return iterative_hash_object (word, seed);
++
++  const unsigned char *k = reinterpret_cast<const unsigned char *> (&word);
++  hashval_t a = 0x9e3779b9, b = a, c = seed + 4;
++  a += (hashval_t (k[0]) | (hashval_t (k[1]) << 8)
++	| (hashval_t (k[2]) << 16) | (hashval_t (k[3]) << 24));
++  mix (a, b, c);
++  return c;
++}
++
+@@ -1718 +1736 @@
+-  hashval_t val = iterative_hash_object (DECL_UID (tmpl), 0);
++  hashval_t val = hash_template_word (DECL_UID (tmpl), 0);
+@@ -1760 +1778 @@
+-  val = iterative_hash_object (code, val);
++  val = hash_template_word (code, val);
+@@ -1934 +1952 @@
+-	    val = iterative_hash_object (TYPE_HASH (canonical), val);
++	    val = hash_template_word (TYPE_HASH (canonical), val);

@@ -1,0 +1,95 @@
+--- a/gcc/cp/pt.cc
++++ b/gcc/cp/pt.cc
+@@ -1681,0 +1682,47 @@
++/* Observation build only.  One record per compiler process, with no
++   source paths, tree pointers, input names or timing data.  */
++namespace {
++struct igcc_template_counts
++{
++  typedef unsigned long long count;
++  count entries, keys, zero, visits, nulls, vectors, elements, canonical;
++  count aliases, constructors, discarded, discard_depth, expr, compares;
++  count other_template, same_args, constrained, equal;
++  count resolves, changed, changed_code;
++  ~igcc_template_counts ()
++  {
++    if (!getenv ("IGCC_TEMPLATE_COUNTS"))
++      return;
++    fputs ("igcc-template-v1", stderr);
++#define IGCC_COUNT(M) fprintf (stderr, " " #M "=%llu", M)
++    IGCC_COUNT (entries);
++    IGCC_COUNT (keys);
++    IGCC_COUNT (zero);
++    IGCC_COUNT (visits);
++    IGCC_COUNT (nulls);
++    IGCC_COUNT (vectors);
++    IGCC_COUNT (elements);
++    IGCC_COUNT (canonical);
++    IGCC_COUNT (aliases);
++    IGCC_COUNT (constructors);
++    IGCC_COUNT (discarded);
++    IGCC_COUNT (discard_depth);
++    IGCC_COUNT (expr);
++    IGCC_COUNT (compares);
++    IGCC_COUNT (other_template);
++    IGCC_COUNT (same_args);
++    IGCC_COUNT (constrained);
++    IGCC_COUNT (equal);
++    IGCC_COUNT (resolves);
++    IGCC_COUNT (changed);
++    IGCC_COUNT (changed_code);
++#undef IGCC_COUNT
++    fprintf (stderr, " sizes=%u,%u,%u\n",
++             unsigned (sizeof (DECL_UID (NULL_TREE))),
++             unsigned (sizeof (enum tree_code)),
++             unsigned (sizeof (TYPE_HASH (NULL_TREE))));
++  }
++};
++static igcc_template_counts igcc_pt;
++}
++
+@@ -1688,0 +1736,3 @@
++  ++igcc_pt.compares;
++  igcc_pt.other_template += e1->tmpl != e2->tmpl;
++  igcc_pt.same_args += e1->tmpl == e2->tmpl && e1->args == e2->args;
+@@ -1703,0 +1754 @@
++      ++igcc_pt.constrained;
+@@ -1709,0 +1761 @@
++  igcc_pt.equal += equal;
+@@ -1717,0 +1770 @@
++  ++igcc_pt.keys;
+@@ -1725,0 +1779 @@
++  ++igcc_pt.entries;
+@@ -1726,0 +1781 @@
++  igcc_pt.zero += val == 0;
+@@ -1747,0 +1803,3 @@
++  ++igcc_pt.visits;
++  igcc_pt.discarded += igcc_pt.discard_depth != 0;
++  igcc_pt.nulls += arg == NULL_TREE;
+@@ -1777,0 +1836,2 @@
++      ++igcc_pt.vectors;
++      igcc_pt.elements += TREE_VEC_LENGTH (arg);
+@@ -1802,0 +1863,2 @@
++	++igcc_pt.constructors;
++	++igcc_pt.discard_depth;
+@@ -1803,0 +1866 @@
++	--igcc_pt.discard_depth;
+@@ -1907,0 +1971 @@
++	  ++igcc_pt.aliases;
+@@ -1934 +1998,4 @@
+-	    val = iterative_hash_object (TYPE_HASH (canonical), val);
++	    {
++	      ++igcc_pt.canonical;
++	      val = iterative_hash_object (TYPE_HASH (canonical), val);
++	    }
+@@ -1946,0 +2014 @@
++      ++igcc_pt.expr;
+@@ -29397,0 +29466,2 @@
++      tree marked_type = result;
++      ++igcc_pt.resolves;
+@@ -29399,0 +29470,5 @@
++      if (marked_type != result)
++        {
++          ++igcc_pt.changed;
++          igcc_pt.changed_code += TREE_CODE (result) != TYPENAME_TYPE;
++        }

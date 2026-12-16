@@ -1,0 +1,550 @@
+{
+  "time": "2026-12-16T13:27:45.854250+00:00",
+  "driver": "/usr/bin/g++-14",
+  "driver_sha256": "ac4f48ec03aa3988b0c087fd8a0ae681c2922354b321065ff49911b8ab20db73",
+  "frontends": {
+    "dev-skip": "6efd87fb319a8d63c6f46387a32aa6167293e9263eb625b68f2ad36bd944dce2",
+    "dev-sub": "6f53591425ed811f027a232c5cbfd6686b7f2ed9bf47b24c70a77d078b5a536f"
+  },
+  "labels": [
+    "dev-skip",
+    "dev-sub"
+  ],
+  "cpus": 4,
+  "machine": "aarch64",
+  "kernel": "6.12.121+deb13-arm64",
+  "env": {
+    "PATH": "/usr/bin:/bin",
+    "LC_ALL": "C",
+    "SOURCE_DATE_EPOCH": "1760000000",
+    "CCACHE_DISABLE": "1",
+    "IGCC_CACHE": "0",
+    "IGCC_PIPE": "0",
+    "IGCC_LD": "system"
+  },
+  "flags": [
+    "-frandom-seed=igcc",
+    "-fdiagnostics-color=never"
+  ],
+  "rounds": 4,
+  "seed": 19432,
+  "warmup": 1,
+  "trials": [
+    {
+      "name": "ninja",
+      "flags": [
+        "-std=c++17"
+      ],
+      "source": "build.cc",
+      "sha256": "8cd8210aa7cccdc882167437fba8ab74863bc03c8e8686981c7c674ae3b42f9c",
+      "bytes": 34460,
+      "role": "project",
+      "mode": "syntax",
+      "options": [
+        "-fsyntax-only"
+      ],
+      "samples": [
+        {
+          "order": [
+            "dev-sub",
+            "dev-skip"
+          ],
+          "load1": 1.187,
+          "dev-sub": {
+            "wall_ms": 350.503,
+            "cpu_ms": 350.399,
+            "peak_kib": 158796,
+            "involuntary_switches": 1
+          },
+          "dev-skip": {
+            "wall_ms": 316.267333,
+            "cpu_ms": 316.073,
+            "peak_kib": 158776,
+            "involuntary_switches": 3
+          }
+        },
+        {
+          "order": [
+            "dev-skip",
+            "dev-sub"
+          ],
+          "load1": 1.187,
+          "dev-skip": {
+            "wall_ms": 333.689917,
+            "cpu_ms": 333.568,
+            "peak_kib": 158800,
+            "involuntary_switches": 1
+          },
+          "dev-sub": {
+            "wall_ms": 323.752833,
+            "cpu_ms": 323.62,
+            "peak_kib": 158784,
+            "involuntary_switches": 1
+          }
+        },
+        {
+          "order": [
+            "dev-sub",
+            "dev-skip"
+          ],
+          "load1": 1.187,
+          "dev-sub": {
+            "wall_ms": 302.8415,
+            "cpu_ms": 302.766,
+            "peak_kib": 158800,
+            "involuntary_switches": 1
+          },
+          "dev-skip": {
+            "wall_ms": 295.756917,
+            "cpu_ms": 295.582,
+            "peak_kib": 158808,
+            "involuntary_switches": 5
+          }
+        },
+        {
+          "order": [
+            "dev-skip",
+            "dev-sub"
+          ],
+          "load1": 1.172,
+          "dev-skip": {
+            "wall_ms": 289.878917,
+            "cpu_ms": 289.73,
+            "peak_kib": 158800,
+            "involuntary_switches": 2
+          },
+          "dev-sub": {
+            "wall_ms": 294.240875,
+            "cpu_ms": 294.122,
+            "peak_kib": 158816,
+            "involuntary_switches": 1
+          }
+        }
+      ],
+      "outputs": {
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "object_sha256": null
+      },
+      "stats": {
+        "wall_ms": {
+          "median": {
+            "dev-skip": 306.01212499999997,
+            "dev-sub": 313.2971665
+          },
+          "ratio": 1.0238063818549674,
+          "paired": 1.0195007954899582,
+          "wins": 1
+        },
+        "cpu_ms": {
+          "median": {
+            "dev-skip": 305.8275,
+            "dev-sub": 313.193
+          },
+          "ratio": 1.0240838381113535,
+          "paired": 1.0197317666894774,
+          "wins": 1
+        },
+        "peak_kib": {
+          "median": {
+            "dev-skip": 158800.0,
+            "dev-sub": 158798.0
+          },
+          "ratio": 0.9999874055415617,
+          "paired": 1.0000251901857757,
+          "wins": 2
+        }
+      }
+    },
+    {
+      "name": "fmt",
+      "flags": [
+        "-std=c++20",
+        "-I$TOP/upstream/fmtlib-10.1.1+ds1/include"
+      ],
+      "source": "format.cc",
+      "sha256": "b57f3cba7860115d82218d1539eba8126ccbda16be83f0231dc1fd996f1a22b2",
+      "bytes": 1333,
+      "role": "project",
+      "mode": "syntax",
+      "options": [
+        "-fsyntax-only"
+      ],
+      "samples": [
+        {
+          "order": [
+            "dev-skip",
+            "dev-sub"
+          ],
+          "load1": 1.172,
+          "dev-skip": {
+            "wall_ms": 347.031084,
+            "cpu_ms": 346.905,
+            "peak_kib": 157140,
+            "involuntary_switches": 1
+          },
+          "dev-sub": {
+            "wall_ms": 333.057583,
+            "cpu_ms": 332.937,
+            "peak_kib": 157116,
+            "involuntary_switches": 1
+          }
+        },
+        {
+          "order": [
+            "dev-sub",
+            "dev-skip"
+          ],
+          "load1": 1.172,
+          "dev-sub": {
+            "wall_ms": 339.431417,
+            "cpu_ms": 339.318,
+            "peak_kib": 157132,
+            "involuntary_switches": 1
+          },
+          "dev-skip": {
+            "wall_ms": 333.193916,
+            "cpu_ms": 333.076,
+            "peak_kib": 157136,
+            "involuntary_switches": 1
+          }
+        },
+        {
+          "order": [
+            "dev-skip",
+            "dev-sub"
+          ],
+          "load1": 1.172,
+          "dev-skip": {
+            "wall_ms": 339.557542,
+            "cpu_ms": 339.387,
+            "peak_kib": 157088,
+            "involuntary_switches": 4
+          },
+          "dev-sub": {
+            "wall_ms": 340.807083,
+            "cpu_ms": 340.677,
+            "peak_kib": 157128,
+            "involuntary_switches": 1
+          }
+        },
+        {
+          "order": [
+            "dev-sub",
+            "dev-skip"
+          ],
+          "load1": 1.172,
+          "dev-sub": {
+            "wall_ms": 375.271459,
+            "cpu_ms": 375.164,
+            "peak_kib": 157140,
+            "involuntary_switches": 0
+          },
+          "dev-skip": {
+            "wall_ms": 347.090083,
+            "cpu_ms": 346.917,
+            "peak_kib": 157128,
+            "involuntary_switches": 4
+          }
+        }
+      ],
+      "outputs": {
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "object_sha256": null
+      },
+      "stats": {
+        "wall_ms": {
+          "median": {
+            "dev-skip": 343.294313,
+            "dev-sub": 340.11924999999997
+          },
+          "ratio": 0.9907511925488843,
+          "paired": 1.0112001211220933,
+          "wins": 1
+        },
+        "cpu_ms": {
+          "median": {
+            "dev-skip": 343.14599999999996,
+            "dev-sub": 339.9975
+          },
+          "ratio": 0.9908246052700601,
+          "paired": 1.0112707191072174,
+          "wins": 1
+        },
+        "peak_kib": {
+          "median": {
+            "dev-skip": 157132.0,
+            "dev-sub": 157130.0
+          },
+          "ratio": 0.9999872718478732,
+          "paired": 1.0000254576003171,
+          "wins": 2
+        }
+      }
+    },
+    {
+      "name": "eigen",
+      "flags": [
+        "-std=c++20",
+        "-I/usr/include/eigen3"
+      ],
+      "source": "eigen.cpp",
+      "sha256": "d4f6e80d725dc95480f36574ee80d7962a330cc2f2ee5b4a46d5d950e44a2cb1",
+      "bytes": 247,
+      "role": "project",
+      "mode": "syntax",
+      "options": [
+        "-fsyntax-only"
+      ],
+      "samples": [
+        {
+          "order": [
+            "dev-skip",
+            "dev-sub"
+          ],
+          "load1": 1.158,
+          "dev-skip": {
+            "wall_ms": 905.158084,
+            "cpu_ms": 904.886,
+            "peak_kib": 357136,
+            "involuntary_switches": 9
+          },
+          "dev-sub": {
+            "wall_ms": 909.655543,
+            "cpu_ms": 909.483,
+            "peak_kib": 357088,
+            "involuntary_switches": 3
+          }
+        },
+        {
+          "order": [
+            "dev-sub",
+            "dev-skip"
+          ],
+          "load1": 1.158,
+          "dev-sub": {
+            "wall_ms": 878.847459,
+            "cpu_ms": 878.704,
+            "peak_kib": 357088,
+            "involuntary_switches": 5
+          },
+          "dev-skip": {
+            "wall_ms": 913.280959,
+            "cpu_ms": 913.086,
+            "peak_kib": 356976,
+            "involuntary_switches": 5
+          }
+        },
+        {
+          "order": [
+            "dev-skip",
+            "dev-sub"
+          ],
+          "load1": 1.158,
+          "dev-skip": {
+            "wall_ms": 932.306709,
+            "cpu_ms": 932.14,
+            "peak_kib": 356984,
+            "involuntary_switches": 5
+          },
+          "dev-sub": {
+            "wall_ms": 952.643417,
+            "cpu_ms": 952.465,
+            "peak_kib": 357164,
+            "involuntary_switches": 3
+          }
+        },
+        {
+          "order": [
+            "dev-sub",
+            "dev-skip"
+          ],
+          "load1": 1.145,
+          "dev-sub": {
+            "wall_ms": 895.769708,
+            "cpu_ms": 895.607,
+            "peak_kib": 356984,
+            "involuntary_switches": 5
+          },
+          "dev-skip": {
+            "wall_ms": 952.723584,
+            "cpu_ms": 952.234,
+            "peak_kib": 357080,
+            "involuntary_switches": 14
+          }
+        }
+      ],
+      "outputs": {
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "object_sha256": null
+      },
+      "stats": {
+        "wall_ms": {
+          "median": {
+            "dev-skip": 922.7938340000001,
+            "dev-sub": 902.7126255000001
+          },
+          "ratio": 0.9782386837014778,
+          "paired": 0.9836328127855252,
+          "wins": 2
+        },
+        "cpu_ms": {
+          "median": {
+            "dev-skip": 922.613,
+            "dev-sub": 902.545
+          },
+          "ratio": 0.9782487348433199,
+          "paired": 0.9837127376956663,
+          "wins": 2
+        },
+        "peak_kib": {
+          "median": {
+            "dev-skip": 357032.0,
+            "dev-sub": 357088.0
+          },
+          "ratio": 1.000156848685832,
+          "paired": 1.000089672000937,
+          "wins": 2
+        }
+      }
+    },
+    {
+      "name": "qcustomplot",
+      "flags": [
+        "-std=c++17",
+        "-fPIC",
+        "-I/usr/include/aarch64-linux-gnu/qt5/QtWidgets",
+        "-I/usr/include/aarch64-linux-gnu/qt5",
+        "-I/usr/include/aarch64-linux-gnu/qt5/QtCore",
+        "-I/usr/include/aarch64-linux-gnu/qt5/QtGui",
+        "-DQT_PRINTSUPPORT_LIB",
+        "-I/usr/include/aarch64-linux-gnu/qt5/QtPrintSupport",
+        "-DQT_WIDGETS_LIB",
+        "-DQT_GUI_LIB",
+        "-DQT_CORE_LIB"
+      ],
+      "source": "qcustomplot.cpp",
+      "sha256": "ac923c987a114b3f845fc995adc82e104ebe358f3a50869e98a8c3f4258c13e6",
+      "bytes": 1306237,
+      "role": "project",
+      "mode": "syntax",
+      "options": [
+        "-fsyntax-only"
+      ],
+      "samples": [
+        {
+          "order": [
+            "dev-skip",
+            "dev-sub"
+          ],
+          "load1": 1.133,
+          "dev-skip": {
+            "wall_ms": 2101.543959,
+            "cpu_ms": 2101.217,
+            "peak_kib": 631048,
+            "involuntary_switches": 14
+          },
+          "dev-sub": {
+            "wall_ms": 2062.357293,
+            "cpu_ms": 2062.054,
+            "peak_kib": 631096,
+            "involuntary_switches": 9
+          }
+        },
+        {
+          "order": [
+            "dev-sub",
+            "dev-skip"
+          ],
+          "load1": 1.123,
+          "dev-sub": {
+            "wall_ms": 2001.348251,
+            "cpu_ms": 2001.039,
+            "peak_kib": 631072,
+            "involuntary_switches": 9
+          },
+          "dev-skip": {
+            "wall_ms": 2098.948293,
+            "cpu_ms": 2098.645,
+            "peak_kib": 631048,
+            "involuntary_switches": 10
+          }
+        },
+        {
+          "order": [
+            "dev-sub",
+            "dev-skip"
+          ],
+          "load1": 1.112,
+          "dev-sub": {
+            "wall_ms": 2002.271168,
+            "cpu_ms": 1999.072,
+            "peak_kib": 632804,
+            "involuntary_switches": 15
+          },
+          "dev-skip": {
+            "wall_ms": 2120.307042,
+            "cpu_ms": 2119.976,
+            "peak_kib": 631080,
+            "involuntary_switches": 7
+          }
+        },
+        {
+          "order": [
+            "dev-skip",
+            "dev-sub"
+          ],
+          "load1": 1.112,
+          "dev-skip": {
+            "wall_ms": 2099.239335,
+            "cpu_ms": 2098.712,
+            "peak_kib": 631112,
+            "involuntary_switches": 10
+          },
+          "dev-sub": {
+            "wall_ms": 2068.906751,
+            "cpu_ms": 2068.524,
+            "peak_kib": 631072,
+            "involuntary_switches": 15
+          }
+        }
+      ],
+      "outputs": {
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr": "8ff9c570d5b817390ddffe1501414f79c8b297959dfa36cf0bd022cfc2ceeab2",
+        "object_sha256": null
+      },
+      "stats": {
+        "wall_ms": {
+          "median": {
+            "dev-skip": 2100.3916470000004,
+            "dev-sub": 2032.3142305000001
+          },
+          "ratio": 0.9675882273683408,
+          "paired": 0.9674269470834241,
+          "wins": 4
+        },
+        "cpu_ms": {
+          "median": {
+            "dev-skip": 2099.9645,
+            "dev-sub": 2031.5465
+          },
+          "ratio": 0.9674194492335465,
+          "paired": 0.9674263483270189,
+          "wins": 4
+        },
+        "peak_kib": {
+          "median": {
+            "dev-skip": 631064.0,
+            "dev-sub": 631084.0
+          },
+          "ratio": 1.0000316925066237,
+          "paired": 1.0000570479583168,
+          "wins": 1
+        }
+      }
+    }
+  ]
+}

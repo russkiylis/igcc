@@ -1,0 +1,60 @@
+--- a/gcc/cp/pt.cc
++++ b/gcc/cp/pt.cc
+@@ -9050 +9050,37 @@
+-/* Convert all template arguments to their appropriate types, and
++/* A complete, flat list of ordinary type arguments for which
++   convert_template_argument would return every original node.  */
++static bool
++direct_type_args_p (tree parms, tree args)
++{
++  const int n = TREE_VEC_LENGTH (parms);
++  if (n <= 0 || !args || TREE_CODE (args) != TREE_VEC
++      || TREE_VEC_LENGTH (args) != n)
++    return false;
++
++  for (int i = 0; i < n; ++i)
++    {
++      tree cell = TREE_VEC_ELT (parms, i);
++      if (!cell || TREE_CODE (cell) != TREE_LIST)
++	return false;
++      tree parm = TREE_VALUE (cell);
++      if (!parm || TREE_CODE (parm) != TYPE_DECL || !TREE_TYPE (parm)
++	  || TREE_CODE (TREE_TYPE (parm)) != TEMPLATE_TYPE_PARM
++	  || TEMPLATE_TYPE_PARAMETER_PACK (TREE_TYPE (parm)))
++	return false;
++
++      tree arg = TREE_VEC_ELT (args, i);
++      if (!arg || !TYPE_P (arg) || error_operand_p (arg)
++	  || ARGUMENT_PACK_P (arg) || PACK_EXPANSION_P (arg)
++	  || TREE_CODE (arg) == TEMPLATE_TEMPLATE_PARM
++	  || TREE_CODE (arg) == BOUND_TEMPLATE_TEMPLATE_PARM
++	  || TREE_CODE (arg) == UNBOUND_CLASS_TEMPLATE
++	  || (TREE_CODE (arg) == TEMPLATE_TYPE_PARM
++	      && (!TEMPLATE_TYPE_PARM_INDEX (arg)
++		  || TEMPLATE_TYPE_PARAMETER_PACK (arg)))
++	  || arg != TYPE_CANONICAL (arg))
++	return false;
++    }
++  return true;
++}
++
++/* Convert all template arguments to their appropriate types, and
+@@ -9111 +9147,17 @@
+-  /* Determine if there are any parameter packs or default arguments.  */
++  const bool direct = (require_all_args && !return_full_args
++		       && !(complain & tf_partial)
++		       && direct_type_args_p (parms, args));
++  if (direct)
++    {
++      /* Keep the general path's independent vector and its own default
++	 argument metadata.  The input may be shared with an outer scope.  */
++      cp_evaluated ev;
++      tree result = make_tree_vec (nparms);
++      memcpy (TREE_VEC_BEGIN (result), TREE_VEC_BEGIN (args),
++	      nparms * sizeof (tree));
++      if (CHECKING_P)
++	SET_NON_DEFAULT_TEMPLATE_ARGS_COUNT (result, nparms);
++      return result;
++    }
++
++  /* Determine if there are any parameter packs or default arguments.  */

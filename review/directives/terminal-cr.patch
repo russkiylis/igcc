@@ -1,0 +1,24 @@
+--- a/libcpp/lex.cc
++++ b/libcpp/lex.cc
+@@ -5706 +5706 @@
+-	  if (limit[-1] != '\n')
++	  if (limit[-1] != '\n' && limit[-1] != '\r')
+@@ -5712,0 +5713,18 @@
++
++	  /* A final CR from an included file must not merge with a leading
++	     LF of the next output fragment.  Complete it as CRLF, with no
++	     new line counted.  If this break can be spliced, the next file
++	     also needs a separate, unescaped break.  */
++	  if (buffer->prev && limit[-1] == '\r')
++	    {
++	      const unsigned char *tail = limit - 1;
++	      while (tail > base && is_nvspace (tail[-1]))
++		--tail;
++	      bool splice = ((tail > base && tail[-1] == '\\')
++			     || (CPP_OPTION (pfile, trigraphs)
++				 && tail - base >= 3 && tail[-3] == '?'
++				 && tail[-2] == '?' && tail[-1] == '/'));
++	      static const unsigned char breaks[] = "\n\n";
++	      cb (pfile, CPP_DO_print, data, unsigned (splice),
++		  breaks, ptrdiff_t (1 + splice));
++	    }

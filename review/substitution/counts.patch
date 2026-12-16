@@ -1,0 +1,127 @@
+--- a/gcc/cp/pt.cc
++++ b/gcc/cp/pt.cc
+@@ -9050 +9050,74 @@
+-/* Convert all template arguments to their appropriate types, and
++/* A complete, flat list of ordinary type arguments for which
++   convert_template_argument would return every original node.  */
++static bool
++direct_type_args_p (tree parms, tree args)
++{
++  const int n = TREE_VEC_LENGTH (parms);
++  if (n <= 0 || !args || TREE_CODE (args) != TREE_VEC
++      || TREE_VEC_LENGTH (args) != n)
++    return false;
++
++  for (int i = 0; i < n; ++i)
++    {
++      tree cell = TREE_VEC_ELT (parms, i);
++      if (!cell || TREE_CODE (cell) != TREE_LIST)
++	return false;
++      tree parm = TREE_VALUE (cell);
++      if (!parm || TREE_CODE (parm) != TYPE_DECL || !TREE_TYPE (parm)
++	  || TREE_CODE (TREE_TYPE (parm)) != TEMPLATE_TYPE_PARM
++	  || TEMPLATE_TYPE_PARAMETER_PACK (TREE_TYPE (parm)))
++	return false;
++
++      tree arg = TREE_VEC_ELT (args, i);
++      if (!arg || !TYPE_P (arg) || error_operand_p (arg)
++	  || ARGUMENT_PACK_P (arg) || PACK_EXPANSION_P (arg)
++	  || TREE_CODE (arg) == TEMPLATE_TEMPLATE_PARM
++	  || TREE_CODE (arg) == BOUND_TEMPLATE_TEMPLATE_PARM
++	  || TREE_CODE (arg) == UNBOUND_CLASS_TEMPLATE
++	  || (TREE_CODE (arg) == TEMPLATE_TYPE_PARM
++	      && (!TEMPLATE_TYPE_PARM_INDEX (arg)
++		  || TEMPLATE_TYPE_PARAMETER_PACK (arg)))
++	  || arg != TYPE_CANONICAL (arg))
++	return false;
++    }
++  return true;
++}
++
++/* Observation build only.  Keep GCC's original conversion and check
++   the forecast for every eligible result.  */
++namespace {
++struct igcc_substitution_counts
++{
++  using count = unsigned long long;
++  count calls, slots, eligible, eligible_slots, single, verified;
++  count mismatches, metadata_diffs, diagnostics;
++  count depth, lookups, same_vector, nested_calls, nested_eligible;
++
++  ~igcc_substitution_counts ()
++  {
++    if (!getenv ("IGCC_SUBSTITUTION_COUNTS"))
++      return;
++    fputs ("igcc-substitution-v1", stderr);
++#define IGCC_SUB_COUNT(K) fprintf (stderr, " " #K "=%llu", K)
++    IGCC_SUB_COUNT (calls);
++    IGCC_SUB_COUNT (slots);
++    IGCC_SUB_COUNT (eligible);
++    IGCC_SUB_COUNT (eligible_slots);
++    IGCC_SUB_COUNT (single);
++    IGCC_SUB_COUNT (verified);
++    IGCC_SUB_COUNT (mismatches);
++    IGCC_SUB_COUNT (metadata_diffs);
++    IGCC_SUB_COUNT (diagnostics);
++    IGCC_SUB_COUNT (depth);
++    IGCC_SUB_COUNT (lookups);
++    IGCC_SUB_COUNT (same_vector);
++    IGCC_SUB_COUNT (nested_calls);
++    IGCC_SUB_COUNT (nested_eligible);
++#undef IGCC_SUB_COUNT
++    fputc ('\n', stderr);
++  }
++};
++igcc_substitution_counts igcc_sub;
++}
++
++/* Convert all template arguments to their appropriate types, and
+@@ -9111 +9184,17 @@
+-  /* Determine if there are any parameter packs or default arguments.  */
++  const bool direct = (require_all_args && !return_full_args
++		       && !(complain & tf_partial)
++		       && direct_type_args_p (parms, args));
++  ++igcc_sub.calls;
++  igcc_sub.slots += nparms;
++  igcc_sub.nested_calls += igcc_sub.depth != 0;
++  const int diagnostics_before = (errorcount + sorrycount
++				  + warningcount + werrorcount);
++  if (direct)
++    {
++      ++igcc_sub.eligible;
++      igcc_sub.eligible_slots += nparms;
++      igcc_sub.single += nparms == 1;
++      igcc_sub.nested_eligible += igcc_sub.depth != 0;
++    }
++
++  /* Determine if there are any parameter packs or default arguments.  */
+@@ -9409 +9498,19 @@
+-  return return_full_args ? new_args : new_inner_args;
++  if (direct)
++    {
++      ++igcc_sub.verified;
++      igcc_sub.diagnostics += (diagnostics_before
++			       != (errorcount + sorrycount
++				   + warningcount + werrorcount));
++      igcc_sub.metadata_diffs += (NON_DEFAULT_TEMPLATE_ARGS_COUNT (args)
++				  != NON_DEFAULT_TEMPLATE_ARGS_COUNT (new_inner_args));
++      if (new_inner_args == args || TREE_VEC_LENGTH (new_inner_args) != nparms
++	  || TREE_VEC_LENGTH (args) != nparms
++	  || bool (NON_DEFAULT_TEMPLATE_ARGS_COUNT (new_inner_args))
++	     != bool (CHECKING_P)
++	  || (GET_NON_DEFAULT_TEMPLATE_ARGS_COUNT (new_inner_args)) != nparms
++	  || !std::equal (TREE_VEC_BEGIN (args), TREE_VEC_BEGIN (args) + nparms,
++			  TREE_VEC_BEGIN (new_inner_args)))
++	++igcc_sub.mismatches;
++    }
++
++  return return_full_args ? new_args : new_inner_args;
+@@ -14253,2 +14360,6 @@
+-      tree r = lookup_template_class (t, argvec, in_decl, NULL_TREE,
+-				      entering_scope, complain);
++      ++igcc_sub.lookups;
++      igcc_sub.same_vector += argvec == TYPE_TI_ARGS (t);
++      ++igcc_sub.depth;
++      tree r = lookup_template_class (t, argvec, in_decl, NULL_TREE,
++				      entering_scope, complain);
++      --igcc_sub.depth;

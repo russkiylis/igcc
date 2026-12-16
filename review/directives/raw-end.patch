@@ -1,0 +1,8 @@
+--- a/libcpp/lex.cc
++++ b/libcpp/lex.cc
+@@ -5042 +5042 @@
+-      || __builtin_expect (c == 'r', false))
++      || __builtin_expect (c == '\r', false))
+@@ -5621 +5621 @@
+-			    && pos + delim_len + 1 < limit
++			    && limit - pos > delim_len
