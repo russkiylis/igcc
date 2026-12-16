@@ -1,0 +1,208 @@
+{
+  "allocated_data_byte_deltas": {
+    "eh_frame": 14,
+    "gcc_except_table": 4
+  },
+  "bodies": {
+    "comma_ctor": {
+      "aliases": 2,
+      "branch_edits": [],
+      "branches": 2,
+      "instruction_count": [
+        49,
+        50
+      ],
+      "jumps_to_nop": 1,
+      "nop_offsets": [
+        148
+      ],
+      "size": [
+        188,
+        189
+      ],
+      "symbols_sha256": "ab540fbc9008dc3b747bd1e0774cec8a8de987ce41d5380edec8bc522d7967e2"
+    },
+    "comma_finished": {
+      "aliases": 1,
+      "branch_edits": [],
+      "branches": 3,
+      "instruction_count": [
+        43,
+        44
+      ],
+      "jumps_to_nop": 1,
+      "nop_offsets": [
+        141
+      ],
+      "size": [
+        154,
+        155
+      ],
+      "symbols_sha256": "fa8dc3eac9319336a21af0adb70135da1ce68e2c3ee0e11be3c188ffc9b3e4cd"
+    },
+    "comma_insert": {
+      "aliases": 1,
+      "branch_edits": [
+        {
+          "after": [
+            48,
+            170
+          ],
+          "before": [
+            48,
+            169
+          ],
+          "op": "je"
+        }
+      ],
+      "branches": 4,
+      "instruction_count": [
+        91,
+        93
+      ],
+      "jumps_to_nop": 2,
+      "nop_offsets": [
+        169,
+        238
+      ],
+      "size": [
+        358,
+        360
+      ],
+      "symbols_sha256": "24e3eb1f67d08ec781db6a4e9f565ad821f5df2cbe2b9fce285d78f3942fd257"
+    },
+    "redux": {
+      "aliases": 1,
+      "branch_edits": [],
+      "branches": 3,
+      "instruction_count": [
+        58,
+        59
+      ],
+      "jumps_to_nop": 1,
+      "nop_offsets": [
+        91
+      ],
+      "size": [
+        206,
+        207
+      ],
+      "symbols_sha256": "c88444d22d3b5e73f4ed6bc53f91c829e8d188a11340911e355643d537a5fe81"
+    },
+    "redux_impl": {
+      "aliases": 1,
+      "branch_edits": [],
+      "branches": 2,
+      "instruction_count": [
+        32,
+        33
+      ],
+      "jumps_to_nop": 1,
+      "nop_offsets": [
+        94
+      ],
+      "size": [
+        116,
+        117
+      ],
+      "symbols_sha256": "9d49e88458249b5a46947c237bd590b0c63c97429039561b57661a240f10be42"
+    },
+    "visit_reset": {
+      "aliases": 1,
+      "branch_edits": [
+        {
+          "after": [
+            120,
+            161
+          ],
+          "before": [
+            120,
+            160
+          ],
+          "op": "jmp"
+        }
+      ],
+      "branches": 2,
+      "instruction_count": [
+        45,
+        46
+      ],
+      "jumps_to_nop": 0,
+      "nop_offsets": [
+        160
+      ],
+      "size": [
+        166,
+        167
+      ],
+      "symbols_sha256": "a4a6f5e26798496b38e8bf26f85ba9d1ab17072a3c602abd9318f887e89ed623"
+    },
+    "visit_transform": {
+      "aliases": 1,
+      "branch_edits": [
+        {
+          "after": [
+            120,
+            161
+          ],
+          "before": [
+            120,
+            160
+          ],
+          "op": "jmp"
+        }
+      ],
+      "branches": 2,
+      "instruction_count": [
+        45,
+        46
+      ],
+      "jumps_to_nop": 0,
+      "nop_offsets": [
+        160
+      ],
+      "size": [
+        166,
+        167
+      ],
+      "symbols_sha256": "d08cc20d998535c2a0559b9ac8a2052ab6730381e12add7b03c19bb0ac07c92b"
+    }
+  },
+  "compiler": "5a89e1cfa158909280c0f3d76b7fdff47efc62b602a66b2262abff0be64e5823",
+  "exec_bytes": [
+    13645,
+    13653
+  ],
+  "exec_sections": 305,
+  "function_symbols": 424,
+  "initial": "c5b2bb3f1f91189f115ad6309aff84672ac59e0a83cec182e0ac4236c949cb71",
+  "inputs": {
+    "debug": {
+      "objects": {
+        "cpp": "65f0ee0f442ae8c440d6649ce290928181a6466b8c78ce8c58553d8a9906d21e",
+        "none": "65f0ee0f442ae8c440d6649ce290928181a6466b8c78ce8c58553d8a9906d21e",
+        "once": "11fb98b60ebcbef60a6ac4d3c536957cc645e717d593e209e5bfc6af4a07b087"
+      },
+      "other_relocations_left_only": 25671,
+      "report_sha256": "12d036b7e8db33e276aec62b3ef694b1e830c530f331d8ce46dccd0f2f20e3a0"
+    },
+    "g0": {
+      "objects": {
+        "cpp": "82a70b0c66b70fc37f8833a932a03b30e4dd5b0a5fb9655d30e79e0922b19f99",
+        "none": "82a70b0c66b70fc37f8833a932a03b30e4dd5b0a5fb9655d30e79e0922b19f99",
+        "once": "12b3a73dcdfc0109ad4f2bb9434d7b0cc25997f9a04ba909096b7c507f58c771"
+      },
+      "other_relocations_left_only": 0,
+      "report_sha256": "cc70b809169269f061e2f462dae0212b1cd523de35b1bae80f17670c8648f216"
+    }
+  },
+  "machine": "x86_64",
+  "qcustomplot": "38bfa1ba6449abd3440c8fd8eec30c2cd4a0c2cbbedfa201407cd55a0734b29e",
+  "relocations": {
+    "offset": 19,
+    "overlap": 1,
+    "target_size": 8,
+    "total": 489
+  },
+  "schema": "igcc-once-delta-1"
+}

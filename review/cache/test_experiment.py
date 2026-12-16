@@ -134,6 +134,30 @@ int compress2(unsigned char *d, uLongf *l, const unsigned char *s, uLongf n, int
         with self.assertRaisesRegex(ValueError, "cache accounting"):
             e.validate({"none": rows, "depend": rows})
 
+    def test_rebuild_uses_ninja_record_not_file_metadata(self):
+        obj = self.root/"CMakeFiles/cacheprobe.dir/cacheprobe.c.o"
+        obj.parent.mkdir(parents=True)
+        obj.write_bytes(b"same bytes")
+        log = self.root/".ninja_log"
+        header = "# ninja log v6\n"
+        name = obj.relative_to(self.root).as_posix()
+        old = f"0\t8\t100\t{name}\tabc\n"
+        last = f"0\t8\t120\t{name}\tabc\n"
+        log.write_text(header+old+last)
+        before = e.stamps(self.root)
+        obj.chmod(obj.stat().st_mode ^ 0o100)
+        self.assertEqual(e.stamps(self.root), before)
+        log.write_text(header+last)  # Ninja compacted the log.
+        self.assertEqual(e.stamps(self.root), before)
+        log.write_text(header+last+f"0\t8\t140\t{name}\tabc\n")
+        self.assertNotEqual(e.stamps(self.root), before)  # rebuilt with identical bytes
+        log.write_text(header)
+        with self.assertRaisesRegex(ValueError, "missing or duplicate object"):
+            e.stamps(self.root)
+        log.write_text(header+last)
+        obj.unlink()
+        self.assertEqual(e.stamps(self.root), {})  # stale record after a clean
+
     def test_schedule(self):
         orders = list(e.schedule(e.MODES, 6))
         self.assertEqual(len(orders), 7)

@@ -1,0 +1,458 @@
+{
+  "schema": "igcc-once-partial-1",
+  "machine": "aarch64",
+  "unit": "channel00007.cpp.o",
+  "initial": "c5b2bb3f1f91189f115ad6309aff84672ac59e0a83cec182e0ac4236c949cb71",
+  "compiler": {
+    "package": "igcc 0.4.0",
+    "key": "750ca930c2ea69637e138ac7b657fc95",
+    "driver": "5e25322a318054b749b2543302f9eeefc19e05a5a6f45be1358127bbb0aaf4a7",
+    "source": "19945ccf701d12ac8e7d0e54b78af8293a3436f9d467372019f89c6225e84c9a",
+    "cc1": "ad79b2f93a255a2b0796ce8f3e121df18e0e773bf9e0c44d4964e765086c960c",
+    "patch": "3da9e43dc62893595c58230431ea8b029919528355ec00592f90184e2c0f7ca1",
+    "cc1plus": "c1e53a6bf0c009a3591279d5f257d385eba46f58d554f5166f20d7c9ac45e1a5",
+    "qcustomplot": "38bfa1ba6449abd3440c8fd8eec30c2cd4a0c2cbbedfa201407cd55a0734b29e"
+  },
+  "command": [
+    "$CXX",
+    "-DHAVE_QCUSTOMPLOT",
+    "-DQT_CORE_LIB",
+    "-DQT_GUI_LIB",
+    "-DQT_PRINTSUPPORT_LIB",
+    "-DQT_WIDGETS_LIB",
+    "-I$LAB/plot",
+    "-isystem",
+    "$USR/include/aarch64-linux-gnu/qt5",
+    "-isystem",
+    "$USR/include/aarch64-linux-gnu/qt5/QtWidgets",
+    "-isystem",
+    "$USR/include/aarch64-linux-gnu/qt5/QtGui",
+    "-isystem",
+    "$USR/include/aarch64-linux-gnu/qt5/QtCore",
+    "-isystem",
+    "$USR/lib/aarch64-linux-gnu/qt5/mkspecs/linux-g++",
+    "-isystem",
+    "$USR/include/aarch64-linux-gnu/qt5/QtPrintSupport",
+    "-isystem",
+    "$USR/include/eigen3",
+    "-pipe",
+    "-g",
+    "-std=c++20",
+    "-fPIC",
+    "-MD",
+    "-MT",
+    "CMakeFiles/channels.dir/channel00007.cpp.o",
+    "-MF",
+    "CMakeFiles/channels.dir/channel00007.cpp.o.d",
+    "-o",
+    "CMakeFiles/channels.dir/channel00007.cpp.o",
+    "-c",
+    "$LAB/source/channel00007.cpp"
+  ],
+  "scripts": {
+    "once_code.py": "b45a2c6f8f7af8684c692e2a6fbc7164b6a30b2538e5fd8f34dc26456ef2ce61",
+    "once_elf.py": "51e7c21e61914c500c2d25bbbe6a06928ababe81b2088ecffdea6b8600b87456",
+    "experiment.py": "d07a006d04612ea38ff135a927c548dc5a5eac1500d7c0459a1785ca9d9b367b",
+    "qt.py": "42df1d8bf6f78f8e9368305879532badf2378ee43b5f9ffa513afb2afbdc92cc",
+    "fixture.py": "9f899e56c778853ef016a90f7b7b84334181415dfdb920a3f777975459fc0e2f",
+    "once_partial.py": "a07229bb43d2503487a757e8bce53a50abd5cdd0359482b4225dba2797ac2750"
+  },
+  "tools": {
+    "g++": "g++ (Debian 14.2.0-19) 14.2.0",
+    "ccache": "ccache version 4.11.2",
+    "objcopy": "GNU objcopy (GNU Binutils for Debian) 2.44",
+    "readelf": "GNU readelf (GNU Binutils for Debian) 2.44",
+    "objdump": "GNU objdump (GNU Binutils for Debian) 2.44",
+    "ninja": "1.12.1",
+    "cmake": "cmake version 3.31.6"
+  },
+  "runs": {
+    "g0": {
+      "extra_flags": [
+        "-g0"
+      ],
+      "modes": {
+        "direct": {
+          "object": "1498a9a5c9b7b4ec7cc255f869ff5ba65ff643f9858ebcaf657036fdd9da1ba4",
+          "stripped": "9fa0b5ab582285a0f1aae3fa66a7e42e8d535bdc8b255884d3c31c6300350988",
+          "dependencies": "073f2e8a4c9cc0531f452af9f91da688e39dab1bf2639ee7a271c5ca4f1af2ba",
+          "diagnostic": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "full": {
+          "intermediate": {
+            "size": 10901843,
+            "definitions": 0,
+            "sha256": "6fce513e68f09023352829180fdebde9f2f69d131a3edea8baf642bfc3eb8a3d"
+          },
+          "object": "5d4c9b17cbae294abd7ec90a4a347477959533ca648be2d8af5c3fe496af057f",
+          "stripped": "5c7f49e455ef1a181d0510c91c6c98f95916401dfde183eaff03ca4e4702520f",
+          "dependencies": "073f2e8a4c9cc0531f452af9f91da688e39dab1bf2639ee7a271c5ca4f1af2ba",
+          "diagnostic": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "partial": {
+          "intermediate": {
+            "size": 14708843,
+            "definitions": 14822,
+            "sha256": "0ef58f31bf684cf553ba9f8a54d0e617d4f092773f11c5a6d097e38799048a14"
+          },
+          "object": "1498a9a5c9b7b4ec7cc255f869ff5ba65ff643f9858ebcaf657036fdd9da1ba4",
+          "stripped": "9fa0b5ab582285a0f1aae3fa66a7e42e8d535bdc8b255884d3c31c6300350988",
+          "dependencies": "073f2e8a4c9cc0531f452af9f91da688e39dab1bf2639ee7a271c5ca4f1af2ba",
+          "diagnostic": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "cache_full": {
+          "cache": {
+            "miss": true,
+            "run_second_cpp": false,
+            "preprocessed_input": true,
+            "directives_only": [
+              false,
+              false
+            ]
+          },
+          "object": "5d4c9b17cbae294abd7ec90a4a347477959533ca648be2d8af5c3fe496af057f",
+          "stripped": "5c7f49e455ef1a181d0510c91c6c98f95916401dfde183eaff03ca4e4702520f",
+          "dependencies": "073f2e8a4c9cc0531f452af9f91da688e39dab1bf2639ee7a271c5ca4f1af2ba",
+          "diagnostic": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "cache_partial": {
+          "cache": {
+            "miss": true,
+            "run_second_cpp": false,
+            "preprocessed_input": true,
+            "directives_only": [
+              true,
+              true
+            ]
+          },
+          "object": "1498a9a5c9b7b4ec7cc255f869ff5ba65ff643f9858ebcaf657036fdd9da1ba4",
+          "stripped": "9fa0b5ab582285a0f1aae3fa66a7e42e8d535bdc8b255884d3c31c6300350988",
+          "dependencies": "073f2e8a4c9cc0531f452af9f91da688e39dab1bf2639ee7a271c5ca4f1af2ba",
+          "diagnostic": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "comparisons": {
+        "full": {
+          "different": [
+            "object",
+            "stripped"
+          ],
+          "changed_unique_functions": 8,
+          "exec_bytes": [
+            16032,
+            16064
+          ],
+          "changes": {
+            "exec_payloads": [
+              7,
+              7
+            ],
+            "exec_sections": [
+              7,
+              7
+            ],
+            "exec_symbols": [
+              8,
+              8
+            ],
+            "exec_relocations": [
+              35,
+              35
+            ],
+            "exec_relocation_order": [
+              10,
+              10
+            ],
+            "function_bytes": [
+              8,
+              8
+            ],
+            "function_relocations": [
+              37,
+              37
+            ],
+            "allocated_data": [
+              2,
+              2
+            ],
+            "all_symbols": [
+              8,
+              8
+            ]
+          }
+        },
+        "partial": {
+          "different": [],
+          "changed_unique_functions": 0,
+          "exec_bytes": [
+            16032,
+            16032
+          ],
+          "changes": {}
+        },
+        "cache_full": {
+          "different": [
+            "object",
+            "stripped"
+          ],
+          "changed_unique_functions": 8,
+          "exec_bytes": [
+            16032,
+            16064
+          ],
+          "changes": {
+            "exec_payloads": [
+              7,
+              7
+            ],
+            "exec_sections": [
+              7,
+              7
+            ],
+            "exec_symbols": [
+              8,
+              8
+            ],
+            "exec_relocations": [
+              35,
+              35
+            ],
+            "exec_relocation_order": [
+              10,
+              10
+            ],
+            "function_bytes": [
+              8,
+              8
+            ],
+            "function_relocations": [
+              37,
+              37
+            ],
+            "allocated_data": [
+              2,
+              2
+            ],
+            "all_symbols": [
+              8,
+              8
+            ]
+          }
+        },
+        "cache_partial": {
+          "different": [],
+          "changed_unique_functions": 0,
+          "exec_bytes": [
+            16032,
+            16032
+          ],
+          "changes": {}
+        }
+      }
+    },
+    "g": {
+      "extra_flags": [],
+      "modes": {
+        "direct": {
+          "object": "5d5fdb279330aa8ceb404b0bebaa8a511867c7326af89821ca910cdb4c009a4c",
+          "stripped": "9fa0b5ab582285a0f1aae3fa66a7e42e8d535bdc8b255884d3c31c6300350988",
+          "dependencies": "073f2e8a4c9cc0531f452af9f91da688e39dab1bf2639ee7a271c5ca4f1af2ba",
+          "diagnostic": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "full": {
+          "intermediate": {
+            "size": 10901920,
+            "definitions": 0,
+            "sha256": "d5a52af9e7324705323078ca17b242c462eac6ecd805e237c3fe1b9d4e0d5206"
+          },
+          "object": "8d11c08fc35a4548d24c3c933836f6f22660ecd2aa4f00abb39bba5f619a782c",
+          "stripped": "5c7f49e455ef1a181d0510c91c6c98f95916401dfde183eaff03ca4e4702520f",
+          "dependencies": "073f2e8a4c9cc0531f452af9f91da688e39dab1bf2639ee7a271c5ca4f1af2ba",
+          "diagnostic": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "partial": {
+          "intermediate": {
+            "size": 14708920,
+            "definitions": 14822,
+            "sha256": "774dd9408805fa7aea6bc54070df6d876282504c3ddabf59d5cc11bdf0f94de8"
+          },
+          "object": "4548e8871d4c3373a911bb30d76a675df0c13a26dc3003e1be8d107a8fe3753a",
+          "stripped": "9fa0b5ab582285a0f1aae3fa66a7e42e8d535bdc8b255884d3c31c6300350988",
+          "dependencies": "073f2e8a4c9cc0531f452af9f91da688e39dab1bf2639ee7a271c5ca4f1af2ba",
+          "diagnostic": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "cache_full": {
+          "cache": {
+            "miss": true,
+            "run_second_cpp": false,
+            "preprocessed_input": true,
+            "directives_only": [
+              false,
+              false
+            ]
+          },
+          "object": "8d11c08fc35a4548d24c3c933836f6f22660ecd2aa4f00abb39bba5f619a782c",
+          "stripped": "5c7f49e455ef1a181d0510c91c6c98f95916401dfde183eaff03ca4e4702520f",
+          "dependencies": "073f2e8a4c9cc0531f452af9f91da688e39dab1bf2639ee7a271c5ca4f1af2ba",
+          "diagnostic": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "cache_partial": {
+          "cache": {
+            "miss": true,
+            "run_second_cpp": false,
+            "preprocessed_input": true,
+            "directives_only": [
+              true,
+              true
+            ]
+          },
+          "object": "4548e8871d4c3373a911bb30d76a675df0c13a26dc3003e1be8d107a8fe3753a",
+          "stripped": "9fa0b5ab582285a0f1aae3fa66a7e42e8d535bdc8b255884d3c31c6300350988",
+          "dependencies": "073f2e8a4c9cc0531f452af9f91da688e39dab1bf2639ee7a271c5ca4f1af2ba",
+          "diagnostic": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "comparisons": {
+        "full": {
+          "different": [
+            "object",
+            "stripped"
+          ],
+          "changed_unique_functions": 8,
+          "exec_bytes": [
+            16032,
+            16064
+          ],
+          "changes": {
+            "exec_payloads": [
+              7,
+              7
+            ],
+            "exec_sections": [
+              7,
+              7
+            ],
+            "exec_symbols": [
+              8,
+              8
+            ],
+            "exec_relocations": [
+              35,
+              35
+            ],
+            "exec_relocation_order": [
+              10,
+              10
+            ],
+            "function_bytes": [
+              8,
+              8
+            ],
+            "function_relocations": [
+              37,
+              37
+            ],
+            "allocated_data": [
+              2,
+              2
+            ],
+            "all_symbols": [
+              8,
+              8
+            ],
+            "other_relocations": [
+              25875,
+              25875
+            ]
+          }
+        },
+        "partial": {
+          "different": [
+            "object"
+          ],
+          "changed_unique_functions": 0,
+          "exec_bytes": [
+            16032,
+            16032
+          ],
+          "changes": {
+            "other_relocations": [
+              14782,
+              14782
+            ]
+          }
+        },
+        "cache_full": {
+          "different": [
+            "object",
+            "stripped"
+          ],
+          "changed_unique_functions": 8,
+          "exec_bytes": [
+            16032,
+            16064
+          ],
+          "changes": {
+            "exec_payloads": [
+              7,
+              7
+            ],
+            "exec_sections": [
+              7,
+              7
+            ],
+            "exec_symbols": [
+              8,
+              8
+            ],
+            "exec_relocations": [
+              35,
+              35
+            ],
+            "exec_relocation_order": [
+              10,
+              10
+            ],
+            "function_bytes": [
+              8,
+              8
+            ],
+            "function_relocations": [
+              37,
+              37
+            ],
+            "allocated_data": [
+              2,
+              2
+            ],
+            "all_symbols": [
+              8,
+              8
+            ],
+            "other_relocations": [
+              25875,
+              25875
+            ]
+          }
+        },
+        "cache_partial": {
+          "different": [
+            "object"
+          ],
+          "changed_unique_functions": 0,
+          "exec_bytes": [
+            16032,
+            16032
+          ],
+          "changes": {
+            "other_relocations": [
+              14782,
+              14782
+            ]
+          }
+        }
+      }
+    }
+  },
+  "errors": []
+}

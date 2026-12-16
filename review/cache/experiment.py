@@ -170,7 +170,25 @@ def stats(out, env):
 
 
 def stamps(out):
-    return {p.name: p.stat().st_ctime_ns for p in (out/"CMakeFiles").glob("*.dir/*.o")}
+    # Metadata-only changes (e.g. chmod) advance ctime without invoking a
+    # compiler. Use Ninja's last record for each existing object instead.
+    # Ninja may compact the log, so neither its length nor a line number
+    # identifies a build. A clean leaves old records but no live outputs.
+    objects = {p.relative_to(out).as_posix(): p.name for p in (out/"CMakeFiles").glob("*.dir/*.o")}
+    if not objects:
+        return {}
+    log = out/".ninja_log"
+    require(log.is_file(), "Ninja log missing for existing objects")
+    records = {}
+    for line in log.read_text().splitlines():
+        if not line or line.startswith("#"):
+            continue
+        fields = line.split("\t")
+        require(len(fields) >= 5, "invalid Ninja log record")
+        if fields[3] in objects:
+            records[objects[fields[3]]] = line
+    require(len(records) == len(objects), "missing or duplicate object in Ninja log")
+    return records
 
 
 def snapshot(out):
