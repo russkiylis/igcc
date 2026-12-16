@@ -5,11 +5,41 @@ from collections import Counter
 from functools import partial
 import hashlib
 from pathlib import Path
+import re
 import shutil
 import tempfile
 
 from common import ROOT, measure, run, save, source, timed
 from components import workloads
+
+
+def project_objects(out):
+    # The IPO check compiles foo.cpp and main.cpp at CMake configure time.
+    # These survive ninja -t clean and are never rebuilt by the candidate.
+    return [p for p in sorted((out / "CMakeFiles").rglob("*.o"))
+            if any(x.endswith(".dir") for x in p.parts) and
+            not any(x.startswith("_CMakeLTOTest-") for x in p.parts)]
+
+
+def seed_lto_rules(text):
+    """Give each LTO object its own deterministic seed in this disposable Ninja file."""
+    rules = {}
+    target = None
+    output = []
+    for line in text.splitlines(keepends=True):
+        if line.startswith("build "):
+            match = re.match(r"build ([^ :\n]+\.o): ", line)
+            target = match[1] if match else None
+        if target and line.startswith("  FLAGS = ") and re.search(r" -flto(?:=|\s)", line):
+            if "-frandom-seed" in line or target in rules:
+                raise ValueError("unexpected seed or duplicate object "+target)
+            seed = hashlib.sha256(target.encode()).hexdigest()[:16]
+            rules[target] = seed
+            line = line.rstrip("\n")+" -frandom-seed=0x"+seed+"\n"
+        output.append(line)
+    if len(set(rules.values())) != len(rules):
+        raise ValueError("LTO seed collision")
+    return "".join(output), rules
 
 
 def isolate(root, candidates):
@@ -105,16 +135,30 @@ def project(name, root, rounds, jobs, candidates=(), config="RelWithDebInfo", wi
         options = {"Debian": {}}
         options.update({k: {"COMPILER_PATH": v} for k, v in isolate(build, candidates).items()})
         expected = {}
+        # Debian Ninja 1.12 enables IPO only in Release. With default seeds even
+        # two stock GCC compilations have different .gnu.lto_* section names.
+        # Never alter commands for measurements of the installed package.
+        seeds = {}
+        linked = {}
+        if name == "ninja-build" and config == "Release":
+            rules = out/"build.ninja"
+            seeded, seeds = seed_lto_rules(rules.read_text())
+            if not seeds:
+                raise RuntimeError("expected the Release configuration to enable LTO")
+            rules.write_text(seeded)
         def candidate_build(label):
             clean(out)
             env = options[label] | {"SOURCE_DATE_EPOCH": "1760000000"}
             elapsed = timed("ninja", "-C", out, "-j", str(jobs), target, env=env)
             check(out)
             digests = {str(p.relative_to(out)): hashlib.sha256(p.read_bytes()).hexdigest()
-                       for p in sorted((out / "CMakeFiles").rglob("*.o"))
-                       if any(x.endswith(".dir") for x in p.parts)}
+                       for p in project_objects(out)}
             if not digests:
                 raise RuntimeError("no project objects")
+            if seeds:
+                if digests.keys() != seeds.keys() or rules.read_text() != seeded:
+                    raise RuntimeError("LTO seed coverage changed")
+                linked.setdefault(label, []).append(hashlib.sha256((out/"ninja").read_bytes()).hexdigest())
             if not expected:
                 expected.update(digests)
             if digests != expected:
@@ -126,6 +170,8 @@ def project(name, root, rounds, jobs, candidates=(), config="RelWithDebInfo", wi
         result = measure("core " + name, cases, rounds)
         result.update(sources=source(name).name, config=config, ninja_jobs=jobs,
                       object_hashes=expected)
+        if seeds:
+            result.update(lto_seeds=seeds, linker_outputs=linked)
         return result
 
     def environment(mode):
@@ -178,7 +224,7 @@ def project(name, root, rounds, jobs, candidates=(), config="RelWithDebInfo", wi
         raise RuntimeError(f"Unexpected warm build: {misses} misses, {hits} direct hits")
     result["sources"] = source(name).name
     result["config"] = config
-    result["objects"] = len(list((build / "igcc").rglob("*.o")))
+    result["objects"] = len(project_objects(build / "igcc"))
     result["ninja_jobs"] = jobs
     if verify_controls:
         # Separate builds after timing. Check both the actual Ninja commands

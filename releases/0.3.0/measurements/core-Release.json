@@ -1,0 +1,398 @@
+{
+  "time": "2026-12-16 12:16:13 +0300",
+  "kernel": "6.12.121+deb13-arm64",
+  "machine": "aarch64",
+  "cpus": 4,
+  "versions": {
+    "gcc": "gcc (Debian 14.2.0-19) 14.2.0",
+    "g++": "g++ (Debian 14.2.0-19) 14.2.0",
+    "ccache": "ccache version 4.11.2",
+    "mold": "mold 2.37.1 (compatible with GNU ld)",
+    "ld.bfd": "GNU ld (GNU Binutils for Debian) 2.44",
+    "ld.lld": "Debian LLD 19.1.7 (compatible with GNU linkers)",
+    "ld.gold": "GNU gold (GNU Binutils for Debian 2.44) 1.16",
+    "cmake": "cmake version 3.31.6",
+    "ninja": "1.12.1",
+    "installed_igcc": [
+      "igcc 0.3.0",
+      "Debian gcc-14-source 14.2.0-19",
+      "cache key 2350735fe22e38d91ced409c53af054a",
+      "cc1: PGO + ThinLTO + BOLT",
+      "cc1plus: PGO + ThinLTO + BOLT",
+      "Compiler built with: Debian Clang 19.1.7 (3+b1)",
+      "b2f548a44f51967209e069dfc0396726ce306aba8aa826d6c0ed0af7d622ab28  cc1",
+      "683e2013f9fe99b2376a2d447a49086d7fe74fae43faef453c8bb581e03b27a1  cc1plus"
+    ]
+  },
+  "trials": [
+    {
+      "name": "core zlib",
+      "rounds": 6,
+      "warmup": true,
+      "order": [
+        [
+          "v023",
+          "Debian",
+          "v030"
+        ],
+        [
+          "v030",
+          "Debian",
+          "v023"
+        ],
+        [
+          "v023",
+          "Debian",
+          "v030"
+        ],
+        [
+          "v030",
+          "Debian",
+          "v023"
+        ],
+        [
+          "Debian",
+          "v023",
+          "v030"
+        ],
+        [
+          "v030",
+          "v023",
+          "Debian"
+        ]
+      ],
+      "ms": {
+        "Debian": [
+          2517.568,
+          1848.36554,
+          1786.72117,
+          2178.03454,
+          1964.79596,
+          2054.60583
+        ],
+        "v023": [
+          2127.9975,
+          1833.76596,
+          1900.86163,
+          2078.12271,
+          1982.96383,
+          1819.59563
+        ],
+        "v030": [
+          1861.02283,
+          1746.44967,
+          1898.02992,
+          2210.15942,
+          1810.4515,
+          1900.06242
+        ]
+      },
+      "median_ms": {
+        "Debian": 2009.7009,
+        "v023": 1941.9127,
+        "v030": 1879.5264
+      },
+      "speedup": {
+        "Debian": 1.0,
+        "v023": 1.0349,
+        "v030": 1.0693
+      },
+      "sources": "zlib-1.3.dfsg+really1.3.1",
+      "config": "Release",
+      "ninja_jobs": 4,
+      "object_hashes": {
+        "CMakeFiles/example.dir/test/example.c.o": "2d395a1cd67d6250448d87874b317bd7349427e99c07dd9e72fdf05da46d9fa6",
+        "CMakeFiles/example64.dir/test/example.c.o": "9031ba81ba61719a5a6ad0d69b6ac32195b14f89d412e0430d74b425449ff4b5",
+        "CMakeFiles/minigzip.dir/test/minigzip.c.o": "ced908366cf0d3092e870a315f1b6c8fbc200e7d7437482193b6d4f0d2c5567a",
+        "CMakeFiles/minigzip64.dir/test/minigzip.c.o": "cc128e173b8ab0612ca6f2f2a59095ccdcf4c31998516c604353cbf00b67f207",
+        "CMakeFiles/zlib.dir/adler32.c.o": "bbd2a4e5a14a65c3633ff9fbc498d49bfb00c45173593394d33a006201309f39",
+        "CMakeFiles/zlib.dir/compress.c.o": "fd1180decbee495b5ed3914015f941546a36d422925bccfd80e5b6a0467896f8",
+        "CMakeFiles/zlib.dir/crc32.c.o": "50750b2b4bed9c06f9cdf258cc7008431c4f57e2ea8ac0c7024e537ebd955f30",
+        "CMakeFiles/zlib.dir/deflate.c.o": "9d38f14302c9ae06668b091382bd3afdc48848ed45a9e82aa2fa0547fd882c48",
+        "CMakeFiles/zlib.dir/gzclose.c.o": "d634259b84a82658fdf2b4277d8e101bc686cf01bb6a5aafde93548d78a2181f",
+        "CMakeFiles/zlib.dir/gzlib.c.o": "823d7698ad02f3d025fc68910d6f696c953d1c5654d9fabdc370799a99f7a90a",
+        "CMakeFiles/zlib.dir/gzread.c.o": "f4005679c1457ca7f4c1d6e6fb36d70218cd41a552a17ad40c8e927c03033740",
+        "CMakeFiles/zlib.dir/gzwrite.c.o": "cfb470d12d83d27ee2e8e370f170cded5005bb27ebec98d89b263a4c2b9ead7e",
+        "CMakeFiles/zlib.dir/infback.c.o": "9c9f175836bc1fd06704fa12b3ba471ac2f6f5df3b501ce8d05732faa2111831",
+        "CMakeFiles/zlib.dir/inffast.c.o": "e3ae949e2c1bf50ccbd5c0431104d6ec218a7a5399a83a24d7410d051583d02a",
+        "CMakeFiles/zlib.dir/inflate.c.o": "d0edcc67a6a751c42732c5a02772981334b6367e6396ea6b5c448290ecf55113",
+        "CMakeFiles/zlib.dir/inftrees.c.o": "d3e0554363a36cc99232ac8f8a89d825fe7b790baa24c8def4774a9e69b0e44a",
+        "CMakeFiles/zlib.dir/trees.c.o": "d858b95dae825c610d357ae351ef7f1e923c70e7dcf040e8ea144d63ca55e10f",
+        "CMakeFiles/zlib.dir/uncompr.c.o": "cc0e5785212b72db180f27b9eac75a7d249569c6ba0c7be33db88ef9c1132059",
+        "CMakeFiles/zlib.dir/zutil.c.o": "1e3694a5c5d0acf99a33c42445a92ed08202b2974c9e55006fad1fc62b28914b",
+        "CMakeFiles/zlibstatic.dir/adler32.c.o": "bbd2a4e5a14a65c3633ff9fbc498d49bfb00c45173593394d33a006201309f39",
+        "CMakeFiles/zlibstatic.dir/compress.c.o": "fd1180decbee495b5ed3914015f941546a36d422925bccfd80e5b6a0467896f8",
+        "CMakeFiles/zlibstatic.dir/crc32.c.o": "757325fd05ac06931eec29a63fa0ff6b1f2d1a57fb2c1b6fa755cae16f021a0e",
+        "CMakeFiles/zlibstatic.dir/deflate.c.o": "da7b22cccf04e454143f7ffb74376c3787efaa56dbeac5854a1a942afae2cac8",
+        "CMakeFiles/zlibstatic.dir/gzclose.c.o": "d634259b84a82658fdf2b4277d8e101bc686cf01bb6a5aafde93548d78a2181f",
+        "CMakeFiles/zlibstatic.dir/gzlib.c.o": "6aeab24c8f9a3758823cfd0d724b4778e0d62cbe05933c92ef5e12c2e5752395",
+        "CMakeFiles/zlibstatic.dir/gzread.c.o": "36ef98e7ced5c3a674f6c5ee9f0f726a37686eb07eb64afd72b477217d0549ac",
+        "CMakeFiles/zlibstatic.dir/gzwrite.c.o": "1bb4a72506eaae8c1337184cf93480fba46aa3410e3428dedcbb61affb754c89",
+        "CMakeFiles/zlibstatic.dir/infback.c.o": "9c9f175836bc1fd06704fa12b3ba471ac2f6f5df3b501ce8d05732faa2111831",
+        "CMakeFiles/zlibstatic.dir/inffast.c.o": "e3ae949e2c1bf50ccbd5c0431104d6ec218a7a5399a83a24d7410d051583d02a",
+        "CMakeFiles/zlibstatic.dir/inflate.c.o": "4455aa43a017e5eefc6dcc336dd5b62efb5108d55a1f53adc6e8536ff2371b32",
+        "CMakeFiles/zlibstatic.dir/inftrees.c.o": "d3e0554363a36cc99232ac8f8a89d825fe7b790baa24c8def4774a9e69b0e44a",
+        "CMakeFiles/zlibstatic.dir/trees.c.o": "62fe633f309612aa9997b7961b98d50696809a2c3a2b323f77cfa1e5db4bb7e6",
+        "CMakeFiles/zlibstatic.dir/uncompr.c.o": "cc0e5785212b72db180f27b9eac75a7d249569c6ba0c7be33db88ef9c1132059",
+        "CMakeFiles/zlibstatic.dir/zutil.c.o": "917bd28db9568bb6c0da6593ede5c8f71448341affbb65397f81eeb9b55a82cd"
+      }
+    },
+    {
+      "name": "core fmtlib",
+      "rounds": 6,
+      "warmup": true,
+      "order": [
+        [
+          "v023",
+          "Debian",
+          "v030"
+        ],
+        [
+          "v030",
+          "Debian",
+          "v023"
+        ],
+        [
+          "v023",
+          "Debian",
+          "v030"
+        ],
+        [
+          "v030",
+          "Debian",
+          "v023"
+        ],
+        [
+          "Debian",
+          "v023",
+          "v030"
+        ],
+        [
+          "v030",
+          "v023",
+          "Debian"
+        ]
+      ],
+      "ms": {
+        "Debian": [
+          2227.92917,
+          2233.74113,
+          2243.72275,
+          2251.23104,
+          2248.68179,
+          2238.34738
+        ],
+        "v023": [
+          2177.74433,
+          2122.55671,
+          2139.21992,
+          2140.76383,
+          2110.57975,
+          2188.64388
+        ],
+        "v030": [
+          2247.62288,
+          2138.73596,
+          2084.14129,
+          2132.13283,
+          2075.58284,
+          2102.58363
+        ]
+      },
+      "median_ms": {
+        "Debian": 2241.0351,
+        "v023": 2139.9919,
+        "v030": 2117.3582
+      },
+      "speedup": {
+        "Debian": 1.0,
+        "v023": 1.0472,
+        "v030": 1.0584
+      },
+      "sources": "fmtlib-10.1.1+ds1",
+      "config": "Release",
+      "ninja_jobs": 4,
+      "object_hashes": {
+        "CMakeFiles/fmt.dir/src/format.cc.o": "327da47277060d1b83bc2b504b46e59741e7e291fb06664be6d40c461848b79c",
+        "CMakeFiles/fmt.dir/src/os.cc.o": "7b3e4ad85e4cbd88b1515b917ddd36ee6e569c0e22549487aa97d894a8003318"
+      }
+    },
+    {
+      "name": "core ninja-build",
+      "rounds": 6,
+      "warmup": true,
+      "order": [
+        [
+          "v023",
+          "Debian",
+          "v030"
+        ],
+        [
+          "v030",
+          "Debian",
+          "v023"
+        ],
+        [
+          "v023",
+          "Debian",
+          "v030"
+        ],
+        [
+          "v030",
+          "Debian",
+          "v023"
+        ],
+        [
+          "Debian",
+          "v023",
+          "v030"
+        ],
+        [
+          "v030",
+          "v023",
+          "Debian"
+        ]
+      ],
+      "ms": {
+        "Debian": [
+          5756.02984,
+          5549.82684,
+          5609.0175,
+          6089.90159,
+          5822.68596,
+          5685.44692
+        ],
+        "v023": [
+          5670.66646,
+          5343.52275,
+          5175.04054,
+          5706.8555,
+          5978.00196,
+          5525.19663
+        ],
+        "v030": [
+          5224.22834,
+          4856.08975,
+          5068.83534,
+          5031.58963,
+          5577.02242,
+          5723.18455
+        ]
+      },
+      "median_ms": {
+        "Debian": 5720.7384,
+        "v023": 5597.9315,
+        "v030": 5146.5318
+      },
+      "speedup": {
+        "Debian": 1.0,
+        "v023": 1.0219,
+        "v030": 1.1116
+      },
+      "sources": "ninja-build-1.12.1",
+      "config": "Release",
+      "ninja_jobs": 4,
+      "object_hashes": {
+        "CMakeFiles/libninja-re2c.dir/depfile_parser.cc.o": "9eb02208f8e86875380242603f362b120a819353a04a05b7bdd359edc5381d2e",
+        "CMakeFiles/libninja-re2c.dir/lexer.cc.o": "69ea0c79939c0f33784eead9592764e00e2b864180218ba6589a13e3b9ce3ac9",
+        "CMakeFiles/libninja.dir/src/build.cc.o": "9dfe8b5e851077225b827703d3cecef874dd4e786bcadb5cf8c39862eb663643",
+        "CMakeFiles/libninja.dir/src/build_log.cc.o": "0931ca13e781c21dab5cd17ea491e9836da1d014c247e43d5ee6520801867038",
+        "CMakeFiles/libninja.dir/src/clean.cc.o": "5f70c1af03669d018429e42f5d1febe4cea345daebf56462f8a212e22ab7f11c",
+        "CMakeFiles/libninja.dir/src/clparser.cc.o": "fc5aef8052da3de67e46bb90da05309044d5b10135a2175d8dabc3c02f028b79",
+        "CMakeFiles/libninja.dir/src/debug_flags.cc.o": "e1566d6b857750af8dcb8464afe30a975f1b24cbef91db95b3bced46dd8bd6ba",
+        "CMakeFiles/libninja.dir/src/deps_log.cc.o": "a8bb52dfbaee0a10f1e8bc5932cf115318d1788c35ad4f195b21ddff001ee9c8",
+        "CMakeFiles/libninja.dir/src/disk_interface.cc.o": "715d27b87478a1367d0faf849c802e6c6c92784c20a1c7c3e7ae5e3bbea9f5e2",
+        "CMakeFiles/libninja.dir/src/dyndep.cc.o": "5cc6163fe9971fd0113477e9caf0aac9c30711264ddba3478f9b45de77aa4e12",
+        "CMakeFiles/libninja.dir/src/dyndep_parser.cc.o": "8888d96b969048c90625354131c3f837b33b32426132b1ccc6c5ff21a1db0729",
+        "CMakeFiles/libninja.dir/src/edit_distance.cc.o": "f99fb891019c6d0bcfeae69170ab3fd11420cbf4e7c1951cb5ff2f15b1b9dc6e",
+        "CMakeFiles/libninja.dir/src/eval_env.cc.o": "723fbbfc89df1d7cd73a614485719bae18ef51ae01aaefb807452ecd49cbdd69",
+        "CMakeFiles/libninja.dir/src/graph.cc.o": "d9006be27eb1d3d468498fae5335ca185f9bb5ca23299d6891c0bf81386d23e4",
+        "CMakeFiles/libninja.dir/src/graphviz.cc.o": "6603beb6022f82c81d31bed31a44681cb806f44c228889749517e05eb2bb3563",
+        "CMakeFiles/libninja.dir/src/json.cc.o": "afe2f31613fad1bd80ac83379216a6496a7675f72e2f01089ebec66f2ed6e18b",
+        "CMakeFiles/libninja.dir/src/line_printer.cc.o": "a4a8957486edc33a834b67680e5a867c41a0bf51cda08471bc8d6abb8d5f0d44",
+        "CMakeFiles/libninja.dir/src/manifest_parser.cc.o": "3d52a1017d640295678a53d5a2a5e0f25b40db7b8bcf8469c5379a7c665e0184",
+        "CMakeFiles/libninja.dir/src/metrics.cc.o": "05a1a0066122cb4aea30d91df5c58cb78bbd34db90a9b83dde187da869923e8b",
+        "CMakeFiles/libninja.dir/src/missing_deps.cc.o": "785860fc04fad9d5a8e757b0375561b2ea9fbd286fd2931b63465b94bbb42cbd",
+        "CMakeFiles/libninja.dir/src/parser.cc.o": "0c8d293d8f00e411adf63ac322b5a3c564a80b40007bb0bd02dcacc72d60a707",
+        "CMakeFiles/libninja.dir/src/state.cc.o": "5be328c906da5d465a5d01af244c60affc628839dda9a095840606f0d4726914",
+        "CMakeFiles/libninja.dir/src/status.cc.o": "a2d8f42d8aa2b47afcc3c35346a20fb31399b5e0dffb36e75a201c8f055f8222",
+        "CMakeFiles/libninja.dir/src/string_piece_util.cc.o": "d8580469697e554e4eaa3c1b29a66be3e3bfd846f3027a57d5290ed51f11e119",
+        "CMakeFiles/libninja.dir/src/subprocess-posix.cc.o": "c5ded8916a47f142d1c9ac8e581ce0f1645b7f1ee34481fc6d96fb3c95b0ba27",
+        "CMakeFiles/libninja.dir/src/util.cc.o": "3f16851d799d7e79132e60ba4fb6c9c3669653d2b0dd7a72153ab9a994905c45",
+        "CMakeFiles/libninja.dir/src/version.cc.o": "1df1ebf25a97d9fe761b621e8cfdbf73241f91de3793a0c8ea9f4ca2fcdcfd20",
+        "CMakeFiles/ninja.dir/src/browse.cc.o": "76a3abe2aaab35cb59cac4e87a2ea16f7f979fc2bf7280e0d6a78f1bce8edef3",
+        "CMakeFiles/ninja.dir/src/ninja.cc.o": "ddda244550804c67b4d75c1ce27cc2728c97b9ba4e36705e6151b459a5e8f7b4"
+      },
+      "lto_seeds": {
+        "CMakeFiles/libninja-re2c.dir/depfile_parser.cc.o": "ad292912c3a73142",
+        "CMakeFiles/libninja-re2c.dir/lexer.cc.o": "b4742fe598807c46",
+        "CMakeFiles/libninja.dir/src/build_log.cc.o": "96b4f9ed53e964fc",
+        "CMakeFiles/libninja.dir/src/build.cc.o": "2748302cca8b9456",
+        "CMakeFiles/libninja.dir/src/clean.cc.o": "bb1b19c85dd7d1d6",
+        "CMakeFiles/libninja.dir/src/clparser.cc.o": "876673af85a202fc",
+        "CMakeFiles/libninja.dir/src/dyndep.cc.o": "f324e1f88fe91ae5",
+        "CMakeFiles/libninja.dir/src/dyndep_parser.cc.o": "5c2754de4c5df68f",
+        "CMakeFiles/libninja.dir/src/debug_flags.cc.o": "85fc5e485e978145",
+        "CMakeFiles/libninja.dir/src/deps_log.cc.o": "d6b1a1ad34ab781d",
+        "CMakeFiles/libninja.dir/src/disk_interface.cc.o": "bb4871e4c7de6e47",
+        "CMakeFiles/libninja.dir/src/edit_distance.cc.o": "dbf443b09034a546",
+        "CMakeFiles/libninja.dir/src/eval_env.cc.o": "4cd04e5f9a1f131b",
+        "CMakeFiles/libninja.dir/src/graph.cc.o": "3fc53c9af44e4ed5",
+        "CMakeFiles/libninja.dir/src/graphviz.cc.o": "eda05afaf6ee50a0",
+        "CMakeFiles/libninja.dir/src/json.cc.o": "6dbaa7d5795f28a1",
+        "CMakeFiles/libninja.dir/src/line_printer.cc.o": "97588a75d0b65cf7",
+        "CMakeFiles/libninja.dir/src/manifest_parser.cc.o": "38e8d7f5b933578d",
+        "CMakeFiles/libninja.dir/src/metrics.cc.o": "019e77c315525080",
+        "CMakeFiles/libninja.dir/src/missing_deps.cc.o": "c3891edfd4f8ee90",
+        "CMakeFiles/libninja.dir/src/parser.cc.o": "8b70bd17595a968e",
+        "CMakeFiles/libninja.dir/src/state.cc.o": "2c0b7b17b2760767",
+        "CMakeFiles/libninja.dir/src/status.cc.o": "6d56160c5a8af77c",
+        "CMakeFiles/libninja.dir/src/string_piece_util.cc.o": "bc414483bf851a99",
+        "CMakeFiles/libninja.dir/src/util.cc.o": "da4dd120a2d00c40",
+        "CMakeFiles/libninja.dir/src/version.cc.o": "8f2f2fa9bb132558",
+        "CMakeFiles/libninja.dir/src/subprocess-posix.cc.o": "8d2b689d69075086",
+        "CMakeFiles/ninja.dir/src/ninja.cc.o": "5f387abf85907fcd",
+        "CMakeFiles/ninja.dir/src/browse.cc.o": "637ba2feb1aeef40"
+      },
+      "linker_outputs": {
+        "Debian": [
+          "17358efea3e8289fdfe0eec1edc7d6cade7fcdfdbdd5da15c951d8cdb9dad7c5",
+          "17358efea3e8289fdfe0eec1edc7d6cade7fcdfdbdd5da15c951d8cdb9dad7c5",
+          "17358efea3e8289fdfe0eec1edc7d6cade7fcdfdbdd5da15c951d8cdb9dad7c5",
+          "17358efea3e8289fdfe0eec1edc7d6cade7fcdfdbdd5da15c951d8cdb9dad7c5",
+          "17358efea3e8289fdfe0eec1edc7d6cade7fcdfdbdd5da15c951d8cdb9dad7c5",
+          "17358efea3e8289fdfe0eec1edc7d6cade7fcdfdbdd5da15c951d8cdb9dad7c5",
+          "17358efea3e8289fdfe0eec1edc7d6cade7fcdfdbdd5da15c951d8cdb9dad7c5"
+        ],
+        "v023": [
+          "17358efea3e8289fdfe0eec1edc7d6cade7fcdfdbdd5da15c951d8cdb9dad7c5",
+          "17358efea3e8289fdfe0eec1edc7d6cade7fcdfdbdd5da15c951d8cdb9dad7c5",
+          "17358efea3e8289fdfe0eec1edc7d6cade7fcdfdbdd5da15c951d8cdb9dad7c5",
+          "17358efea3e8289fdfe0eec1edc7d6cade7fcdfdbdd5da15c951d8cdb9dad7c5",
+          "17358efea3e8289fdfe0eec1edc7d6cade7fcdfdbdd5da15c951d8cdb9dad7c5",
+          "17358efea3e8289fdfe0eec1edc7d6cade7fcdfdbdd5da15c951d8cdb9dad7c5",
+          "17358efea3e8289fdfe0eec1edc7d6cade7fcdfdbdd5da15c951d8cdb9dad7c5"
+        ],
+        "v030": [
+          "17358efea3e8289fdfe0eec1edc7d6cade7fcdfdbdd5da15c951d8cdb9dad7c5",
+          "17358efea3e8289fdfe0eec1edc7d6cade7fcdfdbdd5da15c951d8cdb9dad7c5",
+          "17358efea3e8289fdfe0eec1edc7d6cade7fcdfdbdd5da15c951d8cdb9dad7c5",
+          "17358efea3e8289fdfe0eec1edc7d6cade7fcdfdbdd5da15c951d8cdb9dad7c5",
+          "17358efea3e8289fdfe0eec1edc7d6cade7fcdfdbdd5da15c951d8cdb9dad7c5",
+          "17358efea3e8289fdfe0eec1edc7d6cade7fcdfdbdd5da15c951d8cdb9dad7c5",
+          "17358efea3e8289fdfe0eec1edc7d6cade7fcdfdbdd5da15c951d8cdb9dad7c5"
+        ]
+      }
+    }
+  ],
+  "candidate_sha256": {
+    "v023": {
+      "cc1": "9c6df306cb323059923e68d13bc8d64adb62dcd1678d7093774dd0843f349d28",
+      "cc1plus": "939274d6d0d8038d46d75bbe3aaf0d2997345335673c59aa7196fc81464ce0de"
+    },
+    "v030": {
+      "cc1": "b2f548a44f51967209e069dfc0396726ce306aba8aa826d6c0ed0af7d622ab28",
+      "cc1plus": "683e2013f9fe99b2376a2d447a49086d7fe74fae43faef453c8bb581e03b27a1"
+    }
+  }
+}

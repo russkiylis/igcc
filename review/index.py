@@ -48,11 +48,19 @@ def store(path, lines):
             out.write(("\t".join(map(str, row)) + "\n").encode())
 
 
+UNUSED_PARAMETER = re.compile(rb"\bATTRIBUTE_UNUSED\b(?=\s*[,)])")
+
+
+def parameter_view(data):
+    """Hide GCC's trailing parameter annotation, keeping original byte offsets."""
+    return UNUSED_PARAMETER.sub(lambda match: b" " * len(match[0]), data)
+
+
 def ast(data, name):
     import tree_sitter as ts
     import tree_sitter_cpp, tree_sitter_c
     lang = ts.Language((tree_sitter_c if name.endswith(".c") else tree_sitter_cpp).language())
-    tree = ts.Parser(lang).parse(data)
+    tree = ts.Parser(lang).parse(parameter_view(data))
     query = ts.Query(lang, "(function_definition) @fn")
     nodes = ts.QueryCursor(query).captures(tree.root_node).get("fn", [])
     for fn in sorted(nodes, key=lambda n: n.start_byte):

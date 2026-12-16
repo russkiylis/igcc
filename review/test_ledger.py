@@ -8,6 +8,7 @@ import unittest
 
 import ledger
 import source
+import index
 
 
 class Ledger(unittest.TestCase):
@@ -53,6 +54,16 @@ class Ledger(unittest.TestCase):
 
     def test_checked_in_data(self):
         self.assertEqual(ledger.render(*ledger.load()), ledger.STATUS.read_text())
+
+    def test_parameter_offsets(self):
+        original = (b"void f (int a ATTRIBUTE_UNUSED,\n"
+                    b"        int b ATTRIBUTE_UNUSED ) { int ATTRIBUTE_UNUSED x; }\n"
+                    b"void g (int NOT_ATTRIBUTE_UNUSED, int ATTRIBUTE_UNUSED2) {}\n")
+        view = index.parameter_view(original)
+        self.assertEqual(len(view), len(original))
+        self.assertEqual(view.index(b"{"), original.index(b"{"))
+        self.assertEqual(view.count(b"\n"), original.count(b"\n"))
+        self.assertEqual(view, original.replace(b"ATTRIBUTE_UNUSED", b" "*16, 2))
 
 
 if __name__ == "__main__":

@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>igcc 0.3.0 · Время и память</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f5f0;color:#192e31;font:16px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:1030px;margin:auto;padding:32px 34px 52px}header{border-top:3px solid #133632}
+sup{font-size:.55em}h1,h2,h3,p{margin:0}h1{font-size:clamp(30px,4.2vw,50px);line-height:1.15;margin:18px 0 10px;letter-spacing:-.04em}
+h2{font-size:21px}header p{max-width:790px}header>div{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:14px;color:#386056}
+small,.small{font:600 12px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.06em;text-transform:uppercase}
+nav,.choice{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+nav{margin:24px 0 14px}button,select{font:inherit;font-size:14px;border:1px solid #bdcac4;border-radius:7px;color:inherit;background:white;padding:8px 12px;cursor:pointer;max-width:100%}
+button[aria-pressed=true]{background:#19473d;color:white;border-color:#19473d}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #d48c00;outline-offset:2px}
+.choice{justify-content:space-between;gap:10px 16px}.choice label{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14px}
+section{margin-top:16px}#note{color:#485c58;font-size:14px;margin:14px 0;min-height:2.9em}
+article{background:white;border:1px solid #dbe2d9;border-radius:12px;padding:18px 22px;margin:12px 0}
+.title{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.title span{color:#4b6660;font-size:13px}.row{display:grid;grid-template-columns:160px 1fr 104px 91px;align-items:center;gap:4px 14px;min-height:30px}
+.row strong,.num,.samples{font-variant-numeric:tabular-nums}.row b{font-weight:500;font-size:14px}
+.num,.row strong{text-align:right;font-size:14px}.track{height:10px;border-radius:5px;background:#f2f4f1}
+.fill{height:100%;border-radius:inherit;min-width:2px;background:#087968}.base .fill{background:#75918c}
+.up .fill{background:#c06738}.up strong{color:#984217}.down strong{color:#096d59}.cached .fill{background:#6374aa}
+.cached strong{color:#455490}.samples{display:none;color:#4e615d;font-size:12px;overflow-wrap:anywhere;padding:1px 0 8px}
+.show .samples{display:block}details{margin:18px 0 0;border-top:1px solid #d0dbd3;padding:12px 0;font-size:14px}
+summary{cursor:pointer;font-weight:600}li{margin:8px 0}ul{padding-left:20px}footer{margin-top:12px;font-size:13px;color:#506662}
+@media(max-width:660px){main{padding:16px 14px 30px}article{padding:14px}nav button{flex:1 1 42%;font-size:13px;padding:7px 4px}.row{grid-template-columns:1fr auto 69px;gap:2px 5px;margin:8px 0}.track{grid-row:2;grid-column:1/-1;height:6px}.row b,.row strong,.num{font-size:13px}.title{margin-bottom:4px}.title span{font-size:12px}.small{font-size:10px}header p{font-size:15px}}
+</style>
+<main>
+<header>
+<div class="small"><span>igcc 0.3.0 / Debian 13 · arm64</span><span>16 декабря 2026 · 4 vCPU</span></div>
+<h1>Где сборка стала быстрее</h1>
+<p>В Debug установленный igcc с пустым кешем сократил время сборки Ninja на 13,2% и fmt на 16,0%. На zlib ушло на 14,6% больше времени. Выбери конфигурацию, чтобы увидеть все замеры.</p>
+</header>
+<nav aria-label="Сценарий">
+<button data-kind="installed" aria-pressed="true">Пакет целиком</button>
+<button data-kind="core" aria-pressed="false">Ядро компилятора</button>
+<button data-kind="wall_ms" aria-pressed="false">Разбор C++</button>
+<button data-kind="peak_kib" aria-pressed="false">Память при разборе</button>
+</nav>
+<div class="choice"><label><span id="selectTitle">Конфигурация</span><select id="pick"></select></label>
+<button id="samples" aria-pressed="false">Показать повторы</button></div>
+<p id="note"></p>
+<section id="data" aria-live="polite"></section>
+<details><summary>Как читать результаты</summary>
+<ul>
+<li>Для каждого проекта показана медиана. Процент — изменение относительно первой строки в его группе. Короче полоса — меньше времени или памяти. Шкала своя у каждого проекта.</li>
+<li>Шесть повторов после прогрева с чередованием порядка. Удаление объектов, настройка CMake и тесты в замер не входят. Время включает вызов Ninja, компиляцию и сборку заданной цели. Для fmt это статическая библиотека.</li>
+<li>В режиме «Пакет целиком» строка «Без дополнений» отключает кеш, автоопределение линковщика и добавление -pipe. В строке «Без кеша» остаётся автонастройка -pipe. В Release команды для этих двух режимов совпадают.</li>
+<li>Строки «Пустой кеш» и «Готовые объекты» показывают поведение установленного igcc по умолчанию. В последнем случае удалены выходные файлы, все объекты уже есть в кеше. Время после новой правки здесь не измерялось.</li>
+<li>Для сравнения ядра использован общий каталог, один драйвер и штатный линковщик, без кеша. У каждого объекта Ninja Release свой постоянный -frandom-seed. У 21 готового файла совпала контрольная сумма.</li>
+<li>Разбор и память измерены на отдельных входах без генерации объекта и линковки. Десять пар на каждый вход. Память — максимальный резидентный объём одного процесса в МиБ.</li>
+</ul></details>
+<footer>GCC 14.2.0-19 · CMake 3.31.6 · Ninja 1.12.1 · ccache 4.11.2 · mold 2.37.1<br>Исходные данные хранятся в releases/0.3.0/measurements. На большом проекте результат может отличаться.</footer>
+</main>
+<script type="application/json" id="source">@@DATA@@</script>
+<script>
+const all=JSON.parse(document.querySelector('#source').textContent);
+const names={'Debian':'GCC 14','igcc-compiler':'Без дополнений','igcc-core':'Без кеша','igcc-empty':'Пустой кеш','igcc-warm':'Готовые объекты',stock:'GCC 14',v023:'igcc 0.2.3',v030:'igcc 0.3.0'};
+const notes={installed:'Синим выделена сборка из уже известных объектов. Для первой сборки сравнивай GCC 14 со строкой «Пустой кеш».',
+core:'Меняется только компилятор. Драйвер, линковщик, исходники, каталог сборки и флаги одинаковы. Кеш выключен.',
+wall_ms:'Время работы g++ с -fsyntax-only на четырёх файлах. Этот этап проходит до генерации машинного кода.',
+peak_kib:'Пиковая память одного процесса g++ с -fsyntax-only. Одновременная работа нескольких процессов требует отдельного измерения.'};
+const get=id=>document.getElementById(id), pick=get('pick'), samples=get('samples'), container=get('data');
+let kind='installed', config='Debug', ref='stock';
+const median=a=>{let s=[...a].sort((x,y)=>x-y);return (s[Math.floor(s.length/2)]+s[Math.floor((s.length-1)/2)])/2};
+function tag(parent,kind,css,text){const e=document.createElement(kind);e.className=css;if(text!==undefined)e.textContent=text;parent.append(e);return e}
+function draw(){
+ const mem=kind==='peak_kib',fmt=v=>(mem?v/1024:v).toLocaleString('ru-RU',{minimumFractionDigits:1,maximumFractionDigits:1});
+ get('note').textContent=notes[kind];
+ container.replaceChildren();
+ for(const t of all[kind+pick.value]){
+  const art=tag(container,'article',''),title=tag(art,'div','title'),values=Object.entries(t.data);
+  const m=values.map(x=>median(x[1])), max=Math.max(...m);
+  tag(title,'h2','',t.title);tag(title,'span','',values[0][1].length+' повторов · медиана · '+(mem?'МиБ':'мс'));
+  values.forEach(([key,nums],i)=>{
+   const diff=(m[i]/m[0]-1)*100, warm=key==='igcc-warm';
+   let row=tag(art,'div','row '+(!i?'base':warm?'cached':diff>0?'up':'down'));
+   tag(row,'b','',names[key]);const line=tag(row,'div','track');tag(line,'div','fill').style.width=(100*m[i]/max)+'%';
+   tag(row,'span','num',fmt(m[i]));tag(row,'strong','',i?(diff>0?'+':'−')+fmtPercent(Math.abs(diff))+'%':'база');
+   tag(art,'div','samples',nums.map(fmt).join(' · '));
+  })
+ }
+}
+function fmtPercent(x){return x.toFixed(1).replace('.',',')}
+function select(next){
+ kind=next;const build=['installed','core'].includes(kind);
+ for(const b of document.querySelectorAll('[data-kind]')) b.setAttribute('aria-pressed',String(b.dataset.kind===kind));
+ get('selectTitle').textContent=build?'Конфигурация':'Сравнить с';
+ pick.replaceChildren();
+ for(const value of (build?['Debug','RelWithDebInfo','Release']:['stock','v023'])) pick.add(new Option(build?value:names[value],value));
+ pick.value=build?config:ref;draw();
+}
+for(const b of document.querySelectorAll('[data-kind]')) b.onclick=()=>select(b.dataset.kind);
+pick.onchange=()=>{if(['installed','core'].includes(kind)) config=pick.value;else ref=pick.value;draw()};
+samples.onclick=()=>{const shown=container.classList.toggle('show');samples.setAttribute('aria-pressed',String(shown));samples.textContent=shown?'Скрыть повторы':'Показать повторы'};
+select('installed');
+</script></html>

@@ -1,0 +1,43 @@
+2026-12-16T10:22:33+03:00
+Starting prepare
+prepare finished in 10 s
+patching file gcc/ggc-common.cc
+patching file gcc/cp/name-lookup.cc
+gcc/ggc-common.cc: OK
+gcc/cp/name-lookup.cc: OK
+/dev/sda3        59G   45G   12G  81% /
+2026-12-16T10:22:43+03:00
+Starting instrument
+instrument finished in 479 s
+gcc/ggc-common.cc: OK
+gcc/cp/name-lookup.cc: OK
+/dev/sda3        59G   46G   11G  82% /
+2026-12-16T10:30:42+03:00
+Starting train
+train finished in 39 s
+Instrumentation level: IR  entry_first = 0
+Total functions: 54255
+Maximum function count: 36830330
+Maximum internal block count: 276893367
+/dev/sda3        59G   46G   11G  82% /
+2026-12-16T10:31:21+03:00
+Starting optimize
+optimize finished in 1001 s
+gcc/ggc-common.cc: OK
+gcc/cp/name-lookup.cc: OK
+  [28] .rela.text        RELA            0000000000000000 27cdee0 1b95340 18   I 36  14  8
+  [28] .rela.text        RELA            0000000000000000 2bf4338 1f52778 18   I 36  14  8
+/dev/sda3        59G   47G  9.0G  84% /
+2026-12-16T10:48:02+03:00
+Starting bolt
+bolt finished in 540 s
+Using legacy profile format.
+Profile from 4 files merged.
+Optimizing cc1plus
+Candidates ready in /var/tmp/igcc-review.OavvYVnw/r030/bolt/final
+/dev/sda3        59G   48G  7.7G  87% /
+286c5ec1da58e6081026be7914928ededfce529b86d73dd4863756d8387d43b4  build/gcc/cc1
+2694cf0bbc6e3279a69d5bc6fd151f30ab898cecd0c4964c840bebedfdd20dcc  build/gcc/cc1plus
+832b0ad7b9408d72bb77d595d6c5adf1c9115a550f9f6fb20110608bda5fbda0  bolt/final/cc1
+6091e8a0801ce438d0a76b3784796d7673a8b03105657f2e2befc4026138559d  bolt/final/cc1plus
+2026-12-16T10:57:03+03:00
