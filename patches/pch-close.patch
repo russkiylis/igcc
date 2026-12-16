@@ -1,0 +1,7 @@
+--- a/gcc/c-family/c-pch.cc
++++ b/gcc/c-family/c-pch.cc
+@@ -414,0 +415 @@
++  /* c_common_read_pch takes ownership of FD, including on error.  */
+@@ -416,2 +416,0 @@
+-
+-  close (fd);

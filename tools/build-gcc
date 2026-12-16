@@ -38,8 +38,8 @@ prepare_sources() {
         DEB_BUILD_OPTIONS='nonvptx nogcn' make -f debian/rules patch >unpack.log 2>&1
     fi
     [[ $version = "$(dpkg-parsechangelog -ldebian/changelog -SVersion)" ]]
-    if [[ ! -e stamps/igcc-scope && ( -d instrumented || -d build ) ]]; then
-        echo "This compiler tree predates the C++ scope fix. Use a fresh WORK directory." >&2
+    if [[ ! -e stamps/igcc-pch-defns && ( -d instrumented || -d build ) ]]; then
+        echo "This compiler tree predates the diagnostics and PCH fixes. Use a fresh WORK directory." >&2
         exit 1
     fi
     if [[ ! -f stamps/igcc-ggc ]]; then
@@ -50,6 +50,13 @@ prepare_sources() {
         patch --batch --forward --fuzz=0 -d src -p1 <"$tools/../patches/skip-namespace.patch"
         touch stamps/igcc-scope
     fi
+    local change
+    for change in line-resume pch-close pch-defns; do
+        if [[ ! -f stamps/igcc-$change ]]; then
+            patch --batch --forward --fuzz=0 -d src -p1 <"$tools/../patches/$change.patch"
+            touch "stamps/igcc-$change"
+        fi
+    done
     (cd src && sha256sum -c "$tools/../patches/gcc14.sha256")
 }
 configure_gcc() {

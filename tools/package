@@ -8,7 +8,7 @@ repo=$PWD
 . ./tools/settings.sh
 version=${VERSION:-$(cat VERSION)}
 arch=$(dpkg --print-architecture)
-[[ $arch = arm64 && -f "$work/optimize.ok" && -f "$work/stamps/igcc-scope" ]] || {
+[[ $arch = arm64 && -f "$work/optimize.ok" && -f "$work/stamps/igcc-pch-defns" ]] || {
     echo "Requires Debian arm64 and a successful tools/build-gcc optimize" >&2
     exit 1
 }

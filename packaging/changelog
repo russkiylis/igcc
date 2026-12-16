@@ -1,3 +1,12 @@
+igcc (0.3.1) unstable; urgency=medium
+
+  * Fix a stale source-line pointer after buffer relocation at EOF.
+    Resume scanning without rescanning the whole line on each refill.
+  * Close the preprocessed-header descriptor exactly once and free the
+    temporary macro pointer array after restoring a precompiled header.
+
+ -- igcc local builds <igcc@localhost.invalid>  Wed, 16 Dec 2026 12:40:00 +0300
+
 igcc (0.3.0) unstable; urgency=medium
 
   * Avoid rescanning namespace declarations when temporarily switching

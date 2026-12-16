@@ -39,6 +39,9 @@ make all
 tools/build-gcc prepare
 test -f "$WORK/stamps/igcc-ggc"
 test -f "$WORK/stamps/igcc-scope"
+for change in line-resume pch-close pch-defns; do
+    test -f "$WORK/stamps/igcc-$change"
+done
 (cd "$WORK/src" && sha256sum -c -) <patches/gcc14.sha256
 test -s "$WORK/src/gcc/distro-defaults.h"
 grep -q 'igcc cap' "$WORK/src/gcc/ggc-common.cc"
