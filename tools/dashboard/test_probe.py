@@ -1,0 +1,257 @@
+#!/usr/bin/env python3
+"""All inputs are synthetic, including /proc and /sys in unit tests."""
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+if __package__:
+    from . import probe
+else:
+    import probe
+
+
+class ProbeTest(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.base = Path(tmp.name).resolve()
+        self.lab = self.base/"lab"
+        self.lab.mkdir()
+        for name in ("PROC", "SYS"):
+            root = self.base/name
+            root.mkdir()
+            replace = patch.object(probe, name, root)
+            replace.start()
+            self.addCleanup(replace.stop)
+        self.now = 1700000000
+
+    def put(self, name, content="", root=None):
+        p = (root or self.lab)/name
+        p.parent.mkdir(exist_ok=True, parents=True)
+        p.write_text(content)
+        self.now += 1
+        os.utime(p, (self.now, self.now))
+        return p
+
+    def progress(self, machine="x86", jobs=()):
+        return probe.progress(self.lab, machine, jobs, self.now)
+
+    def test_cpu_and_memory(self):
+        self.put("stat", "cpu 7 2 8 70 10 2 1 0 50 40\ncpu0 0 0 0 0", probe.PROC)
+        self.put("meminfo", "MemTotal: 8192 kB\nMemAvailable: 3072 kB\n"
+                 "SwapTotal: 5120 kB\nSwapFree: 2048 kB\n", probe.PROC)
+        data, first = probe.snapshot(self.lab, "x86")
+        self.assertIsNone(data["cpu"])
+        self.assertEqual(first, (100, 80))
+        self.assertEqual([data[k] for k in ("ram_total", "ram_used", "swap")], [8, 5, 3])
+        self.put("stat", "cpu 9 2 8 72 12 2 1 2 0 0", probe.PROC)
+        second = probe.cpu_sample()
+        self.assertEqual(probe.cpu_percent(first, second), 50)
+        self.assertIsNone(probe.cpu_percent(second, second))
+        self.assertIsNone(probe.cpu_percent(second, first))
+
+    def test_temperature(self):
+        self.assertIsNone(probe.temperature())
+        self.put("class/thermal/thermal_zone0/type", "acpitz\n", probe.SYS)
+        self.put("class/thermal/thermal_zone0/temp", "93000\n", probe.SYS)
+        self.assertEqual(probe.temperature(), 93.0)
+        base = "class/hwmon/hwmon3/"
+        self.put(base+"name", "coretemp\n", probe.SYS)
+        for n, raw in enumerate(("63000", "71200", "500000", "bad"), 2):
+            self.put(base+f"temp{n}_input", raw, probe.SYS)
+        self.assertEqual(probe.temperature(), 71.2)
+
+    def test_jobs_private_and_bounded(self):
+        native = self.lab/"box/build/native"
+        native.mkdir(parents=True)
+        for pid, (cwd, name) in enumerate(((native, "clang++-19"), (self.base, "cc1plus"),
+                                           (self.lab, "private"), (native, "ninja")), 1):
+            d = probe.PROC/str(pid)
+            d.mkdir()
+            (d/"cwd").symlink_to(cwd)
+            (d/"comm").write_text(name+"\n")
+        with patch.object(probe, "read", wraps=probe.read) as read:
+            self.assertCountEqual(probe.lab_jobs(self.lab, "x86"), ["clang++-19", "ninja"])
+            self.assertNotIn(probe.PROC/"2/comm", [x.args[0] for x in read.call_args_list])
+        with patch.object(probe.os, "getuid", return_value=os.getuid()+1), \
+                patch.object(probe, "read") as read:
+            self.assertEqual(probe.lab_jobs(self.lab, "x86"), [])
+            read.assert_not_called()
+        # Simulate a bind-mount spelling. Only a matching directory inode qualifies.
+        real = os.readlink
+        def readlink(name, *args, **kwargs):
+            if str(name).endswith("/cwd"):
+                return "/work/native"
+            return real(name, *args, **kwargs)
+        with patch.object(probe.os, "readlink", side_effect=readlink):
+            self.assertCountEqual(probe.lab_jobs(self.lab, "x86"), ["clang++-19", "ninja"])
+            self.assertEqual(probe.lab_jobs(self.lab, "arm"), [])
+        for pid in range(20, 30):
+            f = self.put(f"{pid}/comm", "make", probe.PROC)
+            (f.parent/"cwd").symlink_to(native)
+        jobs = probe.lab_jobs(self.lab, "x86")
+        self.assertEqual(len(jobs), 8)
+        self.assertEqual(jobs[0], "clang++-19")
+
+    def test_unreadable_proc(self):
+        with patch.object(probe.os, "access", return_value=False), \
+                patch.object(probe.os, "scandir") as scan:
+            self.assertEqual(probe.lab_jobs(self.lab, "x86"), [])
+            scan.assert_not_called()
+
+    def test_separate_rc_tree(self):
+        self.put("box/build/native/build/gcc/old.o")
+        self.put("box/build/native/optimize.ok")
+        self.put("amd-01.log", "Starting optimize\noptimize finished in 900 s\n")
+        self.put("box/build/native032/target", "x86_64-linux-gnu\n")
+        self.put("rc1-01.log", "Starting instrument\n")
+        self.assertEqual(self.progress("pc")["phase"], "instrument")
+        self.put("box/build/native032/build/gcc/x.o")
+        self.put("box/build/native032/build/gcc/y.o")
+        self.put("box/build/native032/optimize.log")
+        new = self.progress("pc")
+        self.assertEqual((new["phase"], new["objects"]), ("optimize", 2))
+        self.put("box/build/project/dist/igcc_0.3.1_amd64.deb")
+        self.assertEqual(self.progress("pc")["phase"], "optimize")
+        self.put("box/build/candidate/dist/igcc_0.3.2~rc1_amd64.deb")
+        self.assertEqual(self.progress("pc")["phase"], "package")
+
+    def test_x86_stages(self):
+        self.assertEqual(self.progress()["phase"], "prepare")
+        self.put("amd-01.log", "Verified native inputs\nStarting instrument\n")
+        self.assertEqual(self.progress()["phase"], "instrument")
+        native = "box/build/native/"
+        self.put(native+"build/gcc/expr.o")
+        self.put(native+"build/gcc/cp/pt.o")
+        self.put(native+"build/gcc/subdir/extra.o")
+        (self.lab/native/"build/gcc/symlink.o").symlink_to(self.lab/native/"build/gcc/expr.o")
+        self.put(native+"build/gcc/text.txt")
+        self.put(native+"instrument.log", "clang++-19 -c -o pt.o ../../src/gcc/cp/pt.cc\n"
+                 "warning: private /secret/file.cc\n")
+        step = self.progress()
+        self.assertEqual((step["objects"], step["item"]), (1, "pt.cc"))
+        self.assertNotIn("secret", json.dumps(step))
+        self.put("amd-01.log", "instrument finished in 234 s\nStarting train\n")
+        self.assertEqual(self.progress()["phase"], "train")
+        self.put(native+"optimize.log", "compile\n")
+        self.assertEqual(self.progress()["phase"], "optimize")
+        self.put(native+"optimize.ok")
+        self.assertEqual(self.progress()["phase"], "optimize")
+        self.assertEqual(self.progress()["objects"], 1)
+        self.assertNotEqual(self.progress(jobs=["make"])["phase"], "done")
+
+    def test_wrapper_finished_only_compiler(self):
+        self.put("box/build/native/optimize.ok")
+        self.put("amd-01.log", "Verified native inputs\nStarting instrument\n"
+                 "instrument finished in 5000 s\nStarting train\ntrain finished in 30 s\n"
+                 "Starting optimize\noptimize finished in 6000 s\n")
+        dist = "box/build/project/dist/"
+        package = "igcc_0.3.1_amd64.deb"
+        self.put(dist+"igcc_0.3.0_amd64.deb.sha256")
+        self.put(dist+"igcc-pilot_0.1.0_all.deb")
+        self.put(dist+"igcc_0.3.1_arm64.deb")
+        data = self.progress()
+        self.assertEqual(data["phase"], "optimize")
+        self.assertEqual(data["details"], "GCC собран с профилем")
+        self.assertEqual(data["item"], "")
+        self.put(dist+package, "partial")
+        self.assertEqual(self.progress()["phase"], "package")
+        self.put(dist+package+".sha256")
+        self.assertEqual(self.progress()["details"], "Сборка пакета")
+        self.put(dist+package+".sha256", "f"*64+"  "+package+"\n")
+        self.assertEqual(self.progress()["phase"], "package")
+        self.assertEqual(self.progress()["details"], "Пакет собран")
+
+    def test_bolt_is_not_a_release(self):
+        self.put("r031/bolt/final/cc1")
+        self.assertEqual(self.progress("arm")["phase"], "bolt")
+        self.put("r031/bolt/final/cc1plus")
+        data = self.progress("arm")
+        self.assertEqual(data["phase"], "bolt")
+        self.assertEqual(data["details"], "Оптимизация BOLT завершена")
+
+    @staticmethod
+    def qt_lines():
+        return [f"{turn} {step} {mode} 6038.1392 ms 4 obj {{}}\n"
+                for turn in range(1, 5) for step in ("clean", "local", "spread", "private")
+                for mode in ("gcc", "igcc")]
+
+    def test_arm_qt_active(self):
+        self.put("r031/bolt/final/cc1plus")
+        self.put("package031/dist/igcc_0.3.1_arm64.deb.sha256")
+        name = "results/v031/qt-direct031"
+        lines = self.qt_lines()
+        for count in (0, 1, 16, 31, 32):
+            self.put(name+".log", "".join(lines[:count]))
+            self.put(name+".json", "{}")
+            data = self.progress("arm")
+            self.assertEqual(data["phase"], "benchmark" if count < 32 else "done")
+            self.assertIn(f"{count}/32", data["details"])
+            self.assertNotEqual(self.progress("arm", ["cc1plus"])["phase"], "done")
+
+    def test_new_experiment_supersedes_qt(self):
+        results = "results/v031/"
+        old = self.put(results+"qt-direct031.log", "".join(self.qt_lines()))
+        self.put(results+"qt-direct031.json", "{}")
+        self.assertIn("32/32", self.progress("arm")["details"])
+        active = self.put(results+"screen-memory.log", "ninja syntax [31, 29] wall -4% wins 3 CPU -2%\n")
+        self.put(results+"screen-memory.json")
+        for situation in ("normal", "late report", "equal timestamps"):
+            with self.subTest(situation=situation):
+                if situation == "late report":
+                    self.put(results+"qt-direct031.json", "{}")
+                if situation == "equal timestamps":
+                    os.utime(old, ns=(active.stat().st_mtime_ns,)*2)
+                for jobs in ([], ["cc1plus"]):
+                    data = self.progress("arm", jobs)
+                    self.assertEqual(data["phase"], "benchmark")
+                    self.assertIn("память", data["details"])
+                    self.assertNotIn("Qt", data["details"])
+                    self.assertNotIn("/32", data["details"])
+        self.put(results+"integration.log", "OK\n")
+        self.assertEqual(self.progress("arm")["phase"], "done")
+        self.assertEqual(self.progress("arm", ["make"])["phase"], "test")
+
+    def test_no_log_or_link_leak(self):
+        outside = self.put("outside/other.log", "clang -c hidden.cc\n", self.base)
+        fake = self.lab/"box/build/native/instrument.log"
+        fake.parent.mkdir(parents=True)
+        fake.symlink_to(outside)
+        self.assertEqual(self.progress()["item"], "")
+        self.put("box/build/native/optimize.log", "make[2]: *** private failed\n")
+        data, _ = probe.snapshot(self.lab, "x86")
+        self.assertEqual(data["phase"], "error")
+        for word in ("hidden", "private", str(self.base), "\n"):
+            self.assertNotIn(word, json.dumps(data))
+
+    def test_empty_qt_log_and_fresh_json(self):
+        stem = "results/v031/qt-direct031"
+        trial = {"round": 2, "step": "local", "samples": [
+            {"mode": "igcc"}, {"mode": "gcc"}, {"mode": "gcc"}, {"mode": "unknown"}]}
+        self.put(stem+".log")
+        self.put(stem+".json", json.dumps({"trials": [trial]}))
+        self.assertIn("2/32", self.progress("arm")["details"])
+        self.put(stem+".json", "{")
+        self.assertIn("0/32", self.progress("arm")["details"])
+        self.put(stem+".log", "Traceback (most recent call last):\n")
+        self.assertEqual(self.progress("arm")["phase"], "error")
+
+    def test_stdin_once(self):
+        before = list(self.lab.iterdir())
+        run = subprocess.run([sys.executable, "-B", "-u", "-", "arm", "--once"], cwd=self.lab,
+                             input=Path(probe.__file__).read_bytes(), capture_output=True, check=True)
+        self.assertEqual(len(run.stdout.splitlines()), 1)
+        value = json.loads(run.stdout)
+        self.assertEqual(set(value), {"ts", "machine", "cpu", "ram_total", "ram_used", "swap",
+                                     "disk_free", "temp", "jobs", "phase", "objects", "item", "details"})
+        self.assertEqual(value["machine"], "arm")
+        self.assertEqual(list(self.lab.iterdir()), before)
+
+
+if __name__ == "__main__":
+    unittest.main()
