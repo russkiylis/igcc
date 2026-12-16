@@ -1,0 +1,477 @@
+{
+  "units": 9000,
+  "source": "a755d8572792327ef59b1d2a478ac8bdc49cc5fed356aabbbf606809be1ea923",
+  "original": {
+    "sha256": "1ccbfd480b84bb91861f3875621adbad7b98c5973389bc001217cebd41697947",
+    "size": 15759760,
+    "result": 249660666750
+  },
+  "build": {
+    "wall_ms": 22861.8036,
+    "cpu_ms": 169585.825
+  },
+  "rsp_bytes": 350993,
+  "rsp_sha256": "1e402dd1886d7e8ed3aea513361211284d2c56e34ea83b0f4d729eadd23da7b8",
+  "command": ": && /usr/bin/g++ -g -fuse-ld=mold @CMakeFiles/edit.rsp -o edit && :",
+  "mold": {
+    "save": {
+      "wall_ms": 1557.8088,
+      "cpu_ms": 1378.729
+    },
+    "exit": 0,
+    "replays": {
+      "response": {
+        "exit": 0,
+        "trials": [
+          {
+            "wall_ms": 1484.9664,
+            "cpu_ms": 1309.099,
+            "product": {
+              "sha256": "1ccbfd480b84bb91861f3875621adbad7b98c5973389bc001217cebd41697947",
+              "size": 15759760,
+              "result": 249660666750
+            }
+          },
+          {
+            "wall_ms": 1487.1122,
+            "cpu_ms": 1311.243,
+            "product": {
+              "sha256": "1ccbfd480b84bb91861f3875621adbad7b98c5973389bc001217cebd41697947",
+              "size": 15759760,
+              "result": 249660666750
+            }
+          },
+          {
+            "wall_ms": 1490.4042,
+            "cpu_ms": 1314.208,
+            "product": {
+              "sha256": "1ccbfd480b84bb91861f3875621adbad7b98c5973389bc001217cebd41697947",
+              "size": 15759760,
+              "result": 249660666750
+            }
+          },
+          {
+            "wall_ms": 1488.3704,
+            "cpu_ms": 1310.736,
+            "product": {
+              "sha256": "1ccbfd480b84bb91861f3875621adbad7b98c5973389bc001217cebd41697947",
+              "size": 15759760,
+              "result": 249660666750
+            }
+          }
+        ]
+      },
+      "argv": {
+        "exit": 0,
+        "trials": [
+          {
+            "wall_ms": 1489.2022,
+            "cpu_ms": 1313.5,
+            "product": {
+              "sha256": "1ccbfd480b84bb91861f3875621adbad7b98c5973389bc001217cebd41697947",
+              "size": 15759760,
+              "result": 249660666750
+            }
+          },
+          {
+            "wall_ms": 1469.4222,
+            "cpu_ms": 1293.362,
+            "product": {
+              "sha256": "1ccbfd480b84bb91861f3875621adbad7b98c5973389bc001217cebd41697947",
+              "size": 15759760,
+              "result": 249660666750
+            }
+          },
+          {
+            "wall_ms": 1476.5592,
+            "cpu_ms": 1300.705,
+            "product": {
+              "sha256": "1ccbfd480b84bb91861f3875621adbad7b98c5973389bc001217cebd41697947",
+              "size": 15759760,
+              "result": 249660666750
+            }
+          },
+          {
+            "wall_ms": 1457.6637,
+            "cpu_ms": 1279.512,
+            "product": {
+              "sha256": "1ccbfd480b84bb91861f3875621adbad7b98c5973389bc001217cebd41697947",
+              "size": 15759760,
+              "result": 249660666750
+            }
+          }
+        ]
+      }
+    },
+    "saved_product": {
+      "sha256": "1ccbfd480b84bb91861f3875621adbad7b98c5973389bc001217cebd41697947",
+      "size": 15759760,
+      "result": 249660666750
+    },
+    "arguments": 9040,
+    "ld_rsp": "124814f879ca100ca35b9a0144d6100244aa992dd8c9ade81fc85b18387e79f5",
+    "plugin": true
+  },
+  "seed": 67824,
+  "variants": {
+    "driver": {
+      "exit": 0,
+      "product": {
+        "sha256": "1ccbfd480b84bb91861f3875621adbad7b98c5973389bc001217cebd41697947",
+        "size": 15759760,
+        "result": 249660666750
+      },
+      "same_product": true,
+      "stdout": 0,
+      "stderr": 0,
+      "wall_ms": 1569.4316,
+      "cpu_ms": 1389.827
+    },
+    "argv": {
+      "exit": 0,
+      "product": {
+        "sha256": "1ccbfd480b84bb91861f3875621adbad7b98c5973389bc001217cebd41697947",
+        "size": 15759760,
+        "result": 249660666750
+      },
+      "same_product": true,
+      "stdout": 0,
+      "stderr": 0,
+      "wall_ms": 1556.2385,
+      "cpu_ms": 1379.07
+    },
+    "linker": {
+      "exit": 0,
+      "product": {
+        "sha256": "1ccbfd480b84bb91861f3875621adbad7b98c5973389bc001217cebd41697947",
+        "size": 15759760,
+        "result": 249660666750
+      },
+      "same_product": true,
+      "stdout": 0,
+      "stderr": 0,
+      "wall_ms": 1528.9767,
+      "cpu_ms": 1350.975
+    }
+  },
+  "rounds": 6,
+  "jobs": 8,
+  "versions": {
+    "g++": "g++ (Debian 14.2.0-19) 14.2.0",
+    "mold": "mold 2.37.1 (compatible with GNU ld)",
+    "ninja": "1.12.1"
+  },
+  "trials": [
+    {
+      "argv": {
+        "product": {
+          "sha256": "1ccbfd480b84bb91861f3875621adbad7b98c5973389bc001217cebd41697947",
+          "size": 15759760,
+          "result": 249660666750
+        },
+        "wall_ms": 1577.262,
+        "cpu_ms": 1399.558
+      },
+      "driver": {
+        "product": {
+          "sha256": "1ccbfd480b84bb91861f3875621adbad7b98c5973389bc001217cebd41697947",
+          "size": 15759760,
+          "result": 249660666750
+        },
+        "wall_ms": 1567.0449,
+        "cpu_ms": 1389.531
+      },
+      "linker": {
+        "product": {
+          "sha256": "1ccbfd480b84bb91861f3875621adbad7b98c5973389bc001217cebd41697947",
+          "size": 15759760,
+          "result": 249660666750
+        },
+        "wall_ms": 1490.9019,
+        "cpu_ms": 1313.106
+      }
+    },
+    {
+      "linker": {
+        "product": {
+          "sha256": "1ccbfd480b84bb91861f3875621adbad7b98c5973389bc001217cebd41697947",
+          "size": 15759760,
+          "result": 249660666750
+        },
+        "wall_ms": 1494.6415,
+        "cpu_ms": 1317.398
+      },
+      "driver": {
+        "product": {
+          "sha256": "1ccbfd480b84bb91861f3875621adbad7b98c5973389bc001217cebd41697947",
+          "size": 15759760,
+          "result": 249660666750
+        },
+        "wall_ms": 1556.8562,
+        "cpu_ms": 1378.743
+      },
+      "argv": {
+        "product": {
+          "sha256": "1ccbfd480b84bb91861f3875621adbad7b98c5973389bc001217cebd41697947",
+          "size": 15759760,
+          "result": 249660666750
+        },
+        "wall_ms": 1561.2386,
+        "cpu_ms": 1384.67
+      }
+    },
+    {
+      "argv": {
+        "product": {
+          "sha256": "1ccbfd480b84bb91861f3875621adbad7b98c5973389bc001217cebd41697947",
+          "size": 15759760,
+          "result": 249660666750
+        },
+        "wall_ms": 1539.0584,
+        "cpu_ms": 1364.124
+      },
+      "driver": {
+        "product": {
+          "sha256": "1ccbfd480b84bb91861f3875621adbad7b98c5973389bc001217cebd41697947",
+          "size": 15759760,
+          "result": 249660666750
+        },
+        "wall_ms": 1564.5077,
+        "cpu_ms": 1386.822
+      },
+      "linker": {
+        "product": {
+          "sha256": "1ccbfd480b84bb91861f3875621adbad7b98c5973389bc001217cebd41697947",
+          "size": 15759760,
+          "result": 249660666750
+        },
+        "wall_ms": 1480.4121,
+        "cpu_ms": 1301.919
+      }
+    },
+    {
+      "linker": {
+        "product": {
+          "sha256": "1ccbfd480b84bb91861f3875621adbad7b98c5973389bc001217cebd41697947",
+          "size": 15759760,
+          "result": 249660666750
+        },
+        "wall_ms": 1474.3638,
+        "cpu_ms": 1297.722
+      },
+      "driver": {
+        "product": {
+          "sha256": "1ccbfd480b84bb91861f3875621adbad7b98c5973389bc001217cebd41697947",
+          "size": 15759760,
+          "result": 249660666750
+        },
+        "wall_ms": 1532.6963,
+        "cpu_ms": 1356.431
+      },
+      "argv": {
+        "product": {
+          "sha256": "1ccbfd480b84bb91861f3875621adbad7b98c5973389bc001217cebd41697947",
+          "size": 15759760,
+          "result": 249660666750
+        },
+        "wall_ms": 1557.0417,
+        "cpu_ms": 1377.635
+      }
+    },
+    {
+      "argv": {
+        "product": {
+          "sha256": "1ccbfd480b84bb91861f3875621adbad7b98c5973389bc001217cebd41697947",
+          "size": 15759760,
+          "result": 249660666750
+        },
+        "wall_ms": 1564.9261,
+        "cpu_ms": 1383.482
+      },
+      "driver": {
+        "product": {
+          "sha256": "1ccbfd480b84bb91861f3875621adbad7b98c5973389bc001217cebd41697947",
+          "size": 15759760,
+          "result": 249660666750
+        },
+        "wall_ms": 1553.5679,
+        "cpu_ms": 1378.255
+      },
+      "linker": {
+        "product": {
+          "sha256": "1ccbfd480b84bb91861f3875621adbad7b98c5973389bc001217cebd41697947",
+          "size": 15759760,
+          "result": 249660666750
+        },
+        "wall_ms": 1508.7259,
+        "cpu_ms": 1328.426
+      }
+    },
+    {
+      "linker": {
+        "product": {
+          "sha256": "1ccbfd480b84bb91861f3875621adbad7b98c5973389bc001217cebd41697947",
+          "size": 15759760,
+          "result": 249660666750
+        },
+        "wall_ms": 1500.3564,
+        "cpu_ms": 1322.288
+      },
+      "driver": {
+        "product": {
+          "sha256": "1ccbfd480b84bb91861f3875621adbad7b98c5973389bc001217cebd41697947",
+          "size": 15759760,
+          "result": 249660666750
+        },
+        "wall_ms": 1587.2889,
+        "cpu_ms": 1409.9
+      },
+      "argv": {
+        "product": {
+          "sha256": "1ccbfd480b84bb91861f3875621adbad7b98c5973389bc001217cebd41697947",
+          "size": 15759760,
+          "result": 249660666750
+        },
+        "wall_ms": 1561.2351,
+        "cpu_ms": 1383.839
+      }
+    }
+  ],
+  "stages": {
+    "plan": {
+      "wall_ms": 74.47,
+      "cpu_ms": 74.228,
+      "exit": 0,
+      "bytes": 3585,
+      "collect2": true
+    },
+    "null-plan": {
+      "wall_ms": 21.5603,
+      "cpu_ms": 21.438,
+      "exit": 0,
+      "bytes": 3594,
+      "collect2": true
+    },
+    "time": {
+      "wall_ms": 1581.6061,
+      "cpu_ms": 1401.381,
+      "exit": 0,
+      "bytes": 21,
+      "product": {
+        "sha256": "1ccbfd480b84bb91861f3875621adbad7b98c5973389bc001217cebd41697947",
+        "size": 15759760,
+        "result": 249660666750
+      },
+      "stats": [
+        "# collect2 1.33 0.00"
+      ]
+    },
+    "perf": {
+      "wall_ms": 1569.8034,
+      "cpu_ms": 1388.714,
+      "exit": 0,
+      "bytes": 3574,
+      "product": {
+        "sha256": "1ccbfd480b84bb91861f3875621adbad7b98c5973389bc001217cebd41697947",
+        "size": 15759760,
+        "result": 249660666750
+      },
+      "stats": [
+        "     User   System     Real  Name",
+        "   -0.439    1.003    0.167  all",
+        "    0.497    0.817    0.111    read_input_files",
+        "    0.283    0.102    0.040    before_copy",
+        "    0.000    0.000    0.000      apply_exclude_libs",
+        "    0.006    0.010    0.001      resolve_symbols",
+        "    0.001    0.000    0.001      parse_eh_frame_sections",
+        "    0.048    0.000    0.005      create_merged_sections",
+        "    0.015    0.000    0.000      convert_common_symbols",
+        "    0.000    0.000    0.000      apply_version_script",
+        "    0.002    0.000    0.000      compute_import_export",
+        "    0.000    0.000    0.000      check_duplicate_symbols",
+        "    0.003    0.000    0.000      check_symbol_types",
+        "    0.022    0.040    0.011      create_output_sections",
+        "    0.001    0.002    0.000      claim_unresolved_symbols",
+        "    0.001    0.001    0.000      sort_init_fini",
+        "    0.000    0.000    0.000      sort_ctor_dtor",
+        "    0.000    0.000    0.000      fixup_ctors_in_init_array",
+        "    0.002    0.028    0.003      scan_relocations",
+        "    0.000    0.001    0.000      compute_imported_symbol_weakness",
+        "    0.167    0.005    0.016      compute_section_sizes",
+        "    0.000    0.000    0.000      sort_dynsyms",
+        "    0.000    0.000    0.000      fill_verneed",
+        "    0.004    0.005    0.001      compute_symtab_size",
+        "    0.006    0.007    0.001      eh_frame",
+        "    0.000    0.000    0.000      set_osec_offsets",
+        "    0.000    0.000    0.000    open_file",
+        "    0.085    0.087    0.015    copy",
+        "    0.066    0.087    0.013      copy_chunks",
+        "    0.015    0.048    0.007        .text",
+        "    0.000    0.015    0.002        EHDR",
+        "    0.017    0.051    0.008        .debug_abbrev",
+        "    0.016    0.050    0.007        .debug_rnglists",
+        "    0.000    0.012    0.001        .strtab",
+        "    0.000    0.000    0.000        .relro_padding",
+        "    0.000    0.015    0.002        .fini_array",
+        "    0.000    0.015    0.002        .dynamic",
+        "    0.066    0.087    0.013        .data",
+        "    0.052    0.071    0.012        .debug_info",
+        "    0.064    0.084    0.012        .debug_line",
+        "    0.000    0.022    0.004        .debug_line_str",
+        "    0.014    0.047    0.006        .symtab",
+        "    0.000    0.005    0.001        .debug_str",
+        "    0.000    0.000    0.000        PHDR",
+        "    0.000    0.000    0.000        .interp",
+        "    0.000    0.000    0.000        .note.gnu.property",
+        "    0.000    0.000    0.000        .note.ABI-tag",
+        "    0.000    0.000    0.000        .note.gnu.build-id",
+        "    0.000    0.000    0.000        .gnu.hash",
+        "    0.000    0.000    0.000        .dynsym",
+        "    0.000    0.000    0.000        .shstrtab",
+        "    0.000    0.000    0.000        .dynstr",
+        "    0.000    0.000    0.000        .gnu.version",
+        "    0.000    0.000    0.000        .gnu.version_r",
+        "    0.000    0.000    0.000        .rela.dyn",
+        "    0.000    0.000    0.000        .rela.plt",
+        "    0.000    0.000    0.000        .init_array",
+        "    0.000    0.000    0.000        .got",
+        "    0.013    0.031    0.003        .eh_frame",
+        "    0.000    0.000    0.000        .tm_clone_table",
+        "    0.000    0.000    0.000        .bss",
+        "    0.000    0.000    0.000        .comment",
+        "    0.000    0.000    0.000        .got.plt",
+        "    0.052    0.046    0.008        .debug_aranges",
+        "    0.000    0.000    0.000        SHDR",
+        "    0.000    0.000    0.000        .eh_frame_hdr",
+        "    0.000    0.000    0.000        .rodata",
+        "    0.000    0.000    0.000        .rodata.cst4",
+        "    0.000    0.000    0.000        .fini",
+        "    0.000    0.000    0.000        .init",
+        "    0.000    0.000    0.000        .plt",
+        "    0.000    0.000    0.000        .plt.got",
+        "    0.003    0.000    0.000      sort_reldyn",
+        "    0.015    0.000    0.002      write_build_id",
+        "    0.001    0.000    0.000    close_file",
+        "    0.000    0.000    0.000    lto_cleanup"
+      ]
+    },
+    "child": {
+      "wall_ms": 1549.4628,
+      "cpu_ms": 1371.156,
+      "exit": 0,
+      "bytes": 0,
+      "product": {
+        "sha256": "1ccbfd480b84bb91861f3875621adbad7b98c5973389bc001217cebd41697947",
+        "size": 15759760,
+        "result": 249660666750
+      },
+      "child_seconds": [
+        1.46,
+        1.29,
+        0.0
+      ]
+    }
+  },
+  "machine": "x86_64",
+  "script": "6d9106fb0f1200616a76529295d78c63cefe3680152c9abd782c1367b9c16e0c"
+}
