@@ -11,7 +11,10 @@ import statistics
 import tempfile
 
 from fixture import Project
-from run import MODES, STEPS, RESET, expected_objects
+from run import MODES, OVERRIDES, STEPS, RESET, expected_objects
+
+# Historical data can still be checked, but mixed PCH modes never enter a comparison.
+HISTORICAL_PCH = ("gcc-pch", "igcc-pch", "gcc-both", "igcc-both")
 
 
 def require(condition, label):
@@ -22,7 +25,10 @@ def require(condition, label):
 def check(doc, *, root):
     qt = doc["kind"] == "qt"
     modes = list(doc["modes"])
-    require(doc["schema"] == 1 and set(modes) <= set(MODES) and modes, "schema/modes")
+    legacy = doc["schema"] == 1
+    accepted = (set(MODES) - {"igcc-nopipe", "igcc-nocache"} | set(HISTORICAL_PCH)
+                if legacy else set(MODES))
+    require(doc["schema"] in (1, 2) and set(modes) <= accepted and modes, "schema/modes")
     require(doc["jobs"] > 0 and doc["rounds"] > 0 and doc["batch"] >= 2, "flags")
     for key, config in doc["modes"].items():
         cc = "ig++" if key.startswith("igcc") else "g++"
@@ -31,10 +37,20 @@ def check(doc, *, root):
                 "-DCMAKE_CXX_COMPILER=/usr/bin/"+cc in flags and
                 "-DCMAKE_BUILD_TYPE="+doc["config"] in flags, "CMake configuration")
         if doc.get("linker", "mold") == "mold":
-            require("-DCMAKE_LINKER_TYPE=MOLD" in flags and config.get("elf_mold", True), "mold")
+            require("-DCMAKE_LINKER_TYPE=MOLD" in flags and config.get("elf_mold", legacy), "mold")
         pch = key.endswith(("-pch", "-both"))
         batch = doc["batch"] if key.endswith(("-batch", "-both")) else 0
         require("-DEDIT_BATCH="+str(batch) in flags, "unity size")
+        if not legacy:
+            for setting in ("CMAKE_DISABLE_PRECOMPILE_HEADERS=ON", "CMAKE_UNITY_BUILD=OFF",
+                            "CMAKE_EXPORT_COMPILE_COMMANDS=ON", "EDIT_BATCH="+str(batch)):
+                name = "-D"+setting.split("=")[0]
+                require([f for f in flags if f.startswith(name)] == ["-D"+setting], name)
+            require(config["overrides"] == OVERRIDES.get(key, {}), "unexpected driver overrides")
+            require(config["compile_commands"] == len(expected_objects(
+                "clean", (), doc["units"]-1, batch, qt)), "compilation units")
+            require([f for f in flags if f.startswith("-DEDIT_PCH")] ==
+                    (["-DEDIT_PCH=OFF"] if qt else []), "PCH disabled")
         if qt:
             require("-DEDIT_PCH="+("ON" if pch else "OFF") in flags, "PCH option")
             require(any(f.startswith("-DPLOT_HEADERS=") for f in flags) == ("QCustomPlot" in doc["tools"]),
@@ -86,7 +102,7 @@ def check(doc, *, root):
             else:
                 require("pch_bytes" not in row, "unexpected PCH")
             count = 0
-            if label in ("igcc", "igcc-batch", "gcc-cache"):
+            if label in ("igcc", "igcc-batch", "igcc-nopipe", "gcc-cache"):
                 count = len(objects)
             if label in ("igcc-pch", "igcc-both") and step in RESET:
                 count = 2
@@ -96,7 +112,8 @@ def check(doc, *, root):
                     stats["direct_cache_hit"] + stats["preprocessed_cache_hit"] == hits_count and
                     all(v >= 0 for v in stats.values()), "unexpected cache state "+str((label, step, stats)))
             values[step][label].append(row["ms"])
-    return {step: {m: statistics.median(v[m]) for m in modes} for step,v in values.items()}
+    return {step: {m: statistics.median(v[m]) for m in modes if m not in HISTORICAL_PCH}
+            for step,v in values.items()}
 
 
 def verify(path):

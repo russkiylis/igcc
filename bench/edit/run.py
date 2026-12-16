@@ -18,8 +18,11 @@ from fixture import Project
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from common import ENV, run, source, timed
 
-MODES = ("gcc", "gcc-cache", "igcc", "igcc-core", "gcc-pch", "igcc-pch",
-         "gcc-batch", "igcc-batch", "gcc-both", "igcc-both")
+MODES = ("gcc", "gcc-cache", "igcc", "igcc-core", "igcc-nocache", "igcc-nopipe",
+         "gcc-batch", "igcc-batch")
+DEFAULT_MODES = ("gcc", "igcc")
+OVERRIDES = {"igcc-core": {"IGCC_CACHE": "0", "IGCC_PIPE": "0"},
+             "igcc-nocache": {"IGCC_CACHE": "0"}, "igcc-nopipe": {"IGCC_PIPE": "0"}}
 STEPS = ("clean", "local", "undo", "spread", "private", "public", "warm", "idle")
 RESET = {"clean", "warm", "initial"}
 
@@ -69,6 +72,18 @@ def expected_objects(action, hits, n, batch, qt):
     return touched
 
 
+def check_commands(commands, batch):
+    if not commands:
+        raise RuntimeError("missing compile commands")
+    for entry in commands:
+        cmd = entry["command"]
+        if re.search(r"cmake_pch|\.(?:gch|pch)\b|-include-pch|-x\s*\S+-header\b", cmd):
+            raise RuntimeError("unexpected precompiled header in compile database")
+    unity = any("/Unity/" in entry["file"] for entry in commands)
+    if unity != bool(batch):
+        raise RuntimeError("unexpected Unity setting")
+
+
 class Build:
     def __init__(self, root, project, mode, args, include):
         self.name = mode
@@ -77,16 +92,15 @@ class Build:
         self.cache.mkdir()
         self.env = {"CCACHE_DIR": str(self.cache)}
         self.project = project
-        self.pch = mode.endswith(("-pch", "-both"))
-        self.batch = args.batch if mode.endswith(("-batch", "-both")) else 0
+        self.batch = args.batch if mode.endswith("-batch") else 0
         self.jobs = args.jobs
         self.mold = args.linker == "mold"
         self.qt = project.kind == "qt"
-        self.previous_pch = None
-        self.gch = None
         compiler = "ig++" if mode.startswith("igcc") else "g++"
         flags = ["-G", "Ninja", "-DCMAKE_BUILD_TYPE="+args.config,
-                 "-DCMAKE_CXX_COMPILER=/usr/bin/"+compiler, "-DEDIT_BATCH="+str(self.batch)]
+                 "-DCMAKE_CXX_COMPILER=/usr/bin/"+compiler, "-DEDIT_BATCH="+str(self.batch),
+                 "-DCMAKE_DISABLE_PRECOMPILE_HEADERS=ON", "-DCMAKE_UNITY_BUILD=OFF",
+                 "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON"]
         if self.mold:
             flags.insert(3, "-DCMAKE_LINKER_TYPE=MOLD")
         else:
@@ -94,17 +108,19 @@ class Build:
         if self.qt:
             if include:
                 flags += ["-DPLOT_HEADERS="+str(include)]
-            flags += ["-DEDIT_PCH="+("ON" if self.pch else "OFF")]
+            flags += ["-DEDIT_PCH=OFF"]
         if mode == "gcc-cache":
             flags += ["-DCMAKE_CXX_COMPILER_LAUNCHER=/usr/bin/ccache;depend_mode=true"]
-        if mode == "igcc-core":
-            self.env.update(IGCC_CACHE="0", IGCC_PIPE="0")
+        self.env.update(OVERRIDES.get(mode, {}))
         ms = timed("cmake", "-S", project.path, "-B", out, *flags, env=self.env | {"IGCC_CACHE": "0"})
         marker, = (out/"CMakeFiles").glob("*/CMakeCXXCompiler.cmake")
         cmake = marker.read_text()
         if 'set(CMAKE_CXX_COMPILER_ID "GNU")' not in cmake:
             raise RuntimeError("CMake did not recognize GCC")
+        commands = json.loads((out/"compile_commands.json").read_text())
+        check_commands(commands, self.batch)
         self.record = dict(configure_ms=round(ms, 3), options=flags,
+                           overrides=OVERRIDES.get(mode, {}), compile_commands=len(commands),
                            compiler=re.search(r'set\(CMAKE_CXX_COMPILER_VERSION "([^"]+)"', cmake)[1])
 
     def execute(self, step, hits, expected, turn):
@@ -142,16 +158,8 @@ class Build:
             self.record["elf_mold"] = "mold " in comments
             if self.mold and not self.record["elf_mold"]:
                 raise RuntimeError("missing mold signature "+comments[:500])
-            found = list(out.rglob("*.gch"))
-            if len(found) != int(self.pch):
-                raise RuntimeError("PCH count "+str(found))
-            if found:
-                self.gch, = found
-                self.previous_pch = self.gch.stat().st_mtime_ns
-        if self.gch:
-            if self.gch.stat().st_mtime_ns != self.previous_pch:
-                raise RuntimeError("unexpected PCH regeneration")
-            row["pch_bytes"] = self.gch.stat().st_size
+        if any(out.rglob("*.gch")) or any(out.rglob("*.pch")):
+            raise RuntimeError("unexpected precompiled header in build directory")
         counts = stats(env)
         delta = {k: counts[k]-previous[k] for k in ("cache_miss", "direct_cache_hit", "preprocessed_cache_hit")}
         if step in ("local", "spread", "private", "public", "clean", "initial") and (
@@ -185,7 +193,7 @@ def benchmark(root, args):
     if include:
         tools["QCustomPlot"] = include.name
         tools["qcustomplot.h"] = hashlib.sha256((include/"qcustomplot.h").read_bytes()).hexdigest()
-    record = dict(schema=1, time=time.strftime("%Y-%m-%d %H:%M:%S %z"), machine=platform.machine(),
+    record = dict(schema=2, time=time.strftime("%Y-%m-%d %H:%M:%S %z"), machine=platform.machine(),
                   kernel=platform.release(), cpus=os.cpu_count(), tools=tools, initial_sha256=fingerprint,
                   jobs=args.jobs, kind=args.kind, units=args.units, config=args.config,
                   modes={m: b.record for m, b in builds.items()}, batch=args.batch, steps=args.steps,
@@ -225,7 +233,7 @@ def main():
     p.add_argument("--kind", choices=["qt", "scale"], default="qt")
     p.add_argument("--units", type=int, default=17)
     p.add_argument("--rounds", type=int, default=4)
-    p.add_argument("--modes", nargs="+", choices=MODES, default=["gcc", "igcc", "igcc-pch"])
+    p.add_argument("--modes", nargs="+", choices=MODES, default=list(DEFAULT_MODES))
     p.add_argument("--steps", nargs="+", choices=STEPS, default=list(STEPS))
     p.add_argument("--batch", type=int, default=4)
     p.add_argument("--jobs", type=int, default=4)
@@ -235,8 +243,6 @@ def main():
     args = p.parse_args()
     if args.jobs < 1 or args.rounds < 1 or args.batch < 2 or len(set(args.modes)) != len(args.modes):
         p.error("invalid jobs, rounds, batch size or duplicate modes")
-    if args.kind == "scale" and any(m.endswith(("-pch", "-both")) for m in args.modes):
-        p.error("scale has no stable Qt dependencies for PCH, choose --modes explicitly")
     if (len(set(args.steps)) != len(args.steps) or "clean" in args.steps[1:] or
         "undo" in args.steps and (args.steps[0] == "undo" or args.steps[args.steps.index("undo")-1] != "local")):
         p.error("unique steps with clean first (if used) and undo immediately following local")
