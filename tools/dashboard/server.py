@@ -349,6 +349,41 @@ def large_builds(path):
     return results
 
 
+def fleet_builds(path):
+    """Only release bounded times and counts for complete, known triples."""
+    rows = datafile(path, {}).get("rows")
+    if not isinstance(rows, list) or len(rows) > 15:
+        return []
+    output, seen = [], set()
+    for row in rows:
+        if not isinstance(row, dict):
+            continue
+        project, machine = row.get("project"), row.get("machine")
+        if project not in ("onetbb", "protobuf", "ffmpeg", "openssl", "opencv") or machine not in STANDS:
+            continue
+        if (project, machine) in seen or row.get("jobs") != (10 if machine == "pc" else 4):
+            continue
+        trials = row.get("trials")
+        if not isinstance(trials, dict) or set(trials) != {"gcc", "igcc", "clang"}:
+            continue
+        data = []
+        for driver in ("gcc", "igcc", "clang"):
+            trial = trials[driver]
+            if not isinstance(trial, dict):
+                break
+            wall, objects, rss = (trial.get(key) for key in ("seconds", "objects", "rss_kib"))
+            if (number(wall, .001, 86400) is None or type(objects) is not int or not 5 < objects <= 100000
+                    or type(rss) is not int or not 1 <= rss <= 2**30):
+                break
+            data.append([wall, objects, rss])
+        if len(data) != 3 or data[0][1] != data[1][1]:
+            continue
+        seen.add((project, machine))
+        output.append(dict(project=project, machine=machine, data=data,
+                           same_clang_set=row.get("same_clang_set") is True))
+    return output
+
+
 def state(base=DATA):
     now = time.time()
     events = []
@@ -394,6 +429,7 @@ def state(base=DATA):
     inputs.sort(key=lambda x: x["ts"], reverse=True)
     return dict(now=now, machines=machines, parallel=parallel_tasks(base, now),
                 inputs=inputs[:400], events=events[:1800], focus=focus, reports=reports, reuse=reuse,
+                fleet=fleet_builds(HERE.parents[1]/"releases/0.4.0/fleet/summary.json"),
                 github=large_builds(HERE.parents[1]/"releases/0.4.0/github/summary.json"))
 
 

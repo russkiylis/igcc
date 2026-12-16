@@ -243,6 +243,22 @@ class DashboardTest(unittest.TestCase):
             with self.subTest(command=command):
                 self.assertEqual(server.event(activity(command=command))["command"], "[скрыто]")
 
+    def test_fleet_filters_untrusted_fields(self):
+        with tempfile.TemporaryDirectory() as root:
+            p = Path(root) / "summary.json"
+            row = dict(machine="pc", project="opencv", jobs=10, secret="hidden",
+                       trials={d: dict(seconds=1.5, objects=30, rss_kib=5000, extra="hidden")
+                               for d in ("gcc", "igcc", "clang")})
+            p.write_text(json.dumps({"rows": [row, row, {**row, "project": "hidden"}]}))
+            items = server.fleet_builds(p)
+            self.assertEqual(len(items), 1)
+            self.assertNotIn("hidden", repr(items))
+            self.assertEqual(items[0]["data"], [[1.5, 30, 5000]] * 3)
+            for invalid in [None, "hidden", True, -1, float("inf")]:
+                row["trials"]["gcc"]["seconds"] = invalid
+                p.write_text(json.dumps({"rows": [row]}))
+                self.assertEqual(server.fleet_builds(p), [])
+
     def test_report_only_includes_approved_metrics(self):
         def timing(**values):
             return dict(base_ms=100, igcc_ms=80, ratio=1.25, wins=2, raw="hidden") | values

@@ -158,7 +158,7 @@ function projectReport(r){
  if(r.warnings!=null)proof.push("Совпали предупреждения в первом сравнении · "+r.warnings);
  if(r.identical!=null){
   proof.push("Совпало сразу "+count(r.identical)+" объектов, при повторе в одном каталоге ещё "+count(r.replayed));
-  if(r.different)proof.push("Отличаются байты у "+count(r.different)+" объектов");
+  if(r.different)proof.push("Объекты с отличиями в байтах · "+count(r.different));
   if(r.untested)proof.push("Не проверено "+count(r.untested)+" объектов");
  }
  if(r.checks!=null)proof.push("CTest на двух сборках · "+r.passed+" из "+r.checks);
@@ -179,12 +179,42 @@ function projectReport(r){
  (r.clean.length>1?'<p class="subtle">'+passes+' · GCC / igcc</p>':"")+editTable()+
  (proof.length?'<ul class="project-proof">'+proof.map(s=>'<li>'+s+'</li>').join("")+'</ul>':"")+'</section>';
 }
+function fleetReport(){
+ const rows=data.fleet||[];
+ const projects={onetbb:"oneTBB",protobuf:"Protobuf",openssl:"OpenSSL",ffmpeg:"FFmpeg",opencv:"OpenCV"};
+ const machines={pc:"Ryzen 5 3600",x86:"Core i3 M 380",arm:"ARM64 · Parallels"};
+ const table=(machine,title)=>{
+   const series=rows.filter(r=>r.machine===machine);
+   const body=Object.entries(projects).map(([id,label])=>{
+     const r=series.find(x=>x.project===id);
+     if(!r)return '<tr><td>'+label+'</td><td colspan="5" class="fleet-pending">Жду три проверенных результата</td></tr>';
+     const [g,i,c]=r.data.map(x=>x[0]);
+     const diff=100*(g-i)/g;
+     const cells=r.data.map(([v,n,k],idx)=>{
+       const mark=v===Math.min(g,i,c)&&r.same_clang_set;
+       return '<td class="'+(mark?'fast':'')+'" title="Пиковая память процесса · '+fmt(k/1024,1)+' МиБ">'+duration(v)+(idx===2&&!r.same_clang_set?' *':'')+'</td>';
+     }).join("");
+     return '<tr><td>'+label+'</td><td>'+r.data[0][1].toLocaleString("ru-RU")+'</td>'+cells+'<td class="'+(diff>0?"gain":diff<0?"loss":"")+'">'+(diff>0?"−":diff<0?"+":"")+fmt(Math.abs(diff),1)+'%</td></tr>';
+   }).join("");
+   const note=series.some(r=>!r.same_clang_set)?'<p class="subtle">* Clang собрал другой набор объектов. Для этой строки самый быстрый результат не выделен.</p>':"";
+   return '<section class="panel report fleet"><div class="bar"><h2>'+title+'</h2><div class="project-facts">-j'+(machine==="pc"?10:4)+' · '+series.length+' из 5 проектов</div></div><div class="fleet-scroll"><table><thead><tr><th>Проект</th><th>Объекты GCC</th><th>GCC 14</th><th>igcc 0.4</th><th>Clang 19</th><th>igcc к GCC</th></tr></thead><tbody>'+body+'</tbody></table></div>'+note+'</section>';
+ };
+ return '<section class="panel fleet-header"><div class="bar"><h2>Чистые сборки · '+3*rows.length+' из 45</h2><span class="project-facts">5 проектов × 3 стенда × 3 компилятора</span></div><progress max="45" value="'+(3*rows.length)+'" aria-label="Проверенные сборки"></progress><p class="subtle">Строка появляется после проверки трёх сборок. Время в минутах и секундах. Зелёным выделено лучшее время в строке. Минус в последней колонке означает экономию времени, плюс — замедление. Один запуск на точку.</p></section>'+
+   Object.entries(machines).map(([id,title])=>table(id,title)).join("");
+}
 function showResults(){
+ const isFleet=location.hash==="#results/fleet";
+ $("rebuildFleet").setAttribute("aria-current",isFleet?"page":"false");
  const isLarge=location.hash==="#results/github";
  const isWarm = location.hash === "#results/cache";
  $("rebuildCache").setAttribute("aria-current", isWarm?"page":"false");
- $("rebuildClean").setAttribute("aria-current", !isWarm&&!isLarge?"page":"false");
+ $("rebuildClean").setAttribute("aria-current", !isWarm&&!isLarge&&!isFleet?"page":"false");
  $("rebuildGithub").setAttribute("aria-current", isLarge?"page":"false");
+ if(isFleet){
+  $("resultsLead").textContent="Новые каталоги, без PCH и кеша объектов. Измеряется сборка, без настройки и пробного запуска. У каждого проекта свои флаги и набор библиотек.";
+  $("reports").innerHTML=fleetReport();
+  return;
+ }
  if(isLarge){
   $("resultsLead").textContent="GCC 14.2 и igcc 0.4.0 на Ryzen 5 3600. Одинаковые команды Ninja -j10 и mold. Без PCH, unity и кеша объектов. Конфигурация CMake в замер не входит.";
   $("reports").innerHTML=(data.github||[]).map(projectReport).join("")||'<p class="subtle">Жду завершения первой пары.</p>';

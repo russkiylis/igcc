@@ -44,6 +44,8 @@ ctest --test-dir build-igcc --output-on-failure
 
 ## Measurements
 
+[**GCC, igcc and Clang on five projects**](releases/0.4.0/fleet/) · [Reproduce on Debian](bench/fleet/)
+
 These are **elapsed build times**. They do not measure the execution speed of the compiled program. All rows below use mold on both sides, without PCH, unity or ccache. Lower is better.
 
 | Workload | GCC 14.2 | igcc 0.4.0 | Time saved |
@@ -115,6 +117,8 @@ ctest --test-dir build-igcc --output-on-failure
 Проверь `ig++ -print-prog-name=cc1plus`. Ожидаемый путь — `/usr/libexec/igcc/14/cc1plus`. Версию пакета покажет `dpkg-query -W igcc`. Удалить его можно командой `sudo apt remove igcc`. В [подробном руководстве](GUIDE.ru.md) есть примеры для qmake, Autoconf и Make.
 
 ### Сколько времени экономит igcc
+
+[**Сравнение GCC, igcc и Clang на пяти проектах**](releases/0.4.0/fleet/) · [Как повторить на Debian](bench/fleet/)
 
 Сравниваем время ожидания сборки. Скорость выполнения готового приложения здесь не измеряется.
 

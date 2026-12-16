@@ -1,0 +1,39 @@
+{
+  "rows": [
+    {
+      "identical": 40,
+      "jobs": 4,
+      "machine": "x86",
+      "order": [
+        "clang",
+        "gcc",
+        "igcc"
+      ],
+      "project": "onetbb",
+      "same_clang_set": true,
+      "trials": {
+        "clang": {
+          "lines": 40,
+          "objects": 40,
+          "rss_kib": 172664,
+          "seconds": 41.087877,
+          "warnings": 11
+        },
+        "gcc": {
+          "lines": 40,
+          "objects": 40,
+          "rss_kib": 252296,
+          "seconds": 30.952123,
+          "warnings": 11
+        },
+        "igcc": {
+          "lines": 40,
+          "objects": 40,
+          "rss_kib": 256700,
+          "seconds": 27.398305,
+          "warnings": 11
+        }
+      }
+    }
+  ]
+}

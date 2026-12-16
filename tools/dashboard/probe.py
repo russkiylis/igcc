@@ -290,11 +290,17 @@ def progress(root, machine, jobs, now):
         add(results/name, phase, priority=priority)
     # One Ninja edge may compile a file or do something else (moc, link, copy).
     # Report only counts and known project names, never arbitrary log content.
-    project_logs = results/"qt043"
+    project_logs = [work/"qtnight/base/results", work/"qtnight/retry/results"]
     if desktop_or_laptop:
-        for name in filenames(project_logs):
-            if re.fullmatch(r"(?:real|ide)-(?:gcc|igcc)-build[0-9]{0,2}\.log", name):
-                add(project_logs/name, "benchmark", priority=7)
+        project_logs.append(work/"results/qt043")
+    for folder in project_logs:
+        for name in filenames(folder):
+            if re.fullmatch(r"(?:real|ide)-(?:gcc|igcc|clang)-build[0-9]{0,2}\.log", name):
+                add(folder/name, "benchmark", priority=7)
+    fleet_logs = work/"results"
+    for name in filenames(fleet_logs):
+        if re.fullmatch(r"fleet[0-9]{2}\.log", name):
+            add(fleet_logs/name, "benchmark", priority=8)
     objects = object_count(root, native/"build/gcc")
     stamp, _, phase, path, finished = max(events, default=(0, 0, "prepare", None, False))
     if path == native/"configure.log" and stages:
@@ -335,7 +341,8 @@ def progress(root, machine, jobs, now):
         detail += " · память"
     elif not qt and phase == "benchmark" and "qt" in path.name.lower():
         detail += " · Qt"
-    if path and path.parent == project_logs:
+    if path and path.parent in project_logs:
+        objects = None
         project, driver, _ = path.stem.split("-")
         label = "Qt Creator" if project == "ide" else "Qt"
         detail = f"{label} · {driver}"
@@ -344,11 +351,42 @@ def progress(root, machine, jobs, now):
             count, total = map(int, edges[-1])
             if 0 <= count <= total and total:
                 detail += f" · {count}/{total} шагов"
-        status = re.search(r"(?m)^\s*Exit status: (\d+)$", tail(path.with_suffix(".time"), 2048))
-        if status and not jobs:
+        timing = path.with_suffix(".time")
+        status = re.search(r"(?m)^\s*Exit status: (\d+)$", tail(timing, 2048)) if inside(root, timing) else None
+        if status:
             phase = "done" if status[1] == "0" else "error"
+            if phase == "done":
+                # A phony target may leave Ninja one short of the displayed total.
+                detail = f"{label} · {driver} · сборка завершена"
         elif not jobs and "ninja: build stopped:" in text:
             phase = "error"
+    if path and path.parent == fleet_logs and re.fullmatch(r"fleet[0-9]{2}", path.stem):
+        # Whitelist all fields displayed here. Build output may include paths or diagnostics.
+        objects, item, detail = None, "", "Серия сборок"
+        row = re.compile(r"(?m)^[0-9T+:-]+ (onetbb|protobuf|openssl|ffmpeg|opencv) "
+                         r"(gcc|igcc|clang) (configure|build|check|failed|ok)\b")
+        stages = row.findall(text)
+        if stages:
+            project, compiler, step = stages[-1]
+            labels = {"onetbb": "oneTBB", "protobuf": "Protobuf", "openssl": "OpenSSL",
+                      "ffmpeg": "FFmpeg", "opencv": "OpenCV"}
+            action = {"build": "сборка", "configure": "настройка", "check": "проверка",
+                      "failed": "ошибка", "ok": "проверено"}
+            detail = f"{labels[project]} · {compiler} · {action[step]}"
+            if step == "build":
+                build = path.with_suffix("")/f"{project}-{compiler}"/"build.log"
+                if inside(root, build):
+                    counts = re.findall(r"(?m)^\[(\d{1,6})/(\d{1,6}) [0-9.]+\] ", tail(build))
+                    if counts and 0 < int(counts[-1][0]) <= int(counts[-1][1]):
+                        detail += " · " + "/".join(counts[-1])
+            if step == "failed":
+                phase = "error"
+        end = re.search(r"(?m)^[0-9T+:-]+ completed (\d{1,2}) failures (\d{1,2})$", text)
+        if end:
+            total, bad = int(end[1]), int(end[2])
+            if 0 <= bad <= total <= 15:
+                phase = "error" if bad else "done"
+                detail = f"Готово и проверено · {total-bad}/{total} сборок"
     return dict(phase=phase, objects=objects, item=item, details=detail)
 
 

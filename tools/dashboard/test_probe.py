@@ -41,6 +41,28 @@ class ProbeTest(unittest.TestCase):
     def progress(self, machine="x86", jobs=()):
         return probe.progress(self.lab, machine, jobs, self.now)
 
+    def test_fleet_progress_uses_fixed_vocabulary(self):
+        log = "box/build/results/fleet01.log"
+        stamp = "2026-12-16T21:00:02+00:00 "
+        self.put(log, stamp + "opencv clang build\n" + stamp + "private gcc build /secret\n")
+        self.put("box/build/results/fleet01/opencv-clang/build.log", "[5/85 0.01] personal/home\n")
+        self.assertEqual(self.progress("pc", ["ninja"])["details"], "OpenCV · clang · сборка · 5/85")
+        self.put(log, stamp + "completed 15 failures 1\n")
+        self.assertEqual(self.progress("pc")["phase"], "error")
+        self.put("results/fleet02.log", stamp + "completed 3 failures 0\n")
+        self.assertEqual(self.progress("arm")["details"], "Готово и проверено · 3/3 сборок")
+
+    def test_overnight_ninja_paths(self):
+        for arch, base in (("arm", ""), ("x86", "box/build/")):
+            p = base + "qtnight/base/results/real-clang-build"
+            self.put(p + ".log", "[103/15432 50.53] Building other/project.o\n")
+            self.put(p + ".time", "\tExit status: 0\n", self.base)
+            (self.lab / (p + ".time")).symlink_to(self.base / (p + ".time"))
+            data = self.progress(arch, ["clang++-19"])
+            self.assertEqual(data["details"], "Qt · clang · 103/15432 шагов")
+            self.assertIsNone(data["objects"])
+            self.assertEqual(data["phase"], "benchmark")
+
     def test_ninja_edges_do_not_leak_project_paths(self):
         log = "box/build/results/qt043/real-igcc-build.log"
         self.put(log, "[1/2 0.11] Re-running CMake\n[31/16076 7.333] Building secret/file.cpp.o\n")
@@ -54,7 +76,8 @@ class ProbeTest(unittest.TestCase):
         self.put("box/build/results/qt043/ide-gcc-build2.log", "[8/8 1.321] Done\n")
         self.put("box/build/results/qt043/ide-gcc-build2.time", "\tExit status: 0\n")
         data = self.progress("pc")
-        self.assertEqual(data["details"], "Qt Creator · gcc · 8/8 шагов")
+        self.assertEqual(data["details"], "Qt Creator · gcc · сборка завершена")
+        self.assertEqual(self.progress("pc", ["g++"])["phase"], "done")
         self.assertEqual(data["phase"], "done")
 
     def test_cpu_and_memory(self):
