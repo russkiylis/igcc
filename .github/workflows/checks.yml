@@ -30,6 +30,7 @@ jobs:
           python3 -B -m unittest discover -s bench/fleet
           python3 -B -m unittest discover -s bench/scale
           python3 -B bench/github/report.py
+          python3 -B bench/github/quick.py select
           python3 -B bench/fleet/report.py
           python3 -B bench/fleet/table.py
           for recipe in bench/fleet/recipes/*.sh bench/github/*.sh tools/source-bundle; do bash -n "$recipe"; done
