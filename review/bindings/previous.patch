@@ -1,0 +1,7 @@
+--- a/gcc/cp/name-lookup.cc
++++ b/gcc/cp/name-lookup.cc
+@@ -8618 +8618,3 @@
+-      if (b->kind == sk_class)
++      /* We already saved this level above.  No push occurs between
++         the two visits, only clearing bindings and restoring types.  */
++      if (b->kind == sk_class && b != previous_class_level)

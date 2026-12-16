@@ -1,0 +1,100 @@
+--- a/gcc/tree.cc
++++ b/gcc/tree.cc
+@@ -8350,0 +8351,34 @@
++/* Count possible reuse without using a cached result.  Store numeric
++   identifiers only: no retained GCC nodes or language data.  */
++namespace {
++struct igcc_type_profile
++{
++  struct key
++  {
++    unsigned uid;
++    unsigned fn;
++    bool valid;
++  } last[4096];
++  unsigned long long queries, records, null_fn, complete, scans;
++  unsigned long long nodes, fields, null_nodes, null_fields, fn_nodes;
++  unsigned long long same_pair, same_nodes, same_fields, different_fn_nodes;
++  unsigned long long largest, unions, qual_unions, incomplete_nodes;
++  unsigned long long fixed_layouts, fixed_nodes, repeated_fixed_nodes;
++  ~igcc_type_profile ()
++  {
++    if (getenv ("IGCC_TYPE_AUDIT"))
++      fprintf (stderr, "igcc-type-v1 queries=%llu records=%llu null_fn=%llu"
++               " complete=%llu scans=%llu nodes=%llu fields=%llu"
++               " null_nodes=%llu null_fields=%llu fn_nodes=%llu same_pair=%llu"
++               " same_nodes=%llu same_fields=%llu different_fn_nodes=%llu"
++               " largest=%llu unions=%llu qual_unions=%llu incomplete_nodes=%llu"
++               " fixed_layouts=%llu fixed_nodes=%llu repeated_fixed_nodes=%llu\n",
++               queries, records, null_fn, complete, scans, nodes, fields,
++               null_nodes, null_fields, fn_nodes, same_pair, same_nodes,
++               same_fields, different_fn_nodes, largest, unions, qual_unions,
++               incomplete_nodes, fixed_layouts, fixed_nodes, repeated_fixed_nodes);
++  }
++};
++static igcc_type_profile tp_audit;
++}
++
+@@ -8368,0 +8403 @@
++  ++tp_audit.queries;
+@@ -8432,0 +8468,15 @@
++      {
++        igcc_type_profile &p = tp_audit;
++        ++p.records;
++        p.null_fn += !fn;
++        p.unions += TREE_CODE (type) == UNION_TYPE;
++        p.qual_unions += TREE_CODE (type) == QUAL_UNION_TYPE;
++        bool complete = COMPLETE_TYPE_P (type);
++        p.complete += complete;
++        unsigned uid = TYPE_UID (type);
++        unsigned context = fn ? DECL_UID (fn) + 1U : 0;
++        igcc_type_profile::key &slot = p.last[uid % 4096];
++        bool same_type = slot.valid && slot.uid == uid && complete;
++        bool match = same_type && slot.fn == context;
++        bool fixed = !fn && complete && TREE_CODE (type) != QUAL_UNION_TYPE;
++        unsigned long long nodes = 0, fields = 0;
+@@ -8438 +8488,7 @@
+-	if (TREE_CODE (t) == FIELD_DECL)
++        {
++          ++nodes;
++          if (TREE_CODE (t) != FIELD_DECL)
++            continue;
++          ++fields;
++          if (TREE_CODE (TREE_TYPE (t)) == QUAL_UNION_TYPE)
++            fixed = false;
+@@ -8456,0 +8513,35 @@
++
++        }
++        ++p.scans;
++        p.nodes += nodes;
++        p.fields += fields;
++        if (fn)
++          p.fn_nodes += nodes;
++        else
++          {
++            p.null_nodes += nodes;
++            p.null_fields += fields;
++          }
++        if (!complete)
++          p.incomplete_nodes += nodes;
++        if (nodes > p.largest)
++          p.largest = nodes;
++        if (match)
++          {
++            ++p.same_pair;
++            p.same_nodes += nodes;
++            p.same_fields += fields;
++          }
++        if (same_type && !match)
++          p.different_fn_nodes += nodes;
++        if (fixed)
++          {
++            ++p.fixed_layouts;
++            p.fixed_nodes += nodes;
++            if (match)
++              p.repeated_fixed_nodes += nodes;
++          }
++        slot.uid = uid;
++        slot.fn = context;
++        slot.valid = complete;
++      }

@@ -53,7 +53,6 @@ prepare_sources() {
     (cd src && sha256sum -c "$tools/../patches/gcc14.sha256")
 }
 configure_gcc() {
-    prepare_sources
     mkdir -p build profiles
     cd build
     ../src/configure --prefix=/usr --with-gcc-major-version-only \
@@ -66,7 +65,7 @@ configure_gcc() {
         --enable-plugin --enable-default-pie --with-system-zlib --enable-libphobos-checking=release \
         --disable-libphobos --disable-libsanitizer --disable-werror --enable-multiarch \
         --enable-fix-cortex-a53-843419 --with-arch-directory=arm64 "$@" \
-        --enable-checking=release --build="$target" --host="$target" --target="$target" \
+        --enable-checking="$checking" --build="$target" --host="$target" --target="$target" \
         --with-pkgversion="Debian $version" --with-bugurl=file:///usr/share/doc/gcc-14/README.Bugs \
         CFLAGS='-O2 -g0' CXXFLAGS='-O2 -g0' LDFLAGS='-fuse-ld=mold' \
         >../configure.log 2>&1
@@ -79,13 +78,34 @@ configure_gcc() {
         grep -q '^lt_cv_sys_global_symbol_pipe=.*sed' lto-plugin/config.log
     fi
 }
+checking=release
 case "${1:-}" in
+    review)
+        # Fast edit/link cycles. No profile, ThinLTO, BOLT or install target.
+        [[ $host == clang && ! -e src && ! -e build && ! -e instrumented ]]
+        : "${REVIEW_SRC:?Set REVIEW_SRC to the trusted pre-scope source tree}"
+        [[ $REVIEW_SRC = /* && -f $REVIEW_SRC/configure ]]
+        checking=${REVIEW_CHECKING:-release}
+        [[ $checking = yes || $checking = release ]]
+        (cd "$REVIEW_SRC" && sha256sum -c -) <<'SUMS'
+015765a0a3816df162644394697bb3799e2a4156a6ca80fc88be0e53369ee9b3  gcc/cp/name-lookup.cc
+1c67673e14a985973300346039803e2c2b65e7266d2987bb43e810e4c77fa8b1  gcc/ggc-common.cc
+SUMS
+        ln -s "$REVIEW_SRC" src
+        configure_gcc
+        flags="-O2 -g0 -mtune=apple-m1 -fno-semantic-interposition"
+        make -j"$jobs" all-gcc CFLAGS="$flags" CXXFLAGS="$flags" \
+            LDFLAGS="-fuse-ld=lld-19" >../optimize.log 2>&1
+        test -x gcc/cc1 && test -x gcc/cc1plus || exit 1
+        printf '%s\n' "$checking" >../review.ok
+        ;;
     prepare)
         prepare_sources
         WORK="$work" "$tools/train-gcc" prepare
         ;;
     instrument)
         [[ ! -d instrumented && ! -d build ]] || { echo "Use a fresh WORK directory" >&2; exit 1; }
+        prepare_sources
         configure_gcc
         flags="-O2 -g0 -fprofile-generate=$work/profiles -fprofile-update=single"
         ldflags="-fuse-ld=mold -fprofile-generate=$work/profiles"
@@ -142,6 +162,7 @@ case "${1:-}" in
         if [[ $1 == optimize && ! -d instrumented ]]; then
             mv build instrumented
         fi
+        prepare_sources
         configure_gcc --enable-link-serialization=1
         # Match the optimization level of the instrumentation pass. Changing
         # it can change the CFG before counters are assigned (libbacktrace).
@@ -164,5 +185,5 @@ case "${1:-}" in
         done
         touch "../$success"
         ;;
-    *) echo "Usage: $0 prepare|instrument|train|optimize|optimize-lto|optimize-profile" >&2; exit 2 ;;
+    *) echo "Usage: $0 prepare|instrument|train|optimize|optimize-lto|optimize-profile|review" >&2; exit 2 ;;
 esac

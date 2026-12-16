@@ -1,0 +1,26 @@
+--- a/gcc/tree.cc
++++ b/gcc/tree.cc
+@@ -8432,0 +8433,9 @@
++      /* Timing experiment only.  A completed C++ layout might be queried
++         repeatedly.  Do not use this bit in a release without proving all
++         mutation, copying and serialization rules.  */
++      if (type->type_common.spare && TYPE_CXX_ODR_P (type)
++          && TREE_CODE (type) != QUAL_UNION_TYPE && COMPLETE_TYPE_P (type))
++        break;
++      {
++      bool eligible = !fn && TREE_CODE (type) != QUAL_UNION_TYPE
++                      && TYPE_CXX_ODR_P (type) && COMPLETE_TYPE_P (type);
+@@ -8453,3 +8462,6 @@
+-	    if (TREE_CODE (TREE_TYPE (t)) == QUAL_UNION_TYPE
+-		&& variably_modified_type_p (TREE_TYPE (t), fn))
+-	      return true;
++	    if (TREE_CODE (TREE_TYPE (t)) == QUAL_UNION_TYPE)
++              {
++                eligible = false;
++                if (variably_modified_type_p (TREE_TYPE (t), fn))
++                  return true;
++              }
+@@ -8456,0 +8469,3 @@
++      if (eligible)
++        type->type_common.spare = 1;
++      }

@@ -29,7 +29,7 @@ def only(lines, match):
     return result[0]
 
 
-def relink(work, out, files, patches, exe="cc1plus"):
+def relink(work, out, files, patches, exe="cc1plus", *, review=False):
     # Source and log must be from a trusted local tools/build-gcc run.
     gcc = work / "build/gcc"
     src = work / "src/gcc"
@@ -40,13 +40,22 @@ def relink(work, out, files, patches, exe="cc1plus"):
     link = only(lines, lambda s: s.startswith("/usr/bin/time -v clang++-19 ") and
                 " -o "+exe+" " in s)
     profile = re.search(r"-fprofile-use=(\S+)/compiler\.profdata\b", link)
-    if not profile or "--thinlto-cache-dir=" not in link:
-        raise ValueError("Expected a PGO + ThinLTO build")
-    old = profile[1]
+    if review:
+        checking = (work/"review.ok").read_text().strip()
+        if checking not in ("yes", "release") or profile or "-flto" in link or "-fuse-ld=lld-19" not in link:
+            raise ValueError("Expected a review build without PGO or LTO")
+        old = str(work)
+    else:
+        if not profile or "--thinlto-cache-dir=" not in link:
+            raise ValueError("Expected a PGO + ThinLTO build")
+        old = profile[1]
     env = dict(PATH="/usr/bin:/bin", LC_ALL="C", HOME=os.environ["HOME"])
     out.mkdir(parents=True, exist_ok=False)
     overlay = {"version": 0, "use-external-names": False, "roots": []}
-    journal = {"patches": [], "changed": {}, "commands": [], "profile": sha(work/"compiler.profdata")}
+    journal = {"patches": [], "changed": {}, "commands": [],
+               "profile": None if review else sha(work/"compiler.profdata")}
+    if review:
+        journal["review_checking"] = checking
     if len(set(files)) != len(files):
         raise ValueError("Duplicate GCC source")
     for stem in files:
@@ -163,7 +172,8 @@ if __name__ == "__main__":
     p.add_argument("patch", nargs="*", type=Path)
     p.add_argument("--stem", action="append", help="path under gcc without .cc, e.g. cp/pt, input or tree")
     p.add_argument("--exe", choices=("cc1", "cc1plus"), default="cc1plus")
+    p.add_argument("--review", action="store_true", help="use an unprofiled tools/build-gcc review build")
     args = p.parse_args()
     files = args.stem or (["input"] if args.exe == "cc1" else [LOOKUP])
     relink(args.work.resolve(), args.out.resolve(), files,
-           [f.resolve() for f in args.patch], args.exe)
+           [f.resolve() for f in args.patch], args.exe, review=args.review)
