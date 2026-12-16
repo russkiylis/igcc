@@ -1,0 +1,112 @@
+{
+  "matched": true,
+  "sensitive": {
+    "base": true,
+    "candidate": true
+  },
+  "frontends": {
+    "base": "a96f995718c573420df26afd73098366e75136a97ab75715fbc4b7cebe097ecc",
+    "candidate": "ebd131c0b693cb078900693adaf57c29960c2f1be99dab84ab06aa0ef35f1824"
+  },
+  "driver": "ac4f48ec03aa3988b0c087fd8a0ae681c2922354b321065ff49911b8ab20db73",
+  "readelf": "f31afa74b95d9619afc85c940393141fdb8340407fc0130d98cd1a48770dca48",
+  "flags": [
+    "-std=c++20",
+    "-O0",
+    "-fPIC",
+    "-fvisibility=default",
+    "-Wsubobject-linkage",
+    "-Wattributes",
+    "-fdiagnostics-color=never",
+    "-fdiagnostics-show-option",
+    "-frandom-seed=igcc",
+    "-MMD",
+    "-MF",
+    "test.d",
+    "-c",
+    "test.cc",
+    "-o",
+    "test.o"
+  ],
+  "source": "f80a0c9dc8d39768394917a25761adb676af5e4ef4d832851fc640d173e79c2d",
+  "script": "e7d8a9d872aba917089b926271b30ce8d1f8f83f2869340eaf4a4a4414c6f4c6",
+  "results": {
+    "both": {
+      "main": {
+        "sha256": {
+          "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "symbols": "6522efef6b0065eba1eb156f5485574a46718451d0360cadda31c0a074a2b69b",
+          "object": "624d39029df4315071deea453af8f516f5d8d564e28bb5bb9a566305d73623cf",
+          "deps": "9a0162cd8a06abc21b1884389339c3e73ba2c65e961e42bcccb3e6f2b230d1d9"
+        },
+        "warnings": [],
+        "tags": [
+          {
+            "name": "int tag<int ((anonymous namespace)::L const* const* volatile&) noexcept>()",
+            "bind": "LOCAL",
+            "visibility": "DEFAULT"
+          },
+          {
+            "name": "int tag<int ((anonymous namespace)::E const* const* volatile&) noexcept>()",
+            "bind": "LOCAL",
+            "visibility": "DEFAULT"
+          },
+          {
+            "name": "int tag<int (H const* const* volatile&) noexcept>()",
+            "bind": "WEAK",
+            "visibility": "HIDDEN"
+          },
+          {
+            "name": "int tag<int (int const* const* volatile&) noexcept>()",
+            "bind": "WEAK",
+            "visibility": "DEFAULT"
+          }
+        ],
+        "deps": [
+          "test.o:",
+          "test.cc"
+        ]
+      },
+      "header": {
+        "sha256": {
+          "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr": "70fa531a6ee96addcb525b11c93df95282a24582abb56147b3c93a194b90058a",
+          "symbols": "6522efef6b0065eba1eb156f5485574a46718451d0360cadda31c0a074a2b69b",
+          "object": "624d39029df4315071deea453af8f516f5d8d564e28bb5bb9a566305d73623cf",
+          "deps": "952a3f3a0cf70f56f433d5cccc2ab7b19ae0f3e6cede541e181720926246c12a"
+        },
+        "warnings": [
+          "api.hpp:8:8: warning: 'API' has a field '{anonymous}::L API::local' whose type uses the anonymous namespace [-Wsubobject-linkage]"
+        ],
+        "tags": [
+          {
+            "name": "int tag<int ((anonymous namespace)::L const* const* volatile&) noexcept>()",
+            "bind": "LOCAL",
+            "visibility": "DEFAULT"
+          },
+          {
+            "name": "int tag<int ((anonymous namespace)::E const* const* volatile&) noexcept>()",
+            "bind": "LOCAL",
+            "visibility": "DEFAULT"
+          },
+          {
+            "name": "int tag<int (H const* const* volatile&) noexcept>()",
+            "bind": "WEAK",
+            "visibility": "HIDDEN"
+          },
+          {
+            "name": "int tag<int (int const* const* volatile&) noexcept>()",
+            "bind": "WEAK",
+            "visibility": "DEFAULT"
+          }
+        ],
+        "deps": [
+          "test.o:",
+          "test.cc",
+          "api.hpp"
+        ]
+      }
+    }
+  }
+}

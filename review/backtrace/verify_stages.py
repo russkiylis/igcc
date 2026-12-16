@@ -7,6 +7,7 @@ import io
 import json
 from pathlib import Path
 import re
+import subprocess
 from statistics import geometric_mean, median
 import sys
 
@@ -151,6 +152,46 @@ def verify_timing(folder, file, expected, rounds):
                   *(f"{u['name']} {r-1:+.2%}" for u, r in zip(rows, wall)))
 
 
+def verify_visibility(folder, labels, baseline):
+    driver = read(folder/"speed.json")["driver_sha256"]
+    if folder.name != "intel":
+        head, sep, body = (folder/"negative.log").read_text().partition("\n{\n")
+        require(sep and "The stripped cc1plus failed the GCC 14 stack test." in head,
+                "missing package refusal")
+        negative = json.loads("{\n"+body)
+        require(negative["candidate"]["cc1plus_sha256"] == labels["release040"]
+                and negative["reference"]["cc1plus_sha256"] == baseline["reference"]["cc1plus_sha256"]
+                and negative["source_sha256"] == smoke.SHA256 and negative["flags"] == smoke.FLAGS
+                and negative["diagnostics_passed"] is False
+                and not smoke.frames(negative["candidate"]["stderr"])
+                and negative["errors"] == smoke.errors_for(
+                    negative["reference"], negative["candidate"], True, True)
+                and len(negative["errors"]) == 1 and "need distinct named frames" in negative["errors"][0],
+                "negative test rejected for the wrong reason")
+    root = HERE.parent/"walk"
+    sys.path.insert(0, str(root))
+    import verify_subobjects
+    reference = None
+    for old in ("release040", "exp041"):
+        # verify_pair loads the original GCC screen and its own verify.py.
+        # Keep its Python imports independent from the allocator check above.
+        proc = subprocess.run([sys.executable, "-B", str(root/"verify_pair.py"),
+                "--extra", str(folder/("extra-"+old+".json")),
+                "--templates", str(folder/("templates-"+old+".log")),
+                "--visibility", str(folder/("visibility-"+old+".log")),
+                "--driver-sha", driver, "--control-sha", labels[old],
+                "--candidate-sha", labels["exp042"]], check=True, capture_output=True, timeout=30)
+        require(json.loads(proc.stdout)["rtti_and_module_pairs"] == 4, "module pairs")
+        cases = read(folder/("subobjects-"+old+".json"))
+        require(cases["driver"] == driver, "subobject test driver")
+        verify_subobjects.check_positive(cases, {"control": {"sha256": labels[old]},
+                                                "vis": {"sha256": labels["exp042"]}})
+        shared = cases["results"]
+        require(reference is None or reference == shared, "different positive controls")
+        reference = shared
+    print("  Two ABI, ELF, RTTI, CMI and warning comparisons passed")
+
+
 def run(folder):
     integrity(folder)
     arch = "arm64" if folder.name == "arm64" else "amd64"
@@ -184,6 +225,7 @@ def run(folder):
     labels["exp041"] = read(HERE/"data/exp1"/arch/"stripped.json")["candidate"]["cc1plus_sha256"]
     if version == "exp2":
         labels["exp042"] = data[-1]["cc1plus_sha256"]
+        verify_visibility(folder, labels, baseline)
     if folder.name != "intel" or (folder/"speed.json").exists():
         verify_timing(folder, "speed.json", labels, 4 if version == "exp1" else 6)
     if version == "exp1" and arch == "arm64":

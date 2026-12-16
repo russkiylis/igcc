@@ -1,0 +1,55 @@
+{
+  "test": "known-dg-ice-backtrace",
+  "target": "aarch64-linux-gnu",
+  "source_sha256": "a4e2409d23f397d94225df74ff9a3c6085883ed5eb8df0a841d27982db94e110",
+  "flags": [
+    "-std=gnu++20",
+    "-O0",
+    "-frandom-seed=igcc",
+    "-fdiagnostics-color=never",
+    "-fmax-errors=5",
+    "-c",
+    "vt-88982.C",
+    "-o",
+    "test.o"
+  ],
+  "route": "staged",
+  "require_bolt": true,
+  "reference": {
+    "cc1plus_sha256": "83afb477da92b95eced28fc567f1f7f04edf367be37f99ddf32c4ea46cdaa2ed",
+    "bolt": false,
+    "stripped": true,
+    "exit": 1,
+    "object_created": false,
+    "stdout": "",
+    "stderr": "vt-88982.C:15:27: internal compiler error: in tsubst_pack_expansion, at cp/pt.cc:13687\n   15 | A<int, short>::B<Int, Char> b;\n      |                           ^\n0xd5061f internal_error(char const*, ...)\n\t???:0\n0xd5070b fancy_abort(char const*, int, char const*)\n\t???:0\n0x131e073 tsubst_pack_expansion(tree_node*, tree_node*, int, tree_node*)\n\t???:0\n0x120543b coerce_template_parms(tree_node*, tree_node*, tree_node*, int, bool)\n\t???:0\n0x1202027 lookup_template_class(tree_node*, tree_node*, tree_node*, tree_node*, int, int)\n\t???:0\n0x1201043 finish_template_type(tree_node*, tree_node*, int)\n\t???:0\n0x179e577 c_parse_file()\n\t???:0\n0x178a927 c_common_parse_file()\n\t???:0\nPlease submit a full bug report, with preprocessed source (by using -freport-bug).\nPlease include the complete backtrace with any bug report.\nSee <file:///usr/share/doc/gcc-14/README.Bugs> for instructions.\n",
+    "named_frames": [
+      "internal_error",
+      "fancy_abort",
+      "tsubst_pack_expansion",
+      "coerce_template_parms",
+      "lookup_template_class",
+      "finish_template_type",
+      "c_parse_file",
+      "c_common_parse_file"
+    ]
+  },
+  "candidate": {
+    "cc1plus_sha256": "ebd131c0b693cb078900693adaf57c29960c2f1be99dab84ab06aa0ef35f1824",
+    "bolt": true,
+    "stripped": true,
+    "exit": 1,
+    "object_created": false,
+    "stdout": "",
+    "stderr": "vt-88982.C:15:27: internal compiler error: in tsubst_pack_expansion, at cp/pt.cc:13687\n   15 | A<int, short>::B<Int, Char> b;\n      |                           ^\n0x54dac4b internal_error(char const*, ...)\n\t???:0\n0x46748a3 fancy_abort(char const*, int, char const*)\n\t???:0\n0x3495077 finish_template_type(tree_node*, tree_node*, int)\n\t???:0\n0x340d257 c_parse_file()\n\t???:0\n0x3c847d3 c_common_parse_file()\n\t???:0\nPlease submit a full bug report, with preprocessed source (by using -freport-bug).\nPlease include the complete backtrace with any bug report.\nSee <file:///usr/share/doc/gcc-14/README.Bugs> for instructions.\n",
+    "named_frames": [
+      "internal_error",
+      "fancy_abort",
+      "finish_template_type",
+      "c_parse_file",
+      "c_common_parse_file"
+    ]
+  },
+  "errors": [],
+  "diagnostics_passed": true
+}
