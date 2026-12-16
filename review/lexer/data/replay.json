@@ -1,0 +1,687 @@
+{
+  "source": "59a97e1755b73314b2fd987e80f563eab0c341eb24b960f82ddde20dc146acf0",
+  "scanner_cases": 62400,
+  "patch": "a4649b45a8d0bf90d76c9c47cbee338ab9c6470c0abf9230f85cd10f5a3d7274",
+  "candidate": "3ee52999843828b7aace03bc8096f9d9afe4f6bc1f0c13b91838ccfe181936d3",
+  "bidi_patch": "ce0d2aa7fe1fa01ad4d7c9b61cc9926c94080af58fa83e22d9260d6042e999d4",
+  "bidi_candidate": "82cdf16069b72f1d8374231acda45903003b3a1337442bf407e37265d68ae34f",
+  "compiler": "Apple clang version 21.0.0 (clang-2100.3.34.2)",
+  "machine": "arm64",
+  "os": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+  "smoke": [
+    {
+      "bits": 5,
+      "trigraphs": 0,
+      "stdout": "78497a71951d9f3763ba49b9dfb17959f914879c4eeef3eaef6e17daaa295d0c",
+      "stderr": "9035117ef545eee9dc92009fc7e4e6b81f6fea129ae6fd2f4c147e4f81a8bfaa",
+      "summary": "tokens=50 checksum=8049118323441644449 packed=61 unpacked=5 adhoc=5 last=94656 high=94656"
+    },
+    {
+      "bits": 5,
+      "trigraphs": 1,
+      "stdout": "04fe6af749fd7b8e5908ab1f6cb9dd1482c9460d9144f95896f7c1ad839f06a0",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "summary": "tokens=46 checksum=8176953541530453990 packed=56 unpacked=6 adhoc=6 last=94656 high=94656"
+    },
+    {
+      "bits": 0,
+      "trigraphs": 0,
+      "stdout": "35e3cfb1c971a7240a601f19fb6299c4dab8cc08dafb5fb4527e30185e8cbaa1",
+      "stderr": "403977458b2559f91bade84b3a769cce538783e178568e57c4078a83b727c7c9",
+      "summary": "tokens=50 checksum=5228714420254665032 packed=36 unpacked=30 adhoc=30 last=2959 high=2959"
+    }
+  ],
+  "bidi": {
+    "unpaired": {
+      "before": {
+        "cases": 29,
+        "warnings": [
+          [
+            1,
+            79,
+            79
+          ],
+          [
+            2,
+            58,
+            58
+          ],
+          [
+            4,
+            79,
+            79
+          ],
+          [
+            5,
+            58,
+            58
+          ],
+          [
+            7,
+            78,
+            78
+          ],
+          [
+            8,
+            58,
+            58
+          ],
+          [
+            10,
+            78,
+            78
+          ],
+          [
+            11,
+            59,
+            59
+          ],
+          [
+            13,
+            75,
+            75
+          ],
+          [
+            14,
+            56,
+            56
+          ],
+          [
+            16,
+            75,
+            75
+          ],
+          [
+            17,
+            56,
+            56
+          ],
+          [
+            19,
+            74,
+            74
+          ],
+          [
+            20,
+            56,
+            56
+          ],
+          [
+            22,
+            132,
+            132
+          ],
+          [
+            23,
+            102,
+            102
+          ],
+          [
+            24,
+            50,
+            50
+          ],
+          [
+            25,
+            48,
+            48
+          ],
+          [
+            26,
+            78,
+            78
+          ],
+          [
+            27,
+            77,
+            77
+          ]
+        ]
+      },
+      "signature": [
+        "tokens=174",
+        "d124e0f5fff15c51625ea14a06f94d4d30a911f536299d86262b0f68ce212c01"
+      ],
+      "after": {
+        "cases": 29,
+        "warnings": [
+          [
+            24,
+            50,
+            50
+          ],
+          [
+            25,
+            48,
+            48
+          ],
+          [
+            26,
+            78,
+            78
+          ],
+          [
+            27,
+            77,
+            77
+          ]
+        ]
+      }
+    },
+    "any": {
+      "before": {
+        "cases": 10,
+        "warnings": []
+      },
+      "signature": [
+        "tokens=60",
+        "4967ca10b0e7fee8a8029c14c0cdd82ce99ff037e9dd37b7641b6bbd710af097"
+      ],
+      "after": {
+        "cases": 10,
+        "warnings": [
+          [
+            1,
+            23,
+            52
+          ],
+          [
+            2,
+            23,
+            49
+          ],
+          [
+            3,
+            24,
+            53
+          ],
+          [
+            4,
+            24,
+            50
+          ],
+          [
+            5,
+            54,
+            83
+          ],
+          [
+            6,
+            54,
+            80
+          ],
+          [
+            7,
+            150,
+            179
+          ],
+          [
+            8,
+            150,
+            176
+          ],
+          [
+            9,
+            152,
+            181
+          ],
+          [
+            10,
+            152,
+            178
+          ]
+        ]
+      }
+    },
+    "invalid": {
+      "before": {
+        "cases": 61,
+        "warnings": []
+      },
+      "signature": [
+        "tokens=366",
+        "ee886d2ee5613416c459e829cf5131391ed74ee84b1801608c58ff80fec7602f"
+      ],
+      "after": {
+        "cases": 61,
+        "warnings": []
+      }
+    }
+  },
+  "input": {
+    "sha256": "9908cec5b1f7b38303e0632465dcd6a2ac2df524963428d6f172b497d167afb4",
+    "bytes": 6825323
+  },
+  "replays": [
+    {
+      "preprocessed": false,
+      "signature": {
+        "tokens": 1342001,
+        "checksum": 14164275558243310020,
+        "packed": 1094000,
+        "unpacked": 131076,
+        "adhoc": 131076,
+        "last": 1358174208,
+        "high": 1358174208
+      },
+      "counts": {
+        "lines": 157645,
+        "searches": 159194,
+        "slow": 0,
+        "max_notes": 1,
+        "ranges": 1357877,
+        "hits": 1093763
+      },
+      "samples": [
+        {
+          "order": [
+            "tokens",
+            "lines"
+          ],
+          "tokens_cpu_ns": 162923000,
+          "lines_cpu_ns": 6325000
+        },
+        {
+          "order": [
+            "lines",
+            "tokens"
+          ],
+          "lines_cpu_ns": 6380000,
+          "tokens_cpu_ns": 162644000
+        },
+        {
+          "order": [
+            "tokens",
+            "lines"
+          ],
+          "tokens_cpu_ns": 156536000,
+          "lines_cpu_ns": 5793000
+        },
+        {
+          "order": [
+            "lines",
+            "tokens"
+          ],
+          "lines_cpu_ns": 5428000,
+          "tokens_cpu_ns": 161392000
+        },
+        {
+          "order": [
+            "tokens",
+            "lines"
+          ],
+          "tokens_cpu_ns": 159872000,
+          "lines_cpu_ns": 6378000
+        },
+        {
+          "order": [
+            "lines",
+            "tokens"
+          ],
+          "lines_cpu_ns": 6705000,
+          "tokens_cpu_ns": 159405000
+        },
+        {
+          "order": [
+            "tokens",
+            "lines"
+          ],
+          "tokens_cpu_ns": 158771000,
+          "lines_cpu_ns": 5713000
+        },
+        {
+          "order": [
+            "lines",
+            "tokens"
+          ],
+          "lines_cpu_ns": 7050000,
+          "tokens_cpu_ns": 172696000
+        },
+        {
+          "order": [
+            "tokens",
+            "lines"
+          ],
+          "tokens_cpu_ns": 156782000,
+          "lines_cpu_ns": 7372000
+        },
+        {
+          "order": [
+            "lines",
+            "tokens"
+          ],
+          "lines_cpu_ns": 6174000,
+          "tokens_cpu_ns": 157655000
+        },
+        {
+          "order": [
+            "tokens",
+            "lines"
+          ],
+          "tokens_cpu_ns": 163971000,
+          "lines_cpu_ns": 5750000
+        },
+        {
+          "order": [
+            "lines",
+            "tokens"
+          ],
+          "lines_cpu_ns": 7382000,
+          "tokens_cpu_ns": 154891000
+        },
+        {
+          "order": [
+            "tokens",
+            "lines"
+          ],
+          "tokens_cpu_ns": 140019000,
+          "lines_cpu_ns": 5682000
+        },
+        {
+          "order": [
+            "lines",
+            "tokens"
+          ],
+          "lines_cpu_ns": 6398000,
+          "tokens_cpu_ns": 131050000
+        },
+        {
+          "order": [
+            "tokens",
+            "lines"
+          ],
+          "tokens_cpu_ns": 144117000,
+          "lines_cpu_ns": 5639000
+        },
+        {
+          "order": [
+            "lines",
+            "tokens"
+          ],
+          "lines_cpu_ns": 6293000,
+          "tokens_cpu_ns": 130798000
+        },
+        {
+          "order": [
+            "tokens",
+            "lines"
+          ],
+          "tokens_cpu_ns": 119397000,
+          "lines_cpu_ns": 5032000
+        },
+        {
+          "order": [
+            "lines",
+            "tokens"
+          ],
+          "lines_cpu_ns": 6014000,
+          "tokens_cpu_ns": 127684000
+        },
+        {
+          "order": [
+            "tokens",
+            "lines"
+          ],
+          "tokens_cpu_ns": 124457000,
+          "lines_cpu_ns": 5818000
+        },
+        {
+          "order": [
+            "lines",
+            "tokens"
+          ],
+          "lines_cpu_ns": 5874000,
+          "tokens_cpu_ns": 131603000
+        },
+        {
+          "order": [
+            "tokens",
+            "lines"
+          ],
+          "tokens_cpu_ns": 139605000,
+          "lines_cpu_ns": 5664000
+        },
+        {
+          "order": [
+            "lines",
+            "tokens"
+          ],
+          "lines_cpu_ns": 6409000,
+          "tokens_cpu_ns": 123979000
+        },
+        {
+          "order": [
+            "tokens",
+            "lines"
+          ],
+          "tokens_cpu_ns": 119397000,
+          "lines_cpu_ns": 5482000
+        },
+        {
+          "order": [
+            "lines",
+            "tokens"
+          ],
+          "lines_cpu_ns": 5394000,
+          "tokens_cpu_ns": 113542000
+        }
+      ],
+      "median_paired_ratio": 0.04144292558704756
+    },
+    {
+      "preprocessed": true,
+      "signature": {
+        "tokens": 1342001,
+        "checksum": 379355541382104420,
+        "packed": 1094000,
+        "unpacked": 131076,
+        "adhoc": 131076,
+        "last": 1358174240,
+        "high": 1358174240
+      },
+      "counts": {
+        "lines": 157645,
+        "searches": 0,
+        "slow": 0,
+        "max_notes": 1,
+        "ranges": 1357877,
+        "hits": 1093763
+      },
+      "samples": [
+        {
+          "order": [
+            "tokens",
+            "lines"
+          ],
+          "tokens_cpu_ns": 117372000,
+          "lines_cpu_ns": 6136000
+        },
+        {
+          "order": [
+            "lines",
+            "tokens"
+          ],
+          "lines_cpu_ns": 7225000,
+          "tokens_cpu_ns": 130632000
+        },
+        {
+          "order": [
+            "tokens",
+            "lines"
+          ],
+          "tokens_cpu_ns": 130224000,
+          "lines_cpu_ns": 7608000
+        },
+        {
+          "order": [
+            "lines",
+            "tokens"
+          ],
+          "lines_cpu_ns": 7637000,
+          "tokens_cpu_ns": 116324000
+        },
+        {
+          "order": [
+            "tokens",
+            "lines"
+          ],
+          "tokens_cpu_ns": 109412000,
+          "lines_cpu_ns": 6048000
+        },
+        {
+          "order": [
+            "lines",
+            "tokens"
+          ],
+          "lines_cpu_ns": 5558000,
+          "tokens_cpu_ns": 109327000
+        },
+        {
+          "order": [
+            "tokens",
+            "lines"
+          ],
+          "tokens_cpu_ns": 101886000,
+          "lines_cpu_ns": 5663000
+        },
+        {
+          "order": [
+            "lines",
+            "tokens"
+          ],
+          "lines_cpu_ns": 5616000,
+          "tokens_cpu_ns": 103820000
+        },
+        {
+          "order": [
+            "tokens",
+            "lines"
+          ],
+          "tokens_cpu_ns": 102276000,
+          "lines_cpu_ns": 7246000
+        },
+        {
+          "order": [
+            "lines",
+            "tokens"
+          ],
+          "lines_cpu_ns": 6344000,
+          "tokens_cpu_ns": 124085000
+        },
+        {
+          "order": [
+            "tokens",
+            "lines"
+          ],
+          "tokens_cpu_ns": 121268000,
+          "lines_cpu_ns": 6413000
+        },
+        {
+          "order": [
+            "lines",
+            "tokens"
+          ],
+          "lines_cpu_ns": 6180000,
+          "tokens_cpu_ns": 108887000
+        },
+        {
+          "order": [
+            "tokens",
+            "lines"
+          ],
+          "tokens_cpu_ns": 110425000,
+          "lines_cpu_ns": 6509000
+        },
+        {
+          "order": [
+            "lines",
+            "tokens"
+          ],
+          "lines_cpu_ns": 6416000,
+          "tokens_cpu_ns": 108460000
+        },
+        {
+          "order": [
+            "tokens",
+            "lines"
+          ],
+          "tokens_cpu_ns": 114069000,
+          "lines_cpu_ns": 6458000
+        },
+        {
+          "order": [
+            "lines",
+            "tokens"
+          ],
+          "lines_cpu_ns": 6454000,
+          "tokens_cpu_ns": 116581000
+        },
+        {
+          "order": [
+            "tokens",
+            "lines"
+          ],
+          "tokens_cpu_ns": 117254000,
+          "lines_cpu_ns": 6427000
+        },
+        {
+          "order": [
+            "lines",
+            "tokens"
+          ],
+          "lines_cpu_ns": 6961000,
+          "tokens_cpu_ns": 125182000
+        },
+        {
+          "order": [
+            "tokens",
+            "lines"
+          ],
+          "tokens_cpu_ns": 112116000,
+          "lines_cpu_ns": 6439000
+        },
+        {
+          "order": [
+            "lines",
+            "tokens"
+          ],
+          "lines_cpu_ns": 6439000,
+          "tokens_cpu_ns": 110479000
+        },
+        {
+          "order": [
+            "tokens",
+            "lines"
+          ],
+          "tokens_cpu_ns": 130583000,
+          "lines_cpu_ns": 7263000
+        },
+        {
+          "order": [
+            "lines",
+            "tokens"
+          ],
+          "lines_cpu_ns": 6413000,
+          "tokens_cpu_ns": 109975000
+        },
+        {
+          "order": [
+            "tokens",
+            "lines"
+          ],
+          "tokens_cpu_ns": 107470000,
+          "lines_cpu_ns": 6160000
+        },
+        {
+          "order": [
+            "lines",
+            "tokens"
+          ],
+          "lines_cpu_ns": 6512000,
+          "tokens_cpu_ns": 108968000
+        }
+      ],
+      "median_paired_ratio": 0.056117326645397134
+    }
+  ]
+}

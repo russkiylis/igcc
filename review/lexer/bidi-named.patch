@@ -1,0 +1,8 @@
+--- a/libcpp/lex.cc
++++ b/libcpp/lex.cc
+@@ -1573 +1573 @@
+-      if (strncmp ((const char *) (p + 16), "FORMATTING}", 11) == 0)
++      if (strncmp ((const char *) (p + 17), "FORMATTING}", 11) == 0)
+@@ -1575 +1575 @@
+-      else if (strncmp ((const char *) (p + 16), "ISOLATE}", 8) == 0)
++      else if (strncmp ((const char *) (p + 17), "ISOLATE}", 8) == 0)

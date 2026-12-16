@@ -1,0 +1,10 @@
+bidi.cc:3:92: warning: unpaired UTF-8 bidirectional control character detected [-Wbidi-chars=]
+    3 | constexpr auto embedding_named = U"\N{LEFT-TO-RIGHT EMBEDDING}\N{POP DIRECTIONAL FORMATTING}";
+      |                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~                             ^
+      |                                    |                                                       |
+      |                                    U+202A (LEFT-TO-RIGHT EMBEDDING)                        end of bidirectional context
+bidi.cc:5:85: warning: unpaired UTF-8 bidirectional control character detected [-Wbidi-chars=]
+    5 | constexpr auto isolate_named = U"\N{LEFT-TO-RIGHT ISOLATE}\N{POP DIRECTIONAL ISOLATE}";
+      |                                  ~~~~~~~~~~~~~~~~~~~~~~~~~                          ^
+      |                                  |                                                  |
+      |                                  U+2066 (LEFT-TO-RIGHT ISOLATE)                     end of bidirectional context

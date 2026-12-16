@@ -1,0 +1,33 @@
+--- a/libcpp/lex.cc
++++ b/libcpp/lex.cc
+@@ -4350,0 +4351,25 @@
++      /* The last ordinary map is already known after recording both
++	 columns.  If it is also cached and covers the whole range, skip
++	 the generic lookup.  Keep line_maps' statistics unchanged.  */
++      line_maps *set = pfile->line_table;
++      unsigned used = LINEMAPS_ORDINARY_USED (set);
++      if (!pfile->forced_token_location
++	  && tok_range.m_finish >= tok_range.m_start
++	  && tok_range.m_finish < LINE_MAP_MAX_LOCATION_WITH_PACKED_RANGES
++	  && used && set->info_ordinary.m_cache == used - 1)
++	{
++	  const line_map_ordinary *map = LINEMAPS_LAST_ORDINARY_MAP (set);
++	  if (tok_range.m_start >= MAP_START_LOCATION (map))
++	    {
++	      unsigned bits = map->m_range_bits;
++	      unsigned diff = (tok_range.m_finish - tok_range.m_start) >> bits;
++	      if (diff < (1U << bits))
++		{
++		  linemap_assert (set->pure_location_p (tok_range.m_start));
++		  ++set->m_num_optimized_ranges;
++		  result->src_loc |= diff;
++		  return result;
++		}
++	    }
++	}
++
+@@ -4352,2 +4377,2 @@
+-	= pfile->line_table->get_or_create_combined_loc (result->src_loc,
+-							 tok_range, nullptr, 0);
++	= set->get_or_create_combined_loc (result->src_loc, tok_range,
++					   nullptr, 0);

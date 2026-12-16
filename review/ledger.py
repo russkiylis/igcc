@@ -103,8 +103,8 @@ def render(notes, totals, errors):
     tab = str.maketrans({"|": "\\|", "\n": " "})
     checked = len(notes)-overall["partial"]
     lines = ["# Ручное ревью GCC 14.2.0-19", "",
-             f"Прочитаны целиком **{checked}** определений из {number(sum(totals.values()))} записей "
-             f"в [индексе](data/definitions.tsv.gz). Ещё **{overall['partial']}** рассмотрены частично. "
+             f"Полностью просмотрено определений — **{checked}**, частично — **{overall['partial']}**. "
+             f"Всего в [индексе](data/definitions.tsv.gz) {number(sum(totals.values()))} записей. "
              f"В {number(errors)} записях индексатор обнаружил ошибки разбора. "
              "База ограничена выбранными каталогами и типами файлов. "
              "Число записей не задаёт точное число функций во всей поставке GCC.",
