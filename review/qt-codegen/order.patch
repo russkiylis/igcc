@@ -1,0 +1,13 @@
+--- a/gcc/tree-object-size.cc
++++ b/gcc/tree-object-size.cc
+@@ -322,3 +322,7 @@
+-    object_sizes_set (osi, varno,
+-		      make_ssa_name (sizetype),
+-		      make_ssa_name (sizetype));
++    {
++      /* Preserve the SSA numbering of a GCC-built host when the host
++         compiler evaluates function arguments in the opposite order.  */
++      tree wholeval = make_ssa_name (sizetype);
++      tree size = make_ssa_name (sizetype);
++      object_sizes_set (osi, varno, size, wholeval);
++    }

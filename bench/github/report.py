@@ -3,7 +3,9 @@
 import argparse
 import json
 import lzma
+from hashlib import sha256
 from pathlib import Path
+import re
 import xml.etree.ElementTree as ET
 
 import check
@@ -47,6 +49,19 @@ def changes(base, project):
     data = json.loads(file.read_text())
     check.require(data["project"] == project and data["target"] == "all", file)
     summary = edits.verify(data)
+    logs = json.loads(lzma.decompress((base / f"{project}-logs.json.xz").read_bytes()))
+    check.require(len(logs) == 2 * len(data["pairs"]), "wrong number of edit logs")
+    for pair in data["pairs"]:
+        for sample in pair["samples"]:
+            label = f"{pair['round']}-{pair['step']}-{sample['driver']}.log"
+            text = logs[label]
+            check.require(sha256(text.encode()).hexdigest() == sample["sha256"], label)
+            files = re.findall(r"(?m)^\[\d+/\d+ [0-9.]+\] Building C(?:XX)? object (.*\.o)$", text)
+            links = re.findall(r"(?m)^\[\d+/\d+ [0-9.]+\] Linking (.+)$", text)
+            check.require(sorted(files) == sample["objects"] and links == sample["links"], label)
+            stamps = re.findall(r"(?m)^\[\d+/\d+ ([0-9.]+)\] ", text)
+            if stamps:
+                check.require(float(stamps[-1]) * 1000 <= sample["ms"] + 2, (label, "clock"))
     result = {}
     for step in ("cpp", "qml", "header", "idle"):
         vals = summary[step]

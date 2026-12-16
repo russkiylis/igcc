@@ -39,8 +39,14 @@ def plan(root, project, driver):
     require(rows, folder)
     build = Path(rows[0]["directory"])
     src = build.parent / ("src" if project == "real" else "ide")
-    cc = "/usr/bin/" + driver
-    cxx = cc.removesuffix("cc") + "++"
+    if driver == "clang":
+        cc, cxx = "/usr/bin/clang-19", "/usr/bin/clang++-19"
+        family, version = "Clang", "19.1.7"
+    else:
+        require(driver in ("gcc", "igcc"), driver)
+        cc = "/usr/bin/" + driver
+        cxx = cc.removesuffix("cc") + "++"
+        family, version = "GNU", "14.2.0"
     settings = dict(re.findall(r"(?m)^(\w+):\w+=(.*)$", read(folder / "CMakeCache.txt").decode()))
     expected = dict(CMAKE_C_COMPILER=cc, CMAKE_CXX_COMPILER=cxx,
                     CMAKE_DISABLE_PRECOMPILE_HEADERS="ON", CMAKE_UNITY_BUILD="OFF",
@@ -53,7 +59,7 @@ def plan(root, project, driver):
         pattern = f"CMakeFiles/*/CMake{lang}Compiler.cmake"
         info, = folder.glob(pattern)
         text = info.read_text()
-        for attr, value in (("", exe), ("_ID", "GNU"), ("_VERSION", "14.2.0")):
+        for attr, value in (("", exe), ("_ID", family), ("_VERSION", version)):
             require(f'set(CMAKE_{lang}_COMPILER{attr} "{value}")' in text, (folder, lang, attr))
     commands, types, opts, languages, modules = {}, Counter(), Counter(), Counter(), Counter()
     for row in rows:
@@ -91,10 +97,10 @@ def pair(root, project):
     return a, dict(**info, gcc_sha256=ha, igcc_sha256=hb)
 
 
-def timing(folder, label, objects):
+def timing(folder, label, objects, jobs=10):
     report = read(folder / f"{label}-build.time").decode()
     require(re.search(r"(?m)^\s*Exit status: 0$", report) and "terminated by signal" not in report, label)
-    require(f"ninja -C {label} -j10 all" in report, label)
+    require(jobs > 0 and re.search(rf'(?m)^\s*Command being timed: "ninja -C {re.escape(label)} -j{jobs} all"$', report), label)
     wall = re.search(r"Elapsed .*?\): ([0-9.:]+)", report)[1]
     seconds = 0.
     for field in wall.split(":"):
@@ -137,6 +143,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("root", type=Path, help="Parent of real-gcc, real-igcc, ide-gcc and ide-igcc")
     p.add_argument("--project", choices=("real", "ide"), action="append")
+    p.add_argument("--jobs", type=int, default=10)
     p.add_argument("--runs", type=Path, help="Directory of GNU time and Ninja records")
     opts = p.parse_args()
     result = {}
@@ -146,7 +153,7 @@ def main():
             warnings = []
             for name in ("gcc", "igcc"):
                 label = f"{proj}-{name}"
-                info[name] = timing(opts.runs, label, objects)
+                info[name] = timing(opts.runs, label, objects, opts.jobs)
                 stats, lines = diagnostics(opts.runs, label)
                 require(stats["cxx"] == info["languages"]["C++"] and stats["c"] == info["languages"]["C"], label)
                 info[name]["logged"] = stats

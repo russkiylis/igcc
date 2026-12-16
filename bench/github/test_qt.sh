@@ -2,15 +2,19 @@
 # Run from the parent of real-gcc and real-igcc, inside the offline Linux lab.
 set -euo pipefail
 umask 077
-case "$1" in gcc|igcc) tomatch=$1 ;; *) exit 2;; esac
+case "$1" in gcc|igcc|clang) tomatch=$1 ;; *) exit 2;; esac
 base=$PWD/real-$tomatch
 out=$2
 mkdir -p "$out"
 out=$(cd "$out" && pwd -P)
 export LC_ALL=C.UTF-8 QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software
-export QML_DISABLE_DISK_CACHE=1
+# loadFromQrc() needs the ahead-of-time QML code embedded in the binary.
+# Disabling the QML disk cache globally also prevents this code from loading.
+unset QML_DISABLE_DISK_CACHE QML_FORCE_DISK_CACHE QML_DISK_CACHE
+export QML_DISK_CACHE_PATH="$out/qmlcache"
 export XDG_RUNTIME_DIR="$out/runtime" XDG_CACHE_HOME="$out/cache" XDG_CONFIG_HOME="$out/config"
 mkdir -p "$XDG_RUNTIME_DIR" "$XDG_CACHE_HOME" "$XDG_CONFIG_HOME"
+mkdir "$QML_DISK_CACHE_PATH"
 export LD_LIBRARY_PATH="$base/qtbase/lib"
 export QML_IMPORT_PATH="$base/qtbase/qml"
 export QT_PLUGIN_PATH="$base/qtbase/plugins"

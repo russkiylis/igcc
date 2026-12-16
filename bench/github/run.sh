@@ -11,9 +11,12 @@ action=$3
 shift 3
 case "$which" in
     gcc) cc=/usr/bin/gcc; cxx=/usr/bin/g++ ;;
+    clang) cc=/usr/bin/clang-19; cxx=/usr/bin/clang++-19 ;;
     igcc) cc=/usr/bin/igcc; cxx=/usr/bin/ig++ ;;
     *) exit 2 ;;
 esac
+jobs=${JOBS:-10}
+[[ "$jobs" =~ ^[1-9][0-9]*$ ]] || exit 2
 label=$project-$which
 out="$PWD/results"
 mkdir -p "$out"
@@ -65,10 +68,10 @@ case "$action" in
     build)
         # Do not mix timings from a failed or interrupted attempt into a clean run.
         test ! -e "$label/.ninja_log" && test ! -e "$out/$label-build.time" || exit 2
-        /usr/bin/time -v -o "$out/$label-build.time" ninja -C "$label" -j10 all \
+        /usr/bin/time -v -o "$out/$label-build.time" ninja -C "$label" "-j$jobs" all \
             >"$out/$label-build.log" 2>&1
         cp "$label/.ninja_log" "$out/$label.ninja_log"
         ;;
-    incremental) /usr/bin/time -v ninja -C "$label" -j10 "$@" ;;
-    *) echo "Usage: bash run.sh real|ide gcc|igcc configure|build|incremental" >&2; exit 2 ;;
+    incremental) /usr/bin/time -v ninja -C "$label" "-j$jobs" "$@" ;;
+    *) echo "Usage: bash run.sh real|ide gcc|igcc|clang configure|build|incremental" >&2; exit 2 ;;
 esac
