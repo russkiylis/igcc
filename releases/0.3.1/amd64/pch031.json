@@ -1,0 +1,106 @@
+{
+  "stock": [
+    {
+      "language": "c",
+      "driver": "gcc",
+      "frontend": "02675980109a4a5496cddf67d5286de57942759edc830deaa525e36f9a2a0291",
+      "include": {
+        "calls": {
+          "read": 830,
+          "lseek": 3,
+          "close": 1
+        },
+        "bad_closes": 0,
+        "object_sha256": "dbfff4637c3fc799f625c43db5fe74b0ee9c3b6f587c4e3e9884ef61915288cf",
+        "exit": 0
+      },
+      "pragma": {
+        "calls": {
+          "read": 430,
+          "lseek": 403,
+          "close": 1
+        },
+        "bad_closes": 1,
+        "object_sha256": "dbfff4637c3fc799f625c43db5fe74b0ee9c3b6f587c4e3e9884ef61915288cf",
+        "exit": 0
+      }
+    },
+    {
+      "language": "c++",
+      "driver": "g++",
+      "frontend": "3064a74d411cc6a72fa3d8d2ce47d72925a42807d89d60618d8467b0eb10c948",
+      "include": {
+        "calls": {
+          "read": 955,
+          "lseek": 3,
+          "close": 1
+        },
+        "bad_closes": 0,
+        "object_sha256": "f610d92e662dd5cd8b5d0ff3d8fcb43662b35c4222b2edec9deccefcb94b25d9",
+        "exit": 0
+      },
+      "pragma": {
+        "calls": {
+          "read": 494,
+          "lseek": 464,
+          "close": 1
+        },
+        "bad_closes": 1,
+        "object_sha256": "f610d92e662dd5cd8b5d0ff3d8fcb43662b35c4222b2edec9deccefcb94b25d9",
+        "exit": 0
+      }
+    }
+  ],
+  "installed": [
+    {
+      "language": "c",
+      "driver": "igcc",
+      "frontend": "78a8a98fa4ae9a7285d77e9c28e49235f766a2bc8d692d58c98a15072ec5380f",
+      "include": {
+        "calls": {
+          "read": 830,
+          "lseek": 3,
+          "close": 1
+        },
+        "bad_closes": 0,
+        "object_sha256": "dbfff4637c3fc799f625c43db5fe74b0ee9c3b6f587c4e3e9884ef61915288cf",
+        "exit": 0
+      },
+      "pragma": {
+        "calls": {
+          "read": 430,
+          "lseek": 403,
+          "close": 1
+        },
+        "bad_closes": 0,
+        "object_sha256": "dbfff4637c3fc799f625c43db5fe74b0ee9c3b6f587c4e3e9884ef61915288cf",
+        "exit": 0
+      }
+    },
+    {
+      "language": "c++",
+      "driver": "ig++",
+      "frontend": "a31b06098a1df5dc1f4ec32610f3aae744fa719a5657dc5f564e1fff873cd274",
+      "include": {
+        "calls": {
+          "read": 955,
+          "lseek": 3,
+          "close": 1
+        },
+        "bad_closes": 0,
+        "object_sha256": "f610d92e662dd5cd8b5d0ff3d8fcb43662b35c4222b2edec9deccefcb94b25d9",
+        "exit": 0
+      },
+      "pragma": {
+        "calls": {
+          "read": 494,
+          "lseek": 464,
+          "close": 1
+        },
+        "bad_closes": 0,
+        "object_sha256": "f610d92e662dd5cd8b5d0ff3d8fcb43662b35c4222b2edec9deccefcb94b25d9",
+        "exit": 0
+      }
+    }
+  ]
+}

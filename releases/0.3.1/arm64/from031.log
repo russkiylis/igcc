@@ -1,0 +1,64 @@
+Archive checksum OK: igcc_0.3.1_source.tar.gz
+Instrumentation level: IR  entry_first = 0
+Total functions: 54255
+Maximum function count: 36830330
+Maximum internal block count: 276893367
+mkdir -p "build"
+/usr/bin/gcc-14 -std=c17 -Wpedantic -Wall -Wextra -Werror -Wformat=2 -Wshadow -O3 -flto -D_FORTIFY_SOURCE=3 -fstack-protector-strong -fPIE -pie -Wl,-z,relro,-z,now   \
+    '-DFRONTENDS="/usr/libexec/igcc/14"' '-DCACHE_KEY="development"' \
+    src/igcc.c -o "build/igcc"
+ln -sf igcc "build/ig++"
+patching file gcc/ggc-common.cc
+patching file gcc/cp/name-lookup.cc
+patching file gcc/input.cc
+patching file gcc/c-family/c-pch.cc
+patching file libcpp/pch.cc
+gcc/ggc-common.cc: OK
+gcc/cp/name-lookup.cc: OK
+gcc/input.cc: OK
+gcc/c-family/c-pch.cc: OK
+libcpp/pch.cc: OK
+libjsoncpp_1.9.6-3.dsc: OK
+libpng1.6_1.6.48-1+deb13u6.dsc: OK
+libjsoncpp_1.9.6-3.debian.tar.xz: OK
+libjsoncpp_1.9.6.orig.tar.gz: OK
+libpng1.6_1.6.48-1+deb13u6.debian.tar.xz: OK
+libpng1.6_1.6.48.orig.tar.gz: OK
+dpkg-source: warning: cannot verify inline signature for $LAB/from031/igcc-0.3.1/tools/../corpus/libjsoncpp_1.9.6-3.dsc: no acceptable signature found
+dpkg-source: info: extracting libjsoncpp in libjsoncpp-1.9.6
+dpkg-source: info: unpacking libjsoncpp_1.9.6.orig.tar.gz
+dpkg-source: info: unpacking libjsoncpp_1.9.6-3.debian.tar.xz
+dpkg-source: info: using patch list from debian/patches/series
+dpkg-source: info: applying 0001-Stop-using-removed-cgi-module.patch
+dpkg-source: warning: cannot verify inline signature for $LAB/from031/igcc-0.3.1/tools/../corpus/libpng1.6_1.6.48-1+deb13u6.dsc: no acceptable signature found
+dpkg-source: info: extracting libpng1.6 in libpng1.6-1.6.48
+dpkg-source: info: unpacking libpng1.6_1.6.48.orig.tar.gz
+dpkg-source: info: unpacking libpng1.6_1.6.48-1+deb13u6.debian.tar.xz
+dpkg-source: info: using patch list from debian/patches/series
+dpkg-source: info: applying libpng-config.patch
+dpkg-source: info: applying CVE-2025-64505.patch
+dpkg-source: info: applying CVE-2025-64506.patch
+dpkg-source: info: applying CVE-2025-64720.patch
+dpkg-source: info: applying CVE-2025-65018-part1.patch
+dpkg-source: info: applying CVE-2025-65018-part2.patch
+dpkg-source: info: applying CVE-2025-66293-part1.patch
+dpkg-source: info: applying CVE-2025-66293-part2.patch
+dpkg-source: info: applying CVE-2026-22801.patch
+dpkg-source: info: applying CVE-2026-22695.patch
+dpkg-source: info: applying CVE-2026-25646.patch
+dpkg-source: info: applying CVE-2026-33416-part1.patch
+dpkg-source: info: applying CVE-2026-33416-part2.patch
+dpkg-source: info: applying CVE-2026-33416-part3.patch
+dpkg-source: info: applying CVE-2026-33416-part4.patch
+dpkg-source: info: applying CVE-2026-33636.patch
+dpkg-source: info: applying CVE-2026-34757-part1.patch
+dpkg-source: info: applying CVE-2026-34757-part2.patch
+dpkg-source: info: applying CVE-2026-33416-regression-fix.patch
+dpkg-source: info: applying CVE-2026-33416-regression-fix-test.patch
+dpkg-source: info: applying CVE-2026-46675.patch
+gcc/ggc-common.cc: OK
+gcc/cp/name-lookup.cc: OK
+gcc/input.cc: OK
+gcc/c-family/c-pch.cc: OK
+libcpp/pch.cc: OK
+Source preparation passed for 0.3.1 with clang

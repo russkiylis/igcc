@@ -1,0 +1,36 @@
+Starting lookup
+Starting overload
+Starting inherit
+9da1c6259335d0d6fe5f86ea890bc35f8b4d3fde0fdd727b4661b6a753f55e27 overload/g++.sum
+PASS=863 UNSUPPORTED=12
+Finished overload exit 0 {'PASS': 863, 'UNSUPPORTED': 12}
+Starting concepts
+8b01250b67d7e87ae98e86681606752d87263443a4855a3979744f1877fa5ce1 concepts/g++.sum
+PASS=489 UNSUPPORTED=385 XFAIL=1
+Finished concepts exit 0 {'UNSUPPORTED': 385, 'PASS': 489, 'XFAIL': 1}
+Starting template
+357e7c4bb2910f4c8047ccaa310d00257edab760f625e8100aa2f956aa38e959 inherit/g++.sum
+PASS=837 UNSUPPORTED=12
+Finished inherit exit 0 {'PASS': 837, 'UNSUPPORTED': 12}
+Starting parse
+f1d65e51e7547f75b194a812a370c0db195f3d1ffcf6befe5923bbcd8c9a46bc lookup/g++.sum
+PASS=3916 UNSUPPORTED=44 XFAIL=5
+Finished lookup exit 0 {'PASS': 3916, 'UNSUPPORTED': 44, 'XFAIL': 5}
+Starting init
+4cbe92e6404b3d9af2784467e061d23100e7725f2ddeb38cb9d2e7e9a5dd1722 parse/g++.sum
+PASS=5745 UNSUPPORTED=19 XFAIL=16
+Finished parse exit 0 {'PASS': 5745, 'UNSUPPORTED': 19, 'XFAIL': 16}
+Starting cpp1y
+71fc2eb94b480940501ea69ead81c48aa9d8af5edcdc1f799fca6876198a2ccd init/g++.sum
+PASS=4701 UNSUPPORTED=37
+Finished init exit 0 {'PASS': 4701, 'UNSUPPORTED': 37}
+Starting cpp1z
+c3a9bac622b5a91decb6a2025b3f39afa06190d741e8f67c417b676cc27cd72e cpp1y/g++.sum
+PASS=4040 UNSUPPORTED=698 XFAIL=6
+Finished cpp1y exit 0 {'UNSUPPORTED': 698, 'PASS': 4040, 'XFAIL': 6}
+41efa0c2bdb92c75fca83ca5efa0f07eb37710ac10dd6b2f83c4f615b3b165f5 cpp1z/g++.sum
+PASS=3466 UNSUPPORTED=931 XFAIL=2
+Finished cpp1z exit 0 {'UNSUPPORTED': 931, 'PASS': 3466, 'XFAIL': 2}
+65370812c5165ea8a70a75d35da67f56f25376c375e4779906b7e87d86798585 template/g++.sum
+PASS=11100 UNSUPPORTED=177 XFAIL=30
+Finished template exit 0 {'XFAIL': 30, 'PASS': 11100, 'UNSUPPORTED': 177}

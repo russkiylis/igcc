@@ -1,0 +1,167 @@
+{
+  "architecture": "aarch64",
+  "families": {
+    "core": {
+      "abi": [
+        "g++",
+        "dg.exp=abi/*.C"
+      ],
+      "compat-g++": [
+        "g++",
+        "compat.exp"
+      ],
+      "compat-gcc": [
+        "gcc",
+        "compat.exp"
+      ],
+      "coroutines": [
+        "g++",
+        "coroutines.exp",
+        "coro-torture.exp"
+      ],
+      "cpp20": [
+        "g++",
+        "dg.exp=cpp2a/*.C"
+      ],
+      "cpp23": [
+        "g++",
+        "dg.exp=cpp23/*.C"
+      ],
+      "dg-torture": [
+        "g++",
+        "dg-torture.exp"
+      ],
+      "exceptions": [
+        "g++",
+        "dg.exp=eh/*.C"
+      ],
+      "execute": [
+        "gcc",
+        "execute.exp"
+      ],
+      "modules": [
+        "g++",
+        "modules.exp"
+      ],
+      "pch-lto-g++": [
+        "g++",
+        "pch.exp",
+        "lto.exp"
+      ],
+      "pch-lto-gcc": [
+        "gcc",
+        "pch.exp",
+        "lto.exp"
+      ]
+    },
+    "scopes": {
+      "concepts": [
+        "g++",
+        "dg.exp=concepts/*.C"
+      ],
+      "cpp1y": [
+        "g++",
+        "dg.exp=cpp1y/*.C"
+      ],
+      "cpp1z": [
+        "g++",
+        "dg.exp=cpp1z/*.C"
+      ],
+      "inherit": [
+        "g++",
+        "dg.exp=inherit/*.C"
+      ],
+      "init": [
+        "g++",
+        "dg.exp=init/*.C"
+      ],
+      "lookup": [
+        "g++",
+        "dg.exp=lookup/*.C"
+      ],
+      "overload": [
+        "g++",
+        "dg.exp=overload/*.C"
+      ],
+      "parse": [
+        "g++",
+        "dg.exp=parse/*.C"
+      ],
+      "template": [
+        "g++",
+        "dg.exp=template/*.C"
+      ]
+    }
+  },
+  "kernel": "6.12.121+deb13-arm64",
+  "outcomes": {
+    "core": {
+      "counts": {
+        "FAIL": 15,
+        "PASS": 63872,
+        "UNSUPPORTED": 3896,
+        "XFAIL": 265
+      },
+      "sha256": "17d8791ddf0d43b596e0b99f5d46e6e6ee5a5732728fc7c34908a7f6daa77cce"
+    },
+    "scopes": {
+      "counts": {
+        "PASS": 35157,
+        "UNSUPPORTED": 2315,
+        "XFAIL": 60
+      },
+      "sha256": "e77816bbb4750bd35f1894f8c4ce980c09fe91389cd9cb05adde75129836fa24"
+    }
+  },
+  "packages": [
+    "binutils\t2.44-3",
+    "dejagnu\t1.6.3-1.1",
+    "expect\t5.45.4-4",
+    "g++\t4:14.2.0-1",
+    "g++-14\t14.2.0-19",
+    "gcc\t4:14.2.0-1",
+    "gcc-14\t14.2.0-19",
+    "gcc-14-source\t14.2.0-19",
+    "libc6:amd64\t2.41-12+deb13u6",
+    "libc6:arm64\t2.41-12+deb13u6",
+    "libc6-dev:arm64\t2.41-12+deb13u6",
+    "libgcc-14-dev:arm64\t14.2.0-19",
+    "libgomp1:arm64\t14.2.0-19",
+    "libstdc++-14-dev:arm64\t14.2.0-19",
+    "libstdc++6:amd64\t14.2.0-19",
+    "libstdc++6:arm64\t14.2.0-19",
+    "linux-libc-dev\t6.12.121-1",
+    "mold\t2.37.1+dfsg-1",
+    "tcl8.6\t8.6.16+dfsg-1"
+  ],
+  "schema": 1,
+  "scripts": {
+    "compare_runs.py": "c35f8879ad971c1ad13ccd95cc87581f22d866e88a12febd3c5f6fc62375381b",
+    "compare_sums.py": "b6f868e9859481d9cc37491a3569ab7f8bf2854582e6676b6bb002de83d8d839",
+    "dejagnu": "4118b0b01e3e2cd782f71789c0234325db8944500c1c341feb9d146b410bf560",
+    "scope_suites.py": "7fc622f34a4f074e43fdbb8bb2d924792ae6138f07372370c78fdf37ac7d92f7",
+    "selected.py": "84d22ee548f079df1034ccdc41796cf5bee004ee6b68bbbaeabafc0c994f17b4"
+  },
+  "testsuite": {
+    "files": 101854,
+    "sha256": "90a17ea70010f4f6d26f554e9fde02f98c2ed6b88be06957b03ec1786ef93650"
+  },
+  "tools": {
+    "/usr/bin/ar": "ab710af51185b923aad18061b0659ae20d21b262b13e1539b92c82207b40824b",
+    "/usr/bin/as": "6d47317c37bd8596c9dcf0e3dd03185065dc6dd58cdc61e861fda7b9150e720a",
+    "/usr/bin/expect": "993ee9a9a0986f16cb864dbdf2c68834418af2942ac9f221e9ea5640a5a63145",
+    "/usr/bin/g++": "ac4f48ec03aa3988b0c087fd8a0ae681c2922354b321065ff49911b8ab20db73",
+    "/usr/bin/gcc": "fb051a6c58961fb6aec758acf50d7d0375eecff740d0706388092829e3fb7a41",
+    "/usr/bin/ld": "5a284e435cdf41bc05d93f0683da12b8a42608b93c79e187e7d03fab6a22ddf4",
+    "/usr/bin/nm": "513150b5dd7e663c3dc96ce66b9c67cf9c028f37bf41b69ec2f16941c8df8839",
+    "/usr/bin/objdump": "48b1a3a651aab6f173c2a79316123631af43ac310ac716b0405dda9ec92f374e",
+    "/usr/bin/readelf": "f31afa74b95d9619afc85c940393141fdb8340407fc0130d98cd1a48770dca48",
+    "/usr/bin/runtest": "c285da648b5514e9e06a506f6b6b229657a8001c8c8506d0e35a2bf0f754ab08",
+    "/usr/libexec/gcc/aarch64-linux-gnu/14/cc1": "8b4cebfca2ac1ac9edbdac9b335830d8ad27372e930e3c816ea3018b4fdb9fbc",
+    "/usr/libexec/gcc/aarch64-linux-gnu/14/cc1plus": "83afb477da92b95eced28fc567f1f7f04edf367be37f99ddf32c4ea46cdaa2ed",
+    "/usr/libexec/gcc/aarch64-linux-gnu/14/collect2": "e7b70ebce9aec752928b708a1a34c08729c65c7f50006d9bfbdd60ef82227ca2",
+    "/usr/libexec/gcc/aarch64-linux-gnu/14/g++-mapper-server": "44fa79d4a242b50387d2eb10d8b2318b39313949eca17fa048f01345f964d8ca",
+    "/usr/libexec/gcc/aarch64-linux-gnu/14/lto1": "3848eb2e43c6d64ad6092f0489c4dfbd04f9ab9db659dc40d80d11651fd3bd1d"
+  },
+  "triplet": "aarch64-linux-gnu"
+}
