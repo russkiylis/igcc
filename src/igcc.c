@@ -100,9 +100,10 @@ static bool cache_available(void) {
     return !access(home, X_OK) && writable_dir(home, "/.cache/ccache");
 }
 
-/* ccache passes the compiler path as argv[0]. Prefer the conventional
-   program name in diagnostics only when it is the very same executable. */
-static char *cache_driver(bool cxx, char *pinned) {
+/* GCC derives its installation prefix from argv[0], and the LTO wrapper
+   must be able to execute that name again. Always give it an absolute
+   path. Short names may be missing or refer to unrelated PATH entries. */
+static char *driver_name(bool cxx, char *pinned) {
     char *name = cxx ? "/usr/bin/g++" : "/usr/bin/gcc";
     struct stat a, b;
     if (stat(name, &a) == 0 && stat(pinned, &b) == 0 &&
@@ -198,7 +199,7 @@ int main(int argc, char **argv) {
     base = base ? base + 1 : argv[0];
     const bool cxx = ends(base, "++");
     char *driver = cxx ? "/usr/bin/g++-14" : "/usr/bin/gcc-14";
-    argv[0] = cxx ? "g++" : "gcc";
+    argv[0] = driver_name(cxx, driver);
 
     const struct request r = classify(argc, argv);
     const bool stock = r.stock || enabled("IGCC_DISABLE") ||
@@ -260,7 +261,7 @@ int main(int argc, char **argv) {
         free(key);
         args[n++] = "/usr/bin/ccache";
         args[n++] = depend ? "depend_mode=true" : "depend_mode=false";
-        args[n++] = cache_driver(cxx, driver);
+        args[n++] = argv[0];
     } else {
         args[n++] = argv[0];
     }

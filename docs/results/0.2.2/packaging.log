@@ -1,0 +1,10 @@
+Two local packaging runs as a regular user with identical preserved, unstripped cc1 and cc1plus.
+main.deb is the original igcc_0.2.2_arm64.deb, made with SOURCE_DATE_EPOCH=1797384470.
+Package contents OK
+Package contents OK
+Identical packages with SOURCE_DATE_EPOCH=1797384470, same preserved compiler inputs
+Identical payload, links and control files to distributed deb after packaging probe fix
+a223385486e5e6c3e19d05c6d72a65e85d73dd3d9336ce92cd25cf21dc06ee30  main.deb
+a223385486e5e6c3e19d05c6d72a65e85d73dd3d9336ce92cd25cf21dc06ee30  1.deb
+a223385486e5e6c3e19d05c6d72a65e85d73dd3d9336ce92cd25cf21dc06ee30  2.deb
+The fixed probe did not create /dev/null.s. Both user-built packages are byte-identical to main.deb.

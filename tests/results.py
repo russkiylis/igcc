@@ -75,12 +75,27 @@ class Evidence(unittest.TestCase):
 
     def test_differential(self):
         for size in ("3000", "800"):
-            a, b = (load(prefix + size) for prefix in ("diff-", "repack-"))
-            for item in [a, b]:
+            reference = DATA.parent / "0.2.1"
+            a = load("diff-" + size)
+            for item in [a, *(json.loads((reference / (prefix + size + ".json")).read_text())
+                               for prefix in ("diff-", "repack-"))]:
                 self.assertEqual(item["differences"], [])
                 self.assertEqual(sum(sum(v.values()) for v in item["results"].values()), int(size))
-            for key in ("cases_sha256", "seed", "groups", "results"):
-                self.assertEqual(a[key], b[key])
+                for key in ("cases_sha256", "seed", "groups", "results"):
+                    self.assertEqual(a[key], item[key])
+
+    def test_clean_install(self):
+        package = (DATA / "build.log").read_text()
+        proof = (DATA / "minbase.log").read_text()
+        installed = proof.split("Fresh minimal system, driver version " + VERSION)[1]
+        digest = re.search(r"^([a-f0-9]{64})  igcc_.*\.deb$", package, re.M).group(1)
+        self.assertIn(digest + "  /tmp/igcc.deb", installed)
+        for check in ("gcc absent", "g++ absent", "gcc-14 present", "g++-14 present",
+                      "PASS plain C and C++20", "PASS CMake", "PASS removal"):
+            self.assertIn(check, installed)
+        packaging = (DATA / "packaging.log").read_text()
+        for name in ("main", "1", "2"):
+            self.assertIn(digest + "  " + name + ".deb", packaging)
 
     def test_dejagnu_totals(self):
         # Read the 12 igcc summaries only, not the system compiler control.

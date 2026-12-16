@@ -1,0 +1,108 @@
+#!/bin/bash
+# Test a trusted local package in a new copy of a trusted mmdebstrap minbase.
+# Run as root on Debian 13 arm64. All package changes are confined to the copy.
+set -euo pipefail
+export PATH=/usr/sbin:/usr/bin:/sbin:/bin LC_ALL=C
+umask 022
+if [[ $EUID -ne 0 || $# != 3 ]]; then
+    echo "Usage: sudo tests/minbase TRUSTED-MINBASE NEW-DIRECTORY PACKAGE.deb" >&2
+    exit 2
+fi
+base=$(realpath "$1")
+root=$(realpath -m "$2")
+deb=$(realpath "$3")
+tests=$(dirname "$(realpath "$0")")
+[[ "$base" != / && -f "$base/etc/debian_version" && "$root" != / && ! -e "$root" ]]
+[[ ! -L "$2" && "$root/" != "$base/"* && -c "$base/dev/null" && -f "$deb" ]]
+[[ $(dpkg-deb -f "$deb" Architecture) == arm64 && $(dpkg-deb -f "$deb" Package) == igcc ]]
+if findmnt -rn -o TARGET | grep -F "$base/" >/dev/null; then
+    echo 'Unmount the filesystems below the minbase first' >&2
+    exit 1
+fi
+mkdir -m 755 -- "$root"
+cp -ax --reflink=auto "$base"/. "$root/"
+install -m 644 "$deb" "$root/tmp/igcc.deb"
+cp -R "$tests/cmake" "$root/tmp/project"
+install -d -o 65534 -g 65534 "$root/work"
+unshare --mount --propagation private /bin/bash -eu -s -- "$root" <<'ISOLATED'
+root=$1
+mount -t proc -o nosuid,nodev,noexec proc "$root/proc"
+chroot "$root" /usr/bin/env -i PATH=/usr/sbin:/usr/bin:/sbin:/bin HOME=/root \
+    DEBIAN_FRONTEND=noninteractive LC_ALL=C bash -eu <<'SETUP'
+echo "Debian $(cat /etc/debian_version) $(dpkg --print-architecture) minbase"
+echo "Base packages: $(dpkg-query -W | wc -l)"
+for name in gcc g++ gcc-14 g++-14 igcc ig++ clang clang-19 ccache cmake ninja; do
+    if command -v "$name"; then exit 1; fi
+done
+echo "No existing C/C++ compiler, ccache, CMake or Ninja"
+sha256sum /tmp/igcc.deb
+apt-get -o Dpkg::Use-Pty=0 install -y --no-install-recommends /tmp/igcc.deb
+apt-get check
+dpkg -V igcc
+dpkg-query -W igcc gcc-14 g++-14 mold ccache libc6-dev
+for name in gcc g++ gcc-14 g++-14 gcc-ar gcc-ar-14 make clang-19; do
+    if command -v "$name" >/dev/null; then echo "$name present"; else echo "$name absent"; fi
+done
+SETUP
+guest() {
+    chroot --userspec=65534:65534 "$root" /usr/bin/env -i PATH=/usr/bin:/bin \
+        HOME=/work CCACHE_DIR=/work/cache LC_ALL=C bash -eu
+}
+guest <<'SMOKE'
+cd /work
+echo "Compile as uid $(id -u)"
+igcc -dumpmachine
+igcc -print-prog-name=cc1
+ig++ -print-prog-name=cc1plus
+test -x "$(ig++ -print-prog-name=g++-mapper-server)"
+echo 'int answer(void) { return 42; }' >answer.c
+cat >main.cpp <<'CPP'
+#include <array>
+#include <span>
+extern "C" int answer(void);
+int main() {
+    std::array a{answer()};
+    return std::span(a).front() != 42;
+}
+CPP
+for n in 1 2; do
+    IGCC_TRACE=1 igcc -O2 -g -MD -c answer.c -o answer.o
+    IGCC_TRACE=1 ig++ -O2 -g -std=c++20 -MD -c main.cpp -o main.o
+    test -s answer.d && test -s main.d
+    ig++ main.o answer.o -o test
+    ./test
+    mv answer.o "$n-answer.o"
+    mv main.o "$n-main.o"
+done
+cmp 1-answer.o 2-answer.o
+cmp 1-main.o 2-main.o
+ccache --print-stats | awk '
+    $1=="cache_miss"{m=$2;print}
+    $1=="direct_cache_hit"{h=$2;print}
+    END{exit !(m==2 && h==2)}'
+IGCC_LD=mold ig++ 1-main.o 1-answer.o -o linked
+readelf -p .comment linked | grep 'mold'
+./linked
+echo 'PASS plain C and C++20, cache, dependency files and mold'
+SMOKE
+chroot "$root" /usr/bin/env -i PATH=/usr/sbin:/usr/bin:/sbin:/bin HOME=/root \
+    DEBIAN_FRONTEND=noninteractive LC_ALL=C apt-get -o Dpkg::Use-Pty=0 \
+    install -y --no-install-recommends cmake ninja-build
+guest <<'CMAKE'
+cd /work
+CC=igcc CXX=ig++ cmake -S /tmp/project -B app -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo
+cmake --build app -j2
+ctest --test-dir app --no-tests=error --output-on-failure
+cmake --build app -j2 | grep 'no work to do'
+echo 'PASS CMake, Ninja, IPO, PCH and CTest'
+CMAKE
+chroot "$root" /usr/bin/env -i PATH=/usr/sbin:/usr/bin:/sbin:/bin HOME=/root \
+    DEBIAN_FRONTEND=noninteractive LC_ALL=C bash -eu <<'REMOVE'
+apt-get -o Dpkg::Use-Pty=0 remove -y igcc
+apt-get check
+test ! -e /usr/bin/igcc && test ! -e /usr/bin/ig++
+test ! -e /usr/libexec/igcc/14/cc1plus
+test -x /usr/bin/gcc-14 && test -x /usr/bin/g++-14
+echo 'PASS removal, system toolchain retained'
+REMOVE
+ISOLATED

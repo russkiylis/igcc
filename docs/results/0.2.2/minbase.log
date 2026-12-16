@@ -1,0 +1,60 @@
+Debian minimal test with the previous driver
+Debian 13.8 arm64 minbase
+Base packages: 78
+No existing C/C++ compiler, ccache, CMake or Ninja
+gcc absent
+g++ absent
+gcc-14 present
+g++-14 present
+gcc-ar absent
+gcc-ar-14 present
+make absent
+clang-19 absent
+Compile as uid 65534
+aarch64-linux-gnu
+/usr/libexec/igcc/14/cc1
+/usr/libexec/igcc/14/cc1plus
+igcc: driver=/usr/bin/gcc-14 frontend=/usr/libexec/igcc/14 cache=depend pipe=added linker=none
+igcc: driver=/usr/bin/g++-14 frontend=/usr/libexec/igcc/14 cache=depend pipe=added linker=none
+g++: fatal error: '-fuse-linker-plugin', but liblto_plugin.so not found
+compilation terminated.
+Negative control with another gcc or g++ on PATH, initial version 0.2.1
+FAIL: test_driver_prefix_with_shadowed_path (__main__.Contracts.test_driver_prefix_with_shadowed_path)
+AssertionError: '/usr/lib/gcc/aarch64-linux-gnu/14/liblto_plugin.so\n' != 'liblto_plugin.so\n'
+Ran 32 tests in 30.042s
+FAILED (failures=1)
+Fresh minimal system, driver version 0.2.2
+Debian 13.8 arm64 minbase
+Base packages: 78
+No existing C/C++ compiler, ccache, CMake or Ninja
+a223385486e5e6c3e19d05c6d72a65e85d73dd3d9336ce92cd25cf21dc06ee30  /tmp/igcc.deb
+gcc absent
+g++ absent
+gcc-14 present
+g++-14 present
+gcc-ar absent
+gcc-ar-14 present
+make absent
+clang-19 absent
+Compile as uid 65534
+aarch64-linux-gnu
+/usr/libexec/igcc/14/cc1
+/usr/libexec/igcc/14/cc1plus
+igcc: driver=/usr/bin/gcc-14 frontend=/usr/libexec/igcc/14 cache=depend pipe=added linker=none
+igcc: driver=/usr/bin/g++-14 frontend=/usr/libexec/igcc/14 cache=depend pipe=added linker=none
+igcc: driver=/usr/bin/gcc-14 frontend=/usr/libexec/igcc/14 cache=depend pipe=added linker=none
+igcc: driver=/usr/bin/g++-14 frontend=/usr/libexec/igcc/14 cache=depend pipe=added linker=none
+cache_miss	2
+direct_cache_hit	2
+  [     0]  mold 2.37.1 (compatible with GNU ld)
+PASS plain C and C++20, cache, dependency files and mold
+-- The C compiler identification is GNU 14.2.0
+-- The CXX compiler identification is GNU 14.2.0
+-- C /usr/bin/igcc 14.2.0
+-- CXX /usr/bin/ig++ 14.2.0
+-- Performing Test PROBE_RUNS - Success
+100% tests passed, 0 tests failed out of 1
+ninja: no work to do.
+PASS CMake, Ninja, IPO, PCH and CTest
+  igcc
+PASS removal, system toolchain retained

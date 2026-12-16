@@ -73,6 +73,25 @@ class Contracts(unittest.TestCase):
             self.assertEqual(self.cmd(driver, "-B/usr/bin", arg).stdout, original)
             self.assertEqual(self.cmd(driver, "-fplugin=none", arg).stdout, original)
 
+    def test_driver_prefix_with_shadowed_path(self):
+        # Lookup by bare argv[0] can point GCC at an unrelated installation
+        # and break liblto_plugin.so lookup even without an explicit -flto.
+        for name in ("gcc", "g++"):
+            self.write("shadow/bin/" + name, "#!/bin/sh\nexit 95\n")
+            (self.work / "shadow/bin" / name).chmod(0o755)
+        path = str(self.work / "shadow/bin") + ":/usr/bin:/bin"
+        for stock, tool, src in ((C, CC, "unit.c"), (CPP, CXX, "unit.cpp")):
+            for query in ("-print-file-name=liblto_plugin.so", "-print-prog-name=collect2"):
+                expected = self.cmd(stock, query).stdout
+                self.assertTrue(Path(expected.strip()).is_file())
+                for disabled in ("0", "1"):
+                    result = self.cmd(tool, query, PATH=path, IGCC_DISABLE=disabled)
+                    self.assertEqual(expected, result.stdout)
+            flags = ["-std=c++20"] if tool == CXX else []
+            for mode in ([], ["-flto=auto"]):
+                self.cmd(tool, *flags, *mode, src, "-o", "linked", PATH=path)
+                self.cmd("./linked")
+
     def test_macros_includes(self):
         for base, driver, lang, std, hdr in [(C, CC, "c", "gnu17", "stdint.h"),
                                                (CPP, CXX, "c++", "c++20", "vector")]:
@@ -517,4 +536,4 @@ add_executable(cppprog unit.cpp)
 
 
 if __name__ == "__main__":
-    unittest.main(argv=[sys.argv[0]], verbosity=2)
+    unittest.main(argv=[a for a in sys.argv if a != "--installed"], verbosity=2)
