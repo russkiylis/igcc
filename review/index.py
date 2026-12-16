@@ -9,6 +9,8 @@ import tarfile
 from collections import Counter, defaultdict
 import re
 
+from source import original
+
 HERE = Path(__file__).resolve().parent
 FOCUS = (
     "gcc/gcc.cc", "gcc/cp/name-lookup.cc", "gcc/tree.cc", "gcc/ggc-page.cc",
@@ -38,20 +40,6 @@ def area(path):
         if name.startswith(prefixes):
             return "gcc/" + key
     return "gcc/other"
-
-
-def original(data):
-    # The VM build tree contains exactly this local GGC change over Debian's version.
-    patch = (HERE.parent / "patches/ggc-headroom.patch").read_bytes()
-    for hunk in patch.split(b"\n@@ ")[1:]:
-        lines = hunk.splitlines()[1:]
-        new = b"\n".join(s[1:] for s in lines if s.startswith(b"+"))
-        old = b"\n".join(s[1:] for s in lines if s.startswith(b"-"))
-        if new and data.count(new) == 1:
-            data = data.replace(new, old)
-        elif not old or data.count(old) != 1:
-            raise ValueError("Unexpected ggc-common.cc revision")
-    return data
 
 
 def store(path, lines):
@@ -97,8 +85,7 @@ def main():
             name = member.name
             path = Path(name)
             data = tar.extractfile(member).read()
-            if name == "gcc/ggc-common.cc":
-                data = original(data)
+            data = original(name, data)
             kind = area(name)
             lines = (data.count(b"\n") + int(bool(data) and not data.endswith(b"\n"))
                      if b"\0" not in data else 0)
@@ -125,8 +112,7 @@ def main():
         findings = []
         for name in sorted(queue):
             data = tar.extractfile(name).read()
-            if name == "gcc/ggc-common.cc":
-                data = original(data)
+            data = original(name, data)
             findings.extend(ast(data, name))
         store(opts.output / "definitions.tsv.gz", findings)
         print(len(findings), "AST definitions,", sum(r[4] for r in findings), "with parse errors")

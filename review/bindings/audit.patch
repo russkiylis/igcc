@@ -1,0 +1,67 @@
+--- a/gcc/cp/name-lookup.cc
++++ b/gcc/cp/name-lookup.cc
+@@ -8468,0 +8469,23 @@
++/* Counters for validating the single pass experiment, never for timings.  */
++namespace {
++struct igcc_binding_audit
++{
++  unsigned long long accepted, class_saved, class_repeat, local_repeat;
++  unsigned long long premarked, grows, pushes;
++  unsigned long long capacity_peak;
++  unsigned long long previous, previous_items, previous_saved, previous_other;
++
++  ~igcc_binding_audit ()
++  {
++    if (getenv ("IGCC_BINDING_AUDIT"))
++      fprintf (stderr, "igcc-bindings-v1 accepted=%llu class_saved=%llu"
++               " class_repeat=%llu local_repeat=%llu premarked=%llu grows=%llu"
++               " pushes=%llu capacity_peak=%llu previous=%llu"
++               " previous_items=%llu previous_saved=%llu previous_other=%llu\n",
++               accepted, class_saved, class_repeat, local_repeat, premarked,
++               grows, pushes, capacity_peak, previous, previous_items, previous_saved, previous_other);
++  }
++};
++static igcc_binding_audit igcc_audit;
++}
++
+@@ -8478 +8501,4 @@
+-    return false;
++    {
++      ++igcc_audit.premarked;
++      return false;
++    }
+@@ -8494,0 +8521 @@
++  ++igcc_audit.accepted;
+@@ -8521,0 +8549 @@
++      igcc_audit.grows += !vec_safe_space (*old_bindings, bindings_need_stored.length ());
+@@ -8527,0 +8556,2 @@
++          else
++            ++igcc_audit.local_repeat;
+@@ -8549,0 +8580,2 @@
++      igcc_audit.class_saved += bindings_need_stored.length ();
++      igcc_audit.grows += !vec_safe_space (*old_bindings, bindings_need_stored.length ());
+@@ -8552 +8584,4 @@
+-	store_binding (id, old_bindings);
++        {
++          igcc_audit.class_repeat += !store_binding_p (id);
++          store_binding (id, old_bindings);
++        }
+@@ -8571,0 +8607 @@
++  ++igcc_audit.pushes;
+@@ -8599,2 +8635,11 @@
+-    store_class_bindings (previous_class_level->class_shadowed,
+-			  &s->old_bindings);
++    {
++      ++igcc_audit.previous;
++      igcc_audit.previous_items += vec_safe_length (previous_class_level->class_shadowed);
++      cp_binding_level *curr = b;
++      while (curr && curr != previous_class_level)
++        curr = curr->level_chain;
++      if (!curr)
++        igcc_audit.previous_other += vec_safe_length (previous_class_level->class_shadowed);
++      store_class_bindings (previous_class_level->class_shadowed, &s->old_bindings);
++      igcc_audit.previous_saved += vec_safe_length (s->old_bindings);
++    }
+@@ -8621,0 +8667,2 @@
++  if (s->old_bindings && s->old_bindings->allocated () > igcc_audit.capacity_peak)
++    igcc_audit.capacity_peak = s->old_bindings->allocated ();

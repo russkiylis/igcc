@@ -1,0 +1,92 @@
+--- a/gcc/cp/name-lookup.cc
++++ b/gcc/cp/name-lookup.cc
+@@ -8483,6 +8483,8 @@
+-/* Add an appropriate binding to *OLD_BINDINGS which needs to already
+-   have enough space reserved.  */
+-
+-static void
+-store_binding (tree id, vec<cxx_saved_binding, va_gc> **old_bindings)
+-{
++/* Save each live identifier only once.  Clearing the binding removes
++   later occurrences from consideration until pop_from_top_level.  */
++static inline void
++save_live_binding (tree id, vec<cxx_saved_binding, va_gc> **old_bindings)
++{
++  if (!store_binding_p (id))
++    return;
++
+@@ -8490,5 +8491,0 @@
+-
+-  gcc_checking_assert (store_binding_p (id));
+-
+-  IDENTIFIER_MARKED (id) = 1;
+-
+@@ -8498 +8495 @@
+-  (*old_bindings)->quick_push (saved);
++  vec_safe_push (*old_bindings, saved);
+@@ -8505,4 +8501,0 @@
+-  static vec<tree> bindings_need_stored;
+-  tree t, id;
+-  size_t i;
+-
+@@ -8510,25 +8503,6 @@
+-  for (t = names; t; t = TREE_CHAIN (t))
+-    {
+-      if (TREE_CODE (t) == TREE_LIST)
+-	id = TREE_PURPOSE (t);
+-      else
+-	id = DECL_NAME (t);
+-
+-      if (store_binding_p (id))
+-	bindings_need_stored.safe_push (id);
+-    }
+-  if (!bindings_need_stored.is_empty ())
+-    {
+-      vec_safe_reserve_exact (*old_bindings, bindings_need_stored.length ());
+-      for (i = 0; bindings_need_stored.iterate (i, &id); ++i)
+-	{
+-	  /* We can apparently have duplicates in NAMES.  */
+-	  if (store_binding_p (id))
+-	    store_binding (id, old_bindings);
+-	}
+-      bindings_need_stored.truncate (0);
+-    }
+-}
+-
+-/* Like store_bindings, but NAMES is a vector of cp_class_binding
+-   objects, rather than a TREE_LIST.  */
++  for (tree t = names; t; t = TREE_CHAIN (t))
++    {
++      tree id = TREE_CODE (t) == TREE_LIST ? TREE_PURPOSE (t) : DECL_NAME (t);
++      save_live_binding (id, old_bindings);
++    }
++}
+@@ -8538,3 +8512,3 @@
+-		      vec<cxx_saved_binding, va_gc> **old_bindings)
+-{
+-  static vec<tree> bindings_need_stored;
++                      vec<cxx_saved_binding, va_gc> **old_bindings)
++{
++  cp_class_binding *cb;
+@@ -8542,2 +8515,0 @@
+-  cp_class_binding *cb;
+-
+@@ -8545,10 +8517 @@
+-    if (store_binding_p (cb->identifier))
+-      bindings_need_stored.safe_push (cb->identifier);
+-  if (!bindings_need_stored.is_empty ())
+-    {
+-      tree id;
+-      vec_safe_reserve_exact (*old_bindings, bindings_need_stored.length ());
+-      for (i = 0; bindings_need_stored.iterate (i, &id); ++i)
+-	store_binding (id, old_bindings);
+-      bindings_need_stored.truncate (0);
+-    }
++    save_live_binding (cb->identifier, old_bindings);
+@@ -8566,2 +8528,0 @@
+-  cxx_saved_binding *sb;
+-  size_t i;
+@@ -8618,3 +8578,0 @@
+-
+-  FOR_EACH_VEC_SAFE_ELT (s->old_bindings, i, sb)
+-    IDENTIFIER_MARKED (sb->identifier) = 0;

@@ -53,7 +53,7 @@ def summarize(samples, labels):
     return fields
 
 
-def run(args, directory):
+def run(args, directory, *, make_inputs=select):
     top = args.top.resolve()
     labels = [args.base, args.candidate]
     if len(set(labels)) != 2 or args.rounds < 2 or args.rounds % 2:
@@ -72,7 +72,7 @@ def run(args, directory):
     seed = 19432
     rng = random.Random(seed)
     common = ["-frandom-seed=igcc", "-fdiagnostics-color=never"]
-    corpus = select(top, directory, qt=args.qt, cases=args.case)
+    corpus = make_inputs(top, directory, qt=args.qt, cases=args.case)
     data = dict(time=datetime.now(timezone.utc).isoformat(), driver=driver, driver_sha256=sha(Path(driver)),
                 frontends=drivers, labels=labels, cpus=os.cpu_count(), machine=platform.machine(),
                 kernel=platform.release(), env=ENV, flags=common, rounds=args.rounds, seed=seed,
