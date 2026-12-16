@@ -1,0 +1,18 @@
+/work/native/src/gcc/testsuite/g++.dg/cpp0x/vt-88982.C:15:27: internal compiler error: in tsubst_pack_expansion, at cp/pt.cc:13687
+   15 | A<int, short>::B<Int, Char> b;
+      |                           ^
+0x365eefc internal_error(char const*, ...)
+	???:0
+0x1634c09 fancy_abort(char const*, int, char const*)
+	???:0
+0x25e303c tsubst_pack_expansion(tree_node*, tree_node*, int, tree_node*)
+	???:0
+0x13b5397 lookup_template_class(tree_node*, tree_node*, tree_node*, tree_node*, int, int)
+	???:0
+0x1580277 c_parse_file()
+	???:0
+0x156a48e c_common_parse_file()
+	???:0
+Please submit a full bug report, with preprocessed source (by using -freport-bug).
+Please include the complete backtrace with any bug report.
+See <file:///usr/share/doc/gcc-14/README.Bugs> for instructions.

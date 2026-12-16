@@ -97,7 +97,7 @@ def check_counts(data, frontends):
 
 
 def check_measurements(series, base, candidate, *, frontend_digests=None, inputs=None,
-                       calibration=False):
+                       calibration=False, expected_stderr=None):
     labels = [base, candidate]
     rounds = series["rounds"]
     require(rounds >= 2 and rounds % 2 == 0 and series["warmup"] == 1, "incomplete series")
@@ -123,7 +123,9 @@ def check_measurements(series, base, candidate, *, frontend_digests=None, inputs
                     name + " measurement input differs")
         out = row["outputs"]
         expected_err = EMPTY
-        if name == "qcustomplot" and row["mode"] == "syntax":
+        if expected_stderr and (name, row["mode"]) in expected_stderr:
+            expected_err = hashlib.sha256(expected_stderr[name, row["mode"]]).hexdigest()
+        elif name == "qcustomplot" and row["mode"] == "syntax":
             with gzip.open(DATA/"qcustomplot.stderr.gz", "rb") as f:
                 expected_err = hashlib.sha256(f.read()).hexdigest()
         require(out["stdout"] == EMPTY and out["stderr"] == expected_err, name + " diagnostics")
