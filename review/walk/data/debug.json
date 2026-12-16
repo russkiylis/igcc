@@ -1,0 +1,494 @@
+{
+  "time": "2026-12-16T18:04:40.165218+00:00",
+  "seed": 84154,
+  "driver_sha256": "6b3696e4dcb85e1c949c732a02befa50e3983ecf94ce7e8e58d9d503b954b79d",
+  "machine": "x86_64",
+  "kernel": "6.12.121+deb13-amd64",
+  "env": {
+    "PATH": "/usr/bin:/bin",
+    "LC_ALL": "C",
+    "SOURCE_DATE_EPOCH": "1760000000",
+    "CCACHE_DISABLE": "1",
+    "IGCC_CACHE": "0",
+    "IGCC_PIPE": "0",
+    "IGCC_LD": "system"
+  },
+  "rounds": 4,
+  "warmup": 1,
+  "variants": {
+    "control": {
+      "frontend": "b054a8847c7a4b0cd9ccc2e7813cd992e248e2d2e53e5ec8b93b2b2b95fb7e53",
+      "heap_kib": 327680,
+      "expand": 100,
+      "params": []
+    },
+    "vis": {
+      "frontend": "7549eb4ae0f483a8b87dcc77c86f3df2dac52eac677dd9092eaaf68b77830fd0",
+      "heap_kib": 327680,
+      "expand": 100,
+      "params": []
+    }
+  },
+  "units": [
+    {
+      "name": "ninja",
+      "flags": [
+        "-std=c++17",
+        "-frandom-seed=igcc",
+        "-fdiagnostics-color=never",
+        "-O0",
+        "-g",
+        "-c",
+        "-o",
+        "unit.o",
+        "-MD",
+        "-MT",
+        "unit.o",
+        "-MF",
+        "unit.d"
+      ],
+      "source": "build.cc",
+      "sha256": "8cd8210aa7cccdc882167437fba8ab74863bc03c8e8686981c7c674ae3b42f9c",
+      "bytes": 34460,
+      "role": "project",
+      "mode": "debug",
+      "samples": [
+        {
+          "vis": {
+            "wall_ms": 846.168676,
+            "cpu_ms": 843.769,
+            "peak_kib": 215552,
+            "involuntary_switches": 7
+          },
+          "control": {
+            "wall_ms": 854.433175,
+            "cpu_ms": 852.738,
+            "peak_kib": 215620,
+            "involuntary_switches": 7
+          }
+        },
+        {
+          "control": {
+            "wall_ms": 860.637141,
+            "cpu_ms": 853.352,
+            "peak_kib": 215836,
+            "involuntary_switches": 7
+          },
+          "vis": {
+            "wall_ms": 844.003425,
+            "cpu_ms": 840.51,
+            "peak_kib": 215400,
+            "involuntary_switches": 7
+          }
+        },
+        {
+          "vis": {
+            "wall_ms": 847.156675,
+            "cpu_ms": 844.627,
+            "peak_kib": 215644,
+            "involuntary_switches": 10
+          },
+          "control": {
+            "wall_ms": 857.70928,
+            "cpu_ms": 854.515,
+            "peak_kib": 215788,
+            "involuntary_switches": 4
+          }
+        },
+        {
+          "control": {
+            "wall_ms": 863.310079,
+            "cpu_ms": 851.715,
+            "peak_kib": 215664,
+            "involuntary_switches": 7
+          },
+          "vis": {
+            "wall_ms": 845.967065,
+            "cpu_ms": 843.579,
+            "peak_kib": 215568,
+            "involuntary_switches": 6
+          }
+        }
+      ],
+      "outputs": {
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "unit.o": "f0a6b52e1bc3e7da06ec5c52dde678393f18cf3ae0cf46d852bca4750f460db8",
+        "unit.d": "0ccb3d5f742cb31968dcbd2cc724250a6bd44f165fa6b16410fad594028f629b"
+      }
+    },
+    {
+      "name": "fmt",
+      "flags": [
+        "-std=c++20",
+        "-I$TOP/upstream/fmtlib-10.1.1+ds1/include",
+        "-frandom-seed=igcc",
+        "-fdiagnostics-color=never",
+        "-O0",
+        "-g",
+        "-c",
+        "-o",
+        "unit.o",
+        "-MD",
+        "-MT",
+        "unit.o",
+        "-MF",
+        "unit.d"
+      ],
+      "source": "format.cc",
+      "sha256": "b57f3cba7860115d82218d1539eba8126ccbda16be83f0231dc1fd996f1a22b2",
+      "bytes": 1333,
+      "role": "project",
+      "mode": "debug",
+      "samples": [
+        {
+          "control": {
+            "wall_ms": 1161.462078,
+            "cpu_ms": 1159.309,
+            "peak_kib": 221788,
+            "involuntary_switches": 9
+          },
+          "vis": {
+            "wall_ms": 1150.59801,
+            "cpu_ms": 1148.171,
+            "peak_kib": 221780,
+            "involuntary_switches": 7
+          }
+        },
+        {
+          "vis": {
+            "wall_ms": 1150.874637,
+            "cpu_ms": 1147.814,
+            "peak_kib": 221992,
+            "involuntary_switches": 8
+          },
+          "control": {
+            "wall_ms": 1160.565074,
+            "cpu_ms": 1156.72,
+            "peak_kib": 221684,
+            "involuntary_switches": 8
+          }
+        },
+        {
+          "control": {
+            "wall_ms": 1157.977921,
+            "cpu_ms": 1156.295,
+            "peak_kib": 221680,
+            "involuntary_switches": 8
+          },
+          "vis": {
+            "wall_ms": 1150.285229,
+            "cpu_ms": 1148.116,
+            "peak_kib": 221812,
+            "involuntary_switches": 9
+          }
+        },
+        {
+          "vis": {
+            "wall_ms": 1147.021951,
+            "cpu_ms": 1144.136,
+            "peak_kib": 221984,
+            "involuntary_switches": 9
+          },
+          "control": {
+            "wall_ms": 1156.855261,
+            "cpu_ms": 1154.32,
+            "peak_kib": 221884,
+            "involuntary_switches": 8
+          }
+        }
+      ],
+      "outputs": {
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "unit.o": "b3f8ac2edc5897519edd35a6677ae80304a34a01f1ca6f073989f48d3fb39a2b",
+        "unit.d": "3a960bab9862ac6c039df2313f1600c7ce7aa8c37188ed4368404806eed0214f"
+      }
+    },
+    {
+      "name": "eigen",
+      "flags": [
+        "-std=c++20",
+        "-I/usr/include/eigen3",
+        "-frandom-seed=igcc",
+        "-fdiagnostics-color=never",
+        "-O0",
+        "-g",
+        "-c",
+        "-o",
+        "unit.o",
+        "-MD",
+        "-MT",
+        "unit.o",
+        "-MF",
+        "unit.d"
+      ],
+      "source": "eigen.cpp",
+      "sha256": "d4f6e80d725dc95480f36574ee80d7962a330cc2f2ee5b4a46d5d950e44a2cb1",
+      "bytes": 247,
+      "role": "project",
+      "mode": "debug",
+      "samples": [
+        {
+          "vis": {
+            "wall_ms": 1523.199877,
+            "cpu_ms": 1516.452,
+            "peak_kib": 366756,
+            "involuntary_switches": 22
+          },
+          "control": {
+            "wall_ms": 1535.116573,
+            "cpu_ms": 1524.336,
+            "peak_kib": 367220,
+            "involuntary_switches": 10
+          }
+        },
+        {
+          "control": {
+            "wall_ms": 1529.997251,
+            "cpu_ms": 1523.686,
+            "peak_kib": 367424,
+            "involuntary_switches": 11
+          },
+          "vis": {
+            "wall_ms": 1524.780561,
+            "cpu_ms": 1520.007,
+            "peak_kib": 367292,
+            "involuntary_switches": 9
+          }
+        },
+        {
+          "control": {
+            "wall_ms": 1538.678595,
+            "cpu_ms": 1534.756,
+            "peak_kib": 367216,
+            "involuntary_switches": 12
+          },
+          "vis": {
+            "wall_ms": 1521.101727,
+            "cpu_ms": 1516.736,
+            "peak_kib": 367024,
+            "involuntary_switches": 10
+          }
+        },
+        {
+          "vis": {
+            "wall_ms": 1529.592346,
+            "cpu_ms": 1518.964,
+            "peak_kib": 366976,
+            "involuntary_switches": 16
+          },
+          "control": {
+            "wall_ms": 1540.630356,
+            "cpu_ms": 1532.993,
+            "peak_kib": 367912,
+            "involuntary_switches": 11
+          }
+        }
+      ],
+      "outputs": {
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "unit.o": "b0d3703383a67fc64890c39eb6922cb991265f823c48010992f330aa8f911c9c",
+        "unit.d": "21ed86d7881e2ad418c83bd2d20cb6fa3212e5f14a46ce98ae7a3aee8f728b1a"
+      }
+    },
+    {
+      "name": "qcustomplot",
+      "flags": [
+        "-std=c++17",
+        "-fPIC",
+        "-I/usr/include/x86_64-linux-gnu/qt5/QtWidgets",
+        "-I/usr/include/x86_64-linux-gnu/qt5",
+        "-I/usr/include/x86_64-linux-gnu/qt5/QtCore",
+        "-I/usr/include/x86_64-linux-gnu/qt5/QtGui",
+        "-DQT_PRINTSUPPORT_LIB",
+        "-I/usr/include/x86_64-linux-gnu/qt5/QtPrintSupport",
+        "-DQT_WIDGETS_LIB",
+        "-DQT_GUI_LIB",
+        "-DQT_CORE_LIB",
+        "-frandom-seed=igcc",
+        "-fdiagnostics-color=never",
+        "-O0",
+        "-g",
+        "-c",
+        "-o",
+        "unit.o",
+        "-MD",
+        "-MT",
+        "unit.o",
+        "-MF",
+        "unit.d"
+      ],
+      "source": "qcustomplot.cpp",
+      "sha256": "ac923c987a114b3f845fc995adc82e104ebe358f3a50869e98a8c3f4258c13e6",
+      "bytes": 1306237,
+      "role": "project",
+      "mode": "debug",
+      "samples": [
+        {
+          "control": {
+            "wall_ms": 5963.297041,
+            "cpu_ms": 5951.783,
+            "peak_kib": 791776,
+            "involuntary_switches": 36
+          },
+          "vis": {
+            "wall_ms": 5923.418015,
+            "cpu_ms": 5902.236,
+            "peak_kib": 793212,
+            "involuntary_switches": 35
+          }
+        },
+        {
+          "vis": {
+            "wall_ms": 5931.809463,
+            "cpu_ms": 5920.638,
+            "peak_kib": 792120,
+            "involuntary_switches": 40
+          },
+          "control": {
+            "wall_ms": 5969.925405,
+            "cpu_ms": 5950.361,
+            "peak_kib": 792220,
+            "involuntary_switches": 40
+          }
+        },
+        {
+          "vis": {
+            "wall_ms": 5931.697915,
+            "cpu_ms": 5915.983,
+            "peak_kib": 791988,
+            "involuntary_switches": 39
+          },
+          "control": {
+            "wall_ms": 5964.436402,
+            "cpu_ms": 5953.697,
+            "peak_kib": 792104,
+            "involuntary_switches": 46
+          }
+        },
+        {
+          "control": {
+            "wall_ms": 5961.399842,
+            "cpu_ms": 5941.409,
+            "peak_kib": 792244,
+            "involuntary_switches": 36
+          },
+          "vis": {
+            "wall_ms": 5901.421404,
+            "cpu_ms": 5888.028,
+            "peak_kib": 792508,
+            "involuntary_switches": 38
+          }
+        }
+      ],
+      "outputs": {
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr": "a1122d20d21a7be32dccdc98e093e202612d841bf623afe3d8f3438f26821d27",
+        "unit.o": "933ebe1c27d800c115a682e2674e54d843fbe1b32080921a449a11e02d995a16",
+        "unit.d": "cb59453e0b3a3a4d34145150df2b26b509cb736ad8339dd8d85f9f491b8c6e64"
+      }
+    },
+    {
+      "name": "channel",
+      "flags": [
+        "-std=c++20",
+        "-fPIC",
+        "-DHAVE_QCUSTOMPLOT",
+        "-I$TOP/upstream/qcustomplot-2.1.0+dfsg1",
+        "-I/usr/include/x86_64-linux-gnu/qt5/QtWidgets",
+        "-I/usr/include/x86_64-linux-gnu/qt5",
+        "-I/usr/include/x86_64-linux-gnu/qt5/QtCore",
+        "-I/usr/include/x86_64-linux-gnu/qt5/QtGui",
+        "-DQT_PRINTSUPPORT_LIB",
+        "-I/usr/include/x86_64-linux-gnu/qt5/QtPrintSupport",
+        "-DQT_WIDGETS_LIB",
+        "-DQT_GUI_LIB",
+        "-DQT_CORE_LIB",
+        "-I/usr/include/eigen3",
+        "-frandom-seed=igcc",
+        "-fdiagnostics-color=never",
+        "-O0",
+        "-g",
+        "-c",
+        "-o",
+        "unit.o",
+        "-MD",
+        "-MT",
+        "unit.o",
+        "-MF",
+        "unit.d"
+      ],
+      "source": "channel00007.cpp",
+      "sha256": "98f5fa8726c04644abcb931ce098fa3d940bc186cba16219052589af8213f5e7",
+      "bytes": 1196,
+      "role": "fixture",
+      "mode": "debug",
+      "samples": [
+        {
+          "vis": {
+            "wall_ms": 2558.041357,
+            "cpu_ms": 2555.643,
+            "peak_kib": 715064,
+            "involuntary_switches": 17
+          },
+          "control": {
+            "wall_ms": 2578.313328,
+            "cpu_ms": 2575.814,
+            "peak_kib": 715328,
+            "involuntary_switches": 13
+          }
+        },
+        {
+          "control": {
+            "wall_ms": 2578.219974,
+            "cpu_ms": 2572.976,
+            "peak_kib": 715264,
+            "involuntary_switches": 17
+          },
+          "vis": {
+            "wall_ms": 2545.012897,
+            "cpu_ms": 2542.943,
+            "peak_kib": 714908,
+            "involuntary_switches": 16
+          }
+        },
+        {
+          "vis": {
+            "wall_ms": 2548.007759,
+            "cpu_ms": 2546.071,
+            "peak_kib": 715016,
+            "involuntary_switches": 20
+          },
+          "control": {
+            "wall_ms": 2580.804963,
+            "cpu_ms": 2577.816,
+            "peak_kib": 715216,
+            "involuntary_switches": 12
+          }
+        },
+        {
+          "control": {
+            "wall_ms": 2578.391111,
+            "cpu_ms": 2574.117,
+            "peak_kib": 714892,
+            "involuntary_switches": 17
+          },
+          "vis": {
+            "wall_ms": 2542.200126,
+            "cpu_ms": 2540.351,
+            "peak_kib": 715300,
+            "involuntary_switches": 16
+          }
+        }
+      ],
+      "outputs": {
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "unit.o": "d85b99c7ff72bd7bb7cb3687b383537b25cf77cfb5b069b4dfee618a74970db2",
+        "unit.d": "d3a24587af30d693b2662a0ab468b8260dafbfd24b3981c9a3962740563ef3dd"
+      }
+    }
+  ]
+}

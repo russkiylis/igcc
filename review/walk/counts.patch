@@ -1,0 +1,104 @@
+--- a/gcc/tree.cc
++++ b/gcc/tree.cc
+@@ -11348,0 +11349,28 @@
++/* Diagnostic cc1plus only.  No trees or callback addresses are retained.  */
++extern unsigned igcc_walk_family (walk_tree_fn, walk_tree_lh);
++struct igcc_walk_bin
++{
++  unsigned long long calls, empty, attempts, nulls, checks, callbacks;
++  unsigned long long stops, prunes, mode2, hooks, list_no_purpose;
++};
++static struct igcc_walk_meter
++{
++  igcc_walk_bin bins[5];
++  ~igcc_walk_meter ()
++  {
++    if (!getenv ("IGCC_WALK_COUNTS"))
++      return;
++    const char *const tags[] = {"packs", "parms", "cpp", "other", "plain"};
++    for (unsigned i = 0; i != 5; ++i)
++      {
++        const igcc_walk_bin &b = bins[i];
++        fprintf (stderr, "igcc-walk-v1 %s calls=%llu empty=%llu attempts=%llu"
++                 " nulls=%llu checks=%llu callbacks=%llu stops=%llu prunes=%llu"
++                 " mode2=%llu hooks=%llu list_no_purpose=%llu\n",
++                 tags[i], b.calls, b.empty, b.attempts, b.nulls, b.checks,
++                 b.callbacks, b.stops, b.prunes, b.mode2, b.hooks,
++                 b.list_no_purpose);
++      }
++  }
++} igcc_wm;
++
+@@ -11455,0 +11484,3 @@
++  igcc_walk_bin &igcc_bin = igcc_wm.bins[igcc_walk_family (func, lh)];
++  ++igcc_bin.calls;
++  igcc_bin.empty += !*tp;
+@@ -11456,0 +11488,2 @@
++  ++igcc_bin.attempts;
++  igcc_bin.nulls += !*tp;
+@@ -11460,0 +11494,1 @@
++  igcc_bin.checks += pset != NULL;
+@@ -11466,0 +11501,1 @@
++  ++igcc_bin.callbacks;
+@@ -11468,0 +11504,3 @@
++  igcc_bin.stops += result != NULL_TREE;
++  igcc_bin.prunes += !result && !walk_subtrees;
++  igcc_bin.mode2 += !result && walk_subtrees > 1;
+@@ -11491,0 +11530,2 @@
++      ++igcc_bin.hooks;
++      igcc_bin.list_no_purpose += code == TREE_LIST && !TREE_PURPOSE (t);
+--- a/gcc/cp/pt.cc
++++ b/gcc/cp/pt.cc
+@@ -3898,0 +3899,23 @@
++
++static struct igcc_pack_meter
++{
++  unsigned long long roots, tiny, single, found, elements;
++  unsigned long long contexts, null_contexts, null_ids, null_exceptions;
++  void observe (const find_parameter_pack_data &d)
++  {
++    ++roots;
++    unsigned n = d.visited->elements ();
++    tiny += n <= 4;
++    single += n == 1;
++    found += *d.parameter_packs != NULL_TREE;
++    elements += n;
++  }
++  ~igcc_pack_meter ()
++  {
++    if (getenv ("IGCC_WALK_COUNTS"))
++      fprintf (stderr, "igcc-walk-v1 sets roots=%llu tiny=%llu single=%llu"
++               " found=%llu elements=%llu contexts=%llu null_contexts=%llu"
++               " null_ids=%llu null_exceptions=%llu\n", roots, tiny, single,
++               found, elements, contexts, null_contexts, null_ids, null_exceptions);
++  }
++} igcc_pm;
+@@ -4002,0 +4026,5 @@
++  if (TYPE_P (t))
++    {
++      ++igcc_pm.contexts;
++      igcc_pm.null_contexts += !TYPE_CONTEXT (t);
++    }
+@@ -4049,0 +4078,1 @@
++      igcc_pm.null_ids += !TREE_TYPE (t);
+@@ -4111,0 +4141,1 @@
++      igcc_pm.null_exceptions += !TYPE_RAISES_EXCEPTIONS (t);
+@@ -4133,0 +4164,1 @@
++  igcc_pm.observe (ppd);
+@@ -4309,0 +4341,1 @@
++  igcc_pm.observe (ppd);
+@@ -10818,0 +10851,14 @@
++
++/* Classify by the actual callback, not by guessing from the node type.  */
++extern unsigned igcc_walk_family (walk_tree_fn, walk_tree_lh);
++unsigned
++igcc_walk_family (walk_tree_fn fn, walk_tree_lh lh)
++{
++  if (fn == find_parameter_packs_r)
++    return 0;
++  if (fn == for_each_template_parm_r)
++    return 1;
++  if (lh == cp_walk_subtrees)
++    return 2;
++  return lh ? 3 : 4;
++}

@@ -1,0 +1,105 @@
+--- a/libcpp/files.cc
++++ b/libcpp/files.cc
+@@ -49,0 +50,36 @@
++
++/* Research binary only.  Counters are process-local, no paths retained.  */
++static struct igcc_include_meter
++{
++  unsigned long long find, probes, direct, chain;
++  unsigned long long cache_hops, directory, negative, canonical;
++  unsigned long long shorter, canon_negative, canon_miss, open_ok;
++  unsigned long long missing, reopened, reads, buffer_hits;
++  unsigned long long skip_once, skip_guard, seen_guard_undefined, skip_pch;
++  unsigned long long stacked, restacked, marked, scans;
++  unsigned long long visits, eligible, candidates, duplicate;
++  ~igcc_include_meter ()
++  {
++    if (!getenv ("IGCC_INCLUDE_COUNTS"))
++      return;
++    fprintf (stderr, "igcc-include-v1"
++             " find=%llu probes=%llu direct=%llu"
++             " chain=%llu cache_hops=%llu directory=%llu"
++             " negative=%llu canonical=%llu shorter=%llu"
++             " canon_negative=%llu canon_miss=%llu open_ok=%llu"
++             " missing=%llu reopened=%llu reads=%llu"
++             " buffer_hits=%llu skip_once=%llu skip_guard=%llu"
++             " seen_guard_undefined=%llu skip_pch=%llu stacked=%llu"
++             " restacked=%llu marked=%llu scans=%llu"
++             " visits=%llu eligible=%llu candidates=%llu"
++             " duplicate=%llu"
++             "\n",
++             find, probes, direct, chain,
++             cache_hops, directory, negative, canonical,
++             shorter, canon_negative, canon_miss, open_ok,
++             missing, reopened, reads, buffer_hits,
++             skip_once, skip_guard, seen_guard_undefined, skip_pch,
++             stacked, restacked, marked, scans,
++             visits, eligible, candidates, duplicate);
++  }
++} igcc_im;
+@@ -243,0 +280 @@
++	      ++igcc_im.open_ok;
+@@ -384,0 +422 @@
++  ++igcc_im.directory;
+@@ -400,0 +439 @@
++      bool igcc_canonical = false;
+@@ -409,0 +449,2 @@
++	  ++igcc_im.canonical;
++	  igcc_canonical = true;
+@@ -414,0 +456 @@
++	      ++igcc_im.shorter;
+@@ -422,0 +465,2 @@
++	  ++igcc_im.negative;
++	  igcc_im.canon_negative += igcc_canonical;
+@@ -439,0 +484,2 @@
++      ++igcc_im.missing;
++      igcc_im.canon_miss += igcc_canonical;
+@@ -513,0 +560,2 @@
++  ++igcc_im.find;
++  igcc_im.probes += kind == _cpp_FFK_HAS_INCLUDE;
+@@ -531,0 +580 @@
++      ++igcc_im.direct;
+@@ -624,0 +674 @@
++	    ++igcc_im.chain;
+@@ -782,0 +833 @@
++  igcc_im.buffer_hits += file->buffer_valid;
+@@ -789,0 +841 @@
++  igcc_im.reopened += file->fd == -1;
+@@ -795,0 +848 @@
++  ++igcc_im.reads;
+@@ -811 +864,4 @@
+-    return true;
++    {
++      ++igcc_im.skip_once;
++      return true;
++    }
+@@ -828 +884,5 @@
+-    return true;
++    {
++      ++igcc_im.skip_guard;
++      return true;
++    }
++  igcc_im.seen_guard_undefined += file->cmacro != NULL;
+@@ -832,0 +893 @@
++      ++igcc_im.skip_pch;
+@@ -869,0 +931 @@
++  ++igcc_im.scans;
+@@ -871,0 +934 @@
++      ++igcc_im.visits;
+@@ -874,0 +938 @@
++      igcc_im.eligible += import || f->once_only;
+@@ -879,0 +944 @@
++	  ++igcc_im.candidates;
+@@ -904,0 +970 @@
++	  igcc_im.duplicate += same_file_p;
+@@ -981,0 +1048,2 @@
++      ++igcc_im.stacked;
++      igcc_im.restacked += file->stack_count != 0;
+@@ -1035,0 +1104 @@
++  igcc_im.marked += !file->once_only;
+@@ -1260 +1329,4 @@
+-    head = head->next;
++    {
++      ++igcc_im.cache_hops;
++      head = head->next;
++    }

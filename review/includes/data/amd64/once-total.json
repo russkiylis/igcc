@@ -1,0 +1,668 @@
+{
+  "time": "2026-12-16T17:53:34.435388+00:00",
+  "seed": 84154,
+  "driver_sha256": "6b3696e4dcb85e1c949c732a02befa50e3983ecf94ce7e8e58d9d503b954b79d",
+  "machine": "x86_64",
+  "kernel": "6.12.121+deb13-amd64",
+  "env": {
+    "PATH": "/usr/bin:/bin",
+    "LC_ALL": "C",
+    "SOURCE_DATE_EPOCH": "1760000000",
+    "CCACHE_DISABLE": "1",
+    "IGCC_CACHE": "0",
+    "IGCC_PIPE": "0",
+    "IGCC_LD": "system"
+  },
+  "rounds": 6,
+  "warmup": 1,
+  "variants": {
+    "reference": {
+      "frontend": "b054a8847c7a4b0cd9ccc2e7813cd992e248e2d2e53e5ec8b93b2b2b95fb7e53",
+      "heap_kib": 327680,
+      "expand": 100,
+      "params": []
+    },
+    "same": {
+      "frontend": "b054a8847c7a4b0cd9ccc2e7813cd992e248e2d2e53e5ec8b93b2b2b95fb7e53",
+      "heap_kib": 327680,
+      "expand": 100,
+      "params": []
+    },
+    "once": {
+      "frontend": "917d55afa2a83889bdd797cf2ef3ba88b40d4d68d57af6301b5af4abfa98b033",
+      "heap_kib": 327680,
+      "expand": 100,
+      "params": []
+    }
+  },
+  "units": [
+    {
+      "name": "qcustomplot",
+      "flags": [
+        "-std=c++17",
+        "-fPIC",
+        "-I/usr/include/x86_64-linux-gnu/qt5/QtWidgets",
+        "-I/usr/include/x86_64-linux-gnu/qt5",
+        "-I/usr/include/x86_64-linux-gnu/qt5/QtCore",
+        "-I/usr/include/x86_64-linux-gnu/qt5/QtGui",
+        "-DQT_PRINTSUPPORT_LIB",
+        "-I/usr/include/x86_64-linux-gnu/qt5/QtPrintSupport",
+        "-DQT_WIDGETS_LIB",
+        "-DQT_GUI_LIB",
+        "-DQT_CORE_LIB",
+        "-frandom-seed=igcc",
+        "-fdiagnostics-color=never",
+        "-fsyntax-only"
+      ],
+      "source": "qcustomplot.cpp",
+      "sha256": "ac923c987a114b3f845fc995adc82e104ebe358f3a50869e98a8c3f4258c13e6",
+      "bytes": 1306237,
+      "role": "project",
+      "mode": "syntax",
+      "samples": [
+        {
+          "same": {
+            "wall_ms": 2098.702679,
+            "cpu_ms": 2098.311,
+            "peak_kib": 517728,
+            "involuntary_switches": 13
+          },
+          "once": {
+            "wall_ms": 2127.939221,
+            "cpu_ms": 2127.495,
+            "peak_kib": 517604,
+            "involuntary_switches": 15
+          },
+          "reference": {
+            "wall_ms": 2101.115608,
+            "cpu_ms": 2100.679,
+            "peak_kib": 517672,
+            "involuntary_switches": 16
+          }
+        },
+        {
+          "reference": {
+            "wall_ms": 2098.369504,
+            "cpu_ms": 2097.909,
+            "peak_kib": 517604,
+            "involuntary_switches": 16
+          },
+          "once": {
+            "wall_ms": 2125.392564,
+            "cpu_ms": 2124.887,
+            "peak_kib": 517436,
+            "involuntary_switches": 23
+          },
+          "same": {
+            "wall_ms": 2099.577534,
+            "cpu_ms": 2099.141,
+            "peak_kib": 517584,
+            "involuntary_switches": 17
+          }
+        },
+        {
+          "reference": {
+            "wall_ms": 2100.092751,
+            "cpu_ms": 2099.671,
+            "peak_kib": 517832,
+            "involuntary_switches": 14
+          },
+          "once": {
+            "wall_ms": 2127.839125,
+            "cpu_ms": 2127.459,
+            "peak_kib": 517528,
+            "involuntary_switches": 12
+          },
+          "same": {
+            "wall_ms": 2103.002195,
+            "cpu_ms": 2100.484,
+            "peak_kib": 517928,
+            "involuntary_switches": 17
+          }
+        },
+        {
+          "same": {
+            "wall_ms": 2101.732721,
+            "cpu_ms": 2101.282,
+            "peak_kib": 517876,
+            "involuntary_switches": 14
+          },
+          "once": {
+            "wall_ms": 2127.77461,
+            "cpu_ms": 2127.344,
+            "peak_kib": 517628,
+            "involuntary_switches": 16
+          },
+          "reference": {
+            "wall_ms": 2100.998887,
+            "cpu_ms": 2100.613,
+            "peak_kib": 517804,
+            "involuntary_switches": 12
+          }
+        },
+        {
+          "once": {
+            "wall_ms": 2129.517818,
+            "cpu_ms": 2129.104,
+            "peak_kib": 517240,
+            "involuntary_switches": 16
+          },
+          "same": {
+            "wall_ms": 2099.231627,
+            "cpu_ms": 2096.081,
+            "peak_kib": 518776,
+            "involuntary_switches": 11
+          },
+          "reference": {
+            "wall_ms": 2102.312697,
+            "cpu_ms": 2101.881,
+            "peak_kib": 517520,
+            "involuntary_switches": 18
+          }
+        },
+        {
+          "reference": {
+            "wall_ms": 2118.44554,
+            "cpu_ms": 2118.046,
+            "peak_kib": 517792,
+            "involuntary_switches": 14
+          },
+          "same": {
+            "wall_ms": 2112.071585,
+            "cpu_ms": 2111.672,
+            "peak_kib": 517948,
+            "involuntary_switches": 13
+          },
+          "once": {
+            "wall_ms": 2140.341033,
+            "cpu_ms": 2139.937,
+            "peak_kib": 517608,
+            "involuntary_switches": 13
+          }
+        }
+      ],
+      "outputs": {
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr": "baa6568bd5f83204508d45b5a4cd9f387031cffa1b0c4eaa5e289d39d5ba8296"
+      }
+    },
+    {
+      "name": "qcustomplot",
+      "flags": [
+        "-std=c++17",
+        "-fPIC",
+        "-I/usr/include/x86_64-linux-gnu/qt5/QtWidgets",
+        "-I/usr/include/x86_64-linux-gnu/qt5",
+        "-I/usr/include/x86_64-linux-gnu/qt5/QtCore",
+        "-I/usr/include/x86_64-linux-gnu/qt5/QtGui",
+        "-DQT_PRINTSUPPORT_LIB",
+        "-I/usr/include/x86_64-linux-gnu/qt5/QtPrintSupport",
+        "-DQT_WIDGETS_LIB",
+        "-DQT_GUI_LIB",
+        "-DQT_CORE_LIB",
+        "-frandom-seed=igcc",
+        "-fdiagnostics-color=never",
+        "-O0",
+        "-g",
+        "-c",
+        "-o",
+        "unit.o",
+        "-MD",
+        "-MT",
+        "unit.o",
+        "-MF",
+        "unit.d"
+      ],
+      "source": "qcustomplot.cpp",
+      "sha256": "ac923c987a114b3f845fc995adc82e104ebe358f3a50869e98a8c3f4258c13e6",
+      "bytes": 1306237,
+      "role": "project",
+      "mode": "debug",
+      "samples": [
+        {
+          "reference": {
+            "wall_ms": 5916.314971,
+            "cpu_ms": 5895.953,
+            "peak_kib": 791812,
+            "involuntary_switches": 38
+          },
+          "same": {
+            "wall_ms": 5918.267232,
+            "cpu_ms": 5906.547,
+            "peak_kib": 791720,
+            "involuntary_switches": 38
+          },
+          "once": {
+            "wall_ms": 5963.624976,
+            "cpu_ms": 5943.118,
+            "peak_kib": 791988,
+            "involuntary_switches": 34
+          }
+        },
+        {
+          "once": {
+            "wall_ms": 5963.499701,
+            "cpu_ms": 5951.671,
+            "peak_kib": 791612,
+            "involuntary_switches": 36
+          },
+          "same": {
+            "wall_ms": 5924.583304,
+            "cpu_ms": 5904.806,
+            "peak_kib": 791996,
+            "involuntary_switches": 42
+          },
+          "reference": {
+            "wall_ms": 5927.619961,
+            "cpu_ms": 5911.996,
+            "peak_kib": 791780,
+            "involuntary_switches": 39
+          }
+        },
+        {
+          "same": {
+            "wall_ms": 5903.25812,
+            "cpu_ms": 5886.679,
+            "peak_kib": 791772,
+            "involuntary_switches": 39
+          },
+          "once": {
+            "wall_ms": 5927.948014,
+            "cpu_ms": 5912.688,
+            "peak_kib": 792308,
+            "involuntary_switches": 41
+          },
+          "reference": {
+            "wall_ms": 5913.605347,
+            "cpu_ms": 5902.191,
+            "peak_kib": 792072,
+            "involuntary_switches": 40
+          }
+        },
+        {
+          "reference": {
+            "wall_ms": 5902.273115,
+            "cpu_ms": 5887.229,
+            "peak_kib": 792232,
+            "involuntary_switches": 43
+          },
+          "once": {
+            "wall_ms": 5944.169814,
+            "cpu_ms": 5929.882,
+            "peak_kib": 792440,
+            "involuntary_switches": 37
+          },
+          "same": {
+            "wall_ms": 5886.704484,
+            "cpu_ms": 5869.647,
+            "peak_kib": 791968,
+            "involuntary_switches": 37
+          }
+        },
+        {
+          "same": {
+            "wall_ms": 5880.638109,
+            "cpu_ms": 5865.92,
+            "peak_kib": 792316,
+            "involuntary_switches": 40
+          },
+          "once": {
+            "wall_ms": 5931.501554,
+            "cpu_ms": 5913.967,
+            "peak_kib": 792156,
+            "involuntary_switches": 41
+          },
+          "reference": {
+            "wall_ms": 5875.992095,
+            "cpu_ms": 5860.416,
+            "peak_kib": 792364,
+            "involuntary_switches": 36
+          }
+        },
+        {
+          "reference": {
+            "wall_ms": 5886.790875,
+            "cpu_ms": 5864.641,
+            "peak_kib": 791684,
+            "involuntary_switches": 41
+          },
+          "once": {
+            "wall_ms": 5916.966995,
+            "cpu_ms": 5902.285,
+            "peak_kib": 792436,
+            "involuntary_switches": 39
+          },
+          "same": {
+            "wall_ms": 5891.754669,
+            "cpu_ms": 5871.323,
+            "peak_kib": 791612,
+            "involuntary_switches": 41
+          }
+        }
+      ],
+      "outputs": {
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr": "baa6568bd5f83204508d45b5a4cd9f387031cffa1b0c4eaa5e289d39d5ba8296",
+        "unit.o": "55357459a7925deb61c7c59abb69d4b0aba36da04894fa66b3c4308ef63f5a7d",
+        "unit.d": "cced989711116a573ac19ee1ad996a6a0933e27800909e76f047090db8de0076"
+      }
+    },
+    {
+      "name": "channel",
+      "flags": [
+        "-std=c++20",
+        "-fPIC",
+        "-DHAVE_QCUSTOMPLOT",
+        "-I$TOP/upstream/qcustomplot-2.1.0+dfsg1",
+        "-I/usr/include/x86_64-linux-gnu/qt5/QtWidgets",
+        "-I/usr/include/x86_64-linux-gnu/qt5",
+        "-I/usr/include/x86_64-linux-gnu/qt5/QtCore",
+        "-I/usr/include/x86_64-linux-gnu/qt5/QtGui",
+        "-DQT_PRINTSUPPORT_LIB",
+        "-I/usr/include/x86_64-linux-gnu/qt5/QtPrintSupport",
+        "-DQT_WIDGETS_LIB",
+        "-DQT_GUI_LIB",
+        "-DQT_CORE_LIB",
+        "-I/usr/include/eigen3",
+        "-frandom-seed=igcc",
+        "-fdiagnostics-color=never",
+        "-fsyntax-only"
+      ],
+      "source": "channel00007.cpp",
+      "sha256": "98f5fa8726c04644abcb931ce098fa3d940bc186cba16219052589af8213f5e7",
+      "bytes": 1196,
+      "role": "fixture",
+      "mode": "syntax",
+      "samples": [
+        {
+          "same": {
+            "wall_ms": 2130.395664,
+            "cpu_ms": 2130.027,
+            "peak_kib": 576036,
+            "involuntary_switches": 9
+          },
+          "reference": {
+            "wall_ms": 2133.415976,
+            "cpu_ms": 2130.411,
+            "peak_kib": 576972,
+            "involuntary_switches": 13
+          },
+          "once": {
+            "wall_ms": 2160.467397,
+            "cpu_ms": 2160.04,
+            "peak_kib": 576412,
+            "involuntary_switches": 12
+          }
+        },
+        {
+          "once": {
+            "wall_ms": 2161.295125,
+            "cpu_ms": 2160.884,
+            "peak_kib": 575576,
+            "involuntary_switches": 10
+          },
+          "reference": {
+            "wall_ms": 2144.561533,
+            "cpu_ms": 2144.105,
+            "peak_kib": 576964,
+            "involuntary_switches": 19
+          },
+          "same": {
+            "wall_ms": 2142.483273,
+            "cpu_ms": 2141.974,
+            "peak_kib": 576124,
+            "involuntary_switches": 13
+          }
+        },
+        {
+          "once": {
+            "wall_ms": 2162.171258,
+            "cpu_ms": 2158.239,
+            "peak_kib": 575924,
+            "involuntary_switches": 13
+          },
+          "reference": {
+            "wall_ms": 2143.915696,
+            "cpu_ms": 2143.444,
+            "peak_kib": 576708,
+            "involuntary_switches": 11
+          },
+          "same": {
+            "wall_ms": 2142.892119,
+            "cpu_ms": 2142.454,
+            "peak_kib": 575816,
+            "involuntary_switches": 14
+          }
+        },
+        {
+          "same": {
+            "wall_ms": 2145.509386,
+            "cpu_ms": 2145.018,
+            "peak_kib": 576212,
+            "involuntary_switches": 22
+          },
+          "reference": {
+            "wall_ms": 2144.403423,
+            "cpu_ms": 2143.998,
+            "peak_kib": 575648,
+            "involuntary_switches": 14
+          },
+          "once": {
+            "wall_ms": 2156.004,
+            "cpu_ms": 2153.472,
+            "peak_kib": 575532,
+            "involuntary_switches": 15
+          }
+        },
+        {
+          "same": {
+            "wall_ms": 2141.581716,
+            "cpu_ms": 2141.121,
+            "peak_kib": 576300,
+            "involuntary_switches": 13
+          },
+          "once": {
+            "wall_ms": 2159.765435,
+            "cpu_ms": 2159.34,
+            "peak_kib": 575580,
+            "involuntary_switches": 15
+          },
+          "reference": {
+            "wall_ms": 2142.148596,
+            "cpu_ms": 2141.729,
+            "peak_kib": 576068,
+            "involuntary_switches": 13
+          }
+        },
+        {
+          "reference": {
+            "wall_ms": 2144.525996,
+            "cpu_ms": 2140.902,
+            "peak_kib": 576072,
+            "involuntary_switches": 14
+          },
+          "once": {
+            "wall_ms": 2150.448241,
+            "cpu_ms": 2150.026,
+            "peak_kib": 575944,
+            "involuntary_switches": 13
+          },
+          "same": {
+            "wall_ms": 2142.336271,
+            "cpu_ms": 2141.858,
+            "peak_kib": 575792,
+            "involuntary_switches": 12
+          }
+        }
+      ],
+      "outputs": {
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "name": "channel",
+      "flags": [
+        "-std=c++20",
+        "-fPIC",
+        "-DHAVE_QCUSTOMPLOT",
+        "-I$TOP/upstream/qcustomplot-2.1.0+dfsg1",
+        "-I/usr/include/x86_64-linux-gnu/qt5/QtWidgets",
+        "-I/usr/include/x86_64-linux-gnu/qt5",
+        "-I/usr/include/x86_64-linux-gnu/qt5/QtCore",
+        "-I/usr/include/x86_64-linux-gnu/qt5/QtGui",
+        "-DQT_PRINTSUPPORT_LIB",
+        "-I/usr/include/x86_64-linux-gnu/qt5/QtPrintSupport",
+        "-DQT_WIDGETS_LIB",
+        "-DQT_GUI_LIB",
+        "-DQT_CORE_LIB",
+        "-I/usr/include/eigen3",
+        "-frandom-seed=igcc",
+        "-fdiagnostics-color=never",
+        "-O0",
+        "-g",
+        "-c",
+        "-o",
+        "unit.o",
+        "-MD",
+        "-MT",
+        "unit.o",
+        "-MF",
+        "unit.d"
+      ],
+      "source": "channel00007.cpp",
+      "sha256": "98f5fa8726c04644abcb931ce098fa3d940bc186cba16219052589af8213f5e7",
+      "bytes": 1196,
+      "role": "fixture",
+      "mode": "debug",
+      "samples": [
+        {
+          "same": {
+            "wall_ms": 2565.582558,
+            "cpu_ms": 2562.657,
+            "peak_kib": 715112,
+            "involuntary_switches": 15
+          },
+          "reference": {
+            "wall_ms": 2562.503579,
+            "cpu_ms": 2560.452,
+            "peak_kib": 715352,
+            "involuntary_switches": 16
+          },
+          "once": {
+            "wall_ms": 2582.531604,
+            "cpu_ms": 2580.427,
+            "peak_kib": 715328,
+            "involuntary_switches": 16
+          }
+        },
+        {
+          "once": {
+            "wall_ms": 2584.113748,
+            "cpu_ms": 2578.863,
+            "peak_kib": 715184,
+            "involuntary_switches": 18
+          },
+          "reference": {
+            "wall_ms": 2568.19344,
+            "cpu_ms": 2565.039,
+            "peak_kib": 714988,
+            "involuntary_switches": 21
+          },
+          "same": {
+            "wall_ms": 2564.635873,
+            "cpu_ms": 2562.604,
+            "peak_kib": 715208,
+            "involuntary_switches": 18
+          }
+        },
+        {
+          "once": {
+            "wall_ms": 2586.674997,
+            "cpu_ms": 2583.7,
+            "peak_kib": 715264,
+            "involuntary_switches": 15
+          },
+          "reference": {
+            "wall_ms": 2566.554715,
+            "cpu_ms": 2561.323,
+            "peak_kib": 715236,
+            "involuntary_switches": 18
+          },
+          "same": {
+            "wall_ms": 2565.40037,
+            "cpu_ms": 2563.431,
+            "peak_kib": 715052,
+            "involuntary_switches": 19
+          }
+        },
+        {
+          "same": {
+            "wall_ms": 2564.551147,
+            "cpu_ms": 2561.444,
+            "peak_kib": 715408,
+            "involuntary_switches": 20
+          },
+          "reference": {
+            "wall_ms": 2562.485291,
+            "cpu_ms": 2560.797,
+            "peak_kib": 715084,
+            "involuntary_switches": 24
+          },
+          "once": {
+            "wall_ms": 2587.500499,
+            "cpu_ms": 2581.882,
+            "peak_kib": 715208,
+            "involuntary_switches": 19
+          }
+        },
+        {
+          "same": {
+            "wall_ms": 2565.427817,
+            "cpu_ms": 2562.501,
+            "peak_kib": 715128,
+            "involuntary_switches": 21
+          },
+          "once": {
+            "wall_ms": 2575.784956,
+            "cpu_ms": 2572.72,
+            "peak_kib": 715244,
+            "involuntary_switches": 25
+          },
+          "reference": {
+            "wall_ms": 2549.501135,
+            "cpu_ms": 2546.985,
+            "peak_kib": 715164,
+            "involuntary_switches": 15
+          }
+        },
+        {
+          "reference": {
+            "wall_ms": 2552.977326,
+            "cpu_ms": 2547.985,
+            "peak_kib": 715160,
+            "involuntary_switches": 25
+          },
+          "once": {
+            "wall_ms": 2573.358822,
+            "cpu_ms": 2571.252,
+            "peak_kib": 715092,
+            "involuntary_switches": 19
+          },
+          "same": {
+            "wall_ms": 2566.741383,
+            "cpu_ms": 2563.846,
+            "peak_kib": 715040,
+            "involuntary_switches": 11
+          }
+        }
+      ],
+      "outputs": {
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "unit.o": "580b9a7c82a03fa599b65c036e7bbd94cc1b1b1b23979e2c4604a2107e1b3fd5",
+        "unit.d": "eee1bd498a8c977572da38f6068c9544f8a6e121e9f7e7a4568ea7a76a395b98"
+      }
+    }
+  ]
+}

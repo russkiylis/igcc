@@ -1,0 +1,270 @@
+{
+  "compiler": "g++-14",
+  "default": {
+    "H_advice_lines": 99,
+    "H_paths": {
+      "groups": {
+        "libstdcxx": {
+          "calls": 213,
+          "extra": 48,
+          "most": 36,
+          "repeated_keys": 6,
+          "unique": 165
+        },
+        "project": {
+          "calls": 1,
+          "extra": 0,
+          "most": 1,
+          "repeated_keys": 0,
+          "unique": 1
+        },
+        "qt": {
+          "calls": 772,
+          "extra": 276,
+          "most": 20,
+          "repeated_keys": 219,
+          "unique": 496
+        },
+        "system": {
+          "calls": 188,
+          "extra": 55,
+          "most": 14,
+          "repeated_keys": 9,
+          "unique": 133
+        }
+      },
+      "total": {
+        "calls": 1174,
+        "extra": 379,
+        "most": 36,
+        "repeated_keys": 234,
+        "unique": 795
+      }
+    },
+    "dI_minus_H": 1856,
+    "dI_spellings": {
+      "calls": 3030,
+      "extra": 2027,
+      "most": 127,
+      "repeated_keys": 328,
+      "unique": 1003
+    },
+    "deps_sha256": "797d57771e479dfa88f4a677a9c6b5b2212753eff578422f7dc085f58c1c5c07",
+    "directives": {
+      "include": 3023,
+      "include_next": 7
+    },
+    "marked_sha256": "3d5b10816f55b0fb8319622f418784a5af2019d00eca9cfcdc567d0b80591d7f",
+    "max_depth": 22,
+    "plain_sha256": "9908cec5b1f7b38303e0632465dcd6a2ac2df524963428d6f172b497d167afb4",
+    "stderr_sha256": "ed9ea09d072db9650fdf45c1fbaeac387de86e508fc65bb92d7b56a437b77046"
+  },
+  "driver_sha256": "ac4f48ec03aa3988b0c087fd8a0ae681c2922354b321065ff49911b8ab20db73",
+  "frontend_sha256": "83afb477da92b95eced28fc567f1f7f04edf367be37f99ddf32c4ea46cdaa2ed",
+  "gcc_version": "14.2.0",
+  "input": "qcustomplot.cpp",
+  "packages": {
+    "Qt5PrintSupport": "5.15.15",
+    "Qt5Widgets": "5.15.15"
+  },
+  "plot_header_sha256": "38bfa1ba6449abd3440c8fd8eec30c2cd4a0c2cbbedfa201407cd55a0734b29e",
+  "same": {
+    "deps_sha256": true,
+    "marked_sha256": true,
+    "plain_sha256": true,
+    "stderr_sha256": true
+  },
+  "schema": 1,
+  "source_sha256": "ac923c987a114b3f845fc995adc82e104ebe358f3a50869e98a8c3f4258c13e6",
+  "stage": "preprocess -E",
+  "target": "aarch64-linux-gnu",
+  "timing": {
+    "cpu_ns": {
+      "default_median": 258088500.0,
+      "faster_pairs": 5,
+      "median_paired_ratio": 0.9632081600328095,
+      "variant_median": 267356500.0
+    },
+    "pairs": [
+      {
+        "default": {
+          "cpu_ns": 245403000,
+          "wall_ns": 245574208
+        },
+        "order": [
+          "default",
+          "variant"
+        ],
+        "variant": {
+          "cpu_ns": 229134000,
+          "wall_ns": 229337166
+        }
+      },
+      {
+        "default": {
+          "cpu_ns": 229771000,
+          "wall_ns": 229964084
+        },
+        "order": [
+          "variant",
+          "default"
+        ],
+        "variant": {
+          "cpu_ns": 269497000,
+          "wall_ns": 269780417
+        }
+      },
+      {
+        "default": {
+          "cpu_ns": 230351000,
+          "wall_ns": 230524208
+        },
+        "order": [
+          "default",
+          "variant"
+        ],
+        "variant": {
+          "cpu_ns": 230987000,
+          "wall_ns": 231190792
+        }
+      },
+      {
+        "default": {
+          "cpu_ns": 256106000,
+          "wall_ns": 256297792
+        },
+        "order": [
+          "variant",
+          "default"
+        ],
+        "variant": {
+          "cpu_ns": 227769000,
+          "wall_ns": 227971958
+        }
+      },
+      {
+        "default": {
+          "cpu_ns": 283362000,
+          "wall_ns": 283629833
+        },
+        "order": [
+          "default",
+          "variant"
+        ],
+        "variant": {
+          "cpu_ns": 276958000,
+          "wall_ns": 277231792
+        }
+      },
+      {
+        "default": {
+          "cpu_ns": 260071000,
+          "wall_ns": 260346375
+        },
+        "order": [
+          "variant",
+          "default"
+        ],
+        "variant": {
+          "cpu_ns": 265216000,
+          "wall_ns": 265461000
+        }
+      },
+      {
+        "default": {
+          "cpu_ns": 445826000,
+          "wall_ns": 446161542
+        },
+        "order": [
+          "default",
+          "variant"
+        ],
+        "variant": {
+          "cpu_ns": 279650000,
+          "wall_ns": 279969417
+        }
+      },
+      {
+        "default": {
+          "cpu_ns": 303117000,
+          "wall_ns": 303394583
+        },
+        "order": [
+          "variant",
+          "default"
+        ],
+        "variant": {
+          "cpu_ns": 287663000,
+          "wall_ns": 287975584
+        }
+      }
+    ],
+    "wall_ns": {
+      "default_median": 258322083.5,
+      "faster_pairs": 5,
+      "median_paired_ratio": 0.963310340972955,
+      "variant_median": 267620708.5
+    }
+  },
+  "trace": false,
+  "variant": {
+    "H_advice_lines": 99,
+    "H_paths": {
+      "groups": {
+        "libstdcxx": {
+          "calls": 213,
+          "extra": 48,
+          "most": 36,
+          "repeated_keys": 6,
+          "unique": 165
+        },
+        "project": {
+          "calls": 1,
+          "extra": 0,
+          "most": 1,
+          "repeated_keys": 0,
+          "unique": 1
+        },
+        "qt": {
+          "calls": 772,
+          "extra": 276,
+          "most": 20,
+          "repeated_keys": 219,
+          "unique": 496
+        },
+        "system": {
+          "calls": 188,
+          "extra": 55,
+          "most": 14,
+          "repeated_keys": 9,
+          "unique": 133
+        }
+      },
+      "total": {
+        "calls": 1174,
+        "extra": 379,
+        "most": 36,
+        "repeated_keys": 234,
+        "unique": 795
+      }
+    },
+    "dI_minus_H": 1856,
+    "dI_spellings": {
+      "calls": 3030,
+      "extra": 2027,
+      "most": 127,
+      "repeated_keys": 328,
+      "unique": 1003
+    },
+    "deps_sha256": "797d57771e479dfa88f4a677a9c6b5b2212753eff578422f7dc085f58c1c5c07",
+    "directives": {
+      "include": 3023,
+      "include_next": 7
+    },
+    "marked_sha256": "3d5b10816f55b0fb8319622f418784a5af2019d00eca9cfcdc567d0b80591d7f",
+    "max_depth": 22,
+    "plain_sha256": "9908cec5b1f7b38303e0632465dcd6a2ac2df524963428d6f172b497d167afb4",
+    "stderr_sha256": "ed9ea09d072db9650fdf45c1fbaeac387de86e508fc65bb92d7b56a437b77046"
+  },
+  "variant_flags": []
+}

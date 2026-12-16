@@ -1,0 +1,55 @@
+--- a/libcpp/files.cc
++++ b/libcpp/files.cc
+@@ -70,0 +71,4 @@
++
++  /* Next older once-only file.  Valid on the head of all_files and
++     on once-only entries.  Non-owning, with the same lifetime as next_file.  */
++  struct _cpp_file *next_once;
+@@ -489,0 +494,17 @@
++/* Return the first once-only element of the complete file chain.  */
++static inline _cpp_file *
++first_once_file (cpp_reader *pfile)
++{
++  _cpp_file *head = pfile->all_files;
++  return head && !head->once_only ? head->next_once : head;
++}
++
++/* Keep all_files intact for #import, PCH and destruction.  */
++static inline void
++prepend_cpp_file (cpp_reader *pfile, _cpp_file *file)
++{
++  file->next_once = first_once_file (pfile);
++  file->next_file = pfile->all_files;
++  pfile->all_files = file;
++}
++
+@@ -564,2 +585 @@
+-		file->next_file = pfile->all_files;
+-		pfile->all_files = file;
++		prepend_cpp_file (pfile, file);
+@@ -640,2 +660 @@
+-      file->next_file = pfile->all_files;
+-      pfile->all_files = file;
++      prepend_cpp_file (pfile, file);
+@@ -870 +889,2 @@
+-  for (_cpp_file *f = pfile->all_files; f; f = f->next_file)
++  for (_cpp_file *f = import ? pfile->all_files : first_once_file (pfile);
++       f; f = import ? f->next_file : f->next_once)
+@@ -1035,0 +1056,17 @@
++  /* Normally the file was just prepended.  An import or late pragma
++     can mark an older entry, e.g. after a nested include.  Splice it
++     after the nearest newer once-only file, preserving search order.
++     The all_files head serves as a sentinel if it is not marked.  */
++  if (!file->once_only && file != pfile->all_files)
++    {
++      _cpp_file *newer = pfile->all_files;
++      _cpp_file *f = newer;
++      for (; f && f != file; f = f->next_file)
++	if (f->once_only)
++	  newer = f;
++      if (f)
++	{
++	  file->next_once = newer->next_once;
++	  newer->next_once = file;
++	}
++    }

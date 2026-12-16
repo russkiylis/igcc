@@ -1,0 +1,33 @@
+--- a/libcpp/files.cc
++++ b/libcpp/files.cc
+@@ -489,0 +490,17 @@
++/* A cached __has_include miss can be reached directly or after trying
++   earlier directories in the quote chain.  Defer the diagnostic until
++   a normal include actually needs the missing header.  */
++static inline _cpp_file *
++use_cached_include (cpp_reader *pfile, cpp_file_hash_entry *entry,
++		    int angle_brackets, _cpp_find_file_kind kind,
++		    location_t loc)
++{
++  _cpp_file *file = entry->u.file;
++  if (file->deferred_error && kind == _cpp_FFK_NORMAL)
++    {
++      open_file_failed (pfile, file, angle_brackets, loc);
++      file->deferred_error = false;
++    }
++  return file;
++}
++
+@@ -531,8 +548 @@
+-    {
+-      if (entry->u.file->deferred_error && kind == _cpp_FFK_NORMAL)
+-	{
+-	  open_file_failed (pfile, entry->u.file, angle_brackets, loc);
+-	  entry->u.file->deferred_error = false;
+-	}
+-      return entry->u.file;
+-    }
++    return use_cached_include (pfile, entry, angle_brackets, kind, loc);
+@@ -635 +645 @@
+-      file = entry->u.file;
++      file = use_cached_include (pfile, entry, angle_brackets, kind, loc);

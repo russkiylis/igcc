@@ -1,0 +1,15 @@
+--- a/gcc/cp/pt.cc
++++ b/gcc/cp/pt.cc
+@@ -4003 +4003 @@
+-  if (TYPE_P (t))
++  if (TYPE_P (t) && TYPE_CONTEXT (t))
+@@ -4050,2 +4050,3 @@
+-      cp_walk_tree (&TREE_TYPE (t), &find_parameter_packs_r, ppd,
+-		    ppd->visited);
++      if (TREE_TYPE (t))
++	cp_walk_tree (&TREE_TYPE (t), &find_parameter_packs_r, ppd,
++		      ppd->visited);
+@@ -4112 +4113,2 @@
+-      WALK_SUBTREE (TYPE_RAISES_EXCEPTIONS (t));
++      if (TYPE_RAISES_EXCEPTIONS (t))
++	WALK_SUBTREE (TYPE_RAISES_EXCEPTIONS (t));

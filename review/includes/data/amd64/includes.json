@@ -1,0 +1,801 @@
+{
+  "compiler": "g++-14",
+  "default": {
+    "H_advice_lines": 100,
+    "H_paths": {
+      "groups": {
+        "libstdcxx": {
+          "calls": 213,
+          "extra": 48,
+          "most": 36,
+          "repeated_keys": 6,
+          "unique": 165
+        },
+        "project": {
+          "calls": 1,
+          "extra": 0,
+          "most": 1,
+          "repeated_keys": 0,
+          "unique": 1
+        },
+        "qt": {
+          "calls": 772,
+          "extra": 276,
+          "most": 20,
+          "repeated_keys": 219,
+          "unique": 496
+        },
+        "system": {
+          "calls": 192,
+          "extra": 58,
+          "most": 14,
+          "repeated_keys": 9,
+          "unique": 134
+        }
+      },
+      "total": {
+        "calls": 1178,
+        "extra": 382,
+        "most": 36,
+        "repeated_keys": 234,
+        "unique": 796
+      }
+    },
+    "dI_minus_H": 1855,
+    "dI_spellings": {
+      "calls": 3033,
+      "extra": 2029,
+      "most": 127,
+      "repeated_keys": 328,
+      "unique": 1004
+    },
+    "deps_sha256": "df2782c381a4f3af2a7d69c3b2597c9887fe1117f6e7a99054d6a4be53bfa54a",
+    "directives": {
+      "include": 3026,
+      "include_next": 7
+    },
+    "marked_sha256": "c9fc150f302660333fd8150c0f1075f0ee0835fccb92d0bb031d7ab429e26676",
+    "max_depth": 22,
+    "plain_sha256": "b5c3bbda2c2c90c6c4f5ea586a52a3c5228748199d2f703bdbef15bce4a15503",
+    "stderr_sha256": "61aa8cd86825fe3be55bc59091c265aff821fba192d32958fd1759ffd3862d7f",
+    "syscalls": {
+      "errors": {
+        "open_read": {
+          "ENOENT": 2243,
+          "ENOTDIR": 48
+        },
+        "readlink": {
+          "EINVAL": 4448,
+          "ENOENT": 538
+        }
+      },
+      "open_matching_H": {
+        "groups": {
+          "libstdcxx": {
+            "calls": 213,
+            "extra": 48,
+            "most": 36,
+            "repeated_keys": 6,
+            "unique": 165
+          },
+          "project": {
+            "calls": 1,
+            "extra": 0,
+            "most": 1,
+            "repeated_keys": 0,
+            "unique": 1
+          },
+          "qt": {
+            "calls": 772,
+            "extra": 276,
+            "most": 20,
+            "repeated_keys": 219,
+            "unique": 496
+          },
+          "system": {
+            "calls": 192,
+            "extra": 58,
+            "most": 14,
+            "repeated_keys": 9,
+            "unique": 134
+          }
+        },
+        "total": {
+          "calls": 1178,
+          "extra": 382,
+          "most": 36,
+          "repeated_keys": 234,
+          "unique": 796
+        }
+      },
+      "open_read": {
+        "groups": {
+          "libstdcxx": {
+            "calls": 467,
+            "extra": 48,
+            "most": 36,
+            "repeated_keys": 6,
+            "unique": 419
+          },
+          "project": {
+            "calls": 2,
+            "extra": 0,
+            "most": 1,
+            "repeated_keys": 0,
+            "unique": 2
+          },
+          "qt": {
+            "calls": 2530,
+            "extra": 276,
+            "most": 20,
+            "repeated_keys": 219,
+            "unique": 2254
+          },
+          "system": {
+            "calls": 481,
+            "extra": 58,
+            "most": 14,
+            "repeated_keys": 9,
+            "unique": 423
+          }
+        },
+        "total": {
+          "calls": 3480,
+          "extra": 382,
+          "most": 36,
+          "repeated_keys": 234,
+          "unique": 3098
+        }
+      },
+      "open_read_ENOENT": {
+        "groups": {
+          "libstdcxx": {
+            "calls": 254,
+            "extra": 0,
+            "most": 1,
+            "repeated_keys": 0,
+            "unique": 254
+          },
+          "qt": {
+            "calls": 1710,
+            "extra": 0,
+            "most": 1,
+            "repeated_keys": 0,
+            "unique": 1710
+          },
+          "system": {
+            "calls": 279,
+            "extra": 0,
+            "most": 1,
+            "repeated_keys": 0,
+            "unique": 279
+          }
+        },
+        "total": {
+          "calls": 2243,
+          "extra": 0,
+          "most": 1,
+          "repeated_keys": 0,
+          "unique": 2243
+        }
+      },
+      "open_read_ENOTDIR": {
+        "groups": {
+          "qt": {
+            "calls": 48,
+            "extra": 0,
+            "most": 1,
+            "repeated_keys": 0,
+            "unique": 48
+          }
+        },
+        "total": {
+          "calls": 48,
+          "extra": 0,
+          "most": 1,
+          "repeated_keys": 0,
+          "unique": 48
+        }
+      },
+      "open_read_ok": {
+        "groups": {
+          "libstdcxx": {
+            "calls": 213,
+            "extra": 48,
+            "most": 36,
+            "repeated_keys": 6,
+            "unique": 165
+          },
+          "project": {
+            "calls": 2,
+            "extra": 0,
+            "most": 1,
+            "repeated_keys": 0,
+            "unique": 2
+          },
+          "qt": {
+            "calls": 772,
+            "extra": 276,
+            "most": 20,
+            "repeated_keys": 219,
+            "unique": 496
+          },
+          "system": {
+            "calls": 202,
+            "extra": 58,
+            "most": 14,
+            "repeated_keys": 9,
+            "unique": 144
+          }
+        },
+        "total": {
+          "calls": 1189,
+          "extra": 382,
+          "most": 36,
+          "repeated_keys": 234,
+          "unique": 807
+        }
+      },
+      "readlink": {
+        "groups": {
+          "libstdcxx": {
+            "calls": 1168,
+            "extra": 875,
+            "most": 421,
+            "repeated_keys": 19,
+            "unique": 293
+          },
+          "system": {
+            "calls": 3823,
+            "extra": 3518,
+            "most": 845,
+            "repeated_keys": 40,
+            "unique": 305
+          }
+        },
+        "total": {
+          "calls": 4991,
+          "extra": 4393,
+          "most": 845,
+          "repeated_keys": 59,
+          "unique": 598
+        }
+      },
+      "readlink_EINVAL": {
+        "groups": {
+          "libstdcxx": {
+            "calls": 914,
+            "extra": 742,
+            "most": 421,
+            "repeated_keys": 7,
+            "unique": 172
+          },
+          "system": {
+            "calls": 3534,
+            "extra": 3373,
+            "most": 845,
+            "repeated_keys": 24,
+            "unique": 161
+          }
+        },
+        "total": {
+          "calls": 4448,
+          "extra": 4115,
+          "most": 845,
+          "repeated_keys": 31,
+          "unique": 333
+        }
+      },
+      "readlink_ENOENT": {
+        "groups": {
+          "libstdcxx": {
+            "calls": 254,
+            "extra": 133,
+            "most": 75,
+            "repeated_keys": 12,
+            "unique": 121
+          },
+          "system": {
+            "calls": 284,
+            "extra": 145,
+            "most": 75,
+            "repeated_keys": 16,
+            "unique": 139
+          }
+        },
+        "total": {
+          "calls": 538,
+          "extra": 278,
+          "most": 75,
+          "repeated_keys": 28,
+          "unique": 260
+        }
+      },
+      "readlink_ok": {
+        "groups": {
+          "system": {
+            "calls": 5,
+            "extra": 0,
+            "most": 1,
+            "repeated_keys": 0,
+            "unique": 5
+          }
+        },
+        "total": {
+          "calls": 5,
+          "extra": 0,
+          "most": 1,
+          "repeated_keys": 0,
+          "unique": 5
+        }
+      }
+    }
+  },
+  "driver_sha256": "6b3696e4dcb85e1c949c732a02befa50e3983ecf94ce7e8e58d9d503b954b79d",
+  "frontend_sha256": "3064a74d411cc6a72fa3d8d2ce47d72925a42807d89d60618d8467b0eb10c948",
+  "gcc_version": "14.2.0",
+  "input": "qcustomplot.cpp",
+  "packages": {
+    "Qt5PrintSupport": "5.15.15",
+    "Qt5Widgets": "5.15.15"
+  },
+  "plot_header_sha256": "38bfa1ba6449abd3440c8fd8eec30c2cd4a0c2cbbedfa201407cd55a0734b29e",
+  "same": {
+    "deps_sha256": false,
+    "marked_sha256": false,
+    "plain_sha256": true,
+    "stderr_sha256": false
+  },
+  "schema": 1,
+  "source_sha256": "ac923c987a114b3f845fc995adc82e104ebe358f3a50869e98a8c3f4258c13e6",
+  "stage": "preprocess -E",
+  "target": "x86_64-linux-gnu",
+  "timing": {
+    "cpu_ns": {
+      "default_median": 330557000.0,
+      "faster_pairs": 8,
+      "median_paired_ratio": 0.9849352649942917,
+      "variant_median": 325926000.0
+    },
+    "pairs": [
+      {
+        "default": {
+          "cpu_ns": 331310000,
+          "wall_ns": 331523489
+        },
+        "order": [
+          "default",
+          "variant"
+        ],
+        "variant": {
+          "cpu_ns": 325141000,
+          "wall_ns": 325349569
+        }
+      },
+      {
+        "default": {
+          "cpu_ns": 329092000,
+          "wall_ns": 329310270
+        },
+        "order": [
+          "variant",
+          "default"
+        ],
+        "variant": {
+          "cpu_ns": 326352000,
+          "wall_ns": 326573255
+        }
+      },
+      {
+        "default": {
+          "cpu_ns": 328704000,
+          "wall_ns": 328965043
+        },
+        "order": [
+          "default",
+          "variant"
+        ],
+        "variant": {
+          "cpu_ns": 323927000,
+          "wall_ns": 324167600
+        }
+      },
+      {
+        "default": {
+          "cpu_ns": 329390000,
+          "wall_ns": 329707714
+        },
+        "order": [
+          "variant",
+          "default"
+        ],
+        "variant": {
+          "cpu_ns": 326369000,
+          "wall_ns": 326644170
+        }
+      },
+      {
+        "default": {
+          "cpu_ns": 331920000,
+          "wall_ns": 332188951
+        },
+        "order": [
+          "default",
+          "variant"
+        ],
+        "variant": {
+          "cpu_ns": 327029000,
+          "wall_ns": 327268837
+        }
+      },
+      {
+        "default": {
+          "cpu_ns": 334970000,
+          "wall_ns": 335267956
+        },
+        "order": [
+          "variant",
+          "default"
+        ],
+        "variant": {
+          "cpu_ns": 329002000,
+          "wall_ns": 329385932
+        }
+      },
+      {
+        "default": {
+          "cpu_ns": 329804000,
+          "wall_ns": 330076584
+        },
+        "order": [
+          "default",
+          "variant"
+        ],
+        "variant": {
+          "cpu_ns": 324727000,
+          "wall_ns": 324996506
+        }
+      },
+      {
+        "default": {
+          "cpu_ns": 332344000,
+          "wall_ns": 332600173
+        },
+        "order": [
+          "variant",
+          "default"
+        ],
+        "variant": {
+          "cpu_ns": 325500000,
+          "wall_ns": 325763913
+        }
+      }
+    ],
+    "wall_ns": {
+      "default_median": 330800036.5,
+      "faster_pairs": 8,
+      "median_paired_ratio": 0.9848991024929695,
+      "variant_median": 326168584.0
+    }
+  },
+  "trace": true,
+  "variant": {
+    "H_advice_lines": 100,
+    "H_paths": {
+      "groups": {
+        "libstdcxx": {
+          "calls": 213,
+          "extra": 48,
+          "most": 36,
+          "repeated_keys": 6,
+          "unique": 165
+        },
+        "project": {
+          "calls": 1,
+          "extra": 0,
+          "most": 1,
+          "repeated_keys": 0,
+          "unique": 1
+        },
+        "qt": {
+          "calls": 772,
+          "extra": 276,
+          "most": 20,
+          "repeated_keys": 219,
+          "unique": 496
+        },
+        "system": {
+          "calls": 192,
+          "extra": 58,
+          "most": 14,
+          "repeated_keys": 9,
+          "unique": 134
+        }
+      },
+      "total": {
+        "calls": 1178,
+        "extra": 382,
+        "most": 36,
+        "repeated_keys": 234,
+        "unique": 796
+      }
+    },
+    "dI_minus_H": 1855,
+    "dI_spellings": {
+      "calls": 3033,
+      "extra": 2029,
+      "most": 127,
+      "repeated_keys": 328,
+      "unique": 1004
+    },
+    "deps_sha256": "eb5b817ee5bf899864851b0b8aef992821815c64cac9e125c8839bae686c1b67",
+    "directives": {
+      "include": 3026,
+      "include_next": 7
+    },
+    "marked_sha256": "a9eecd98bc3112a00555b6c0faee9263767b3853527c0686782c5d917ccc5a97",
+    "max_depth": 22,
+    "plain_sha256": "b5c3bbda2c2c90c6c4f5ea586a52a3c5228748199d2f703bdbef15bce4a15503",
+    "stderr_sha256": "b63b1945e118a9ea52657c426507af9896daf992fa40e979ab182c9e31e7d626",
+    "syscalls": {
+      "errors": {
+        "open_read": {
+          "ENOENT": 2243,
+          "ENOTDIR": 48
+        },
+        "readlink": {
+          "EINVAL": 65,
+          "ENOENT": 5
+        }
+      },
+      "open_matching_H": {
+        "groups": {
+          "libstdcxx": {
+            "calls": 213,
+            "extra": 48,
+            "most": 36,
+            "repeated_keys": 6,
+            "unique": 165
+          },
+          "project": {
+            "calls": 1,
+            "extra": 0,
+            "most": 1,
+            "repeated_keys": 0,
+            "unique": 1
+          },
+          "qt": {
+            "calls": 772,
+            "extra": 276,
+            "most": 20,
+            "repeated_keys": 219,
+            "unique": 496
+          },
+          "system": {
+            "calls": 192,
+            "extra": 58,
+            "most": 14,
+            "repeated_keys": 9,
+            "unique": 134
+          }
+        },
+        "total": {
+          "calls": 1178,
+          "extra": 382,
+          "most": 36,
+          "repeated_keys": 234,
+          "unique": 796
+        }
+      },
+      "open_read": {
+        "groups": {
+          "libstdcxx": {
+            "calls": 467,
+            "extra": 48,
+            "most": 36,
+            "repeated_keys": 6,
+            "unique": 419
+          },
+          "project": {
+            "calls": 2,
+            "extra": 0,
+            "most": 1,
+            "repeated_keys": 0,
+            "unique": 2
+          },
+          "qt": {
+            "calls": 2530,
+            "extra": 276,
+            "most": 20,
+            "repeated_keys": 219,
+            "unique": 2254
+          },
+          "system": {
+            "calls": 481,
+            "extra": 58,
+            "most": 14,
+            "repeated_keys": 9,
+            "unique": 423
+          }
+        },
+        "total": {
+          "calls": 3480,
+          "extra": 382,
+          "most": 36,
+          "repeated_keys": 234,
+          "unique": 3098
+        }
+      },
+      "open_read_ENOENT": {
+        "groups": {
+          "libstdcxx": {
+            "calls": 254,
+            "extra": 0,
+            "most": 1,
+            "repeated_keys": 0,
+            "unique": 254
+          },
+          "qt": {
+            "calls": 1710,
+            "extra": 0,
+            "most": 1,
+            "repeated_keys": 0,
+            "unique": 1710
+          },
+          "system": {
+            "calls": 279,
+            "extra": 0,
+            "most": 1,
+            "repeated_keys": 0,
+            "unique": 279
+          }
+        },
+        "total": {
+          "calls": 2243,
+          "extra": 0,
+          "most": 1,
+          "repeated_keys": 0,
+          "unique": 2243
+        }
+      },
+      "open_read_ENOTDIR": {
+        "groups": {
+          "qt": {
+            "calls": 48,
+            "extra": 0,
+            "most": 1,
+            "repeated_keys": 0,
+            "unique": 48
+          }
+        },
+        "total": {
+          "calls": 48,
+          "extra": 0,
+          "most": 1,
+          "repeated_keys": 0,
+          "unique": 48
+        }
+      },
+      "open_read_ok": {
+        "groups": {
+          "libstdcxx": {
+            "calls": 213,
+            "extra": 48,
+            "most": 36,
+            "repeated_keys": 6,
+            "unique": 165
+          },
+          "project": {
+            "calls": 2,
+            "extra": 0,
+            "most": 1,
+            "repeated_keys": 0,
+            "unique": 2
+          },
+          "qt": {
+            "calls": 772,
+            "extra": 276,
+            "most": 20,
+            "repeated_keys": 219,
+            "unique": 496
+          },
+          "system": {
+            "calls": 202,
+            "extra": 58,
+            "most": 14,
+            "repeated_keys": 9,
+            "unique": 144
+          }
+        },
+        "total": {
+          "calls": 1189,
+          "extra": 382,
+          "most": 36,
+          "repeated_keys": 234,
+          "unique": 807
+        }
+      },
+      "readlink": {
+        "groups": {
+          "libstdcxx": {
+            "calls": 3,
+            "extra": 1,
+            "most": 2,
+            "repeated_keys": 1,
+            "unique": 2
+          },
+          "system": {
+            "calls": 67,
+            "extra": 52,
+            "most": 12,
+            "repeated_keys": 13,
+            "unique": 15
+          }
+        },
+        "total": {
+          "calls": 70,
+          "extra": 53,
+          "most": 12,
+          "repeated_keys": 14,
+          "unique": 17
+        }
+      },
+      "readlink_EINVAL": {
+        "groups": {
+          "libstdcxx": {
+            "calls": 3,
+            "extra": 1,
+            "most": 2,
+            "repeated_keys": 1,
+            "unique": 2
+          },
+          "system": {
+            "calls": 62,
+            "extra": 50,
+            "most": 12,
+            "repeated_keys": 11,
+            "unique": 12
+          }
+        },
+        "total": {
+          "calls": 65,
+          "extra": 51,
+          "most": 12,
+          "repeated_keys": 12,
+          "unique": 14
+        }
+      },
+      "readlink_ENOENT": {
+        "groups": {
+          "system": {
+            "calls": 5,
+            "extra": 2,
+            "most": 2,
+            "repeated_keys": 2,
+            "unique": 3
+          }
+        },
+        "total": {
+          "calls": 5,
+          "extra": 2,
+          "most": 2,
+          "repeated_keys": 2,
+          "unique": 3
+        }
+      },
+      "readlink_ok": {
+        "groups": {},
+        "total": {
+          "calls": 0,
+          "extra": 0,
+          "most": 0,
+          "repeated_keys": 0,
+          "unique": 0
+        }
+      }
+    }
+  },
+  "variant_flags": [
+    "-fno-canonical-system-headers"
+  ]
+}

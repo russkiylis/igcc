@@ -9,6 +9,7 @@ PATCHES = ("ggc-headroom", "skip-namespace", "line-resume", "pch-close", "pch-de
 # Files are explicitly selected here. Catalogue references cannot add new reads.
 EXPERIMENTS = (
     "bindings/direct", "bindings/previous", "cache/cpp", "cache/once",
+    "includes/once-list", "macro/fused", "macro/packed", "macro/sized", "walk/visibility2",
     "directives/raw-end", "directives/terminal-cr", "gc/drop", "gc/adaptive", "gc/budget", "lexer/bidi-named",
     "lexer/token-range", "options/pragma", "options/targets", "pch/buffer",
     "simd/dispatch", "simd/dispatch-v2", "simd/dispatch-lut", "substitution/canonical", "template-hash/word", "types/layout",

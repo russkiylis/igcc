@@ -1,0 +1,65 @@
+--- a/libcpp/macro.cc
++++ b/libcpp/macro.cc
+@@ -2435,0 +2436,8 @@
++/* All tracked replacement lists own their token pointers, locations and
++   macro context for exactly the same time.  A temporary context over a
++   pre-expansion argument has no buffer, and owns only its macro context.  */
++struct tracked_replacement
++{
++  _cpp_buff buffer;
++  macro_context context;
++};
+@@ -2465 +2473,3 @@
+-  m = XNEW (macro_context);
++  m = (token_buff
++       ? &reinterpret_cast<tracked_replacement *> (token_buff)->context
++       : XNEW (macro_context));
+@@ -2499,6 +2509,21 @@
+-  size_t tokens_size = len * sizeof (cpp_token *);
+-  size_t locs_size = len * sizeof (location_t);
+-
+-  if (virt_locs != NULL)
+-    *virt_locs = XNEWVEC (location_t, locs_size);
+-  return _cpp_get_buff (pfile, tokens_size);
++  if (!virt_locs)
++    return _cpp_get_buff (pfile, len * sizeof (cpp_token *));
++
++  /* This buffer never grows or enters the general free list.  Keep the
++     ordinary token cursor API.  The buffer limit excludes the locations.  */
++  static_assert (alignof (tracked_replacement) >= alignof (const cpp_token *),
++		 "unaligned token pointers");
++  static_assert (alignof (const cpp_token *) >= alignof (location_t),
++		 "unaligned token locations");
++  size_t stride = sizeof (const cpp_token *) + sizeof (location_t);
++  if (len > (SIZE_MAX - sizeof (tracked_replacement)) / stride)
++    abort ();
++  unsigned char *raw
++    = XNEWVEC (unsigned char, sizeof (tracked_replacement) + len * stride);
++  tracked_replacement *r = reinterpret_cast<tracked_replacement *> (raw);
++  _cpp_buff *b = &r->buffer;
++  b->next = NULL;
++  b->base = b->cur = raw + sizeof (*r);
++  b->limit = b->base + len * sizeof (const cpp_token *);
++  *virt_locs = reinterpret_cast<location_t *> (b->limit);
++  return b;
+@@ -2618 +2643 @@
+-  if (BUFF_FRONT (buffer) > BUFF_LIMIT (buffer))
++  if (BUFF_FRONT (buffer) >= BUFF_LIMIT (buffer))
+@@ -2784,5 +2809,3 @@
+-	  /* If context->buff is set, it means the life time of tokens
+-	     is bound to the life time of this context; so we must
+-	     free the tokens; that means we must free the virtual
+-	     locations of these tokens too.  */
+-	  if (context->buff && mc->virt_locs)
++	  /* A tracked replacement is one allocation.  Argument contexts
++	     borrow both arrays and allocate only MC.  */
++	  if (context->buff)
+@@ -2790,2 +2813,2 @@
+-	      free (mc->virt_locs);
+-	      mc->virt_locs = NULL;
++	      free (context->buff);
++	      context->buff = NULL;
+@@ -2793 +2816,2 @@
+-	  free (mc);
++	  else
++	    free (mc);

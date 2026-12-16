@@ -1,0 +1,37 @@
+--- a/libcpp/macro.cc
++++ b/libcpp/macro.cc
+@@ -294 +294 @@
+-static cpp_context *next_context (cpp_reader *);
++static cpp_context *next_context (cpp_reader *, bool = false);
+@@ -2378,0 +2379,8 @@
++/* Only next_context creates non-base contexts and the first member
++   stays at offset zero for free() and cpp_destroy.  */
++struct extended_context
++{
++  cpp_context cursor;
++  macro_context macro;
++};
++
+@@ -2382 +2390 @@
+-next_context (cpp_reader *pfile)
++next_context (cpp_reader *pfile, bool extended)
+@@ -2385 +2393,3 @@
+-
++  /* _cpp_pop_context always unlinks the popped frame.  An arbitrary
++     spare cpp_context would not provide space for macro_context.  */
++  gcc_checking_assert (!extended || !result);
+@@ -2388 +2398,4 @@
+-      result = XNEW (cpp_context);
++      if (extended)
++	result = &XNEW (extended_context)->cursor;
++      else
++	result = XNEW (cpp_context);
+@@ -2461 +2474 @@
+-  context = next_context (pfile);
++  context = next_context (pfile, true);
+@@ -2465 +2478 @@
+-  m = XNEW (macro_context);
++  m = &reinterpret_cast<extended_context *> (context)->macro;
+@@ -2793 +2806 @@
+-	  free (mc);
++	  /* MC belongs to the enclosing extended_context.  */

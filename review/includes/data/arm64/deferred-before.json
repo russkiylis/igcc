@@ -1,0 +1,1080 @@
+{
+  "modes": {
+    "dependency": [
+      "-M",
+      "-MG",
+      "-MT",
+      "unit.o"
+    ],
+    "preprocess": [
+      "-E",
+      "-P"
+    ],
+    "syntax": [
+      "-fsyntax-only"
+    ]
+  },
+  "rows": {
+    "c-angle-angle": {
+      "before": {
+        "dependency": {
+          "code": 0,
+          "expected_error_line": 0,
+          "missing_dep": 1,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "48ae5ff0860a304d03cee6a5c56a80d49b162bda43e5736450185fcf809fe4c4"
+        },
+        "preprocess": {
+          "code": 1,
+          "expected_error_line": 4,
+          "missing_dep": 0,
+          "stderr_sha256": "8c73d38235a2b323cb5c7dbdb8522ceb270fc1a203a2d19df54b90dde56054e3",
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "syntax": {
+          "code": 1,
+          "expected_error_line": 4,
+          "missing_dep": 0,
+          "stderr_sha256": "8c73d38235a2b323cb5c7dbdb8522ceb270fc1a203a2d19df54b90dde56054e3",
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "input_sha256": "4642c7eb47091a744c5a0ec86ab42b686feef57d7c33fff7f4df19fa4c800e35"
+    },
+    "c-angle-quote": {
+      "before": {
+        "dependency": {
+          "code": 0,
+          "expected_error_line": 0,
+          "missing_dep": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "007bd521b9e8f697ff14cc6e7eaa5f59c782a11e05d11d6a1278da42f7d684b8"
+        },
+        "preprocess": {
+          "code": 0,
+          "expected_error_line": 0,
+          "missing_dep": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "2ad75d95660563887d8d3f1d0ae1dcf18c2379cbd83a5c72f5ab276351ee6949"
+        },
+        "syntax": {
+          "code": 0,
+          "expected_error_line": 0,
+          "missing_dep": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "input_sha256": "d53ec641173d8b7214a53fad1cfee3d0ee6b27911fd6bd708eadc92273afd75d"
+    },
+    "c-current-shadows-miss": {
+      "before": {
+        "dependency": {
+          "code": 0,
+          "expected_error_line": 0,
+          "missing_dep": 1,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "48ae5ff0860a304d03cee6a5c56a80d49b162bda43e5736450185fcf809fe4c4"
+        },
+        "preprocess": {
+          "code": 0,
+          "expected_error_line": 0,
+          "missing_dep": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "2ad75d95660563887d8d3f1d0ae1dcf18c2379cbd83a5c72f5ab276351ee6949"
+        },
+        "syntax": {
+          "code": 0,
+          "expected_error_line": 0,
+          "missing_dep": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "input_sha256": "408102c4b349eb36591eeaed54c9ade3455ae09856168d852fa841b972b41657"
+    },
+    "c-extra-quote-chain": {
+      "before": {
+        "dependency": {
+          "code": 0,
+          "expected_error_line": 0,
+          "missing_dep": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "007bd521b9e8f697ff14cc6e7eaa5f59c782a11e05d11d6a1278da42f7d684b8"
+        },
+        "preprocess": {
+          "code": 0,
+          "expected_error_line": 0,
+          "missing_dep": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "2ad75d95660563887d8d3f1d0ae1dcf18c2379cbd83a5c72f5ab276351ee6949"
+        },
+        "syntax": {
+          "code": 0,
+          "expected_error_line": 0,
+          "missing_dep": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "input_sha256": "cdfc218c0f07083a7e23277480529ad0e91760b9d0874bf202331e2282246ece"
+    },
+    "c-from-nested": {
+      "before": {
+        "dependency": {
+          "code": 0,
+          "expected_error_line": 0,
+          "missing_dep": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "7be3b8ce279fede60fe5a91ed6c25d0c44f08402d872cf83183305663d2edb67"
+        },
+        "preprocess": {
+          "code": 0,
+          "expected_error_line": 0,
+          "missing_dep": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "2ad75d95660563887d8d3f1d0ae1dcf18c2379cbd83a5c72f5ab276351ee6949"
+        },
+        "syntax": {
+          "code": 0,
+          "expected_error_line": 0,
+          "missing_dep": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "input_sha256": "543d3e3a35b89a59beb4393e0ad9009027cefa1522cb8b34357f1c9e29a3ea9b"
+    },
+    "c-from-next": {
+      "before": {
+        "dependency": {
+          "code": 0,
+          "expected_error_line": 0,
+          "missing_dep": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "7be3b8ce279fede60fe5a91ed6c25d0c44f08402d872cf83183305663d2edb67"
+        },
+        "preprocess": {
+          "code": 0,
+          "expected_error_line": 0,
+          "missing_dep": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "2ad75d95660563887d8d3f1d0ae1dcf18c2379cbd83a5c72f5ab276351ee6949"
+        },
+        "syntax": {
+          "code": 0,
+          "expected_error_line": 0,
+          "missing_dep": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "input_sha256": "aead19eeb575c16c5c267cc9b653c42ae9636fe8123708ed1892dd9089d4ca34"
+    },
+    "c-inactive": {
+      "before": {
+        "dependency": {
+          "code": 0,
+          "expected_error_line": 0,
+          "missing_dep": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "007bd521b9e8f697ff14cc6e7eaa5f59c782a11e05d11d6a1278da42f7d684b8"
+        },
+        "preprocess": {
+          "code": 0,
+          "expected_error_line": 0,
+          "missing_dep": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "2ad75d95660563887d8d3f1d0ae1dcf18c2379cbd83a5c72f5ab276351ee6949"
+        },
+        "syntax": {
+          "code": 0,
+          "expected_error_line": 0,
+          "missing_dep": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "input_sha256": "2c7918b978dd4c1b6f33d28e084df5454f4bc4fc4dd9f9321f02070aa0ea331f"
+    },
+    "c-include-next": {
+      "before": {
+        "dependency": {
+          "code": 0,
+          "expected_error_line": 0,
+          "missing_dep": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "959976920c61f6b26f9b87d9c5dfc98fd0457fa21a4532f4755b5344b8498799"
+        },
+        "preprocess": {
+          "code": 0,
+          "expected_error_line": 0,
+          "missing_dep": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "2ad75d95660563887d8d3f1d0ae1dcf18c2379cbd83a5c72f5ab276351ee6949"
+        },
+        "syntax": {
+          "code": 0,
+          "expected_error_line": 0,
+          "missing_dep": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "input_sha256": "4db46cfc83123496d1c5caca4c6da5ecaed41d7a28508b493bb7d7be1bfe457b"
+    },
+    "c-iquote-shadows-miss": {
+      "before": {
+        "dependency": {
+          "code": 0,
+          "expected_error_line": 0,
+          "missing_dep": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "1ee3d2432e45b7c3bf3e975a0aeebfbb85a8c32b89c01e93eab7e5d8859da565"
+        },
+        "preprocess": {
+          "code": 0,
+          "expected_error_line": 0,
+          "missing_dep": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "2ad75d95660563887d8d3f1d0ae1dcf18c2379cbd83a5c72f5ab276351ee6949"
+        },
+        "syntax": {
+          "code": 0,
+          "expected_error_line": 0,
+          "missing_dep": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "input_sha256": "42b45dd1905c83ad299859f5f08b8baa5142ae3175af455f9f33b82e9022748b"
+    },
+    "c-macro": {
+      "before": {
+        "dependency": {
+          "code": 0,
+          "expected_error_line": 0,
+          "missing_dep": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "007bd521b9e8f697ff14cc6e7eaa5f59c782a11e05d11d6a1278da42f7d684b8"
+        },
+        "preprocess": {
+          "code": 0,
+          "expected_error_line": 0,
+          "missing_dep": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "2ad75d95660563887d8d3f1d0ae1dcf18c2379cbd83a5c72f5ab276351ee6949"
+        },
+        "syntax": {
+          "code": 0,
+          "expected_error_line": 0,
+          "missing_dep": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "input_sha256": "b8f313bd7cdf6d220063d7da77149cd075e9ad63a8ee0cc9ab5f63d7af7c21a3"
+    },
+    "c-off-angle": {
+      "before": {
+        "dependency": {
+          "code": 0,
+          "expected_error_line": 0,
+          "missing_dep": 1,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "48ae5ff0860a304d03cee6a5c56a80d49b162bda43e5736450185fcf809fe4c4"
+        },
+        "preprocess": {
+          "code": 1,
+          "expected_error_line": 4,
+          "missing_dep": 0,
+          "stderr_sha256": "8c73d38235a2b323cb5c7dbdb8522ceb270fc1a203a2d19df54b90dde56054e3",
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "syntax": {
+          "code": 1,
+          "expected_error_line": 4,
+          "missing_dep": 0,
+          "stderr_sha256": "8c73d38235a2b323cb5c7dbdb8522ceb270fc1a203a2d19df54b90dde56054e3",
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "input_sha256": "4bb4daa39e8e0e752d0814ed14cb1387364c047f00f001e13361a5b82cc6919b"
+    },
+    "c-off-quote": {
+      "before": {
+        "dependency": {
+          "code": 0,
+          "expected_error_line": 0,
+          "missing_dep": 1,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "48ae5ff0860a304d03cee6a5c56a80d49b162bda43e5736450185fcf809fe4c4"
+        },
+        "preprocess": {
+          "code": 1,
+          "expected_error_line": 4,
+          "missing_dep": 0,
+          "stderr_sha256": "8c73d38235a2b323cb5c7dbdb8522ceb270fc1a203a2d19df54b90dde56054e3",
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "syntax": {
+          "code": 1,
+          "expected_error_line": 4,
+          "missing_dep": 0,
+          "stderr_sha256": "8c73d38235a2b323cb5c7dbdb8522ceb270fc1a203a2d19df54b90dde56054e3",
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "input_sha256": "77e942dc1ec9f6a188839c1272cdf18602d2f1035bfd6475ac940f7284ae59a9"
+    },
+    "c-pragma-alias": {
+      "before": {
+        "dependency": {
+          "code": 0,
+          "expected_error_line": 0,
+          "missing_dep": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "41b15b86a79ed8945d0ec885081aee2ada6b30a09e15e3e6102c6662b049f718"
+        },
+        "preprocess": {
+          "code": 0,
+          "expected_error_line": 0,
+          "missing_dep": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "8c4b0e68d6a3bef97ea84d8b0e18b3ca04544b45ff88cdc21d5a8b7ace7ee084"
+        },
+        "syntax": {
+          "code": 0,
+          "expected_error_line": 0,
+          "missing_dep": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "input_sha256": "1c664c05fd6395cd77e97144e7e86aa1d0398be247967b7890608bf79562dd15"
+    },
+    "c-present": {
+      "before": {
+        "dependency": {
+          "code": 0,
+          "expected_error_line": 0,
+          "missing_dep": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "d67e51c2d1c2011345b5276fd8c8dbef076bc6726761ea3014be01c8cb08248d"
+        },
+        "preprocess": {
+          "code": 0,
+          "expected_error_line": 0,
+          "missing_dep": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "2ad75d95660563887d8d3f1d0ae1dcf18c2379cbd83a5c72f5ab276351ee6949"
+        },
+        "syntax": {
+          "code": 0,
+          "expected_error_line": 0,
+          "missing_dep": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "input_sha256": "c417e6b33419ba7111ea3737104664434b07081894356071c3867a8989f24169"
+    },
+    "c-probes-only": {
+      "before": {
+        "dependency": {
+          "code": 0,
+          "expected_error_line": 0,
+          "missing_dep": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "007bd521b9e8f697ff14cc6e7eaa5f59c782a11e05d11d6a1278da42f7d684b8"
+        },
+        "preprocess": {
+          "code": 0,
+          "expected_error_line": 0,
+          "missing_dep": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "2ad75d95660563887d8d3f1d0ae1dcf18c2379cbd83a5c72f5ab276351ee6949"
+        },
+        "syntax": {
+          "code": 0,
+          "expected_error_line": 0,
+          "missing_dep": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "input_sha256": "7a69d3b81183cc7dc0d0781b1ab17694b29dd9f0909f3b64865b08485cd869eb"
+    },
+    "c-quote-angle": {
+      "before": {
+        "dependency": {
+          "code": 0,
+          "expected_error_line": 0,
+          "missing_dep": 1,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "48ae5ff0860a304d03cee6a5c56a80d49b162bda43e5736450185fcf809fe4c4"
+        },
+        "preprocess": {
+          "code": 1,
+          "expected_error_line": 4,
+          "missing_dep": 0,
+          "stderr_sha256": "8c73d38235a2b323cb5c7dbdb8522ceb270fc1a203a2d19df54b90dde56054e3",
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "syntax": {
+          "code": 1,
+          "expected_error_line": 4,
+          "missing_dep": 0,
+          "stderr_sha256": "8c73d38235a2b323cb5c7dbdb8522ceb270fc1a203a2d19df54b90dde56054e3",
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "input_sha256": "431d703f050bc2e21bcf61b5a27bf7f0e538e2018bc967eb303e95a10a4ff174"
+    },
+    "c-quote-quote": {
+      "before": {
+        "dependency": {
+          "code": 0,
+          "expected_error_line": 0,
+          "missing_dep": 1,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "48ae5ff0860a304d03cee6a5c56a80d49b162bda43e5736450185fcf809fe4c4"
+        },
+        "preprocess": {
+          "code": 1,
+          "expected_error_line": 4,
+          "missing_dep": 0,
+          "stderr_sha256": "8c73d38235a2b323cb5c7dbdb8522ceb270fc1a203a2d19df54b90dde56054e3",
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "syntax": {
+          "code": 1,
+          "expected_error_line": 4,
+          "missing_dep": 0,
+          "stderr_sha256": "8c73d38235a2b323cb5c7dbdb8522ceb270fc1a203a2d19df54b90dde56054e3",
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "input_sha256": "722f62975ae9e0e1ffec403206a3361d5285da6d3dc63a1af83da32445c2efa0"
+    },
+    "c-repeat-probes": {
+      "before": {
+        "dependency": {
+          "code": 0,
+          "expected_error_line": 0,
+          "missing_dep": 1,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "48ae5ff0860a304d03cee6a5c56a80d49b162bda43e5736450185fcf809fe4c4"
+        },
+        "preprocess": {
+          "code": 1,
+          "expected_error_line": 10,
+          "missing_dep": 0,
+          "stderr_sha256": "2957542ec269b73598604f270d03d488f0729374750e6a97efc11e8c6775d2cc",
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "syntax": {
+          "code": 1,
+          "expected_error_line": 10,
+          "missing_dep": 0,
+          "stderr_sha256": "2957542ec269b73598604f270d03d488f0729374750e6a97efc11e8c6775d2cc",
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "input_sha256": "dd54bf3e7ee479dc5b717fe5beb4e3f93d6766afc42f5c07b6fe8dd32bcbdb80"
+    },
+    "c-twice": {
+      "before": {
+        "dependency": {
+          "code": 0,
+          "expected_error_line": 0,
+          "missing_dep": 1,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "48ae5ff0860a304d03cee6a5c56a80d49b162bda43e5736450185fcf809fe4c4"
+        },
+        "preprocess": {
+          "code": 1,
+          "expected_error_line": 5,
+          "missing_dep": 0,
+          "stderr_sha256": "c090dd16b53c121d1959f2d105821cfb7368a362223483c7b831fec2631a951a",
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "syntax": {
+          "code": 1,
+          "expected_error_line": 5,
+          "missing_dep": 0,
+          "stderr_sha256": "c090dd16b53c121d1959f2d105821cfb7368a362223483c7b831fec2631a951a",
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "input_sha256": "7752090c69b0de4187e8333e260742991d9301f8144383637ef9dc1a5e4ad8d9"
+    },
+    "c-undef-guard": {
+      "before": {
+        "dependency": {
+          "code": 0,
+          "expected_error_line": 0,
+          "missing_dep": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "bf38e0c7303acc82660917f7929fc002f8a955052095cde6f359e24509875dcf"
+        },
+        "preprocess": {
+          "code": 0,
+          "expected_error_line": 0,
+          "missing_dep": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "2ad75d95660563887d8d3f1d0ae1dcf18c2379cbd83a5c72f5ab276351ee6949"
+        },
+        "syntax": {
+          "code": 0,
+          "expected_error_line": 0,
+          "missing_dep": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "input_sha256": "2890706da11a1295079f73bdf2e867dc5d4b8b3baf5819cecca360d9963f76cb"
+    },
+    "cxx-angle-angle": {
+      "before": {
+        "dependency": {
+          "code": 0,
+          "expected_error_line": 0,
+          "missing_dep": 1,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "73aa6e70d4ca8eeb40e47e0d98a7c55e2cddb5e183afed5d3a35d720be94b09e"
+        },
+        "preprocess": {
+          "code": 1,
+          "expected_error_line": 4,
+          "missing_dep": 0,
+          "stderr_sha256": "d634cd26345e4f9e54f839934b86951dcee630fbac1c8b6759c14efcb2f2c26a",
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "syntax": {
+          "code": 1,
+          "expected_error_line": 4,
+          "missing_dep": 0,
+          "stderr_sha256": "d634cd26345e4f9e54f839934b86951dcee630fbac1c8b6759c14efcb2f2c26a",
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "input_sha256": "4642c7eb47091a744c5a0ec86ab42b686feef57d7c33fff7f4df19fa4c800e35"
+    },
+    "cxx-angle-quote": {
+      "before": {
+        "dependency": {
+          "code": 0,
+          "expected_error_line": 0,
+          "missing_dep": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "ea74ac41716173f9f11560d2ec7c69b9a81292cfb1642af5d7b27ac2b887a68f"
+        },
+        "preprocess": {
+          "code": 0,
+          "expected_error_line": 0,
+          "missing_dep": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "2ad75d95660563887d8d3f1d0ae1dcf18c2379cbd83a5c72f5ab276351ee6949"
+        },
+        "syntax": {
+          "code": 0,
+          "expected_error_line": 0,
+          "missing_dep": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "input_sha256": "d53ec641173d8b7214a53fad1cfee3d0ee6b27911fd6bd708eadc92273afd75d"
+    },
+    "cxx-current-shadows-miss": {
+      "before": {
+        "dependency": {
+          "code": 0,
+          "expected_error_line": 0,
+          "missing_dep": 1,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "73aa6e70d4ca8eeb40e47e0d98a7c55e2cddb5e183afed5d3a35d720be94b09e"
+        },
+        "preprocess": {
+          "code": 0,
+          "expected_error_line": 0,
+          "missing_dep": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "2ad75d95660563887d8d3f1d0ae1dcf18c2379cbd83a5c72f5ab276351ee6949"
+        },
+        "syntax": {
+          "code": 0,
+          "expected_error_line": 0,
+          "missing_dep": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "input_sha256": "408102c4b349eb36591eeaed54c9ade3455ae09856168d852fa841b972b41657"
+    },
+    "cxx-extra-quote-chain": {
+      "before": {
+        "dependency": {
+          "code": 0,
+          "expected_error_line": 0,
+          "missing_dep": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "ea74ac41716173f9f11560d2ec7c69b9a81292cfb1642af5d7b27ac2b887a68f"
+        },
+        "preprocess": {
+          "code": 0,
+          "expected_error_line": 0,
+          "missing_dep": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "2ad75d95660563887d8d3f1d0ae1dcf18c2379cbd83a5c72f5ab276351ee6949"
+        },
+        "syntax": {
+          "code": 0,
+          "expected_error_line": 0,
+          "missing_dep": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "input_sha256": "cdfc218c0f07083a7e23277480529ad0e91760b9d0874bf202331e2282246ece"
+    },
+    "cxx-from-nested": {
+      "before": {
+        "dependency": {
+          "code": 0,
+          "expected_error_line": 0,
+          "missing_dep": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "d267e1c75a6fe6c443605dc19ac84440858b2cd61ccc2cf5ea7a233361983eb5"
+        },
+        "preprocess": {
+          "code": 0,
+          "expected_error_line": 0,
+          "missing_dep": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "2ad75d95660563887d8d3f1d0ae1dcf18c2379cbd83a5c72f5ab276351ee6949"
+        },
+        "syntax": {
+          "code": 0,
+          "expected_error_line": 0,
+          "missing_dep": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "input_sha256": "543d3e3a35b89a59beb4393e0ad9009027cefa1522cb8b34357f1c9e29a3ea9b"
+    },
+    "cxx-from-next": {
+      "before": {
+        "dependency": {
+          "code": 0,
+          "expected_error_line": 0,
+          "missing_dep": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "d267e1c75a6fe6c443605dc19ac84440858b2cd61ccc2cf5ea7a233361983eb5"
+        },
+        "preprocess": {
+          "code": 0,
+          "expected_error_line": 0,
+          "missing_dep": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "2ad75d95660563887d8d3f1d0ae1dcf18c2379cbd83a5c72f5ab276351ee6949"
+        },
+        "syntax": {
+          "code": 0,
+          "expected_error_line": 0,
+          "missing_dep": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "input_sha256": "aead19eeb575c16c5c267cc9b653c42ae9636fe8123708ed1892dd9089d4ca34"
+    },
+    "cxx-inactive": {
+      "before": {
+        "dependency": {
+          "code": 0,
+          "expected_error_line": 0,
+          "missing_dep": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "ea74ac41716173f9f11560d2ec7c69b9a81292cfb1642af5d7b27ac2b887a68f"
+        },
+        "preprocess": {
+          "code": 0,
+          "expected_error_line": 0,
+          "missing_dep": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "2ad75d95660563887d8d3f1d0ae1dcf18c2379cbd83a5c72f5ab276351ee6949"
+        },
+        "syntax": {
+          "code": 0,
+          "expected_error_line": 0,
+          "missing_dep": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "input_sha256": "2c7918b978dd4c1b6f33d28e084df5454f4bc4fc4dd9f9321f02070aa0ea331f"
+    },
+    "cxx-include-next": {
+      "before": {
+        "dependency": {
+          "code": 0,
+          "expected_error_line": 0,
+          "missing_dep": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "9893695fcbf1772f86ca51c01b793ad66f117ede0c9abd2fd37d9f76fb37d950"
+        },
+        "preprocess": {
+          "code": 0,
+          "expected_error_line": 0,
+          "missing_dep": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "2ad75d95660563887d8d3f1d0ae1dcf18c2379cbd83a5c72f5ab276351ee6949"
+        },
+        "syntax": {
+          "code": 0,
+          "expected_error_line": 0,
+          "missing_dep": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "input_sha256": "4db46cfc83123496d1c5caca4c6da5ecaed41d7a28508b493bb7d7be1bfe457b"
+    },
+    "cxx-iquote-shadows-miss": {
+      "before": {
+        "dependency": {
+          "code": 0,
+          "expected_error_line": 0,
+          "missing_dep": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "6b60db3ef36f04bdb60c19015321d59afc28449f2794be072a7a8cf4bcd75cc8"
+        },
+        "preprocess": {
+          "code": 0,
+          "expected_error_line": 0,
+          "missing_dep": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "2ad75d95660563887d8d3f1d0ae1dcf18c2379cbd83a5c72f5ab276351ee6949"
+        },
+        "syntax": {
+          "code": 0,
+          "expected_error_line": 0,
+          "missing_dep": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "input_sha256": "42b45dd1905c83ad299859f5f08b8baa5142ae3175af455f9f33b82e9022748b"
+    },
+    "cxx-macro": {
+      "before": {
+        "dependency": {
+          "code": 0,
+          "expected_error_line": 0,
+          "missing_dep": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "ea74ac41716173f9f11560d2ec7c69b9a81292cfb1642af5d7b27ac2b887a68f"
+        },
+        "preprocess": {
+          "code": 0,
+          "expected_error_line": 0,
+          "missing_dep": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "2ad75d95660563887d8d3f1d0ae1dcf18c2379cbd83a5c72f5ab276351ee6949"
+        },
+        "syntax": {
+          "code": 0,
+          "expected_error_line": 0,
+          "missing_dep": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "input_sha256": "b8f313bd7cdf6d220063d7da77149cd075e9ad63a8ee0cc9ab5f63d7af7c21a3"
+    },
+    "cxx-off-angle": {
+      "before": {
+        "dependency": {
+          "code": 0,
+          "expected_error_line": 0,
+          "missing_dep": 1,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "73aa6e70d4ca8eeb40e47e0d98a7c55e2cddb5e183afed5d3a35d720be94b09e"
+        },
+        "preprocess": {
+          "code": 1,
+          "expected_error_line": 4,
+          "missing_dep": 0,
+          "stderr_sha256": "d634cd26345e4f9e54f839934b86951dcee630fbac1c8b6759c14efcb2f2c26a",
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "syntax": {
+          "code": 1,
+          "expected_error_line": 4,
+          "missing_dep": 0,
+          "stderr_sha256": "d634cd26345e4f9e54f839934b86951dcee630fbac1c8b6759c14efcb2f2c26a",
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "input_sha256": "4bb4daa39e8e0e752d0814ed14cb1387364c047f00f001e13361a5b82cc6919b"
+    },
+    "cxx-off-quote": {
+      "before": {
+        "dependency": {
+          "code": 0,
+          "expected_error_line": 0,
+          "missing_dep": 1,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "73aa6e70d4ca8eeb40e47e0d98a7c55e2cddb5e183afed5d3a35d720be94b09e"
+        },
+        "preprocess": {
+          "code": 1,
+          "expected_error_line": 4,
+          "missing_dep": 0,
+          "stderr_sha256": "d634cd26345e4f9e54f839934b86951dcee630fbac1c8b6759c14efcb2f2c26a",
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "syntax": {
+          "code": 1,
+          "expected_error_line": 4,
+          "missing_dep": 0,
+          "stderr_sha256": "d634cd26345e4f9e54f839934b86951dcee630fbac1c8b6759c14efcb2f2c26a",
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "input_sha256": "77e942dc1ec9f6a188839c1272cdf18602d2f1035bfd6475ac940f7284ae59a9"
+    },
+    "cxx-pragma-alias": {
+      "before": {
+        "dependency": {
+          "code": 0,
+          "expected_error_line": 0,
+          "missing_dep": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "ed0a406222d2329441ee5388e12cd7d06b971f4e7010bc6d11ff6413d76460d0"
+        },
+        "preprocess": {
+          "code": 0,
+          "expected_error_line": 0,
+          "missing_dep": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "8c4b0e68d6a3bef97ea84d8b0e18b3ca04544b45ff88cdc21d5a8b7ace7ee084"
+        },
+        "syntax": {
+          "code": 0,
+          "expected_error_line": 0,
+          "missing_dep": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "input_sha256": "1c664c05fd6395cd77e97144e7e86aa1d0398be247967b7890608bf79562dd15"
+    },
+    "cxx-present": {
+      "before": {
+        "dependency": {
+          "code": 0,
+          "expected_error_line": 0,
+          "missing_dep": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "efca8e1ae024c9db0041c68a766d700c1f546bd2603c73db60ca71a686e1012e"
+        },
+        "preprocess": {
+          "code": 0,
+          "expected_error_line": 0,
+          "missing_dep": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "2ad75d95660563887d8d3f1d0ae1dcf18c2379cbd83a5c72f5ab276351ee6949"
+        },
+        "syntax": {
+          "code": 0,
+          "expected_error_line": 0,
+          "missing_dep": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "input_sha256": "c417e6b33419ba7111ea3737104664434b07081894356071c3867a8989f24169"
+    },
+    "cxx-probes-only": {
+      "before": {
+        "dependency": {
+          "code": 0,
+          "expected_error_line": 0,
+          "missing_dep": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "ea74ac41716173f9f11560d2ec7c69b9a81292cfb1642af5d7b27ac2b887a68f"
+        },
+        "preprocess": {
+          "code": 0,
+          "expected_error_line": 0,
+          "missing_dep": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "2ad75d95660563887d8d3f1d0ae1dcf18c2379cbd83a5c72f5ab276351ee6949"
+        },
+        "syntax": {
+          "code": 0,
+          "expected_error_line": 0,
+          "missing_dep": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "input_sha256": "7a69d3b81183cc7dc0d0781b1ab17694b29dd9f0909f3b64865b08485cd869eb"
+    },
+    "cxx-quote-angle": {
+      "before": {
+        "dependency": {
+          "code": 0,
+          "expected_error_line": 0,
+          "missing_dep": 1,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "73aa6e70d4ca8eeb40e47e0d98a7c55e2cddb5e183afed5d3a35d720be94b09e"
+        },
+        "preprocess": {
+          "code": 1,
+          "expected_error_line": 4,
+          "missing_dep": 0,
+          "stderr_sha256": "d634cd26345e4f9e54f839934b86951dcee630fbac1c8b6759c14efcb2f2c26a",
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "syntax": {
+          "code": 1,
+          "expected_error_line": 4,
+          "missing_dep": 0,
+          "stderr_sha256": "d634cd26345e4f9e54f839934b86951dcee630fbac1c8b6759c14efcb2f2c26a",
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "input_sha256": "431d703f050bc2e21bcf61b5a27bf7f0e538e2018bc967eb303e95a10a4ff174"
+    },
+    "cxx-quote-quote": {
+      "before": {
+        "dependency": {
+          "code": 0,
+          "expected_error_line": 0,
+          "missing_dep": 1,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "73aa6e70d4ca8eeb40e47e0d98a7c55e2cddb5e183afed5d3a35d720be94b09e"
+        },
+        "preprocess": {
+          "code": 1,
+          "expected_error_line": 4,
+          "missing_dep": 0,
+          "stderr_sha256": "d634cd26345e4f9e54f839934b86951dcee630fbac1c8b6759c14efcb2f2c26a",
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "syntax": {
+          "code": 1,
+          "expected_error_line": 4,
+          "missing_dep": 0,
+          "stderr_sha256": "d634cd26345e4f9e54f839934b86951dcee630fbac1c8b6759c14efcb2f2c26a",
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "input_sha256": "722f62975ae9e0e1ffec403206a3361d5285da6d3dc63a1af83da32445c2efa0"
+    },
+    "cxx-repeat-probes": {
+      "before": {
+        "dependency": {
+          "code": 0,
+          "expected_error_line": 0,
+          "missing_dep": 1,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "73aa6e70d4ca8eeb40e47e0d98a7c55e2cddb5e183afed5d3a35d720be94b09e"
+        },
+        "preprocess": {
+          "code": 1,
+          "expected_error_line": 10,
+          "missing_dep": 0,
+          "stderr_sha256": "fa9d48036cee233170ed61d5f8dda779bbd319f87c67dc15e8734734b94e07cc",
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "syntax": {
+          "code": 1,
+          "expected_error_line": 10,
+          "missing_dep": 0,
+          "stderr_sha256": "fa9d48036cee233170ed61d5f8dda779bbd319f87c67dc15e8734734b94e07cc",
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "input_sha256": "dd54bf3e7ee479dc5b717fe5beb4e3f93d6766afc42f5c07b6fe8dd32bcbdb80"
+    },
+    "cxx-twice": {
+      "before": {
+        "dependency": {
+          "code": 0,
+          "expected_error_line": 0,
+          "missing_dep": 1,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "73aa6e70d4ca8eeb40e47e0d98a7c55e2cddb5e183afed5d3a35d720be94b09e"
+        },
+        "preprocess": {
+          "code": 1,
+          "expected_error_line": 5,
+          "missing_dep": 0,
+          "stderr_sha256": "34074e7074e481e9bd2420d89c92e1ae267b7150bcd9966c55a5956da1453bf0",
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "syntax": {
+          "code": 1,
+          "expected_error_line": 5,
+          "missing_dep": 0,
+          "stderr_sha256": "34074e7074e481e9bd2420d89c92e1ae267b7150bcd9966c55a5956da1453bf0",
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "input_sha256": "7752090c69b0de4187e8333e260742991d9301f8144383637ef9dc1a5e4ad8d9"
+    },
+    "cxx-undef-guard": {
+      "before": {
+        "dependency": {
+          "code": 0,
+          "expected_error_line": 0,
+          "missing_dep": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "de0d098c55ece3a8029d8d375ec9f9f7e2aef1b3e6c69cfa08c5f5c0dd48d166"
+        },
+        "preprocess": {
+          "code": 0,
+          "expected_error_line": 0,
+          "missing_dep": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "2ad75d95660563887d8d3f1d0ae1dcf18c2379cbd83a5c72f5ab276351ee6949"
+        },
+        "syntax": {
+          "code": 0,
+          "expected_error_line": 0,
+          "missing_dep": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "input_sha256": "2890706da11a1295079f73bdf2e867dc5d4b8b3baf5819cecca360d9963f76cb"
+    }
+  },
+  "schema": 1,
+  "tools": {
+    "c": {
+      "before": {
+        "driver": "gcc-14",
+        "driver_sha256": "fb051a6c58961fb6aec758acf50d7d0375eecff740d0706388092829e3fb7a41",
+        "frontend_sha256": "8b4cebfca2ac1ac9edbdac9b335830d8ad27372e930e3c816ea3018b4fdb9fbc",
+        "target": "aarch64-linux-gnu",
+        "version": "14.2.0"
+      }
+    },
+    "cxx": {
+      "before": {
+        "driver": "g++-14",
+        "driver_sha256": "ac4f48ec03aa3988b0c087fd8a0ae681c2922354b321065ff49911b8ab20db73",
+        "frontend_sha256": "83afb477da92b95eced28fc567f1f7f04edf367be37f99ddf32c4ea46cdaa2ed",
+        "target": "aarch64-linux-gnu",
+        "version": "14.2.0"
+      }
+    }
+  }
+}

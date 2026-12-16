@@ -1,0 +1,707 @@
+{
+  "arch": "arm64",
+  "compiler": "Apple clang version 21.0.0 (clang-2100.3.34.2)",
+  "once_list": {
+    "alias-absolute": {
+      "code": 0,
+      "visits": 1
+    },
+    "alias-case": {
+      "code": 0,
+      "visits": 1
+    },
+    "alias-copy": {
+      "code": 0,
+      "visits": 1
+    },
+    "alias-hardlink": {
+      "code": 0,
+      "visits": 1
+    },
+    "alias-symlink": {
+      "code": 0,
+      "visits": 1
+    },
+    "alias-while-stacked": {
+      "code": 0,
+      "visits": 1
+    },
+    "angle-angle": {
+      "code": 1,
+      "visits": 0
+    },
+    "angle-quote": {
+      "code": 0,
+      "visits": 0
+    },
+    "api": {
+      "code": 0,
+      "visits": 0
+    },
+    "current-shadows-miss": {
+      "code": 0,
+      "visits": 0
+    },
+    "different-date": {
+      "code": 0,
+      "visits": 1
+    },
+    "directory-first": {
+      "code": 0,
+      "visits": 0
+    },
+    "extra-quote-chain": {
+      "code": 0,
+      "visits": 0
+    },
+    "from-nested": {
+      "code": 0,
+      "visits": 0
+    },
+    "from-next": {
+      "code": 0,
+      "visits": 0
+    },
+    "import-after-guard": {
+      "code": 0,
+      "visits": 0
+    },
+    "import-ordinary-alias": {
+      "code": 0,
+      "visits": 3
+    },
+    "inactive": {
+      "code": 0,
+      "visits": 0
+    },
+    "include-next": {
+      "code": 0,
+      "visits": 0
+    },
+    "iquote-shadows-miss": {
+      "code": 0,
+      "visits": 0
+    },
+    "late-and-repeated": {
+      "code": 0,
+      "visits": 7
+    },
+    "macro": {
+      "code": 0,
+      "visits": 0
+    },
+    "non-directory": {
+      "code": 0,
+      "visits": 0
+    },
+    "off-angle": {
+      "code": 1,
+      "visits": 0
+    },
+    "off-quote": {
+      "code": 1,
+      "visits": 0
+    },
+    "order-1": {
+      "code": 0,
+      "visits": 0
+    },
+    "order-2": {
+      "code": 0,
+      "visits": 0
+    },
+    "pragma-alias": {
+      "code": 0,
+      "visits": 1
+    },
+    "preopened-late": {
+      "code": 0,
+      "visits": 4
+    },
+    "present": {
+      "code": 0,
+      "visits": 0
+    },
+    "probes-only": {
+      "code": 0,
+      "visits": 0
+    },
+    "quote-angle": {
+      "code": 1,
+      "visits": 0
+    },
+    "quote-quote": {
+      "code": 1,
+      "visits": 0
+    },
+    "repeat-probes": {
+      "code": 1,
+      "visits": 0
+    },
+    "same-stat-different-bytes": {
+      "code": 0,
+      "visits": 1
+    },
+    "twice": {
+      "code": 1,
+      "visits": 0
+    },
+    "undef-guard": {
+      "code": 0,
+      "visits": 0
+    }
+  },
+  "probe": "f00d3114cf586b43d7d66163f14a548f28e444aba0117d79068a9d3c143ee85c",
+  "rows": {
+    "angle-angle": {
+      "c": {
+        "after": 1,
+        "before": 1,
+        "meter": 1
+      },
+      "cxx": {
+        "after": 1,
+        "before": 1,
+        "meter": 1
+      },
+      "inputs": "4642c7eb47091a744c5a0ec86ab42b686feef57d7c33fff7f4df19fa4c800e35"
+    },
+    "angle-quote": {
+      "c": {
+        "after": 1,
+        "before": 0,
+        "meter": 0
+      },
+      "counts": {
+        "buffer_hits": 0,
+        "cache_hops": 2,
+        "candidates": 0,
+        "canon_miss": 0,
+        "canon_negative": 0,
+        "canonical": 0,
+        "chain": 1,
+        "direct": 0,
+        "directory": 5,
+        "duplicate": 0,
+        "eligible": 0,
+        "find": 3,
+        "marked": 0,
+        "missing": 4,
+        "negative": 0,
+        "open_ok": 1,
+        "probes": 1,
+        "reads": 1,
+        "reopened": 0,
+        "restacked": 0,
+        "scans": 0,
+        "seen_guard_undefined": 0,
+        "shorter": 0,
+        "skip_guard": 0,
+        "skip_once": 0,
+        "skip_pch": 0,
+        "stacked": 1,
+        "visits": 0
+      },
+      "cxx": {
+        "after": 1,
+        "before": 0,
+        "meter": 0
+      },
+      "inputs": "d53ec641173d8b7214a53fad1cfee3d0ee6b27911fd6bd708eadc92273afd75d"
+    },
+    "current-shadows-miss": {
+      "c": {
+        "after": 0,
+        "before": 0,
+        "meter": 0
+      },
+      "cxx": {
+        "after": 0,
+        "before": 0,
+        "meter": 0
+      },
+      "inputs": "408102c4b349eb36591eeaed54c9ade3455ae09856168d852fa841b972b41657"
+    },
+    "extra-quote-chain": {
+      "c": {
+        "after": 1,
+        "before": 0,
+        "meter": 0
+      },
+      "cxx": {
+        "after": 1,
+        "before": 0,
+        "meter": 0
+      },
+      "inputs": "cdfc218c0f07083a7e23277480529ad0e91760b9d0874bf202331e2282246ece"
+    },
+    "from-nested": {
+      "c": {
+        "after": 1,
+        "before": 0,
+        "meter": 0
+      },
+      "cxx": {
+        "after": 1,
+        "before": 0,
+        "meter": 0
+      },
+      "inputs": "543d3e3a35b89a59beb4393e0ad9009027cefa1522cb8b34357f1c9e29a3ea9b"
+    },
+    "from-next": {
+      "c": {
+        "after": 1,
+        "before": 0,
+        "meter": 0
+      },
+      "cxx": {
+        "after": 1,
+        "before": 0,
+        "meter": 0
+      },
+      "inputs": "aead19eeb575c16c5c267cc9b653c42ae9636fe8123708ed1892dd9089d4ca34"
+    },
+    "inactive": {
+      "c": {
+        "after": 0,
+        "before": 0,
+        "meter": 0
+      },
+      "cxx": {
+        "after": 0,
+        "before": 0,
+        "meter": 0
+      },
+      "inputs": "2c7918b978dd4c1b6f33d28e084df5454f4bc4fc4dd9f9321f02070aa0ea331f"
+    },
+    "include-next": {
+      "c": {
+        "after": 0,
+        "before": 0,
+        "meter": 0
+      },
+      "cxx": {
+        "after": 0,
+        "before": 0,
+        "meter": 0
+      },
+      "inputs": "4db46cfc83123496d1c5caca4c6da5ecaed41d7a28508b493bb7d7be1bfe457b"
+    },
+    "iquote-shadows-miss": {
+      "c": {
+        "after": 0,
+        "before": 0,
+        "meter": 0
+      },
+      "cxx": {
+        "after": 0,
+        "before": 0,
+        "meter": 0
+      },
+      "inputs": "42b45dd1905c83ad299859f5f08b8baa5142ae3175af455f9f33b82e9022748b"
+    },
+    "macro": {
+      "c": {
+        "after": 1,
+        "before": 0,
+        "meter": 0
+      },
+      "cxx": {
+        "after": 1,
+        "before": 0,
+        "meter": 0
+      },
+      "inputs": "b8f313bd7cdf6d220063d7da77149cd075e9ad63a8ee0cc9ab5f63d7af7c21a3"
+    },
+    "off-angle": {
+      "c": {
+        "after": 1,
+        "before": 1,
+        "meter": 1
+      },
+      "cxx": {
+        "after": 1,
+        "before": 1,
+        "meter": 1
+      },
+      "inputs": "4bb4daa39e8e0e752d0814ed14cb1387364c047f00f001e13361a5b82cc6919b"
+    },
+    "off-quote": {
+      "c": {
+        "after": 1,
+        "before": 1,
+        "meter": 1
+      },
+      "cxx": {
+        "after": 1,
+        "before": 1,
+        "meter": 1
+      },
+      "inputs": "77e942dc1ec9f6a188839c1272cdf18602d2f1035bfd6475ac940f7284ae59a9"
+    },
+    "pragma-alias": {
+      "c": {
+        "after": 0,
+        "before": 0,
+        "meter": 0
+      },
+      "counts": {
+        "buffer_hits": 0,
+        "cache_hops": 2,
+        "candidates": 1,
+        "canon_miss": 0,
+        "canon_negative": 0,
+        "canonical": 0,
+        "chain": 1,
+        "direct": 0,
+        "directory": 5,
+        "duplicate": 1,
+        "eligible": 1,
+        "find": 4,
+        "marked": 1,
+        "missing": 2,
+        "negative": 0,
+        "open_ok": 4,
+        "probes": 0,
+        "reads": 4,
+        "reopened": 1,
+        "restacked": 0,
+        "scans": 1,
+        "seen_guard_undefined": 0,
+        "shorter": 0,
+        "skip_guard": 0,
+        "skip_once": 1,
+        "skip_pch": 0,
+        "stacked": 2,
+        "visits": 2
+      },
+      "cxx": {
+        "after": 0,
+        "before": 0,
+        "meter": 0
+      },
+      "inputs": "1c664c05fd6395cd77e97144e7e86aa1d0398be247967b7890608bf79562dd15"
+    },
+    "present": {
+      "c": {
+        "after": 0,
+        "before": 0,
+        "meter": 0
+      },
+      "cxx": {
+        "after": 0,
+        "before": 0,
+        "meter": 0
+      },
+      "inputs": "c417e6b33419ba7111ea3737104664434b07081894356071c3867a8989f24169"
+    },
+    "probes-only": {
+      "c": {
+        "after": 0,
+        "before": 0,
+        "meter": 0
+      },
+      "cxx": {
+        "after": 0,
+        "before": 0,
+        "meter": 0
+      },
+      "inputs": "7a69d3b81183cc7dc0d0781b1ab17694b29dd9f0909f3b64865b08485cd869eb"
+    },
+    "quote-angle": {
+      "c": {
+        "after": 1,
+        "before": 1,
+        "meter": 1
+      },
+      "cxx": {
+        "after": 1,
+        "before": 1,
+        "meter": 1
+      },
+      "inputs": "431d703f050bc2e21bcf61b5a27bf7f0e538e2018bc967eb303e95a10a4ff174"
+    },
+    "quote-quote": {
+      "c": {
+        "after": 1,
+        "before": 1,
+        "meter": 1
+      },
+      "cxx": {
+        "after": 1,
+        "before": 1,
+        "meter": 1
+      },
+      "inputs": "722f62975ae9e0e1ffec403206a3361d5285da6d3dc63a1af83da32445c2efa0"
+    },
+    "repeat-probes": {
+      "c": {
+        "after": 1,
+        "before": 1,
+        "meter": 1
+      },
+      "cxx": {
+        "after": 1,
+        "before": 1,
+        "meter": 1
+      },
+      "inputs": "dd54bf3e7ee479dc5b717fe5beb4e3f93d6766afc42f5c07b6fe8dd32bcbdb80"
+    },
+    "twice": {
+      "c": {
+        "after": 1,
+        "before": 1,
+        "meter": 1
+      },
+      "cxx": {
+        "after": 1,
+        "before": 1,
+        "meter": 1
+      },
+      "inputs": "7752090c69b0de4187e8333e260742991d9301f8144383637ef9dc1a5e4ad8d9"
+    },
+    "undef-guard": {
+      "c": {
+        "after": 0,
+        "before": 0,
+        "meter": 0
+      },
+      "counts": {
+        "buffer_hits": 0,
+        "cache_hops": 4,
+        "candidates": 0,
+        "canon_miss": 0,
+        "canon_negative": 0,
+        "canonical": 0,
+        "chain": 1,
+        "direct": 1,
+        "directory": 4,
+        "duplicate": 0,
+        "eligible": 0,
+        "find": 4,
+        "marked": 0,
+        "missing": 2,
+        "negative": 0,
+        "open_ok": 3,
+        "probes": 0,
+        "reads": 3,
+        "reopened": 1,
+        "restacked": 1,
+        "scans": 0,
+        "seen_guard_undefined": 1,
+        "shorter": 0,
+        "skip_guard": 1,
+        "skip_once": 0,
+        "skip_pch": 0,
+        "stacked": 3,
+        "visits": 0
+      },
+      "cxx": {
+        "after": 0,
+        "before": 0,
+        "meter": 0
+      },
+      "inputs": "2890706da11a1295079f73bdf2e867dc5d4b8b3baf5819cecca360d9963f76cb"
+    }
+  },
+  "sources": {
+    "after": "38a70ac7d90903aab4812ab39fa40a02d7aebd60edd52987ebbe4607c835f737",
+    "before": "d9ff08dcb1e7999807552399096ddd2bcaabbf1c2a4c6d4b75ce911ee306b169",
+    "index": "1765cde2d89e77807eb9f48b0119ea19e6ebee6687aafedc6d3b90a768e1974c",
+    "meter": "c5a91f937843125bd8e430c3814258edd3aff113cfd029b390eb89a9729f3db6"
+  },
+  "synthetic": {
+    "8": {
+      "first_once": {
+        "buffer_hits": 0,
+        "cache_hops": 0,
+        "candidates": 0,
+        "canon_miss": 0,
+        "canon_negative": 0,
+        "canonical": 0,
+        "chain": 0,
+        "direct": 8,
+        "directory": 9,
+        "duplicate": 0,
+        "eligible": 7,
+        "find": 17,
+        "indexed_visits": 7,
+        "marked": 1,
+        "missing": 0,
+        "negative": 0,
+        "open_ok": 9,
+        "probes": 0,
+        "reads": 9,
+        "reopened": 0,
+        "restacked": 0,
+        "scans": 7,
+        "seen_guard_undefined": 0,
+        "shorter": 0,
+        "skip_guard": 7,
+        "skip_once": 1,
+        "skip_pch": 0,
+        "stacked": 9,
+        "visits": 42
+      },
+      "guard": {
+        "buffer_hits": 0,
+        "cache_hops": 0,
+        "candidates": 0,
+        "canon_miss": 0,
+        "canon_negative": 0,
+        "canonical": 0,
+        "chain": 0,
+        "direct": 8,
+        "directory": 9,
+        "duplicate": 0,
+        "eligible": 0,
+        "find": 17,
+        "indexed_visits": 0,
+        "marked": 0,
+        "missing": 0,
+        "negative": 0,
+        "open_ok": 9,
+        "probes": 0,
+        "reads": 9,
+        "reopened": 0,
+        "restacked": 0,
+        "scans": 0,
+        "seen_guard_undefined": 0,
+        "shorter": 0,
+        "skip_guard": 8,
+        "skip_once": 0,
+        "skip_pch": 0,
+        "stacked": 9,
+        "visits": 0
+      }
+    },
+    "64": {
+      "first_once": {
+        "buffer_hits": 0,
+        "cache_hops": 0,
+        "candidates": 0,
+        "canon_miss": 0,
+        "canon_negative": 0,
+        "canonical": 0,
+        "chain": 0,
+        "direct": 64,
+        "directory": 65,
+        "duplicate": 0,
+        "eligible": 63,
+        "find": 129,
+        "indexed_visits": 63,
+        "marked": 1,
+        "missing": 0,
+        "negative": 0,
+        "open_ok": 65,
+        "probes": 0,
+        "reads": 65,
+        "reopened": 0,
+        "restacked": 0,
+        "scans": 63,
+        "seen_guard_undefined": 0,
+        "shorter": 0,
+        "skip_guard": 63,
+        "skip_once": 1,
+        "skip_pch": 0,
+        "stacked": 65,
+        "visits": 2142
+      },
+      "guard": {
+        "buffer_hits": 0,
+        "cache_hops": 0,
+        "candidates": 0,
+        "canon_miss": 0,
+        "canon_negative": 0,
+        "canonical": 0,
+        "chain": 0,
+        "direct": 64,
+        "directory": 65,
+        "duplicate": 0,
+        "eligible": 0,
+        "find": 129,
+        "indexed_visits": 0,
+        "marked": 0,
+        "missing": 0,
+        "negative": 0,
+        "open_ok": 65,
+        "probes": 0,
+        "reads": 65,
+        "reopened": 0,
+        "restacked": 0,
+        "scans": 0,
+        "seen_guard_undefined": 0,
+        "shorter": 0,
+        "skip_guard": 64,
+        "skip_once": 0,
+        "skip_pch": 0,
+        "stacked": 65,
+        "visits": 0
+      }
+    },
+    "256": {
+      "first_once": {
+        "buffer_hits": 0,
+        "cache_hops": 0,
+        "candidates": 0,
+        "canon_miss": 0,
+        "canon_negative": 0,
+        "canonical": 0,
+        "chain": 0,
+        "direct": 256,
+        "directory": 257,
+        "duplicate": 0,
+        "eligible": 255,
+        "find": 513,
+        "indexed_visits": 255,
+        "marked": 1,
+        "missing": 0,
+        "negative": 0,
+        "open_ok": 257,
+        "probes": 0,
+        "reads": 257,
+        "reopened": 0,
+        "restacked": 0,
+        "scans": 255,
+        "seen_guard_undefined": 0,
+        "shorter": 0,
+        "skip_guard": 255,
+        "skip_once": 1,
+        "skip_pch": 0,
+        "stacked": 257,
+        "visits": 33150
+      },
+      "guard": {
+        "buffer_hits": 0,
+        "cache_hops": 0,
+        "candidates": 0,
+        "canon_miss": 0,
+        "canon_negative": 0,
+        "canonical": 0,
+        "chain": 0,
+        "direct": 256,
+        "directory": 257,
+        "duplicate": 0,
+        "eligible": 0,
+        "find": 513,
+        "indexed_visits": 0,
+        "marked": 0,
+        "missing": 0,
+        "negative": 0,
+        "open_ok": 257,
+        "probes": 0,
+        "reads": 257,
+        "reopened": 0,
+        "restacked": 0,
+        "scans": 0,
+        "seen_guard_undefined": 0,
+        "shorter": 0,
+        "skip_guard": 256,
+        "skip_once": 0,
+        "skip_pch": 0,
+        "stacked": 257,
+        "visits": 0
+      }
+    }
+  }
+}

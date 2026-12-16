@@ -1,0 +1,461 @@
+// Toy storage for GCC 14.2 walk routines extracted by test.py. Only fields
+// populated by the cases below have meaning. The full GCC ABI is not modeled.
+#include <algorithm>
+#include <cstdlib>
+#include <cstdio>
+#include <deque>
+#include <string>
+#include <unordered_set>
+#include <vector>
+#define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "case %d failed\n", __LINE__); std::exit(77); } } while (0)
+#define gcc_checking_assert CHECK
+#define gcc_unreachable() std::exit(78)
+#define HOST_WIDE_INT long
+#define NULL_TREE nullptr
+enum tree_code { @CODES@ };
+struct node;
+using tree = node*;
+using const_tree = const node*;
+struct constructor_elt { tree value; };
+struct node {
+  tree_code code;
+  char label;
+  bool alias = false, automatic = false, pack = false;
+  tree next = nullptr, type = nullptr;
+  bool klass = true, is_public = true, constant = false, dependent = false;
+  tree main_decl = nullptr, template_info = nullptr;
+  int visibility = 0;
+  tree fields[@FIELDS@]{};
+  std::vector<tree> op;
+  std::vector<constructor_elt> ctor;
+};
+tree error_mark_node;
+template<class T> struct hash_set {
+  std::unordered_set<T> items;
+  bool add(const T &obj) { return !items.insert(obj).second; }
+  size_t elements() const { return items.size(); }
+};
+using walk_tree_fn = tree (*)(tree*, int*, void*);
+using walk_tree_lh = tree (*)(tree*, int*, walk_tree_fn, void*, hash_set<tree>*);
+tree walk_tree_1(tree*, walk_tree_fn, void*, hash_set<tree>*, walk_tree_lh);
+tree walk_tree_without_duplicates_1(tree*, walk_tree_fn, void*, walk_tree_lh);
+tree cp_walk_subtrees(tree*, int*, walk_tree_fn, void*, hash_set<tree>*);
+static tree find_parameter_packs_r(tree*, int*, void*);
+unsigned empty_pack_inputs;
+tree counted_cpp_entry(tree* slot, walk_tree_fn f, void* data, hash_set<tree>* visited) {
+  if (f == find_parameter_packs_r && !*slot) ++empty_pack_inputs;
+  return walk_tree_1(slot, f, data, visited, cp_walk_subtrees);
+}
+#define walk_tree_without_duplicates(t,f,d) walk_tree_without_duplicates_1(t,f,d,nullptr)
+#define cp_walk_tree(t,f,d,p) counted_cpp_entry(t,f,d,p)
+#define TREE_CODE(n) ((n)->code)
+#define TREE_TYPE(n) ((n)->type)
+#define TREE_CHAIN(n) ((n)->next)
+#define TREE_CODE_CLASS(c) (c)
+#define IS_EXPR_CODE_CLASS(c) ((c)==PLUS_EXPR || (c)==CALL_EXPR || (c)==DECL_EXPR)
+#define TREE_OPERAND(n,i) ((n)->op.at(i))
+#define TREE_OPERAND_LENGTH(n) int((n)->op.size())
+#define TREE_VEC_ELT TREE_OPERAND
+#define TREE_VEC_LENGTH TREE_OPERAND_LENGTH
+#define tree_vec_range(n) ((n)->op)
+#define VECTOR_CST_ENCODED_ELT TREE_OPERAND
+#define vector_cst_encoded_nelts TREE_OPERAND_LENGTH
+#define CONSTRUCTOR_ELTS(n) ((n)->ctor)
+#define OMP_CLAUSE_OPERAND TREE_OPERAND
+#define OMP_CLAUSE_CHAIN TREE_CHAIN
+#define OMP_CLAUSE_CODE(n) 0
+constexpr int omp_clause_num_ops[] = {1};
+#define DECL_EXPR_DECL(n) TREE_OPERAND(n,0)
+#define DECL_CHAIN TREE_CHAIN
+#define TYPE_P(n) (@TYPES@)
+#define TYPE_MAIN_VARIANT(n) (n)
+#define TYPE_TI_ARGS(n) TI_ARGS(TYPE_TEMPLATE_INFO(n))
+#define TYPE_LANG_FLAG_5(n) ((n)->klass)
+#define TYPE_LANG_SLOT_1(n) ((n)->template_info)
+#define TYPE_STUB_DECL(n) ((n)->main_decl ? (n)->main_decl : (n))
+#define TREE_PUBLIC(n) ((n)->is_public)
+#define DECL_VISIBILITY(n) ((n)->visibility)
+#define uses_template_parms(n) ((n) && (n)->dependent)
+#define standard_concept_p(n) false
+#define decl_constant_var_p(n) ((n)->constant)
+#define PACK_EXPANSION_P(n) (TREE_CODE(n)==TYPE_PACK_EXPANSION || TREE_CODE(n)==EXPR_PACK_EXPANSION)
+#define VAR_P(n) (TREE_CODE(n)==VAR_DECL)
+#define VOID_TYPE_P(n) false
+#define BINFO_BASE_BINFOS tree_vec_range
+#define TEMPLATE_TYPE_LEVEL(n) 1
+#define TEMPLATE_TYPE_PARAMETER_PACK(n) ((n)->pack)
+#define TEMPLATE_PARM_PARAMETER_PACK TEMPLATE_TYPE_PARAMETER_PACK
+#define DECL_PACK_P TEMPLATE_TYPE_PARAMETER_PACK
+#define typedef_variant_p(n) ((n)->alias)
+#define is_auto(n) ((n)->automatic)
+#define variable_template_specialization_p(n) false
+#define is_capture_proxy(n) false
+#define is_typedef_decl(n) false
+#define builtin_pack_call_p(n) false
+#define template_placeholder_p(n) false
+#define lambda_function(n) TREE_OPERAND(n,0)
+#define flag_concepts_ts true
+#define flag_noexcept_type true
+#define processing_template_decl true
+@ACCESSORS@
+bool vec_safe_iterate(std::vector<constructor_elt>& v, size_t i, constructor_elt** p) {
+  if (i >= v.size()) return false;
+  *p = &v[i];
+  return true;
+}
+struct tree_stmt_iterator { tree list; size_t i; };
+tree_stmt_iterator tsi_start(tree n) { return {n,0}; }
+bool tsi_end_p(tree_stmt_iterator i) { return i.i == i.list->op.size(); }
+void tsi_next(tree_stmt_iterator *i) { ++i->i; }
+tree* tsi_stmt_ptr(tree_stmt_iterator i) { return &i.list->op.at(i.i); }
+int depth;
+struct cp_unevaluated { cp_unevaluated() { ++depth; } ~cp_unevaluated() { --depth; } };
+std::deque<node> pool;
+tree make(tree_code code, char name, std::vector<tree> args = {}) {
+  pool.push_back(node{code, name});
+  pool.back().op = args;
+  return &pool.back();
+}
+tree tree_cons(tree purpose, tree value, tree next) {
+  tree cell = make(TREE_LIST, 'l');
+  TREE_PURPOSE(cell) = purpose;
+  TREE_VALUE(cell) = value;
+  TREE_CHAIN(cell) = next;
+  return cell;
+}
+
+int flag_abi_version = 0;
+struct abi_tag_data {};
+tree last_tag;
+void mark_or_check_tags(tree t, tree*, abi_tag_data*, bool) { last_tag = t; }
+
+@GCC@
+
+#ifdef VIS_DIFFERENTIAL
+// Compare the patched entry point and the shortcut separately with the exact
+// original walk. Reuse subtrees, including a signature containing itself.
+static void differential() {
+  std::vector<tree> bases{nullptr}, choices;
+  std::unordered_set<tree> too_deep;
+  unsigned accepted = 0, rejected = 0;
+  auto verify = [&](tree input, bool eligible) {
+    int vis = VISIBILITY_DEFAULT;
+    tree orig = input;
+    cp_walk_tree_without_duplicates(&orig, min_vis_r, &vis);
+    CHECK(orig == input);
+    int quick = simple_type_visibility(input);
+    CHECK(quick == (eligible ? vis : -1));
+    CHECK(type_visibility(input) == vis);
+    ++(eligible ? accepted : rejected);
+  };
+  // Public class with each visibility, plus a local class. A hidden alias
+  // argument is deliberately attached to otherwise uninteresting pointers.
+  tree info = make(TREE_LIST, 't');
+  TI_ARGS(info) = make(UNION_TYPE, 'u');
+  TI_ARGS(info)->is_public = false;
+  for (int v = VISIBILITY_DEFAULT; v <= VISIBILITY_ANON; ++v) {
+    tree klass = make(v % 2 ? UNION_TYPE : RECORD_TYPE, 'k');
+    klass->is_public = v != VISIBILITY_ANON;
+    klass->visibility = v % 4;
+    TYPE_LANG_SLOT_1(klass) = info;
+    bases.push_back(klass);
+    tree alias = make(TREE_CODE(klass), 'a');
+    alias->main_decl = klass;
+    alias->alias = true;
+    TYPE_ALIAS_TEMPLATE_INFO(alias) = info;
+    choices.push_back(alias);
+    tree ptr = alias;
+    for (int level = 0; level != 4; ++level) {
+      tree wrapper = make(level == 3 ? REFERENCE_TYPE : POINTER_TYPE, 'p');
+      wrapper->type = ptr;
+      wrapper->alias = true;
+      TYPE_ALIAS_TEMPLATE_INFO(wrapper) = info;
+      ptr = wrapper;
+      choices.push_back(ptr);
+    }
+    too_deep.insert(ptr);
+  }
+  choices.push_back(make(INTEGER_TYPE, 'i'));
+  tree last = tree_cons(nullptr, make(VOID_TYPE, 'v'), nullptr);
+  tree second = tree_cons(TI_ARGS(info), nullptr, last);
+  tree first = tree_cons(TI_ARGS(info), nullptr, second);
+  auto simple = [&](tree t) { return !too_deep.count(t); };
+  for (tree base : bases) {
+    tree sig = make(base ? METHOD_TYPE : FUNCTION_TYPE, 'f');
+    if (base) TYPE_METHOD_BASETYPE(sig) = base;
+    TYPE_ARG_TYPES(sig) = first;
+    TYPE_RAISES_EXCEPTIONS(sig) = TI_ARGS(info);
+    tree fp = make(POINTER_TYPE, 'p');
+    fp->type = sig;
+    for (tree ret : choices)
+      for (tree x : choices)
+        for (tree y : choices) {
+          TREE_TYPE(sig) = ret;
+          TREE_VALUE(first) = x;
+          TREE_VALUE(second) = y;
+          verify(fp, simple(ret) && simple(x) && simple(y));
+        }
+    TREE_VALUE(second) = fp;
+    verify(fp, false);
+    TREE_VALUE(second) = nullptr;
+    verify(fp, false);
+    TREE_VALUE(second) = error_mark_node;
+    verify(fp, false);
+    TREE_VALUE(second) = make(ENUMERAL_TYPE, 'e');
+    TREE_VALUE(second)->is_public = false;
+    verify(fp, false);
+  }
+  CHECK(accepted == 6 * 21 * 21 * 21);
+  CHECK(accepted + rejected == 6 * (26 * 26 * 26 + 4));
+  std::fprintf(stderr, "differential accepted=%u rejected=%u\n", accepted, rejected);
+}
+#endif
+
+void visibility_contract() {
+  CHECK(type_visibility(nullptr) == VISIBILITY_DEFAULT);
+  tree hidden = make(RECORD_TYPE, 'h');
+  hidden->visibility = VISIBILITY_HIDDEN;
+  tree anon = make(UNION_TYPE, 's');
+  anon->is_public = false;
+  CHECK(type_visibility(anon) == VISIBILITY_ANON);
+  tree info = make(TREE_LIST, 'l');
+  TI_ARGS(info) = anon;
+  TYPE_LANG_SLOT_1(hidden) = info;
+  tree named = make(RECORD_TYPE, 'x');
+  named->alias = true;
+  named->main_decl = hidden;
+  TYPE_ALIAS_TEMPLATE_INFO(named) = info;
+  CHECK(type_visibility(named) == VISIBILITY_HIDDEN);
+  tree member = make(RECORD_TYPE, 'm');
+  member->klass = false;
+  member->visibility = VISIBILITY_HIDDEN;
+  CHECK(type_visibility(member) == VISIBILITY_DEFAULT);
+  tree enumeration = make(ENUMERAL_TYPE, 'e');
+  enumeration->is_public = false;
+  CHECK(type_visibility(enumeration) == VISIBILITY_ANON);
+  for (tree_code k : {VOID_TYPE, NULLPTR_TYPE, BOOLEAN_TYPE, INTEGER_TYPE, REAL_TYPE, FIXED_POINT_TYPE}) {
+    tree t = make(k, 'u');
+    t->alias = true;
+    TYPE_ALIAS_TEMPLATE_INFO(t) = info;
+    CHECK(type_visibility(t) == VISIBILITY_DEFAULT);
+  }
+  for (int v : {VISIBILITY_DEFAULT, VISIBILITY_PROTECTED, VISIBILITY_HIDDEN, VISIBILITY_INTERNAL}) {
+    tree t = make(RECORD_TYPE, 'r');
+    t->visibility = v;
+    for (int depth = 0; depth < 7; ++depth) {
+      CHECK(type_visibility(t) == v);
+      tree ptr = make(depth%2 ? POINTER_TYPE : REFERENCE_TYPE, 'p');
+      ptr->type = t;
+      ptr->alias = true;
+      TYPE_ALIAS_TEMPLATE_INFO(ptr) = info;
+      t = ptr;
+    }
+  }
+  tree cycle = make(POINTER_TYPE, 'p');
+  cycle->type = cycle;
+  CHECK(type_visibility(cycle) == VISIBILITY_DEFAULT);
+  tree method = make(METHOD_TYPE, 'm');
+  TYPE_METHOD_BASETYPE(method) = hidden;
+  TYPE_ARG_TYPES(method) = tree_cons(anon, make(INTEGER_TYPE, 'i'), nullptr);
+  TREE_TYPE(method) = make(VOID_TYPE, 'v');
+  CHECK(type_visibility(method) == VISIBILITY_HIDDEN);
+  TREE_VALUE(TYPE_ARG_TYPES(method)) = anon;
+  CHECK(type_visibility(method) == VISIBILITY_ANON);
+  tree function = make(FUNCTION_TYPE, 'f');
+  TREE_TYPE(function) = hidden;
+  TYPE_ARG_TYPES(function) = tree_cons(anon, named, tree_cons(anon, named, nullptr));
+  CHECK(type_visibility(function) == VISIBILITY_HIDDEN);
+  tree fp = make(POINTER_TYPE, 'p');
+  TREE_TYPE(fp) = function;
+  CHECK(type_visibility(fp) == VISIBILITY_HIDDEN);
+  tree nested_fn = make(FUNCTION_TYPE, 'n');
+  TREE_TYPE(nested_fn) = make(VOID_TYPE, 'v');
+  TYPE_ARG_TYPES(nested_fn) = tree_cons(nullptr, fp, tree_cons(nullptr, anon, nullptr));
+  CHECK(type_visibility(nested_fn) == VISIBILITY_ANON);
+  TREE_TYPE(function) = fp;
+  CHECK(type_visibility(function) == VISIBILITY_HIDDEN);
+  tree bound = make(VAR_DECL, 'b');
+  bound->is_public = false;
+  bound->type = hidden;
+  tree array = make(ARRAY_TYPE, 'a');
+  array->type = make(INTEGER_TYPE, 'i');
+  TYPE_DOMAIN(array) = make(INTEGER_TYPE, 'd');
+  TYPE_DOMAIN(array)->dependent = true;
+  TYPE_MAX_VALUE(TYPE_DOMAIN(array)) = bound;
+  CHECK(type_visibility(array) == VISIBILITY_ANON);
+  TREE_TYPE(function) = array;
+  CHECK(type_visibility(fp) == VISIBILITY_ANON);
+  bound->constant = true;
+  CHECK(type_visibility(array) == VISIBILITY_HIDDEN);
+  tree field = make(FIELD_DECL, 'f');
+  DECL_CONTEXT(field) = hidden;
+  CHECK(expr_visibility(field) == VISIBILITY_HIDDEN);
+  CHECK(expr_visibility(make(INTEGER_CST, 'c')) == VISIBILITY_DEFAULT);
+
+  tree ptr = make(POINTER_TYPE, 'p');
+  ptr->type = hidden;
+  ptr->alias = true;
+  TYPE_ALIAS_TEMPLATE_INFO(ptr) = info;
+  for (int abi : {14, 0}) {
+    flag_abi_version = abi;
+    last_tag = nullptr;
+    bool val = true;
+    abi_tag_data data;
+    for (auto fn : {mark_abi_tags_r, find_abi_tags_r}) {
+      void* context = fn == mark_abi_tags_r ? static_cast<void*>(&val) : static_cast<void*>(&data);
+#ifdef VIS_COUNTS
+      igcc_walk_abi(&ptr, fn, context);
+#else
+      cp_walk_tree_without_duplicates(&ptr, fn, context);
+#endif
+      CHECK(last_tag == (abi == 14 ? anon : hidden));
+      last_tag = nullptr;
+    }
+  }
+}
+
+struct trace {
+  std::string seen;
+  tree stop = nullptr, prune = nullptr, replace = nullptr, with = nullptr;
+  bool identity = false;
+};
+tree record(tree *slot, int* walk, void* data) {
+  trace &log = *static_cast<trace*>(data);
+  tree n = *slot;
+  CHECK(log.seen.size() < 100);
+  log.seen += depth ? char(n->label - 'a' + 'A') : n->label;
+  if (n == log.stop) return n;
+  if (n == log.prune) *walk = 0;
+  if (log.identity && TYPE_P(n)) *walk = 2;
+  if (n == log.replace) *slot = log.with;
+  return NULL_TREE;
+}
+tree cut(tree*, int* walk, walk_tree_fn, void*, hash_set<tree>*) {
+  *walk = 0;
+  return NULL_TREE;
+}
+void run(tree n, std::string expected, trace log = {}, hash_set<tree>* visited = nullptr,
+         walk_tree_lh lh = cp_walk_subtrees) {
+  tree result = walk_tree_1(&n, record, &log, visited, lh);
+  CHECK(log.seen == expected && depth == 0 && result == log.stop);
+}
+int main() {
+  error_mark_node = make(ERROR_MARK, 'e');
+  tree a = make(INTEGER_CST, 'a'), b = make(IDENTIFIER_NODE, 'b');
+  tree c = make(INTEGER_CST, 'c'), d = make(INTEGER_CST, 'd');
+  tree vector = make(TREE_VEC, 'v', {nullptr, a, a, b, nullptr, c});
+  run(nullptr, "");
+  run(vector, "vaabc");
+  hash_set<tree> visited;
+  run(vector, "vabc", {}, &visited);
+  run(vector, "", {}, &visited);
+  tree list = tree_cons(a,b,c);
+  run(list, "labc");
+  trace prune; prune.prune = list;
+  run(list, "lc", prune);
+  run(list, "l", {}, nullptr, cut);
+  trace stop; stop.stop = a;
+  run(list, "la", stop);
+  tree omp = make(OMP_CLAUSE, 'o', {a});
+  OMP_CLAUSE_CHAIN(omp) = c;
+  prune.prune = omp;
+  run(omp, "oc", prune);
+  tree cycle = tree_cons(nullptr, a, nullptr);
+  TREE_CHAIN(cycle) = cycle;
+  hash_set<tree> cyclic;
+  run(cycle, "la", {}, &cyclic);
+  tree slot = make(TREE_VEC, 'v', {a, list});
+  trace rewrite; rewrite.replace = a; rewrite.with = list;
+  hash_set<tree> replaced;
+  run(slot, "vabcl", rewrite, &replaced);
+  CHECK(slot->op[0] == list && replaced.elements() == 5);
+  run(make(TARGET_EXPR, 't', {a,b,c,b}), "tabc");
+  run(make(TARGET_EXPR, 't', {a,b,c,d}), "tabcd");
+  tree type = make(INTEGER_TYPE, 'i');
+  TYPE_MAX_VALUE(type) = d;
+  tree decl = make(TYPE_DECL, 'x');
+  TREE_TYPE(decl) = type;
+  tree statement = make(DECL_EXPR, 's', {decl});
+  hash_set<tree> direct;
+  direct.add(type);
+  direct.add(decl);
+  run(statement, "sxid", {}, &direct);
+  tree ptr = make(POINTER_TYPE, 'p');
+  TREE_TYPE(ptr) = ptr;
+  run(ptr, "pp");
+  tree ary = make(ARRAY_TYPE, 'r');
+  TREE_TYPE(ary) = ptr;
+  TYPE_DOMAIN(ary) = c;
+  run(ary, "rc");
+  hash_set<tree> guarded;
+  run(ary, "rpc", {}, &guarded);
+  tree alias = make(POINTER_TYPE, 'y');
+  alias->alias = true;
+  TYPE_ALIAS_TEMPLATE_INFO(alias) = make(TREE_LIST, 'n');
+  TI_ARGS(TYPE_ALIAS_TEMPLATE_INFO(alias)) = a;
+  TREE_TYPE(alias) = type;
+  run(alias, "ya");
+  trace identity; identity.identity = true;
+  run(alias, "yi", identity);
+  tree req = make(REQUIRES_EXPR, 'r');
+  REQUIRES_EXPR_PARMS(req) = make(PARM_DECL, 'p');
+  TREE_TYPE(REQUIRES_EXPR_PARMS(req)) = type;
+  REQUIRES_EXPR_REQS(req) = b;
+  run(req, "rIB");
+  stop.stop = type;
+  run(req, "rI", stop);
+  tree arg = make(NONTYPE_ARGUMENT_PACK, 'w');
+  ARGUMENT_PACK_ARGS(arg) = make(TREE_VEC, 'v', {a,b});
+  rewrite.with = d;
+  run(arg, "wab", rewrite);
+  CHECK(ARGUMENT_PACK_ARGS(arg)->op[0] == a);
+  tree fn = make(FUNCTION_TYPE, 'f');
+  TREE_TYPE(fn) = type;
+  TYPE_ARG_TYPES(fn) = tree_cons(d,b,nullptr);
+  run(fn, "fib");
+
+  tree pack = make(TEMPLATE_TYPE_PARM, 'p'); pack->pack = true;
+  tree pack2 = make(TEMPLATE_PARM_INDEX, 'q'); pack2->pack = true;
+  tree params = make(TREE_VEC, 'v', {pack,pack,pack2,b,fn,type,nullptr});
+  tree packs = uses_parameter_packs(params);
+  CHECK(packs && TREE_VALUE(packs)==pack2 && TREE_CHAIN(packs) && TREE_VALUE(TREE_CHAIN(packs))==pack);
+  CHECK(!TREE_CHAIN(TREE_CHAIN(packs)));
+  CHECK(!uses_parameter_packs(nullptr));
+  CHECK(!uses_parameter_packs(fn));
+  TYPE_RAISES_EXCEPTIONS(fn) = pack;
+  packs = uses_parameter_packs(fn);
+  CHECK(packs && TREE_VALUE(packs) == pack);
+  TYPE_RAISES_EXCEPTIONS(fn) = nullptr;
+  TREE_TYPE(b) = pack;
+  packs = uses_parameter_packs(b);
+  CHECK(packs && TREE_VALUE(packs) == pack);
+  TREE_TYPE(b) = nullptr;
+  TYPE_CONTEXT(type) = pack;
+  packs = uses_parameter_packs(type);
+  CHECK(packs && TREE_VALUE(packs) == pack);
+  TYPE_CONTEXT(type) = nullptr;
+  tree hidden = make(EXPR_PACK_EXPANSION, 'x', {pack});
+  CHECK(!uses_parameter_packs(hidden));
+  tree decltype_ = make(DECLTYPE_TYPE,'j');
+  tree automatic = make(TEMPLATE_TYPE_PARM, 'u');
+  automatic->automatic = true;
+  DECLTYPE_TYPE_EXPR(decltype_) = automatic;
+  hash_set<tree> nested;
+  tree found = NULL_TREE;
+  find_parameter_pack_data ppd{&found, &nested, true};
+  cp_walk_tree(&decltype_, find_parameter_packs_r, &ppd, &nested);
+  CHECK(ppd.type_pack_expansion_p && !automatic->pack && !found);
+  cp_walk_tree(&req, find_parameter_packs_r, &ppd, &nested);
+  CHECK(ppd.found_extra_args_tree_p);
+  tree undeduced = make(PLUS_EXPR, 'm', {pack,pack2});
+  CHECK(!for_each_template_parm(undeduced,nullptr,nullptr,nullptr,false));
+  CHECK(for_each_template_parm(undeduced,nullptr,nullptr,nullptr,true) == pack);
+  CHECK(for_each_template_parm(params,nullptr,nullptr,nullptr,true) == pack);
+  CHECK(!for_each_template_parm(nullptr,nullptr,nullptr,nullptr,false));
+  CHECK(!depth);
+  visibility_contract();
+#ifdef VIS_DIFFERENTIAL
+  differential();
+#endif
+  std::printf("walk checks passed %u\n", empty_pack_inputs);
+}

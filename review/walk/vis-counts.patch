@@ -1,0 +1,150 @@
+--- a/gcc/cp/decl2.cc
++++ b/gcc/cp/decl2.cc
+@@ -2653,0 +2654,18 @@
++static struct igcc_vis_meter
++{
++  unsigned long long types, type_nodes, expressions, expr_nodes, mode2;
++  unsigned long long eligible, saved, classes, indirect, aliases, restricted;
++  unsigned long long anonymous, mismatches, constants;
++  ~igcc_vis_meter ()
++  {
++    if (getenv ("IGCC_VIS_COUNTS"))
++      fprintf (stderr, "igcc-vis-v1 visibility types=%llu type_nodes=%llu"
++               " expressions=%llu expr_nodes=%llu mode2=%llu eligible=%llu"
++               " saved=%llu classes=%llu indirect=%llu aliases=%llu"
++               " restricted=%llu anonymous=%llu mismatches=%llu constants=%llu\n",
++               types, type_nodes, expressions, expr_nodes, mode2, eligible,
++               saved, classes, indirect, aliases, restricted, anonymous,
++               mismatches, constants);
++  }
++} igcc_vm;
++
+@@ -2658,0 +2677 @@
++  ++igcc_vm.type_nodes;
+@@ -2684,0 +2704 @@
++  igcc_vm.mode2 += *walk_subtrees == 2;
+@@ -2692,0 +2713 @@
++  ++igcc_vm.expr_nodes;
+@@ -2749,0 +2771,37 @@
++/* Return -1 if the regular walk is required.  min_vis_r requests type
++   identity, so pointers and references ignore their alias arguments.
++   Bound the chain and keep the original cycle guard for all other cases.  */
++static int
++simple_type_visibility (tree type)
++{
++  for (unsigned i = 0; i != 3 && type && POINTER_TYPE_P (type); ++i)
++    type = TREE_TYPE (type);
++  if (!type)
++    return -1;
++
++  switch (TREE_CODE (type))
++    {
++    case VOID_TYPE:
++    case NULLPTR_TYPE:
++    case BOOLEAN_TYPE:
++    case INTEGER_TYPE:
++    case REAL_TYPE:
++    case FIXED_POINT_TYPE:
++      return VISIBILITY_DEFAULT;
++
++    case RECORD_TYPE:
++    case UNION_TYPE:
++      /* min_vis_r stops on classes even when they have template info.  */
++      if (CLASS_TYPE_P (type))
++        {
++          if (!TREE_PUBLIC (TYPE_MAIN_DECL (type)))
++            return VISIBILITY_ANON;
++          return CLASSTYPE_VISIBILITY (type);
++        }
++      break;
++    default:
++      break;
++    }
++  return -1;
++}
++
+@@ -2755,0 +2814,2 @@
++  ++igcc_vm.types;
++  unsigned long long before = igcc_vm.type_nodes;
+@@ -2757,0 +2818,19 @@
++  int simple = simple_type_visibility (type);
++  if (simple >= 0)
++    {
++      ++igcc_vm.eligible;
++      igcc_vm.saved += igcc_vm.type_nodes - before;
++      igcc_vm.indirect += POINTER_TYPE_P (type);
++      igcc_vm.restricted += vis != VISIBILITY_DEFAULT;
++      igcc_vm.anonymous += vis == VISIBILITY_ANON;
++      igcc_vm.mismatches += vis != simple;
++      tree leaf = type;
++      bool alias = false;
++      for (unsigned i = 0; i != 3 && POINTER_TYPE_P (leaf); ++i)
++        {
++          alias |= typedef_variant_p (leaf);
++          leaf = TREE_TYPE (leaf);
++        }
++      igcc_vm.aliases += alias || typedef_variant_p (leaf);
++      igcc_vm.classes += CLASS_TYPE_P (leaf);
++    }
+@@ -2767,0 +2847,4 @@
++  ++igcc_vm.expressions;
++  if (expr && (TREE_CODE (expr) == INTEGER_CST || TREE_CODE (expr) == REAL_CST
++               || TREE_CODE (expr) == FIXED_CST || TREE_CODE (expr) == STRING_CST))
++    ++igcc_vm.constants;
+--- a/gcc/cp/class.cc
++++ b/gcc/cp/class.cc
+@@ -1770,0 +1771,15 @@
++static struct igcc_abi_meter
++{
++  unsigned long long find_roots, find, find_mode2, find_single;
++  unsigned long long mark_roots, mark, mark_mode2, mark_single;
++  ~igcc_abi_meter ()
++  {
++    if (getenv ("IGCC_VIS_COUNTS"))
++      fprintf (stderr, "igcc-vis-v1 abi find_roots=%llu find=%llu"
++               " find_mode2=%llu find_single=%llu mark_roots=%llu"
++               " mark=%llu mark_mode2=%llu mark_single=%llu\n",
++               find_roots, find, find_mode2, find_single,
++               mark_roots, mark, mark_mode2, mark_single);
++  }
++} igcc_am;
++
+@@ -1777,0 +1793 @@
++  ++igcc_am.find;
+@@ -1781,0 +1798 @@
++  igcc_am.find_mode2 += *walk_subtrees == 2 && !OVERLOAD_TYPE_P (*tp);
+@@ -1801,0 +1819 @@
++  ++igcc_am.mark;
+@@ -1805,0 +1824 @@
++  igcc_am.mark_mode2 += *walk_subtrees == 2 && !OVERLOAD_TYPE_P (*tp);
+@@ -1817,0 +1837,18 @@
++}
++
++static void
++igcc_walk_abi (tree *slot, walk_tree_fn visit, void *data)
++{
++  bool find = visit == find_abi_tags_r;
++  unsigned long long before = find ? igcc_am.find : igcc_am.mark;
++  cp_walk_tree_without_duplicates (slot, visit, data);
++  if (find)
++    {
++      ++igcc_am.find_roots;
++      igcc_am.find_single += igcc_am.find - before == 1;
++    }
++  else
++    {
++      ++igcc_am.mark_roots;
++      igcc_am.mark_single += igcc_am.mark - before == 1;
++    }
+@@ -1837 +1874 @@
+-	      cp_walk_tree_without_duplicates (&arg, mark_abi_tags_r, &val);
++	      igcc_walk_abi (&arg, mark_abi_tags_r, &val);
+@@ -1845 +1882 @@
+-	  cp_walk_tree_without_duplicates (&TREE_VALUE (arg),
++	  igcc_walk_abi (&TREE_VALUE (arg),
+@@ -1874 +1911 @@
+-  cp_walk_tree_without_duplicates (&subtype, find_abi_tags_r, &data);
++  igcc_walk_abi (&subtype, find_abi_tags_r, &data);
+@@ -1950 +1987 @@
+-	  cp_walk_tree_without_duplicates (&arg, find_abi_tags_r, &data);
++	  igcc_walk_abi (&arg, find_abi_tags_r, &data);

@@ -1,0 +1,10 @@
+--- a/libcpp/macro.cc
++++ b/libcpp/macro.cc
+@@ -2500,4 +2500,3 @@
+-  size_t locs_size = len * sizeof (location_t);
+-
+-  if (virt_locs != NULL)
+-    *virt_locs = XNEWVEC (location_t, locs_size);
++
++  if (virt_locs != NULL)
++    *virt_locs = XNEWVEC (location_t, len);
