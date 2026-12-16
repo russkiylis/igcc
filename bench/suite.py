@@ -89,7 +89,9 @@ def project(name, root, rounds, jobs, candidates=(), config="RelWithDebInfo"):
             if not version.startswith("1.12"):
                 raise ValueError(version)
         else:
-            run("ar", "t", out / "libfmt.a")
+            # fmt 10 sets FMT_DEBUG_POSTFIX to "d" by default.
+            archive = out / ("libfmtd.a" if config == "Debug" else "libfmt.a")
+            run("ar", "t", archive)
 
     def clean(out):
         run("ninja", "-C", out, "-t", "clean")

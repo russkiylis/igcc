@@ -1,0 +1,255 @@
+{
+  "time": "2026-12-16 03:59:26 +0300",
+  "kernel": "6.12.95+deb13-arm64",
+  "machine": "aarch64",
+  "cpus": 4,
+  "versions": {
+    "gcc": "gcc (Debian 14.2.0-19) 14.2.0",
+    "g++": "g++ (Debian 14.2.0-19) 14.2.0",
+    "ccache": "ccache version 4.11.2",
+    "mold": "mold 2.37.1 (compatible with GNU ld)",
+    "ld.bfd": "GNU ld (GNU Binutils for Debian) 2.44",
+    "ld.lld": "Debian LLD 19.1.7 (compatible with GNU linkers)",
+    "ld.gold": "GNU gold (GNU Binutils for Debian 2.44) 1.16",
+    "cmake": "cmake version 3.31.6",
+    "ninja": "1.12.1",
+    "installed_igcc": [
+      "igcc 0.2.1",
+      "Debian gcc-14-source 14.2.0-19",
+      "cache key 89c2152e8d9a72029e8c545e7a1bf285",
+      "cc1: PGO + ThinLTO + BOLT",
+      "cc1plus: PGO + ThinLTO + BOLT",
+      "Compiler built with: Debian Clang 19.1.7 (3+b1)",
+      "9c6df306cb323059923e68d13bc8d64adb62dcd1678d7093774dd0843f349d28  cc1",
+      "939274d6d0d8038d46d75bbe3aaf0d2997345335673c59aa7196fc81464ce0de  cc1plus"
+    ]
+  },
+  "trials": [
+    {
+      "name": "Debug",
+      "rounds": 7,
+      "warmup": true,
+      "order": [
+        [
+          "igcc",
+          "GCC -pipe",
+          "igcc-no-pipe",
+          "GCC"
+        ],
+        [
+          "GCC",
+          "igcc-no-pipe",
+          "GCC -pipe",
+          "igcc"
+        ],
+        [
+          "igcc",
+          "GCC -pipe",
+          "GCC",
+          "igcc-no-pipe"
+        ],
+        [
+          "igcc-no-pipe",
+          "GCC",
+          "GCC -pipe",
+          "igcc"
+        ],
+        [
+          "GCC",
+          "igcc",
+          "GCC -pipe",
+          "igcc-no-pipe"
+        ],
+        [
+          "igcc-no-pipe",
+          "GCC -pipe",
+          "igcc",
+          "GCC"
+        ],
+        [
+          "GCC -pipe",
+          "igcc",
+          "igcc-no-pipe",
+          "GCC"
+        ]
+      ],
+      "ms": {
+        "GCC": [
+          1684.39267,
+          1698.11646,
+          1758.688,
+          1695.63058,
+          1778.23104,
+          1715.67179,
+          1724.33308
+        ],
+        "GCC -pipe": [
+          1728.6135,
+          2004.68288,
+          1771.35604,
+          1708.36429,
+          1722.74338,
+          1689.14967,
+          1683.42875
+        ],
+        "igcc": [
+          1615.10933,
+          1532.67313,
+          1578.86758,
+          1488.82137,
+          1985.98059,
+          1516.32521,
+          1514.59342
+        ],
+        "igcc-no-pipe": [
+          1604.73613,
+          1554.3105,
+          1526.78383,
+          1539.34838,
+          1533.59246,
+          1515.60192,
+          1563.44796
+        ]
+      },
+      "median_ms": {
+        "GCC": 1715.6718,
+        "GCC -pipe": 1722.7434,
+        "igcc": 1532.6731,
+        "igcc-no-pipe": 1539.3484
+      },
+      "speedup": {
+        "GCC": 1.0,
+        "GCC -pipe": 0.9959,
+        "igcc": 1.1194,
+        "igcc-no-pipe": 1.1145
+      },
+      "elf_sha256": {
+        "GCC": [
+          "e9e36f13e5fc02dba3939adb8aaa4818a643dfd92772eafcf89e521ca38e1446"
+        ],
+        "GCC -pipe": [
+          "e9e36f13e5fc02dba3939adb8aaa4818a643dfd92772eafcf89e521ca38e1446"
+        ],
+        "igcc": [
+          "e9e36f13e5fc02dba3939adb8aaa4818a643dfd92772eafcf89e521ca38e1446"
+        ],
+        "igcc-no-pipe": [
+          "e9e36f13e5fc02dba3939adb8aaa4818a643dfd92772eafcf89e521ca38e1446"
+        ]
+      }
+    },
+    {
+      "name": "Release",
+      "rounds": 7,
+      "warmup": true,
+      "order": [
+        [
+          "igcc",
+          "GCC -pipe",
+          "igcc -pipe",
+          "GCC"
+        ],
+        [
+          "GCC",
+          "igcc -pipe",
+          "GCC -pipe",
+          "igcc"
+        ],
+        [
+          "igcc",
+          "GCC -pipe",
+          "GCC",
+          "igcc -pipe"
+        ],
+        [
+          "igcc -pipe",
+          "GCC",
+          "GCC -pipe",
+          "igcc"
+        ],
+        [
+          "GCC",
+          "igcc",
+          "GCC -pipe",
+          "igcc -pipe"
+        ],
+        [
+          "igcc -pipe",
+          "GCC -pipe",
+          "igcc",
+          "GCC"
+        ],
+        [
+          "GCC -pipe",
+          "igcc",
+          "igcc -pipe",
+          "GCC"
+        ]
+      ],
+      "ms": {
+        "GCC": [
+          1692.61729,
+          1666.01125,
+          1700.50163,
+          1673.29208,
+          1707.642,
+          1668.52567,
+          1644.94996
+        ],
+        "GCC -pipe": [
+          1658.04775,
+          1682.33938,
+          1682.77908,
+          1645.33967,
+          1674.91792,
+          1672.60933,
+          1645.84292
+        ],
+        "igcc": [
+          1490.13746,
+          1506.19896,
+          1502.42988,
+          1503.39467,
+          1492.90679,
+          1460.92946,
+          1486.90408
+        ],
+        "igcc -pipe": [
+          1466.35904,
+          1505.32596,
+          1531.86692,
+          1524.17729,
+          1450.37417,
+          1470.15929,
+          1465.03996
+        ]
+      },
+      "median_ms": {
+        "GCC": 1673.2921,
+        "GCC -pipe": 1672.6093,
+        "igcc": 1492.9068,
+        "igcc -pipe": 1470.1593
+      },
+      "speedup": {
+        "GCC": 1.0,
+        "GCC -pipe": 1.0004,
+        "igcc": 1.1208,
+        "igcc -pipe": 1.1382
+      },
+      "elf_sha256": {
+        "GCC": [
+          "19423aac6f5f03c9bd012a5859aa3e53e458b66ae2ef899109cfa7a2c0ca2bf6"
+        ],
+        "GCC -pipe": [
+          "19423aac6f5f03c9bd012a5859aa3e53e458b66ae2ef899109cfa7a2c0ca2bf6"
+        ],
+        "igcc": [
+          "19423aac6f5f03c9bd012a5859aa3e53e458b66ae2ef899109cfa7a2c0ca2bf6"
+        ],
+        "igcc -pipe": [
+          "19423aac6f5f03c9bd012a5859aa3e53e458b66ae2ef899109cfa7a2c0ca2bf6"
+        ]
+      }
+    }
+  ]
+}

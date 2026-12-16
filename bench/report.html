@@ -16,6 +16,12 @@ h2{font-size:clamp(25px,4vw,34px)}
 h3{font-size:20px}
 p{max-width:78ch;color:var(--muted);margin:10px 0 17px}
 .brand{font:700 16px ui-monospace,monospace;color:var(--teal);letter-spacing:.02em}
+aside{display:grid;grid-template-columns:repeat(3,1fr);border-block:1px solid var(--line);
+      gap:12px 24px;margin:20px 0;padding:16px 0}
+aside div{display:grid;grid-template-rows:auto auto 1fr;gap:4px}
+aside b{font-size:26px;line-height:1.2;color:var(--ink)}
+aside small{color:var(--muted);font-size:13px}
+aside span{font-size:15px;font-weight:600}
 nav{border-top:1px solid var(--line);margin-top:22px;padding-top:15px;
     display:flex;flex-wrap:wrap;gap:7px 20px}
 a{color:var(--teal);text-decoration:underline;text-underline-offset:4px}
@@ -45,6 +51,9 @@ em{font-weight:650;font-style:normal;color:var(--accent)}
 footer{border-top:1px solid var(--line);margin-top:17px;padding-top:10px}
 @media(max-width:760px){
  body{padding:26px 16px 64px}article{padding:16px}
+ aside{grid-template-columns:1fr}
+ aside div{grid-template-columns:1fr auto;grid-template-rows:auto auto;column-gap:6px;align-items:center}
+ aside b{font-size:20px;grid-column:2;grid-row:1/3}
  .row{grid-template-columns:1fr auto auto;gap:6px 12px}
  .label{font-size:14px}strong,em{font-size:14px}
  .bar{grid-column:1/-1;grid-row:2}.range,.samples{grid-column:1/-1}
@@ -55,6 +64,7 @@ footer{border-top:1px solid var(--line);margin-top:17px;padding-top:10px}
 <body>
 <div class="brand"><!--version--></div>
 <h1>Время сборки с GCC и igcc</h1>
+<!--overview-->
 <p>Полоса показывает медиану, точки — отдельные запуски. Чем короче полоса, тем быстрее сборка.
 В каждой группе свой масштаб с нуля и своя база в первой строке.</p>
 <p>Зелёным отмечено сокращение времени, рыжим — увеличение. Знак × показывает ускорение в разах.

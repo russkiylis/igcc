@@ -1,0 +1,140 @@
+{
+  "time": "2026-12-16 04:03:45 +0300",
+  "kernel": "6.12.95+deb13-arm64",
+  "machine": "aarch64",
+  "cpus": 4,
+  "versions": {
+    "gcc": "gcc (Debian 14.2.0-19) 14.2.0",
+    "g++": "g++ (Debian 14.2.0-19) 14.2.0",
+    "ccache": "ccache version 4.11.2",
+    "mold": "mold 2.37.1 (compatible with GNU ld)",
+    "ld.bfd": "GNU ld (GNU Binutils for Debian) 2.44",
+    "ld.lld": "Debian LLD 19.1.7 (compatible with GNU linkers)",
+    "ld.gold": "GNU gold (GNU Binutils for Debian 2.44) 1.16",
+    "cmake": "cmake version 3.31.6",
+    "ninja": "1.12.1",
+    "installed_igcc": [
+      "igcc 0.2.1",
+      "Debian gcc-14-source 14.2.0-19",
+      "cache key 89c2152e8d9a72029e8c545e7a1bf285",
+      "cc1: PGO + ThinLTO + BOLT",
+      "cc1plus: PGO + ThinLTO + BOLT",
+      "Compiler built with: Debian Clang 19.1.7 (3+b1)",
+      "9c6df306cb323059923e68d13bc8d64adb62dcd1678d7093774dd0843f349d28  cc1",
+      "939274d6d0d8038d46d75bbe3aaf0d2997345335673c59aa7196fc81464ce0de  cc1plus"
+    ]
+  },
+  "trials": [
+    {
+      "name": "QCustomPlot RelWithDebInfo",
+      "rounds": 5,
+      "warmup": true,
+      "order": [
+        [
+          "igcc",
+          "GCC"
+        ],
+        [
+          "GCC",
+          "igcc"
+        ],
+        [
+          "igcc",
+          "GCC"
+        ],
+        [
+          "GCC",
+          "igcc"
+        ],
+        [
+          "GCC",
+          "igcc"
+        ]
+      ],
+      "ms": {
+        "GCC": [
+          19690.47418,
+          19462.46068,
+          19249.19393,
+          19187.20922,
+          19241.65205
+        ],
+        "igcc": [
+          18397.82834,
+          17820.31155,
+          18092.55218,
+          18039.47151,
+          18675.48755
+        ]
+      },
+      "median_ms": {
+        "GCC": 19249.1939,
+        "igcc": 18092.5522
+      },
+      "speedup": {
+        "GCC": 1.0,
+        "igcc": 1.0639
+      },
+      "median_peak_kib": {
+        "GCC": 1150672,
+        "igcc": 1137128
+      },
+      "sha256": {
+        "GCC": [
+          "7bce929890761c0c2c0ff72eb3819a3ab89fdc75c9cdf3e9e1bc6bf0c3f00c99"
+        ],
+        "igcc": [
+          "7bce929890761c0c2c0ff72eb3819a3ab89fdc75c9cdf3e9e1bc6bf0c3f00c99"
+        ]
+      },
+      "flags": [
+        "-DQCUSTOMPLOT_COMPILE_LIBRARY",
+        "-DQCustomPlot_EXPORTS",
+        "-DQT_CORE_LIB",
+        "-DQT_GUI_LIB",
+        "-DQT_NO_DEBUG",
+        "-DQT_PRINTSUPPORT_LIB",
+        "-DQT_WIDGETS_LIB",
+        "-I$BUILD/QCustomPlot_autogen/include",
+        "-isystem",
+        "/usr/include/aarch64-linux-gnu/qt5",
+        "-isystem",
+        "/usr/include/aarch64-linux-gnu/qt5/QtWidgets",
+        "-isystem",
+        "/usr/include/aarch64-linux-gnu/qt5/QtGui",
+        "-isystem",
+        "/usr/include/aarch64-linux-gnu/qt5/QtCore",
+        "-isystem",
+        "/usr/lib/aarch64-linux-gnu/qt5/mkspecs/linux-g++",
+        "-isystem",
+        "/usr/include/aarch64-linux-gnu/qt5/QtPrintSupport",
+        "-O2",
+        "-g",
+        "-DNDEBUG",
+        "-fPIC",
+        "-fPIC",
+        "-o",
+        "CMakeFiles/QCustomPlot.dir/qcustomplot.cpp.o",
+        "-c",
+        "$SRC/qcustomplot.cpp"
+      ],
+      "sources": "qcustomplot-2.1.0+dfsg1",
+      "qt": "5.15.15",
+      "lines": 35496,
+      "client": "stock g++ and Qt offscreen"
+    }
+  ],
+  "debug_diagnostics": {
+    "returncode": 1,
+    "stdout_bytes": 0,
+    "stderr_bytes": 3386,
+    "stderr_sha256": "932662f3523d148f4b3cec22cd8160411182459f5bb5c83cdaa8af3963602a71",
+    "errors": [
+      "-Werror=deprecated-declarations",
+      "-Werror=deprecated-declarations",
+      "-Werror=deprecated-declarations",
+      "-Werror=deprecated-declarations",
+      "-Werror=implicit-fallthrough="
+    ]
+  }
+}

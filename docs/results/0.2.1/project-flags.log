@@ -1,0 +1,12 @@
+First Debug benchmark stopped after a GCC build. The original validation command expected libfmt.a.
+    raise RuntimeError(f"{args[:10]} -> {p.returncode}\n{diagnostic}")
+RuntimeError: ('ar', 't', PosixPath('BUILD/build-fmtlib/Debian/libfmt.a')) -> 9
+ar: BUILD/build-fmtlib/Debian/libfmt.a: No such file or directory
+
+Debug fmt, archive command from ninja -t commands fmt
+: && /usr/bin/cmake -E rm -f libfmtd.a && /usr/bin/ar qc libfmtd.a  CMakeFiles/fmt.dir/src/format.cc.o CMakeFiles/fmt.dir/src/os.cc.o && /usr/bin/ranlib libfmtd.a && :
+Release ninja, CMake configuration and link command
+-- IPO / LTO enabled
+: && /usr/bin/ig++ -O3 -DNDEBUG -flto=auto -fno-fat-lto-objects -Wl,--dependency-file=CMakeFiles/ninja.dir/link.d CMakeFiles/libninja.dir/src/build_log.cc.o CMakeFiles/libninja.dir/src/build.cc.o CMakeFiles/libninja.dir/src/clean.cc.o CMakeFiles/libninja.dir/src/clparser.cc.o CMakeFiles/libninja.dir/src/dyndep.cc.o CMakeFiles/libninja.dir/src/dyndep_parser.cc.o CMakeFiles/libninja.dir/src/debug_flags.cc.o CMakeFiles/libninja.dir/src/deps_log.cc.o CMakeFiles/libninja.dir/src/disk_interface.cc.o CMakeFiles/libninja.dir/src/edit_distance.cc.o CMakeFiles/libninja.dir/src/eval_env.cc.o CMakeFiles/libninja.dir/src/graph.cc.o CMakeFiles/libninja.dir/src/graphviz.cc.o CMakeFiles/libninja.dir/src/json.cc.o CMakeFiles/libninja.dir/src/line_printer.cc.o CMakeFiles/libninja.dir/src/manifest_parser.cc.o CMakeFiles/libninja.dir/src/metrics.cc.o CMakeFiles/libninja.dir/src/missing_deps.cc.o CMakeFiles/libninja.dir/src/parser.cc.o CMakeFiles/libninja.dir/src/state.cc.o CMakeFiles/libninja.dir/src/status.cc.o CMakeFiles/libninja.dir/src/string_piece_util.cc.o CMakeFiles/libninja.dir/src/util.cc.o CMakeFiles/libninja.dir/src/version.cc.o CMakeFiles/libninja.dir/src/subprocess-posix.cc.o CMakeFiles/libninja-re2c.dir/depfile_parser.cc.o CMakeFiles/libninja-re2c.dir/lexer.cc.o CMakeFiles/ninja.dir/src/ninja.cc.o CMakeFiles/ninja.dir/src/browse.cc.o -o ninja   && :
+Release ninja, compile command
+/usr/bin/ig++ -DNINJA_HAVE_BROWSE -DUSE_PPOLL=1 -DNINJA_PYTHON=\"python\" -I/var/tmp/igcc/inspect.CmLZBeP7/ninja-build -O3 -DNDEBUG -flto=auto -fno-fat-lto-objects -Wno-deprecated -fdiagnostics-color -MD -MT CMakeFiles/ninja.dir/src/browse.cc.o -MF CMakeFiles/ninja.dir/src/browse.cc.o.d -o CMakeFiles/ninja.dir/src/browse.cc.o -c /var/tmp/igcc/upstream/ninja-build-1.12.1/src/browse.cc
