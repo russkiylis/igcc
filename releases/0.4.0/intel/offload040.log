@@ -1,0 +1,51 @@
+Native target amd64 x86_64-linux-gnu
+16173288b1fa8caff070474d591e0c9807b117d37dffb5bfd0d62b60098b291f gcc.dg/vect/vect-ifcvt-19.c
+2d68ba070f9d8cfd7e5260ecf6ae4c83e5067989c36bfe5f1a38e896ff11b440 g++.dg/gomp/declare-target-3.C
+/usr/bin/gcc-14 and /usr/bin/igcc vect-ifcvt-19.c -fdiagnostics-plain-output -ftree-vectorize -fno-tree-loop-distribute-patterns -fno-vect-cost-model -fno-common -O2 -fdump-tree-vect-details -fgimple -fdump-tree-ifcvt-raw -Ofast -S -o vect-ifcvt-19.s
+.ifcvt identical 270db2b0a08ae4772b989577553f95cbaf07b359e14bc3e4e51734f045cd181f
+Two conditional expressions in both dumps
+Assembly identical fb25ebe5929dbe3faa774d529b5e0803fd7474b75eadf14c11a04cffb9f110df
+/usr/bin/gcc-14 and /usr/bin/igcc vect-ifcvt-19.c -fdiagnostics-plain-output -ftree-vectorize -fno-tree-loop-distribute-patterns -fno-vect-cost-model -fno-common -O2 -fdump-tree-vect-details -fgimple -fdump-tree-ifcvt-raw -Ofast -frandom-seed=igcc -S -o vect-ifcvt-19.s
+.ifcvt identical 270db2b0a08ae4772b989577553f95cbaf07b359e14bc3e4e51734f045cd181f
+Two conditional expressions in both dumps
+Assembly identical fb25ebe5929dbe3faa774d529b5e0803fd7474b75eadf14c11a04cffb9f110df
+/usr/bin/gcc-14 and /usr/bin/igcc vect-ifcvt-19.c -fdiagnostics-plain-output -flto -ffat-lto-objects -ftree-vectorize -fno-tree-loop-distribute-patterns -fno-vect-cost-model -fno-common -O2 -fdump-tree-vect-details -fgimple -fdump-tree-ifcvt-raw -Ofast -S -o vect-ifcvt-19.s
+.ifcvt identical 270db2b0a08ae4772b989577553f95cbaf07b359e14bc3e4e51734f045cd181f
+Two conditional expressions in both dumps
+Unseeded assembly differs, comparing again with fixed random seed
+/usr/bin/gcc-14 and /usr/bin/igcc vect-ifcvt-19.c -fdiagnostics-plain-output -flto -ffat-lto-objects -ftree-vectorize -fno-tree-loop-distribute-patterns -fno-vect-cost-model -fno-common -O2 -fdump-tree-vect-details -fgimple -fdump-tree-ifcvt-raw -Ofast -frandom-seed=igcc -S -o vect-ifcvt-19.s
+.ifcvt identical 270db2b0a08ae4772b989577553f95cbaf07b359e14bc3e4e51734f045cd181f
+Two conditional expressions in both dumps
+Assembly identical e9f8a7c417e82a9e8f815cd6bf8f601028932ff7e3ab0aa2fdb419282e964852
+/usr/bin/g++-14 and /usr/bin/ig++ declare-target-3.C -fdiagnostics-plain-output -fmessage-length=0 -std=c++98 -fopenmp -fdump-tree-gimple -ffat-lto-objects -fno-ident -S -o declare-target-3.s
+.gimple identical 626c0a19434e228a92809da8c99dfad17a13bfb40e43822440d9b405d1fed7f5
+Identical .offload_var_table with .quad: g d b c f e
+Unseeded assembly differs, comparing again with fixed random seed
+/usr/bin/g++-14 and /usr/bin/ig++ declare-target-3.C -fdiagnostics-plain-output -fmessage-length=0 -std=c++98 -fopenmp -fdump-tree-gimple -ffat-lto-objects -fno-ident -frandom-seed=igcc -S -o declare-target-3.s
+.gimple identical 626c0a19434e228a92809da8c99dfad17a13bfb40e43822440d9b405d1fed7f5
+Identical .offload_var_table with .quad: g d b c f e
+Assembly identical d8afce159d9596d047bd6eff8ce0b48ceef932298ad53f1cc0a64fab726e7056
+/usr/bin/g++-14 and /usr/bin/ig++ declare-target-3.C -fdiagnostics-plain-output -fmessage-length=0 -std=c++14 -fopenmp -fdump-tree-gimple -ffat-lto-objects -fno-ident -S -o declare-target-3.s
+.gimple identical 4c54e976641d5326127e2fe989babf50593bd2d223105025a0fbc0458eb1ed25
+Identical .offload_var_table with .quad: g d b c f e
+Unseeded assembly differs, comparing again with fixed random seed
+/usr/bin/g++-14 and /usr/bin/ig++ declare-target-3.C -fdiagnostics-plain-output -fmessage-length=0 -std=c++14 -fopenmp -fdump-tree-gimple -ffat-lto-objects -fno-ident -frandom-seed=igcc -S -o declare-target-3.s
+.gimple identical 4c54e976641d5326127e2fe989babf50593bd2d223105025a0fbc0458eb1ed25
+Identical .offload_var_table with .quad: g d b c f e
+Assembly identical ca9c22da06e95ff3ab03348eb11fe49ff92852b1ed79225d7fb61e4df2b5f146
+/usr/bin/g++-14 and /usr/bin/ig++ declare-target-3.C -fdiagnostics-plain-output -fmessage-length=0 -std=c++17 -fopenmp -fdump-tree-gimple -ffat-lto-objects -fno-ident -S -o declare-target-3.s
+.gimple identical b7e4c195232e1c1268ce9b3097a190ce46817122994eb2b8539714e68829927f
+Identical .offload_var_table with .quad: g d b c f e
+Unseeded assembly differs, comparing again with fixed random seed
+/usr/bin/g++-14 and /usr/bin/ig++ declare-target-3.C -fdiagnostics-plain-output -fmessage-length=0 -std=c++17 -fopenmp -fdump-tree-gimple -ffat-lto-objects -fno-ident -frandom-seed=igcc -S -o declare-target-3.s
+.gimple identical b7e4c195232e1c1268ce9b3097a190ce46817122994eb2b8539714e68829927f
+Identical .offload_var_table with .quad: g d b c f e
+Assembly identical bef636b2ce370b13079f951789125d02899ddec409d482de725d77e2323288f0
+/usr/bin/g++-14 and /usr/bin/ig++ declare-target-3.C -fdiagnostics-plain-output -fmessage-length=0 -std=c++20 -fopenmp -fdump-tree-gimple -ffat-lto-objects -fno-ident -S -o declare-target-3.s
+.gimple identical 7ad0976cccd3ef6e51033f3ea2cbd8186399648fb95de3ddf36723087193b66b
+Identical .offload_var_table with .quad: g d b c f e
+Unseeded assembly differs, comparing again with fixed random seed
+/usr/bin/g++-14 and /usr/bin/ig++ declare-target-3.C -fdiagnostics-plain-output -fmessage-length=0 -std=c++20 -fopenmp -fdump-tree-gimple -ffat-lto-objects -fno-ident -frandom-seed=igcc -S -o declare-target-3.s
+.gimple identical 7ad0976cccd3ef6e51033f3ea2cbd8186399648fb95de3ddf36723087193b66b
+Identical .offload_var_table with .quad: g d b c f e
+Assembly identical ac1c9faaf210b2c4bb6a0df1c74a80f81b96176100be893a7aea2d87099a6943

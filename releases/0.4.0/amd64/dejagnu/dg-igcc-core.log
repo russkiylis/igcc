@@ -1,0 +1,49 @@
+Starting execute
+Starting dg-torture
+Starting modules
+Starting pch-lto-gcc
+Starting pch-lto-g++
+Starting compat-gcc
+Starting compat-g++
+Starting coroutines
+6c314a1d0f46d9372f70c05844f1d7483f94e7ebdddb5d9d9c2c8d352067c0b3 compat-g++/g++.sum
+PASS=546
+Finished compat-g++ exit 0 {'PASS': 546}
+Starting abi
+ba4cad9863bbb72ad342b739d945f357abe18d2538787423fb2fd96498014b02 compat-gcc/gcc.sum
+PASS=858
+Finished compat-gcc exit 0 {'PASS': 858}
+Starting exceptions
+f09042c19389d3afcda86ec4200501c285bb2e9434cd71372efe97a28d4623d5 abi/g++.sum
+PASS=2870 UNSUPPORTED=255 XFAIL=4
+Finished abi exit 0 {'PASS': 2870, 'UNSUPPORTED': 255, 'XFAIL': 4}
+Starting cpp20
+6b5fc42229c63e25e9030cdbac53f3a0d0647b7e878597a03dc6d7c368d9c4cb pch-lto-g++/g++.sum
+PASS=2023 XFAIL=10
+Finished pch-lto-g++ exit 0 {'PASS': 2023, 'XFAIL': 10}
+Starting cpp23
+56892b7c23af646cd2ed999e9a18527ef7ab9fd2093639069cb706293b3deaa9 pch-lto-gcc/gcc.sum
+PASS=2943 UNSUPPORTED=9
+Finished pch-lto-gcc exit 0 {'PASS': 2943, 'UNSUPPORTED': 9}
+5f3ff464c1742b539d7ac23c0650144e4e6448a6b178d0106b1f532919fe476e exceptions/g++.sum
+PASS=1096 UNSUPPORTED=62
+Finished exceptions exit 0 {'PASS': 1096, 'UNSUPPORTED': 62}
+5b3151d52dc942b16fb312a99bf9225fd97e02d71985d433a62d8c1cdac30a5a cpp23/g++.sum
+PASS=4089 UNSUPPORTED=143 XFAIL=107
+Finished cpp23 exit 0 {'PASS': 4089, 'UNSUPPORTED': 143, 'XFAIL': 107}
+17f4f56408138eaacaaf40315b65c845e766bd1e1182d3cbbe12bf38a763aaa2 cpp20/g++.sum
+PASS=5092 UNSUPPORTED=3053 XFAIL=13
+Finished cpp20 exit 0 {'UNSUPPORTED': 3053, 'PASS': 5092, 'XFAIL': 13}
+ac559b66a12951c41768b39e19043bb30093cf5ef93776b070e5ba746fcf779f coroutines/g++.sum
+PASS=2139 XFAIL=1
+Finished coroutines exit 0 {'PASS': 2139, 'XFAIL': 1}
+19e28e058ea82956857c2f43418b39092fd470d750f59ddc860e370d96213dad modules/g++.sum
+FAIL=6 PASS=8421 UNSUPPORTED=17 XFAIL=24
+Finished modules exit 1 {'PASS': 8421, 'FAIL': 6, 'XFAIL': 24, 'UNSUPPORTED': 17}
+81d12711c1309434e63cc68e62180036a0dd7cef6216eee1d267f4b81623b86d dg-torture/g++.sum
+PASS=9915 UNSUPPORTED=230 XFAIL=105
+Finished dg-torture exit 0 {'PASS': 9915, 'UNSUPPORTED': 230, 'XFAIL': 105}
+d9aa02a04e7f79608138386133c0ac0fb758d13db74c018c4955187f996bc0a3 execute/gcc.sum
+PASS=24282 UNSUPPORTED=24
+Finished execute exit 0 {'PASS': 24282, 'UNSUPPORTED': 24}
+Non-zero exit in: modules

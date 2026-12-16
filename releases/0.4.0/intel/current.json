@@ -1,0 +1,34 @@
+{
+  "version": "igcc 0.4.0",
+  "key": "fcaf73eab5c6916bd01475e0bf474fab",
+  "programs": {
+    "cc1": "1f45553321ebc86ea8aac1dda98524ad9dc808a7454f3c3303c20d31fdf11242",
+    "cc1plus": "5a89e1cfa158909280c0f3d76b7fdff47efc62b602a66b2262abff0be64e5823"
+  },
+  "languages": {
+    "c": {
+      "stats": {
+        "cache_miss": 1,
+        "direct_cache_hit": 1,
+        "preprocessed_cache_hit": 0
+      },
+      "object": "76fb17e0f8f71be9b0a62294591cfb04ee0ee824c950d3104a890c5ba1755444",
+      "dependency": "4c624fe9a79e81dafc5e6ea357ce34233ef918834c553403f69412a65ca113c7",
+      "old_pch": "use.c:1:21: error: probe-c.h.gch: created by a different GCC executable [-Werror=invalid-pch]",
+      "pch": "de4fe0a85b7dc57a563a04328d79293781039f4ff32830aab1cbdd9dcea48643",
+      "new_pch_used": true
+    },
+    "c++": {
+      "stats": {
+        "cache_miss": 1,
+        "direct_cache_hit": 1,
+        "preprocessed_cache_hit": 0
+      },
+      "object": "fed933196047a136574914cc89e18d1f32aa7db494fd87366d3277622a5fcc9c",
+      "dependency": "fce01faa0d8c7ef3d6a07471f98b4138ecadec7adad15904de462caa8355f66d",
+      "old_pch": "use.cc:1:22: error: probe-cc.h.gch: created by a different GCC executable [-Werror=invalid-pch]",
+      "pch": "24d41ce7c389c435efc854e2ed6c765d11dc6c928c6ac2f034d495cc3db1077d",
+      "new_pch_used": true
+    }
+  }
+}

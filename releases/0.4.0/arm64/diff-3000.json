@@ -1,0 +1,48 @@
+{
+  "seed": 14020,
+  "cases_sha256": "315a051b61ada3e64104c7928676c841dfd8160b9f27ad167249f6ad466135ae",
+  "groups": [
+    [
+      "gcc",
+      "gnu89",
+      "gcc.c-torture/execute/*.c"
+    ],
+    [
+      "g++",
+      "gnu++20",
+      "g++.dg/**/*.C"
+    ]
+  ],
+  "candidate": "installed",
+  "results": {
+    "gcc": {
+      "same_object": 1469,
+      "same_rejection": 31
+    },
+    "g++": {
+      "same_object": 1034,
+      "same_rejection": 465,
+      "assembler_temp_name": 1
+    }
+  },
+  "upstream_crashes": [],
+  "assembler_temp_names": [
+    [
+      "g++.dg/abi/structret1.C",
+      "-O3",
+      [
+        1,
+        null,
+        "",
+        "/tmp/ccQXtbfL.s: Assembler messages:\n/tmp/ccQXtbfL.s:13: Error: comma expected between operands at operand 2 -- `mov x2=r32'\n/tmp/ccQXtbfL.s:14: Error: comma expected between operands at operand 2 -- `mov x1=r33'\n"
+      ],
+      [
+        1,
+        null,
+        "",
+        "/tmp/ccDvx4q7.s: Assembler messages:\n/tmp/ccDvx4q7.s:13: Error: comma expected between operands at operand 2 -- `mov x2=r32'\n/tmp/ccDvx4q7.s:14: Error: comma expected between operands at operand 2 -- `mov x1=r33'\n"
+      ]
+    ]
+  ],
+  "differences": []
+}
