@@ -8,7 +8,7 @@ FRONTENDS ?= /usr/libexec/igcc/14
 CACHE_KEY ?= development
 WARN = -std=c17 -Wpedantic -Wall -Wextra -Werror -Wformat=2 -Wshadow
 OPT = -O3 -flto -D_FORTIFY_SOURCE=3 -fstack-protector-strong -fPIE -pie -Wl,-z,relro,-z,now
-.PHONY: all test test-driver deb compiler bolt release source
+.PHONY: all test test-driver deb compiler bolt release release-bolt source
 all: $(BUILD)/igcc $(BUILD)/ig++
 
 $(BUILD)/igcc: src/igcc.c Makefile
@@ -38,8 +38,16 @@ bolt:
 	tools/bolt-experiment
 
 release:
+	@arch=$$(dpkg --print-architecture) && \
+	  case "$$arch" in \
+	    arm64) tools/package --bolt ;; \
+	    amd64) tools/package ;; \
+	    *) echo "Unsupported Debian architecture $$arch" >&2; exit 1 ;; \
+	  esac && tools/check-package "dist/igcc_$(VERSION)_$$arch.deb"
+
+release-bolt:
 	tools/package --bolt
-	tools/check-package dist/igcc_$(VERSION)_arm64.deb
+	tools/check-package "dist/igcc_$(VERSION)_$$(dpkg --print-architecture).deb"
 
 source:
 	tools/source-bundle

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Build the GCC binaries using the two profiles from a trusted igcc source archive.
+# Build GCC from a trusted native Clang profile archive. BOLT is optional.
 # This deliberately never writes into an existing compiler tree.
 set -euo pipefail
 umask 022
@@ -10,30 +10,54 @@ if [[ -z ${WORK:-} || $WORK != /* || $WORK == *[[:space:]]* ]]; then
     echo "Set WORK to a new absolute directory without whitespace" >&2
     exit 2
 fi
-if [[ ! -f host || $(cat host) != clang || ! -s compiler.profdata ||
-      ! -s profile-data.tar.gz || ! -s bolt-data.tar.gz || ! -s profile.sha256 ||
+if [[ $# -gt 1 || ( $# == 1 && $1 != --no-bolt ) ]]; then
+    echo "Usage: $0 [--no-bolt]" >&2
+    exit 2
+fi
+if [[ ! -s VERSION || ! -f host || $(cat host) != clang || ! -s compiler.profdata ||
+      ! -s profile-data.tar.gz || ! -s profile.sha256 ||
       ! -s debian-source/debian/changelog ]]; then
-    echo "Run from the complete Clang + BOLT source bundle" >&2
+    echo "Run from a Clang PGO source bundle with profiles and checksums" >&2
     exit 2
 fi
 export IGCC_HOST=clang WORK
+. ./tools/settings.sh
+igcc_check_drivers
+version=$(cat VERSION)
+dpkg --validate-version "$version"
+if [[ ! -s target ]] && ! dpkg --compare-versions "$version" lt 0.3.1; then
+    igcc_fail "Missing target in the source bundle for igcc $version"
+fi
+igcc_check_target "$PWD"
 if [[ -e $WORK || -L $WORK ]]; then
     echo "Use a new WORK directory for profile replay" >&2
     exit 2
 fi
 mkdir -p "$(dirname "$WORK")"
-mkdir "$WORK" "$WORK/bolt"
+mkdir "$WORK"
+printf '%s\n' "$target" >"$WORK/target"
 cp compiler.profdata "$WORK/"
 tar --no-same-owner -xzf profile-data.tar.gz -C "$WORK" profiles
-tar --no-same-owner -xzf bolt-data.tar.gz -C "$WORK/bolt" cc1.fdata cc1plus.fdata
+bolt=no
+if [[ -s bolt-data.tar.gz ]]; then
+    # Verify all the archived checksums, even if BOLT is skipped.
+    mkdir "$WORK/bolt"
+    tar --no-same-owner -xzf bolt-data.tar.gz -C "$WORK/bolt" cc1.fdata cc1plus.fdata
+    if [[ ${1:-} != --no-bolt ]]; then bolt=yes; fi
+fi
 (cd "$WORK" && sha256sum -c -) <profile.sha256
 llvm-profdata-19 show "$WORK/compiler.profdata"
 touch "$WORK/profile-import.ok"
 tools/build-gcc optimize-profile
-tools/bolt-experiment --from-profile
+if [[ $bolt == yes ]]; then
+    tools/bolt-experiment --from-profile
+else
+    echo "PGO + ThinLTO only, binaries in $WORK/build/gcc"
+fi
 echo "Profile replay finished in $WORK"
 if [[ -s reference.sha256 ]]; then
-    if (cd "$WORK" && sha256sum -c -) <reference.sha256; then
+    if awk -v bolt="$bolt" 'bolt == "yes" || $2 ~ /^build\/gcc\/cc1(plus)?$/' reference.sha256 |
+       (cd "$WORK" && sha256sum -c -); then
         echo "Original and rebuilt compiler binaries match before stripping"
     else
         echo "Compiler binaries differ. Check paths, ELF notes and tool versions before packaging." >&2

@@ -7,17 +7,33 @@ cd "$(dirname "$(realpath "$0")")/.."
 repo=$PWD
 . ./tools/settings.sh
 version=${VERSION:-$(cat VERSION)}
-arch=$(dpkg --print-architecture)
-[[ $arch = arm64 && -f "$work/optimize.ok" && -f "$work/stamps/igcc-pch-defns" ]] || {
-    echo "Requires Debian arm64 and a successful tools/build-gcc optimize" >&2
-    exit 1
+usage() {
+    echo 'Usage: tools/package [--bolt|--plain]' >&2
+    exit 2
 }
-(cd "$work/src" && sha256sum -c -) <patches/gcc14.sha256
+[[ $# -le 1 ]] || usage
+phase=optimize
+variant=profile-optimized
 case "${1:-}" in
     --bolt) compiler=${IGCC_BINARIES:-$work/bolt/final} ;;
+    --plain)
+        phase=plain
+        variant=unprofiled
+        # Keep the development build separate and below the release in dpkg.
+        version+='~plain'
+        compiler=$work/build/gcc
+        ;;
     '') compiler=${IGCC_BINARIES:-$work/build/gcc} ;;
-    *) echo 'Usage: tools/package [--bolt]' >&2; exit 2 ;;
+    *) usage ;;
 esac
+igcc_native_target
+igcc_check_target "$work"
+if [[ ! -f "$work/$phase.ok" || ! -f "$work/stamps/igcc-pch-defns" ||
+      ( -f "$work/plain.ok" && -f "$work/optimize.ok" ) ]]; then
+    echo "Requires a successful tools/build-gcc $phase in its own WORK" >&2
+    exit 1
+fi
+(cd "$work/src" && sha256sum -c -) <patches/gcc14.sha256
 gcc=$(dpkg-query -W -f='${Version}' gcc-14)
 [[ $gcc = "$(dpkg-query -W -f='${Version}' g++-14)" ]]
 [[ $gcc = "$(dpkg-parsechangelog -l"$work/debian/changelog" -SVersion)" ]]
@@ -44,13 +60,16 @@ for tool in cc1 cc1plus; do
         cat "$stage/$tool.log" >&2
         exit 1
     fi
-    grep -Fq "(Debian $gcc) version 14.2.0 (aarch64-linux-gnu)" "$stage/$tool.log"
+    grep -Fq "(Debian $gcc) version 14.2.0 ($target)" "$stage/$tool.log" || {
+        echo "Expected $tool for Debian $gcc ($target)" >&2
+        exit 1
+    }
 done
 # An '@' mapper name is resolved relative to cc1plus by GCC itself.
 # Keep the server supplied and updated by the matching Debian G++ package.
-mapper=/usr/libexec/gcc/aarch64-linux-gnu/14/g++-mapper-server
+mapper=/usr/libexec/gcc/$target/14/g++-mapper-server
 [[ -x $mapper && $(/usr/bin/g++-14 -print-prog-name=g++-mapper-server) -ef "$mapper" ]]
-ln -s ../../gcc/aarch64-linux-gnu/14/g++-mapper-server "$front/g++-mapper-server"
+ln -s "../../gcc/$target/14/g++-mapper-server" "$front/g++-mapper-server"
 key=$(cd "$front" && sha256sum cc1 cc1plus | sha256sum | cut -c1-32)
 make BUILD="$stage/driver" CACHE_KEY="$key" all
 install -s -m755 "$stage/driver/igcc" "$pkg/usr/bin/igcc"
@@ -70,9 +89,15 @@ ln -s igcc.1.gz "$pkg/usr/share/man/man1/ig++.1.gz"
 printf 'igcc %s\nDebian gcc-14-source %s\ncache key %s\n' \
     "$version" "$gcc" "$key" >"$doc/build-info"
 for tool in cc1 cc1plus; do
-    method='PGO + LTO'
-    if grep -Fiq clang "$stage/$tool.log"; then method='PGO + ThinLTO'; fi
+    if [[ $phase = plain ]]; then
+        method=plain
+    elif grep -Fiq clang "$stage/$tool.log"; then
+        method='PGO + ThinLTO'
+    else
+        method='PGO + LTO'
+    fi
     if readelf -SW "$front/$tool" | grep -F .note.bolt_info >/dev/null; then
+        [[ $phase != plain ]] || { echo "Unexpected BOLT metadata in plain $tool" >&2; exit 1; }
         method+=' + BOLT'
     elif [[ ${1:-} == --bolt ]]; then
         echo "$tool has no BOLT metadata" >&2
@@ -93,9 +118,12 @@ deps=${deps#shlibs:Depends=}
 # dpkg counts file lengths in KiB. Measuring allocated blocks with du
 # made the metadata vary even when every installed byte was identical.
 cp packaging/changelog "$stage/debian/changelog"
-sed "s/@GCC@/$gcc/g;s/@LIBS@/$deps/" packaging/control >"$stage/debian/control"
+sed "s/@GCC@/$gcc/g;s/@LIBS@/$deps/;s/@VARIANT@/$variant/" packaging/control >"$stage/debian/control"
 (cd "$stage" && dpkg-gencontrol -pigcc -v"$version" -Pigcc)
-[[ -s "$pkg/DEBIAN/control" ]]
+grep -Fxq "Architecture: $arch" "$pkg/DEBIAN/control" || {
+    echo "Control metadata does not match native architecture $arch" >&2
+    exit 1
+}
 (cd "$pkg" && find usr -type f -print0 | sort -z | xargs -0 md5sum >DEBIAN/md5sums)
 out="igcc_${version}_${arch}.deb"
 dpkg-deb --root-owner-group -Zxz -z6 --build "$pkg" "dist/$out"

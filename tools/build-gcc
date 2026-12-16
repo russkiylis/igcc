@@ -7,22 +7,46 @@ unset GCC_EXEC_PREFIX COMPILER_PATH LIBRARY_PATH CFLAGS CXXFLAGS LDFLAGS CC CXX 
 export PATH=/usr/bin:/bin
 tools=$(dirname "$(realpath "$0")")
 . "$tools/settings.sh"
-jobs=${JOBS:-4}
+igcc_check_drivers
+if [[ $arch == amd64 ]]; then
+    jobs=${JOBS:-2}
+else
+    jobs=${JOBS:-4}
+fi
+[[ $jobs =~ ^[1-9][0-9]*$ ]] || { echo "JOBS must be positive" >&2; exit 2; }
 mkdir -p "$work"
 cd "$work"
-target=$(gcc -dumpmachine)
-[[ $target = aarch64-linux-gnu && $(gcc -dumpfullversion) = 14.2.0 ]]
+if [[ -e target || -d build || -d instrumented || -e profile-import.ok ]]; then
+    igcc_check_target "$work"
+fi
 debian_source=$tools/../debian-source
 if [[ ! -f "$debian_source/debian/changelog" ]]; then
     debian_source=/usr/src/gcc-14
 fi
 version=$(dpkg-parsechangelog -l"$debian_source/debian/changelog" -SVersion)
-[[ $version = "$(dpkg-query -W -f='${Version}' gcc-14)" ]]
-[[ $version = "$(dpkg-query -W -f='${Version}' g++-14)" ]]
+for pkg in gcc-14 g++-14; do
+    [[ $version = "$(dpkg-query -W -f='${Version}' "$pkg")" ]] ||
+        igcc_fail "$pkg must match the Debian source version $version"
+done
 host=$IGCC_HOST
+build_ld=mold
+case "$arch" in
+    arm64)
+        arch_flags=(--enable-fix-cortex-a53-843419 --with-arch-directory=arm64)
+        tune=-mtune=generic
+        if [[ $host == clang ]]; then tune=-mtune=apple-m1; fi
+        ;;
+    amd64)
+        # Match Debian's multilib driver. Only build host tools, no 32-bit runtimes.
+        arch_flags=(--enable-cet --with-arch-32=i686 --with-abi=m64
+                    --with-multilib-list=m32,m64,mx32 --enable-multilib --with-tune=generic)
+        tune="-march=x86-64 -mtune=generic"
+        if ! command -v ld.mold >/dev/null; then build_ld=bfd; fi
+        ;;
+esac
 if [[ $host == clang ]]; then
     export CC=clang-19 CXX=clang++-19 AR=llvm-ar-19 RANLIB=llvm-ranlib-19 NM=llvm-nm-19
-    host_flags="-O3 -g0 -mtune=apple-m1 -fno-semantic-interposition"
+    host_flags="-O3 -g0 $tune -fno-semantic-interposition"
 fi
 if [[ -f host ]]; then
     [[ $(cat host) == "$host" ]] || { echo 'Use a separate WORK for each host' >&2; exit 1; }
@@ -32,12 +56,14 @@ elif [[ $host == clang && (-d build || -d instrumented) ]]; then
 else
     echo "$host" >host
 fi
+if [[ ! -f target ]]; then printf '%s\n' "$target" >target; fi
 prepare_sources() {
     if [[ ! -e stamps/02-patch-stamp ]]; then
         cp -a "$debian_source"/. .
         DEB_BUILD_OPTIONS='nonvptx nogcn' make -f debian/rules patch >unpack.log 2>&1
     fi
-    [[ $version = "$(dpkg-parsechangelog -ldebian/changelog -SVersion)" ]]
+    [[ $version = "$(dpkg-parsechangelog -ldebian/changelog -SVersion)" ]] ||
+        igcc_fail "The Debian sources in WORK have a different version"
     if [[ ! -e stamps/igcc-pch-defns && ( -d instrumented || -d build ) ]]; then
         echo "This compiler tree predates the diagnostics and PCH fixes. Use a fresh WORK directory." >&2
         exit 1
@@ -71,10 +97,10 @@ configure_gcc() {
         --enable-libstdcxx-backtrace --enable-gnu-unique-object --disable-libquadmath \
         --enable-plugin --enable-default-pie --with-system-zlib --enable-libphobos-checking=release \
         --disable-libphobos --disable-libsanitizer --disable-werror --enable-multiarch \
-        --enable-fix-cortex-a53-843419 --with-arch-directory=arm64 "$@" \
+        "${arch_flags[@]}" "$@" \
         --enable-checking="$checking" --build="$target" --host="$target" --target="$target" \
         --with-pkgversion="Debian $version" --with-bugurl=file:///usr/share/doc/gcc-14/README.Bugs \
-        CFLAGS='-O2 -g0' CXXFLAGS='-O2 -g0' LDFLAGS='-fuse-ld=mold' \
+        CFLAGS='-O2 -g0' CXXFLAGS='-O2 -g0' LDFLAGS="-fuse-ld=$build_ld" \
         >../configure.log 2>&1
     if [[ $host == clang ]]; then
         # libtool's configure probe builds a table of global symbols.
@@ -87,20 +113,34 @@ configure_gcc() {
 }
 checking=release
 case "${1:-}" in
+    plain)
+        # First native check. No corpus, instrumentation, PGO, LTO or BOLT.
+        [[ ! -d instrumented && ! -d build ]] || { echo "Use a fresh WORK directory" >&2; exit 1; }
+        prepare_sources
+        configure_gcc --enable-link-serialization=1
+        flags="-O2 -g0 $tune -fno-semantic-interposition"
+        ldflags="-fuse-ld=$build_ld"
+        if [[ $host == clang ]]; then ldflags=-fuse-ld=lld-19; fi
+        make -j"$jobs" all-gcc CFLAGS="$flags" CXXFLAGS="$flags" \
+            LDFLAGS="$ldflags" >../plain.log 2>&1
+        test -x gcc/cc1 && test -x gcc/cc1plus || exit 1
+        touch ../plain.ok
+        ;;
     review)
         # Fast edit/link cycles. No profile, ThinLTO, BOLT or install target.
-        [[ $host == clang && ! -e src && ! -e build && ! -e instrumented ]]
+        [[ $host == clang && ! -e src && ! -e build && ! -e instrumented ]] ||
+            igcc_fail "Review needs Clang and a fresh WORK"
         : "${REVIEW_SRC:?Set REVIEW_SRC to the trusted pre-scope source tree}"
-        [[ $REVIEW_SRC = /* && -f $REVIEW_SRC/configure ]]
+        [[ $REVIEW_SRC = /* && -f $REVIEW_SRC/configure ]] || igcc_fail "Invalid REVIEW_SRC"
         checking=${REVIEW_CHECKING:-release}
-        [[ $checking = yes || $checking = release ]]
+        [[ $checking = yes || $checking = release ]] || igcc_fail "Invalid REVIEW_CHECKING"
         (cd "$REVIEW_SRC" && sha256sum -c -) <<'SUMS'
 015765a0a3816df162644394697bb3799e2a4156a6ca80fc88be0e53369ee9b3  gcc/cp/name-lookup.cc
 1c67673e14a985973300346039803e2c2b65e7266d2987bb43e810e4c77fa8b1  gcc/ggc-common.cc
 SUMS
         ln -s "$REVIEW_SRC" src
         configure_gcc
-        flags="-O2 -g0 -mtune=apple-m1 -fno-semantic-interposition"
+        flags="-O2 -g0 $tune -fno-semantic-interposition"
         make -j"$jobs" all-gcc CFLAGS="$flags" CXXFLAGS="$flags" \
             LDFLAGS="-fuse-ld=lld-19" >../optimize.log 2>&1
         test -x gcc/cc1 && test -x gcc/cc1plus || exit 1
@@ -115,7 +155,7 @@ SUMS
         prepare_sources
         configure_gcc
         flags="-O2 -g0 -fprofile-generate=$work/profiles -fprofile-update=single"
-        ldflags="-fuse-ld=mold -fprofile-generate=$work/profiles"
+        ldflags="-fuse-ld=$build_ld -fprofile-generate=$work/profiles"
         if [[ $host == clang ]]; then
             # Host generator programs run during make. Their profiles are
             # independent from the two programs invoked in the train phase.
@@ -127,7 +167,7 @@ SUMS
             LDFLAGS="$ldflags" >../instrument.log 2>&1
         ;;
     train)
-        [[ ! -d instrumented ]]
+        [[ ! -d instrumented && ! -e plain.ok ]] || igcc_fail "Use tools/build-gcc instrument first"
         if [[ $host == clang ]]; then
             export LLVM_PROFILE_FILE="$work/profiles/gcc-%m.profraw"
         fi
@@ -138,25 +178,33 @@ SUMS
         fi
         if [[ $host == clang ]]; then
             raw=(profiles/gcc-*.profraw)
-            [[ ${#raw[@]} == 2 ]]
+            [[ ${#raw[@]} == 2 ]] || igcc_fail "Expected exactly two raw Clang profiles"
             llvm-profdata-19 merge -o compiler.profdata "${raw[@]}"
             llvm-profdata-19 show compiler.profdata | tee -a train.log
         fi
         touch train.ok
         ;;
     optimize|optimize-lto|optimize-profile)
+        if [[ $host == clang && $arch == amd64 ]]; then
+            # Limit ThinLTO separately from parallel C++ compilation on small hosts.
+            thin_jobs=${THINLTO_JOBS:-1}
+            [[ $thin_jobs =~ ^[1-9][0-9]*$ ]] || { echo "THINLTO_JOBS must be positive" >&2; exit 2; }
+        fi
         if [[ $1 == optimize-lto ]]; then
-            [[ $host == clang && -f train-lto.ok && -s compiler.profdata ]]
-            [[ ! -d instrumented && ! -e train.ok && ! -e optimize.ok ]]
+            [[ $host == clang && -f train-lto.ok && -s compiler.profdata &&
+               ! -d instrumented && ! -e train.ok && ! -e optimize.ok ]] ||
+                igcc_fail "Expected an independent Clang lto1 profile"
             outputs=(lto1)
             success=lto.ok
         elif [[ $1 == optimize-profile ]]; then
-            [[ $host == clang && -s compiler.profdata && -f profile-import.ok ]]
-            [[ ! -d instrumented && ! -e train.ok && ! -e train-lto.ok ]]
+            [[ $host == clang && -s compiler.profdata && -f profile-import.ok &&
+               ! -d instrumented && ! -e train.ok && ! -e train-lto.ok ]] ||
+                igcc_fail "Expected a verified Clang profile from tools/replay-profile"
             outputs=(cc1 cc1plus)
             success=optimize.ok
         else
-            [[ -f train.ok && ! -e train-lto.ok ]]
+            [[ -f train.ok && ! -e train-lto.ok && ! -e plain.ok ]] ||
+                igcc_fail "Expected a completed training run"
             outputs=(cc1 cc1plus)
             success=optimize.ok
         fi
@@ -181,7 +229,12 @@ SUMS
         if [[ $host == clang ]]; then
             flags="$host_flags -fprofile-use=$work/compiler.profdata -flto=thin"
             flags+=" -ffunction-sections -fdata-sections"
-            ldflags="-fuse-ld=lld-19 -Wl,--emit-relocs,--thinlto-jobs=$jobs"
+            ldflags="-fuse-ld=lld-19 -Wl,--emit-relocs"
+            if [[ $arch == amd64 ]]; then
+                ldflags+=",--threads=$jobs,--thinlto-jobs=$thin_jobs"
+            else
+                ldflags+=",--thinlto-jobs=$jobs"
+            fi
             ldflags+=",--thinlto-cache-dir=$work/thin-cache"
         fi
         make -j"$jobs" all-gcc CFLAGS="$flags" CXXFLAGS="$flags" \
@@ -192,5 +245,5 @@ SUMS
         done
         touch "../$success"
         ;;
-    *) echo "Usage: $0 prepare|instrument|train|optimize|optimize-lto|optimize-profile|review" >&2; exit 2 ;;
+    *) echo "Usage: $0 prepare|plain|instrument|train|optimize|optimize-lto|optimize-profile|review" >&2; exit 2 ;;
 esac

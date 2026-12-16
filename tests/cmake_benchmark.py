@@ -8,6 +8,7 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.dont_write_bytecode = True
 sys.path.insert(0, str(ROOT / "bench"))
 import report  # noqa: E402
 
@@ -18,14 +19,19 @@ class Comparison(unittest.TestCase):
             output = Path(tmp) / "results" / "probe.json"
             cmd = [sys.executable, ROOT / "bench/cmake_project.py", ROOT / "tests/cmake",
                    output, "--rounds", str(rounds), "-j4", *args]
-            p = subprocess.run(cmd, capture_output=True, text=True)
+            # Exercise the package in /usr/bin, even if the caller is working
+            # on a separate launcher or uses local CMake and ccache profiles.
+            env = dict(PATH="/usr/bin:/bin", LC_ALL="C", HOME=tmp, TMPDIR=tmp,
+                       PYTHONDONTWRITEBYTECODE="1")
+            p = subprocess.run(cmd, capture_output=True, text=True, env=env)
             if error:
                 self.assertNotEqual(p.returncode, 0)
                 self.assertIn(error, p.stderr)
                 self.assertFalse(output.exists())
                 return
             self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
-            row, = json.loads(output.read_text())["trials"]
+            data = json.loads(output.read_text())
+            row, = data["trials"]
             self.assertEqual(row["languages"], ["C", "CXX"])
             self.assertTrue(row["ctest"])
             for mode, times in row["ms"].items():
@@ -33,6 +39,8 @@ class Comparison(unittest.TestCase):
                 self.assertEqual(len(row["cache_stats"][mode]), rounds)
             html = report.render([output])
             self.assertIn("Проект CMake", html)
+            self.assertIn(data["machine"], html)
+            self.assertIn(data["versions"]["installed_igcc"][0], html)
             return row, html
 
     def test_default(self):

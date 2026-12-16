@@ -2,27 +2,35 @@
 # Verify the executable chain independently from the driver's own trace output.
 set -euo pipefail
 export LC_ALL=C PATH=/usr/bin:/bin
-unset IGCC_DISABLE IGCC_CACHE IGCC_LD IGCC_TRACE IGCC_PIPE GCC_EXEC_PREFIX COMPILER_PATH
-unset CCACHE_DISABLE CCACHE_PREFIX CCACHE_TEMPDIR
-dir=$(mktemp -d)
+bindir=$(realpath "${IGCC_BINDIR:-/usr/bin}")
+front=$(realpath "${IGCC_TEST_FRONTENDS:-/usr/libexec/igcc/14}")
+temp=$(realpath "${TMPDIR:-/tmp}")
+dir=$(mktemp -d "$temp/igcc-trace.XXXXXXXX")
 trap 'rm -rf -- "$dir"' EXIT
 cd "$dir"
-export CCACHE_CONFIGPATH=/dev/null CCACHE_DIR="$dir/cache"
+isolated=(env -i PATH="$PATH" LC_ALL=C HOME="$dir" TMPDIR="$dir"
+          CCACHE_CONFIGPATH=/dev/null CCACHE_DIR="$dir/cache")
+target=$("${isolated[@]}" /usr/bin/gcc-14 -dumpmachine)
 for pair in 'igcc cc1 c' 'ig++ cc1plus cpp'; do
     read -r cc frontend ext <<<"$pair"
+    actual=$("${isolated[@]}" "$bindir/$cc" "-print-prog-name=$frontend")
+    if [[ ! -x "$actual" || ! "$actual" -ef "$front/$frontend" ]]; then
+        echo "$cc selected $actual, expected $front/$frontend" >&2
+        exit 1
+    fi
     echo 'int main(void) { return 0; }' >"test.$ext"
     for step in miss hit; do
-        strace -f -qq -s 512 -e trace=execve -o raw.log "$cc" -MD -g \
+        "${isolated[@]}" strace -f -qq -s 4096 -e trace=execve -o raw.log "$bindir/$cc" -MD -g \
             -c "test.$ext" -o out.o
         awk -F'"' '/execve\(/ && / = 0$/ {print $2}' raw.log >exec.log
         printf '%s %s\n' "$cc" "$step"
         cat exec.log
         grep -Fxq /usr/bin/ccache exec.log
         if [[ $step == miss ]]; then
-            grep -Fxq "/usr/libexec/igcc/14/$frontend" exec.log
-            grep -Eq '/as$' exec.log
+            grep -Fxq "$actual" exec.log
+            grep -Eq "/($target-)?as$" exec.log
         else
-            if grep -Eq '/(cc1|cc1plus|as)$' exec.log; then exit 1; fi
+            if grep -Eq '/(cc1|cc1plus|([^/]+-)?as)$' exec.log; then exit 1; fi
         fi
         test -s out.d
         mv out.o "$step.o"
@@ -31,7 +39,7 @@ for pair in 'igcc cc1 c' 'ig++ cc1plus cpp'; do
     cmp miss.o hit.o
     cmp miss.d hit.d
 done
-ccache --print-stats | awk '
+"${isolated[@]}" ccache --print-stats | awk '
     $1 == "cache_miss" {misses=$2; print}
     $1 == "direct_cache_hit" {hits=$2; print}
     END {exit !(hits==2 && misses==2)}'

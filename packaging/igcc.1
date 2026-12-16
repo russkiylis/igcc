@@ -1,6 +1,6 @@
 .TH IGCC 1 "December 2026" "igcc" "User Commands"
 .SH NAME
-igcc, ig++ \- GCC 14 with profile-optimized C and C++ compilers
+igcc, ig++ \- GCC 14 C and C++ compilers for Debian
 .SH SYNOPSIS
 .B igcc
 .RI [ "gcc options" ] " files"
@@ -11,6 +11,11 @@ igcc, ig++ \- GCC 14 with profile-optimized C and C++ compilers
 The Debian GCC 14 driver searches a private directory for cc1 and cc1plus.
 All GCC arguments are passed to the driver.
 System-wide compiler names are unchanged.
+Use the native Debian 13 package for amd64 (x86-64) or arm64 (AArch64).
+The installed build method for each compiler is recorded in
+.IR /usr/share/doc/igcc/build-info .
+Profiled builds can use ThinLTO with or without BOLT.
+Development builds with a ~plain version suffix have no profile optimization.
 For builds that hardcode gcc, g++, cc or c++, temporarily put
 .I /usr/lib/igcc/bin
 at the beginning of PATH.

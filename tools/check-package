@@ -6,7 +6,12 @@ deb=$(realpath "${1:?Supply an igcc .deb}")
 tmp=$(mktemp -d)
 trap 'rm -rf -- "$tmp"' EXIT
 [[ $(dpkg-deb -f "$deb" Package) = igcc ]]
-[[ $(dpkg-deb -f "$deb" Architecture) = arm64 ]]
+arch=$(dpkg-deb -f "$deb" Architecture)
+case "$arch" in
+    arm64) target=aarch64-linux-gnu; machine=AArch64 ;;
+    amd64) target=x86_64-linux-gnu; machine='Advanced Micro Devices X86-64' ;;
+    *) echo "Unsupported package architecture: $arch" >&2; exit 1 ;;
+esac
 dpkg-deb --raw-extract "$deb" "$tmp"
 cd "$tmp"
 md5sum --quiet -c DEBIAN/md5sums
@@ -15,13 +20,22 @@ expected=$(printf '%s\n' usr/bin/{igcc,ig++} usr/lib/igcc/bin/{cc,c++,gcc,g++} \
     usr/libexec/igcc/14/{cc1,cc1plus,g++-mapper-server} | sort)
 actual=$(find usr -not -path 'usr/share/*' ! -type d | sort)
 [[ "$actual" = "$expected" ]]
-[[ $(readlink usr/libexec/igcc/14/g++-mapper-server) == ../../gcc/aarch64-linux-gnu/14/g++-mapper-server ]]
+[[ $(readlink usr/libexec/igcc/14/g++-mapper-server) == "../../gcc/$target/14/g++-mapper-server" ]] || {
+    echo "Wrong G++ mapper link for $arch" >&2
+    exit 1
+}
 for alias in usr/bin/ig++ usr/lib/igcc/bin/*; do
     [[ -L $alias && "$alias" -ef usr/bin/igcc ]]
 done
 for bin in usr/bin/igcc usr/libexec/igcc/14/{cc1,cc1plus}; do
-    [[ -x "$bin" ]]
-    readelf -h "$bin" | grep 'Machine:.*AArch64'
+    [[ -f "$bin" && -x "$bin" && ! -L "$bin" ]]
+    readelf -h "$bin" >elf.header
+    if ! grep -Eq 'Class:[[:space:]]+ELF64$' elf.header ||
+       ! grep -Eq 'Data:.*little endian$' elf.header ||
+       ! grep -Eq "Machine:[[:space:]]+$machine$" elf.header; then
+        echo "Wrong ELF architecture in $bin (expected $arch)" >&2
+        exit 1
+    fi
     readelf -d "$bin" >elf.dynamic
     if grep -qE 'RPATH|RUNPATH|NEEDED.*(libgcov|libasan)' elf.dynamic; then
         echo "Unexpected dynamic dependencies in $bin" >&2

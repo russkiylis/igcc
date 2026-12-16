@@ -9,8 +9,16 @@ if [[ $# -lt 2 || $# -gt 3 || ( $# == 3 && $3 != --rebuild ) ]]; then
 fi
 archive=$(realpath "$1")
 file=$(basename "$archive")
-[[ $file =~ ^igcc_([0-9][0-9a-zA-Z.+~-]*)_source\.tar\.gz$ ]]
+[[ $file =~ ^igcc_([0-9][0-9a-zA-Z.+~-]*)(_amd64)?_source\.tar\.gz$ ]]
 version=${BASH_REMATCH[1]}
+archive_target=aarch64-linux-gnu
+if [[ -n ${BASH_REMATCH[2]:-} ]]; then archive_target=x86_64-linux-gnu; fi
+dpkg --validate-version "$version"
+if [[ ${3:-} == --rebuild ]] && dpkg --compare-versions "$version" lt 0.3.1 &&
+   [[ $(dpkg --print-architecture) != arm64 ]]; then
+    echo "Rebuilding igcc $version requires arm64" >&2
+    exit 1
+fi
 output=$(realpath -m "$2")
 [[ ! -e "$output" && "$output" != *[[:space:]]* ]] || {
     echo "Specify a new directory without whitespace" >&2
@@ -24,6 +32,16 @@ cd "$output"
 tar --no-same-owner -xzf "$archive"
 cd "igcc-$version"
 [[ $(cat VERSION) == "$version" && -s debian-source/debian/changelog ]]
+# Only legacy arm64 archives predate the target marker.
+if [[ -f target ]]; then
+    [[ $(cat target) == "$archive_target" ]] || {
+        echo "Profile target in $file does not match its filename" >&2
+        exit 1
+    }
+elif [[ $archive_target != aarch64-linux-gnu ]] || ! dpkg --compare-versions "$version" lt 0.3.1; then
+    echo "Missing profile target in $file" >&2
+    exit 1
+fi
 unset GCC_EXEC_PREFIX COMPILER_PATH LD_PRELOAD IGCC_BINARIES BOLT_OUT
 unset CC CXX CFLAGS CXXFLAGS CPPFLAGS LDFLAGS BUILD CACHE_KEY FRONTENDS
 export VERSION="$version" WORK="$output/compiler" TRAIN_SRC="$output/training"
@@ -38,11 +56,16 @@ fi
 make all
 tools/build-gcc prepare
 test -f "$WORK/stamps/igcc-ggc"
-test -f "$WORK/stamps/igcc-scope"
-for change in line-resume pch-close pch-defns; do
-    test -f "$WORK/stamps/igcc-$change"
-done
-(cd "$WORK/src" && sha256sum -c -) <patches/gcc14.sha256
+# Historical archives carry the patches and checksums of their own release.
+if dpkg --compare-versions "$version" ge 0.3.0; then
+    test -f "$WORK/stamps/igcc-scope"
+    (cd "$WORK/src" && sha256sum -c -) <patches/gcc14.sha256
+fi
+if dpkg --compare-versions "$version" ge 0.3.1; then
+    for change in line-resume pch-close pch-defns; do
+        test -f "$WORK/stamps/igcc-$change"
+    done
+fi
 test -s "$WORK/src/gcc/distro-defaults.h"
 grep -q 'igcc cap' "$WORK/src/gcc/ggc-common.cc"
 test -s "$TRAIN_SRC"/libjsoncpp-*/src/lib_json/json_reader.cpp
@@ -52,9 +75,15 @@ if [[ ${3:-} != --rebuild ]]; then exit 0; fi
 
 # Retrain locally. The archived profiles are retained as evidence only.
 make compiler
-make bolt
-make release
-deb="dist/igcc_${version}_arm64.deb"
+arch=$(dpkg --print-architecture)
+deb="dist/igcc_${version}_${arch}.deb"
+if [[ -s bolt-data.tar.gz && $(/usr/bin/gcc-14 -dumpmachine) == "$archive_target" ]]; then
+    make bolt
+    tools/package --bolt
+else
+    tools/package
+fi
+tools/check-package "$deb"
 dpkg-deb -x "$deb" "$output/unpacked"
 front="$output/unpacked/usr/libexec/igcc/14"
 # Model the installed Debian G++ dependency behind the relative mapper link.

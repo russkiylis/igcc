@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Exercise the installed compilers or a provisional launcher. No user cache."""
 from concurrent.futures import ThreadPoolExecutor
+import filecmp
 import os
 from pathlib import Path
 import shlex
@@ -13,21 +14,46 @@ import unittest
 SUITE = Path(__file__).resolve().parent
 INSTALLED = "--installed" in sys.argv
 TUNED = INSTALLED or "IGCC_TEST_FRONTENDS" in os.environ
-FRONTENDS = Path(os.getenv("IGCC_TEST_FRONTENDS", "/usr/libexec/igcc/14"))
+FRONTENDS = Path(os.getenv("IGCC_TEST_FRONTENDS", "/usr/libexec/igcc/14")).absolute()
 BINDIR = Path(os.getenv("IGCC_BINDIR", "/usr/bin")).absolute()
 CC, CXX = str(BINDIR / "igcc"), str(BINDIR / "ig++")
-C, CPP = "/usr/bin/gcc", "/usr/bin/g++"
+PATH = "/usr/bin:/bin"
+# Debian native targets, with their ELF e_machine values. A host kernel can
+# support a different userspace, so do not select a toolchain from uname.
+TARGETS = {"amd64": ("x86_64-linux-gnu", 62), "arm64": ("aarch64-linux-gnu", 183)}
+
+
+def stock(name):
+    # Match the launcher's argv[0] even on minbase or with another GCC default.
+    generic = Path("/usr/bin") / name
+    pinned = Path(str(generic) + "-14")
+    if generic.is_file() and pinned.is_file() and generic.samefile(pinned):
+        return str(generic)
+    return str(pinned)
+
+
+C, CPP = stock("gcc"), stock("g++")
 
 
 class Contracts(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.arch = sp.check_output(["/usr/bin/dpkg", "--print-architecture"], text=True,
+                                   env=dict(PATH=PATH, LC_ALL="C")).strip()
+        if cls.arch not in TARGETS:
+            raise ValueError(f"Expected Debian amd64 or arm64, got {cls.arch}")
+        cls.triplet, cls.machine = TARGETS[cls.arch]
+
     def setUp(self):
-        tmp = tempfile.TemporaryDirectory(prefix="igcc test ")
+        tmp = tempfile.TemporaryDirectory(prefix="igcc-test-", dir=os.getenv("TMPDIR") or None)
         self.addCleanup(tmp.cleanup)
-        self.work = Path(tmp.name)
-        self.env = {k: v for k, v in os.environ.items() if not k.startswith(
-            ("IGCC_", "CCACHE_", "GCC_EXEC_PREFIX", "COMPILER_PATH", "CMAKE_"))}
-        self.env.update(LC_ALL="C", CCACHE_DIR=str(self.work / "cache"),
-                        CCACHE_CONFIGPATH="/dev/null", CC=CC, CXX=CXX)
+        self.work = Path(tmp.name) / "build with spaces"
+        self.work.mkdir()
+        home = Path(tmp.name) / "home"
+        home.mkdir()
+        self.env = dict(PATH=PATH, LC_ALL="C", HOME=str(home), TMPDIR=tmp.name,
+                        CCACHE_DIR=str(self.work / "cache"), CCACHE_CONFIGPATH="/dev/null",
+                        CC=CC, CXX=CXX)
         self.write("unit.c", "int main(void) { return 0; }\n")
         self.write("unit.cpp", 'int main() { return __cplusplus < 202002L; }\n')
 
@@ -47,14 +73,38 @@ class Contracts(unittest.TestCase):
         return {k: int(v) for k, v in (s.split() for s in
                 self.cmd("ccache", "--print-stats").stdout.splitlines())}
 
+    def check_elf(self, path):
+        with (self.work / path).open("rb") as stream:
+            header = stream.read(20)
+        self.assertEqual(len(header), 20, f"{path}: truncated ELF header")
+        self.assertEqual(header[:6], b"\x7fELF\x02\x01", f"{path}: expected little-endian ELF64")
+        self.assertEqual(int.from_bytes(header[18:20], "little"), self.machine,
+                         f"{path}: expected {self.triplet}")
+
+    def check_cmake(self, out, *languages):
+        # GNU identification alone would also pass after silently selecting
+        # /usr/bin/gcc. Check the compiler and the implicit library paths.
+        for lang in languages:
+            files = list((self.work / out / "CMakeFiles").glob(f"*/CMake{lang}Compiler.cmake"))
+            self.assertEqual(len(files), 1, files)
+            config = files[0].read_text()
+            compiler = CC if lang == "C" else CXX
+            self.assertIn(f'set(CMAKE_{lang}_COMPILER "{compiler}")', config)
+            self.assertIn(f'set(CMAKE_{lang}_COMPILER_ID "GNU")', config)
+            self.assertIn(f'set(CMAKE_{lang}_LIBRARY_ARCHITECTURE "{self.triplet}")', config)
+
     def test_identity_and_specs(self):
         for base, driver in ((C, CC), (CPP, CXX)):
             for query in ("-dumpversion", "-dumpfullversion", "-dumpmachine",
                           "-dumpspecs", "-print-sysroot", "-print-multiarch",
+                          "-print-multi-lib", "-print-multi-directory", "-print-multi-os-directory",
                           "-print-libgcc-file-name", "-print-file-name=libstdc++.so",
                           "-print-prog-name=as", "--version", "--help"):
                 with self.subTest(driver=driver, query=query):
-                    self.assertEqual(self.cmd(base, query).stdout, self.cmd(driver, query).stdout)
+                    expected = self.cmd(base, query).stdout
+                    if query in ("-dumpmachine", "-print-multiarch"):
+                        self.assertEqual(expected.strip(), self.triplet)
+                    self.assertEqual(self.cmd(driver, query).stdout, expected)
             self.assertIn("gcc version 14.", self.cmd(driver, "-v").stderr)
 
     def test_frontends(self):
@@ -63,10 +113,12 @@ class Contracts(unittest.TestCase):
             arg = "-print-prog-name=" + exe
             original = self.cmd(base, arg).stdout
             actual = self.cmd(driver, arg).stdout.strip()
+            system = Path("/usr/libexec/gcc") / self.triplet / "14" / exe
+            self.assertTrue(system.samefile(original.strip()))
+            self.check_elf(actual)
             if TUNED:
                 self.assertEqual(actual, str(FRONTENDS / exe))
-                self.assertNotEqual(Path(actual).read_bytes(),
-                                    Path(original.strip()).read_bytes())
+                self.assertFalse(filecmp.cmp(actual, system, shallow=False))
             self.assertIn(actual, self.cmd(driver, "-###", "-c", src).stderr)
             self.assertEqual(self.cmd(driver, arg, IGCC_DISABLE="1").stdout, original)
             self.assertEqual(self.cmd(driver, arg, COMPILER_PATH="/usr/bin").stdout, original)
@@ -103,6 +155,14 @@ class Contracts(unittest.TestCase):
                 text = self.cmd(cc, "-v", *opts, data=data).stderr
                 return text.split("#include <...> search starts here:")[1].split("End of search list.")[0]
             self.assertEqual(includes(driver), includes(base))
+            if self.arch == "amd64":
+                # GCC advertises more than one x86 ABI. No multilib libc or
+                # runtime is needed to compare the compiler's built-ins.
+                for abi in ("-m64", "-m32", "-mx32"):
+                    with self.subTest(language=lang, abi=abi):
+                        args = (abi, "-nostdinc", *opts)
+                        self.assertEqual(self.cmd(driver, *args, data="").stdout,
+                                         self.cmd(base, *args, data="").stdout)
 
     def test_objects_match(self):
         self.write("fun.c", "#include <stdint.h>\nuint64_t f(uint64_t x){return x*17+5;}\n")
@@ -114,7 +174,9 @@ class Contracts(unittest.TestCase):
                              "-frandom-seed=test", "-c", src, "-o", "x.o"]
                     self.cmd(base, *flags)
                     before = (self.work / "x.o").read_bytes()
+                    (self.work / "x.o").unlink()
                     self.cmd(driver, *flags, IGCC_CACHE="0")
+                    self.check_elf("x.o")
                     self.assertEqual((self.work / "x.o").read_bytes() == before, True,
                                      "object differs from Debian GCC")
 
@@ -409,6 +471,8 @@ class Contracts(unittest.TestCase):
         self.write("client.cpp", "import value;\nint main(){return answer()!=42;}\n")
         if TUNED:
             server = self.cmd(CPP, "-print-prog-name=g++-mapper-server").stdout.strip()
+            system = Path("/usr/libexec/gcc") / self.triplet / "14" / "g++-mapper-server"
+            self.assertTrue(system.samefile(server))
             self.assertTrue((FRONTENDS / "g++-mapper-server").samefile(server))
         self.cmd(CXX, *flags, "-c", "mapper.cpp")
         self.assertTrue((self.work / "gcm.cache/value.gcm").is_file())
@@ -433,6 +497,7 @@ target_link_libraries(probe PRIVATE port)
         config = self.cmd("cmake", "-G", "Ninja", "-S", ".", "-B", "out",
                           "-DCMAKE_BUILD_TYPE=Debug")
         self.assertIn("CXX compiler identification is GNU 14.", config.stdout)
+        self.check_cmake("out", "CXX")
         for value in (42, 28):
             if value != 42:
                 interface(value)
@@ -477,7 +542,7 @@ target_link_libraries(probe PRIVATE port)
         self.assertNotIn("INTERP", self.cmd("readelf", "-l", "program").stdout)
         self.cmd("./program")
         for name in ["bfd", "lld", "gold", "mold"]:
-            if shutil.which("ld." + name):
+            if shutil.which("ld." + name, path=PATH):
                 self.cmd(CC, "part.o", "-o", "program", IGCC_LD=name)
                 self.cmd("./program")
 
@@ -498,10 +563,13 @@ target_link_libraries(probe PRIVATE port)
                 p = self.cmd("cmake", "-G", generator, "-S", str(SUITE / "cmake"), "-B", out)
                 for lang in ("C", "CXX"):
                     self.assertIn(f"The {lang} compiler identification is GNU 14.", p.stdout)
+                self.check_cmake(out, "C", "CXX")
                 self.cmd("cmake", "--build", out, "-j", "4")
-                self.cmd("ctest", "--test-dir", out, "--output-on-failure")
+                for name in ("probe", "libbridge.so"):
+                    self.check_elf(Path(out) / name)
+                self.cmd("ctest", "--test-dir", out, "--no-tests=error", "--output-on-failure")
 
-    @unittest.skipUnless(shutil.which("autoconf"), "requires autoconf")
+    @unittest.skipUnless(shutil.which("autoconf", path=PATH), "requires autoconf")
     def test_autoconf(self):
         self.write("configure.ac", """AC_INIT([igcc-check], [1.0])
 AC_PROG_CC
@@ -521,22 +589,32 @@ AC_OUTPUT
         self.assertIn(CC, log)
         self.assertIn(CXX, log)
 
-    @unittest.skipUnless(Path("/usr/lib/qt5/bin/qmake").exists(), "requires Qt5 qmake")
     def test_qmake(self):
+        qmake = Path("/usr/lib/qt5/bin/qmake")
+        if not qmake.is_file():
+            qmake = Path("/usr/lib") / self.triplet / "qt5/bin/qmake"
+        if not qmake.is_file():
+            self.skipTest("requires Qt5 qmake")
         self.write("probe.cpp", (SUITE / "qt/main.cpp").read_text().replace("main.moc", "probe.moc"))
         self.write("probe.pro", "QT = core\nCONFIG += console c++17\n"
                                 "TARGET = qmake_probe\nSOURCES += probe.cpp\n")
-        self.cmd("/usr/lib/qt5/bin/qmake", "probe.pro", "QMAKE_CC="+CC,
+        self.cmd(str(qmake), "probe.pro", "QMAKE_CC="+CC,
                  "QMAKE_CXX="+CXX, "QMAKE_LINK="+CXX)
         output = self.cmd("make", "-j2").stdout
         self.assertIn(CXX, output)
+        self.check_elf("qmake_probe")
         self.cmd("./qmake_probe")
 
-    @unittest.skipUnless(shutil.which("moc"), "Qt5 development files not installed")
     def test_qt(self):
+        # Qt5::moc can be available via CMake without qtchooser in PATH.
+        config = Path("/usr/lib") / self.triplet / "cmake/Qt5Core/Qt5CoreConfig.cmake"
+        if not config.is_file() and not shutil.which("moc", path=PATH):
+            self.skipTest("Qt5 development files not installed")
         self.cmd("cmake", "-S", str(SUITE / "qt"), "-B", "qt", "-G", "Ninja")
+        self.check_cmake("qt", "CXX")
         self.cmd("cmake", "--build", "qt", "-j", "4")
-        self.cmd("ctest", "--test-dir", "qt", "--output-on-failure")
+        self.check_elf("qt/qt_probe")
+        self.cmd("ctest", "--test-dir", "qt", "--no-tests=error", "--output-on-failure")
 
     @unittest.skipUnless(INSTALLED, "requires installed package")
     def test_path_shims(self):
@@ -545,7 +623,9 @@ AC_OUTPUT
         for cmd, source in (("gcc", "unit.c"), ("cc", "unit.c"), ("g++", "unit.cpp"), ("c++", "unit.cpp")):
             self.assertIn("igcc:", self.cmd(cmd, source, "-o", "shim", PATH=path, IGCC_TRACE="1").stderr)
             self.assertEqual(self.cmd("./shim").stdout, "ok" if cmd.endswith("++") else "")
-            self.assertTrue(shutil.which(cmd, path=path).startswith("/usr/lib/igcc/"))
+            shim = Path(shutil.which(cmd, path=path))
+            self.assertEqual(shim.parent, Path("/usr/lib/igcc/bin"))
+            self.assertTrue(shim.samefile(CC))
         # Also cover projects relying solely on the names cc and c++.
         self.env.pop("CC")
         self.env.pop("CXX")

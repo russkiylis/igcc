@@ -11,3 +11,41 @@ case "$IGCC_HOST" in
 esac
 case "$work" in /*) ;; *) echo 'WORK must be absolute' >&2; exit 2 ;; esac
 export IGCC_HOST
+
+igcc_fail() {
+    echo "$*" >&2
+    exit 1
+}
+
+# Keep this file usable by /bin/sh before install-build-deps has installed GCC.
+# Call explicitly in native build or packaging steps.
+igcc_native_target() {
+    arch=$(dpkg --print-architecture)
+    case "$arch" in
+        arm64) target=aarch64-linux-gnu ;;
+        amd64) target=x86_64-linux-gnu ;;
+        *) echo "Unsupported native Debian architecture: $arch" >&2; return 1 ;;
+    esac
+}
+
+igcc_check_drivers() {
+    igcc_native_target
+    for driver in gcc g++; do
+        if [ "$("$driver" -dumpmachine)" != "$target" ] ||
+           [ "$("$driver" -dumpfullversion)" != 14.2.0 ]; then
+            echo "Expected Debian $driver 14.2.0 for $target" >&2
+            return 1
+        fi
+    done
+}
+
+# Archives and compiler trees made before the amd64 port were arm64 only.
+igcc_check_target() {
+    if [ -f "$1/target" ]; then
+        if [ "$(cat "$1/target")" = "$target" ]; then return 0; fi
+    elif [ "$arch" = arm64 ]; then
+        return 0
+    fi
+    echo "Expected a $target build or profile in $1" >&2
+    return 1
+}

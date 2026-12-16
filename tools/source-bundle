@@ -5,6 +5,8 @@ export LC_ALL=C
 umask 022
 cd "$(dirname "$(realpath "$0")")/.."
 . ./tools/settings.sh
+igcc_native_target
+igcc_check_target "$work"
 (cd "$work/src" && sha256sum -c -) <patches/gcc14.sha256
 train=${TRAIN_SRC:-$(dirname "$work")/train-src}
 version=${VERSION:-$(cat VERSION)}
@@ -15,9 +17,10 @@ stage=$(mktemp -d "$PWD/build/src.XXXXXXXX")
 trap 'rm -rf -- "$stage"' EXIT
 src=$stage/$base
 mkdir -p "$src"/{debian-source,corpus}
-cp -R COPYING Makefile VERSION README.md CONTEXT.md ROADMAP.md bench docs packaging patches src \
+cp -R COPYING Makefile VERSION README.md CONTEXT.md ROADMAP.md bench docs packaging patches pilot src \
     tests tools review releases experimental feedback "$src/"
 printf '%s\n' "$version" >"$src/VERSION"
+printf '%s\n' "$target" >"$src/target"
 find "$src" -type d -name __pycache__ -prune -exec rm -rf -- {} +
 find "$src" -name .DS_Store -type f -delete
 origin=/usr/src/gcc-14
@@ -28,25 +31,38 @@ cp -a "$origin"/. "$src/debian-source/"
 if [[ -d corpus ]]; then train=$PWD/corpus; fi
 cp "$train"/*.dsc "$train"/*.tar.* "$src/corpus/"
 (cd "$src/corpus" && sha256sum *.dsc *.tar.* >SHA256SUMS)
-dpkg-query -W g++-14 gcc-14 binutils mold ccache bolt-19 libisl-dev \
-    libgmp-dev libmpfr-dev libmpc-dev >"$src/versions.txt"
+dpkg-query -W g++-14 gcc-14 binutils libisl-dev libgmp-dev libmpfr-dev libmpc-dev >"$src/versions.txt"
+for tool in mold ccache; do
+    if [[ $(dpkg-query -W -f='${db:Status-Status}' "$tool" 2>/dev/null || true) == installed ]]; then
+        dpkg-query -W "$tool" >>"$src/versions.txt"
+    fi
+done
 # Keep build profiles for inspection. Their names encode the original WORK path.
 tar -czf "$src/profile-data.tar.gz" -C "$work" profiles
 if [[ -f "$work/host" ]]; then cp "$work/host" "$src/host"; else echo gcc >"$src/host"; fi
+if [[ -x "$work/bolt/final/cc1" && -x "$work/bolt/final/cc1plus" &&
+      -s "$work/bolt/cc1.fdata" && -s "$work/bolt/cc1plus.fdata" ]]; then
+    tar -czf "$src/bolt-data.tar.gz" -C "$work/bolt" cc1.fdata cc1plus.fdata
+    dpkg-query -W bolt-19 >>"$src/versions.txt"
+fi
 if [[ $(cat "$src/host") == clang ]]; then
     cp "$work/compiler.profdata" "$src/"
     dpkg-query -W clang-19 llvm-19 lld-19 >>"$src/versions.txt"
+    (
+        cd "$work"
+        profiles=(compiler.profdata profiles/gcc-*.profraw)
+        binaries=(build/gcc/{cc1,cc1plus})
+        if [[ -s "$src/bolt-data.tar.gz" ]]; then
+            profiles+=(bolt/{cc1,cc1plus}.fdata)
+            binaries+=(bolt/final/{cc1,cc1plus})
+        fi
+        sha256sum "${profiles[@]}" >"$src/profile.sha256"
+        sha256sum "${binaries[@]}" >"$src/reference.sha256"
+    )
 fi
-if [[ -d "$work/bolt/final" && -s "$work/bolt/cc1plus.fdata" ]]; then
-    tar -czf "$src/bolt-data.tar.gz" -C "$work/bolt" cc1.fdata cc1plus.fdata
-    if [[ $(cat "$src/host") == clang ]]; then
-        (cd "$work" && sha256sum compiler.profdata profiles/gcc-*.profraw \
-            bolt/{cc1,cc1plus}.fdata) >"$src/profile.sha256"
-        (cd "$work" && sha256sum build/gcc/{cc1,cc1plus} \
-            bolt/final/{cc1,cc1plus}) >"$src/reference.sha256"
-    fi
-fi
+# Preserve the published arm64 filename. The two profile sets must coexist.
 out="igcc_${version}_source.tar.gz"
+if [[ $arch == amd64 ]]; then out="igcc_${version}_amd64_source.tar.gz"; fi
 tar --sort=name --owner=0 --group=0 --numeric-owner --mode='a+rX' \
     -cf - -C "$stage" "$base" | gzip -1n >"dist/$out"
 (cd dist && gzip -t "$out" && sha256sum "$out" >"$out.sha256")

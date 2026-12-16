@@ -2,24 +2,28 @@
 # Build and run upstream CTest suites in disposable user-owned worktrees.
 set -euo pipefail
 export LC_ALL=C PATH=/usr/bin:/bin
-export CC=/usr/bin/igcc CXX=/usr/bin/ig++
-unset IGCC_DISABLE IGCC_CACHE IGCC_LD IGCC_TRACE IGCC_PIPE GCC_EXEC_PREFIX COMPILER_PATH
-unset CCACHE_DISABLE CCACHE_PREFIX CCACHE_TEMPDIR
+bindir=$(realpath "${IGCC_BINDIR:-/usr/bin}")
+CC="$bindir/igcc"
+CXX="$bindir/ig++"
 sources=${UPSTREAM:-/var/tmp/igcc/upstream}
 logs=${1:?Specify a directory for test logs}
 mkdir -p "$logs"
 logs=$(realpath "$logs")
-tmp=$(mktemp -d /var/tmp/igcc-tests.XXXXXXXX)
+temp=$(realpath "${TMPDIR:-/var/tmp}")
+tmp=$(mktemp -d "$temp/igcc-tests.XXXXXXXX")
 trap 'rm -rf -- "$tmp"' EXIT
-export CCACHE_DIR="$tmp/cache" CCACHE_CONFIGPATH=/dev/null
+isolated=(env -i PATH="$PATH" LC_ALL=C HOME="$tmp" TMPDIR="$tmp" CC="$CC" CXX="$CXX"
+          CCACHE_DIR="$tmp/cache" CCACHE_CONFIGPATH=/dev/null)
 errors=0
 for name in zlib ninja-build fmtlib; do
     echo "Testing $name"
     cp -R "$sources"/"$name"-*/ "$tmp/$name"
     build="$tmp/build-$name"
     opts=()
+    expected="CMAKE_CXX_COMPILER:FILEPATH=$CXX"
     case "$name" in
         zlib)
+            expected="CMAKE_C_COMPILER:FILEPATH=$CC"
             opts=(-DZLIB_BUILD_EXAMPLES=ON)
             if [[ ! -f "$tmp/$name/win32/zlib1.rc" ]]; then
                 sed -i '/^ *win32\/zlib1\.rc /d' "$tmp/$name/CMakeLists.txt"
@@ -28,10 +32,11 @@ for name in zlib ninja-build fmtlib; do
         fmtlib) opts=(-DFMT_TEST=ON -DFMT_DOC=OFF) ;;
     esac
     log="$logs/$name.log"
-    if cmake -S "$tmp/$name" -B "$build" -G Ninja -DCMAKE_BUILD_TYPE=Debug \
+    if "${isolated[@]}" cmake -S "$tmp/$name" -B "$build" -G Ninja -DCMAKE_BUILD_TYPE=Debug \
              -DCMAKE_INSTALL_PREFIX="$tmp/install" "${opts[@]}" >"$log" 2>&1 &&
-       cmake --build "$build" -j "${JOBS:-4}" >>"$log" 2>&1 &&
-       ctest --test-dir "$build" --no-tests=error --output-on-failure >>"$log" 2>&1; then
+       grep -Fx "$expected" "$build/CMakeCache.txt" >>"$log" &&
+       "${isolated[@]}" cmake --build "$build" -j "${JOBS:-4}" >>"$log" 2>&1 &&
+       "${isolated[@]}" ctest --test-dir "$build" --no-tests=error --output-on-failure >>"$log" 2>&1; then
         grep -E 'compiler identification|tests passed|Total Test' "$log"
     else
         tail -25 "$log"
@@ -41,12 +46,12 @@ done
 echo "Testing zlib with configure and GNU Make"
 cp -R "$sources"/zlib-*/ "$tmp/zlib-make"
 log="$logs/zlib-make.log"
-if (cd "$tmp/zlib-make" && ./configure --prefix="$tmp/install" &&
-    make -j"${JOBS:-4}" && make check) >"$log" 2>&1; then
+if (cd "$tmp/zlib-make" && "${isolated[@]}" ./configure --prefix="$tmp/install" &&
+    "${isolated[@]}" make -j"${JOBS:-4}" && "${isolated[@]}" make check) >"$log" 2>&1; then
     tail -4 "$log"
 else
     tail -25 "$log"
     errors=$((errors + 1))
 fi
-ccache -s
+"${isolated[@]}" ccache -s
 exit "$errors"

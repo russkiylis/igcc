@@ -30,7 +30,7 @@ def inventory(tar, prefix=None):
         if entry.isdir() or (not prefix and path.name == ".gitignore"):
             continue
         if prefix and path.parts[0] in ("debian-source", "corpus", "compiler.profdata",
-                                        "profile-data.tar.gz", "bolt-data.tar.gz", "host",
+                                        "profile-data.tar.gz", "bolt-data.tar.gz", "host", "target",
                                         "versions.txt", "reference.sha256", "profile.sha256"):
             continue
         require(entry.isfile() and path not in files, f"Unexpected entry {entry.name}")

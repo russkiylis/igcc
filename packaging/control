@@ -5,10 +5,10 @@ Maintainer: igcc local builds <igcc@localhost.invalid>
 Standards-Version: 4.7.0
 
 Package: igcc
-Architecture: arm64
+Architecture: amd64 arm64
 Depends: gcc-14 (= @GCC@), g++-14 (= @GCC@), ccache (>= 4.8), mold, @LIBS@
 Built-Using: gcc-14 (= @GCC@)
-Description: profile-optimized GCC 14 C and C++ compilers for Debian
+Description: @VARIANT@ GCC 14 C and C++ compilers for Debian
  Provides igcc and ig++ with private cc1 and cc1plus executables.
  Uses the Debian GCC driver, libraries and specs. System compilers
  are left in place. Optional drop-in names live in /usr/lib/igcc/bin.

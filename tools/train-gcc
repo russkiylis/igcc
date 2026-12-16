@@ -5,6 +5,17 @@ export LC_ALL=C
 export PATH=/usr/bin:/bin
 unset GCC_EXEC_PREFIX COMPILER_PATH LIBRARY_PATH
 . "$(dirname "$(realpath "$0")")/settings.sh"
+case "${1:-}" in
+    prepare) ;;
+    '')
+        igcc_check_drivers
+        igcc_check_target "$work"
+        [[ ! -e "$work/plain.ok" && ! -e "$work/optimize.ok" ]] || {
+            echo "Training requires an instrumented compiler, not a finished build" >&2
+            exit 1
+        } ;;
+    *) echo "Usage: $0 [prepare]" >&2; exit 2 ;;
+esac
 sources=${TRAIN_SRC:-$(dirname "$work")/train-src}
 bundle=$(dirname "$(realpath "$0")")/../corpus
 mkdir -p "$sources"
@@ -16,7 +27,7 @@ if ! compgen -G 'libjsoncpp-*/src/lib_json/json_reader.cpp' >/dev/null ||
         for pkg in libjsoncpp libpng1.6; do
             if ! compgen -G "$pkg-*/" >/dev/null; then
                 files=("$bundle"/"$pkg"_*.dsc)
-                [[ ${#files[@]} = 1 && -f ${files[0]} ]]
+                [[ ${#files[@]} = 1 && -f ${files[0]} ]] || igcc_fail "Expected one $pkg source description"
                 dpkg-source -x "${files[0]}"
             fi
         done
@@ -26,17 +37,18 @@ if ! compgen -G 'libjsoncpp-*/src/lib_json/json_reader.cpp' >/dev/null ||
 fi
 png=(libpng1.6-*/)
 json=(libjsoncpp-*/)
-[[ ${#png[@]} = 1 && ${#json[@]} = 1 ]]
-[[ -f "${png}pngread.c" && -f "${json}src/lib_json/json_reader.cpp" ]]
+[[ ${#png[@]} = 1 && ${#json[@]} = 1 && -f "${png}pngread.c" &&
+   -f "${json}src/lib_json/json_reader.cpp" ]] || igcc_fail "Missing or ambiguous training sources"
 if [[ ${1:-} = prepare ]]; then exit 0; fi
 mkdir -p "$work"/{train,train-bin}
 for tool in cc1 cc1plus; do
-    [[ -x "$work/build/gcc/$tool" ]]
+    [[ -x "$work/build/gcc/$tool" ]] || igcc_fail "Missing compiler $work/build/gcc/$tool"
     ln -sfn "$work/build/gcc/$tool" "$work/train-bin/$tool"
 done
 export COMPILER_PATH="$work/train-bin"
-[[ $(gcc -print-prog-name=cc1) = "$COMPILER_PATH/cc1" ]]
-[[ $(g++ -print-prog-name=cc1plus) = "$COMPILER_PATH/cc1plus" ]]
+[[ $(gcc -print-prog-name=cc1) = "$COMPILER_PATH/cc1" &&
+   $(g++ -print-prog-name=cc1plus) = "$COMPILER_PATH/cc1plus" ]] ||
+    igcc_fail "The Debian drivers did not select the training compilers"
 cp "${png}scripts/pnglibconf.h.prebuilt" "$work/train/pnglibconf.h"
 
 cat >"$work/train/standard.cc" <<'CPP'

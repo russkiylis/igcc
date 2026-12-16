@@ -1,5 +1,7 @@
 igcc (0.3.1) unstable; urgency=medium
 
+  * Build and verify native amd64 packages in addition to arm64.
+    Keep architecture-specific profiles separate, allow PGO without BOLT.
   * Fix a stale source-line pointer after buffer relocation at EOF.
     Resume scanning without rescanning the whole line on each refill.
   * Close the preprocessed-header descriptor exactly once and free the
