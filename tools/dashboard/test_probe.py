@@ -213,6 +213,28 @@ class ProbeTest(unittest.TestCase):
                 self.put(prefix+"qt-direct041.log", "".join(self.qt_lines()[:4]))
                 self.assertIn("4/32", self.progress(machine)["details"])
 
+    def test_visibility_candidate_requires_target_and_version(self):
+        for machine, base, target in (("arm", "", "aarch64-linux-gnu"),
+                                      ("pc", "box/build/", "x86_64-linux-gnu")):
+            with self.subTest(machine=machine):
+                self.put(base+"package041/VERSION", "0.4.1~exp1\n")
+                self.put(base+"native041/target", target)
+                self.put(base+"native041/build/gcc/test.o")
+                self.put(base+"native041/optimize.log")
+                self.put(base+"native042/target", target)
+                self.put(base+"package042/VERSION", "0.4.1~exp1\n")
+                self.put(base+"native042/instrument.log")
+                self.put(base+"native042/build/gcc/new.o")
+                self.put(base+"native042/build/gcc/new2.o")
+                self.assertEqual(self.progress(machine)["objects"], 1)
+                self.put(base+"package042/VERSION", "0.4.1~exp2\n")
+                self.assertEqual(self.progress(machine)["objects"], 2)
+                self.assertEqual(self.progress(machine)["phase"], "instrument")
+                prefix = "results/v042/" if machine == "arm" else "box/build/results/"
+                self.put(base+"native042/bolt/cc1.instrument.log")
+                self.put(prefix+"r042-bolt.log", "Optimizing cc1")
+                self.assertEqual(self.progress(machine)["phase"], "bolt")
+
     def test_rc_and_pilot_counts(self):
         for n, stem in enumerate(("direct032", "large032", "release032", "direct040", "nopl040"), 1):
             self.put("box/build/results/qt-"+stem+".log", "".join(self.qt_lines()[:n]))

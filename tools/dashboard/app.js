@@ -31,23 +31,43 @@ function graph(a, who) {
   }
   return '<svg viewBox="0 0 104 27" preserveAspectRatio="none" role="img" aria-label="Загрузка CPU за последние '+Math.round(end-start)+' с"><path d="M0 25h104" stroke="#384650"/><path d="'+path+'" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>';
 }
+// A test in its own subdirectory can run while the last top-level log
+// still says PASS. Show the coordinator's open job until it is closed.
+// Public events are newest first. There is one foreground job per stand.
+function foreground(events, machine, now){
+  const closed=[];
+  for(const ev of events||[]){
+    if(ev.machine!==machine || ev.origin!=="current" || ev.ts>now+5)continue;
+    if(now-ev.ts>3600)break;
+    if(ev.kind==="result")closed.push(ev);
+    if(!["test","run"].includes(ev.kind)||ev.status!=="active"||/датчик/i.test(ev.title))continue;
+    const completed=closed.some(row=>row.id&&ev.id?row.id===ev.id:
+      ["Завершено · ","Сбой · "].some(prefix=>row.title===Array.from(prefix+ev.title).slice(0,132).join("")));
+    return completed?null:ev;
+  }
+  return null;
+}
 function node(m){
   const x=data.machines[m] || {},age=data.now-x.ts,stale=!x.ts||age>28;
-  const seq=["prepare","instrument","train","optimize",...(m==="arm"?["bolt"]:[]),"package","test","benchmark"];
-  const at=seq.indexOf(x.phase),done=x.phase==="done",active=!stale && x.jobs?.length;
+  const current=!stale&&foreground(data.events,m,data.now);
+  const seq=["prepare","instrument","train","optimize",...(m==="x86"?[]:["bolt"]),"package","test","benchmark"];
+  const running=current||(!stale&&x.jobs?.length);
+  const pending=running&&x.phase==="done";
+  const phase=pending?(current?.kind==="run"?"benchmark":"test"):x.phase;
+  const at=seq.indexOf(phase),done=phase==="done",active=!!running;
   const course=at>=0?("Этап "+(at+1)+" из "+seq.length):"";
   const groups={}; for (const job of x.jobs||[])groups[job]=(groups[job]||0)+1;
   const jobline=Object.entries(groups).map(([n,c])=>n+(c>1?" ×"+c:"")).join(" · ");
   const latest=[x.item || "",jobline].filter(Boolean).join(" · ");
   const line=stale && x.ts ? "Последний снимок · "+stamp(x.ts,true) : latest;
-  const activity=x.phase==="error"?"Ошибка":active?(x.phase==="benchmark"?"Идёт замер":"В работе"):done?"Завершено":"На связи";
-  const title=(x.phase==="benchmark"||x.details?.startsWith("DejaGNU")||x.details?.startsWith("GCC собран")||x.details==="Пакет собран")?x.details:(phases[x.phase]||"Жду показания");
+  const activity=phase==="error"?"Ошибка":active?"В работе":done?"Завершено":"На связи";
+  const title=pending?(current?"Запущена задача":"Выполняются команды"):(x.phase==="benchmark"||x.details?.startsWith("DejaGNU")||x.details?.startsWith("GCC собран")||x.details==="Пакет собран")?x.details:(phases[x.phase]||"Жду показания");
   const stats=x.ram_total ? fmt(x.ram_used/1024)+' <small>/ '+fmt(x.ram_total/1024)+' ГиБ</small>':"—";
   return '<article class="panel node '+m+'"><div class="bar"><div class="name"><div class="icon">'+icon(m)+'</div><div><h2>'+
     hosts[m][0]+'</h2><div class="platform">'+hosts[m][1]+
     '</div></div></div><span class="chip '+(stale?"stale":x.phase==="error"?"error":"")+'"><span class="dot"></span>'+(stale?"Нет связи":activity)+'</span></div>'+
     '<div class="stage"><b>'+esc(title)+'</b><span>'+course+'</span></div><div class="track" aria-label="'+course+'">'+seq.map((p,i)=>'<i title="'+phases[p]+'" class="'+(i<at||done?"done":i===at?"here":"")+'"></i>').join("")+
-    '</div><div class="caption">'+esc(data.focus[m])+'<span class="current" title="'+esc(line)+'">'+esc(line||(x.ts?"Нет активных команд компиляции":"Ожидаю первую выборку"))+'</span></div>'+
+    '</div><div class="caption">'+esc(current?.title||data.focus[m])+'<span class="current" title="'+esc(line)+'">'+esc(line||(x.ts?"Нет активных команд компиляции":"Ожидаю первую выборку"))+'</span></div>'+
     '<div class="stats"><div class="datum"><span>Процессор</span><div class="meter"><strong>'+fmt(x.cpu,0)+'<small> %</small></strong>'+graph(x.series,m)+'</div></div>'+
     '<div class="datum"><span>Память</span><div class="meter"><strong>'+stats+'</strong></div></div>'+
     '<div class="datum"><span>'+(x.temp!=null?"Температура":"Место на диске")+'</span><div class="meter"><strong>'+(x.temp!=null?fmt(x.temp,0)+'<small> °C</small>':fmt(x.disk_free)+'<small> ГиБ</small>')+

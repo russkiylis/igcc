@@ -15,7 +15,7 @@ X86 = ("x86", "pc")
 PROC = Path("/proc")
 SYS = Path("/sys")
 JOBS = re.compile(r"(?:(?:clang(?:\+\+)?|gcc|g\+\+)(?:-(?:14|19))?|cc1(?:plus)?|igcc|ig\+\+|"
-                  r"ninja|make|cmake|ccache|as|ld(?:\.lld|\.bfd|\.mold)?|mold|llvm-bolt)")
+                  r"ninja|make|cmake|ccache|as|ld(?:\.lld(?:-19)?|\.bfd|\.mold)?|mold|llvm-bolt(?:-19)?)")
 SOURCE = re.compile(r"(?:^|[\s/])([a-zA-Z_][-a-zA-Z0-9_+]{0,62}\.(?:cc|c|cpp|cxx))(?=[\s'\";]|$)")
 QT_SAMPLE = re.compile(r"(?m)^([1-4]) (clean|local|spread|private|undo|warm|idle) "
                        r"(gcc|igcc|igcc-core|igcc-nocache|gcc-cache) [0-9.]+ ms \d+ obj\b")
@@ -197,19 +197,21 @@ def progress(root, machine, jobs, now):
         # The ARM build reuses the verified 0.3.1 kernels.
         results = work/"results/v040"
         dist = work/"package040/dist"
-    # The diagnostic candidate has a separate build on both architectures.
-    # Skip staged, incomplete or wrong-architecture transfers.
-    marker = work/"native041/target"
-    version = work/"package041/VERSION"
+    # Prefer the latest complete experimental input. A partial or foreign
+    # transfer must not hide the previous build.
     expected = "x86_64-linux-gnu" if desktop_or_laptop else "aarch64-linux-gnu"
-    if (inside(root, marker) and inside(root, version)
-            and tail(marker, 64).strip() == expected
-            and tail(version, 64).strip() == "0.4.1~exp1"):
-        native = work/"native041"
-        dist = work/"package041/dist"
-        build_log = root/"diagnose-01.log"
-        if not desktop_or_laptop:
-            results = work/"results/v041"
+    for serial, tag, name in (("041", "0.4.1~exp1", "diagnose-01.log"),
+                              ("042", "0.4.1~exp2", "visibility-02.log")):
+        marker = work/("native"+serial)/"target"
+        version = work/("package"+serial)/"VERSION"
+        if (inside(root, marker) and inside(root, version)
+                and tail(marker, 64).strip() == expected
+                and tail(version, 64).strip() == tag):
+            native = marker.parent
+            dist = version.parent/"dist"
+            build_log = root/name
+            if not desktop_or_laptop:
+                results = work/"results"/("v"+serial)
     events = []
     safe = {}
 
@@ -281,7 +283,7 @@ def progress(root, machine, jobs, now):
             priority = 5 if name == "qt-direct031.log" else 6
         else:
             continue
-        if name in ("r040-bolt.log", "r041-bolt.log"):
+        if name in ("r040-bolt.log", "r041-bolt.log", "r042-bolt.log"):
             # BOLT also writes one wrapper log under results/.
             continue
         phase = "benchmark" if re.search("qt|bench|tim(e|ing)|speed|edit|cache|screen|memory", name) else "test"
@@ -292,8 +294,8 @@ def progress(root, machine, jobs, now):
         phase = stages[-1]
     text = tail(path) if path and path.suffix == ".log" else ""
     qt = path is not None and bool(re.fullmatch(
-        r"qt-(?:direct|confirm|release|large|relwithdeb|nocache|nopl|warm)(?:031|032|040|041)", path.stem))
-    dg = re.fullmatch(r"dg(?:031|032|040|041)?-(gcc|igcc)-(core|scopes)", path.stem) if path else None
+        r"qt-(?:direct|confirm|release|large|relwithdeb|nocache|nopl|warm)(?:031|032|040|041|042)", path.stem))
+    dg = re.fullmatch(r"dg(?:031|032|040|041|042)?-(gcc|igcc)-(core|scopes)", path.stem) if path else None
     if qt:
         limit = 60 if path.name.startswith('qt-warm') else 32
         completed = qt_count(path, text, stamp)
