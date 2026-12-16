@@ -1,0 +1,493 @@
+# Your first build with igcc
+
+[**По-русски ↓**](#по-русски) · [Install](#install-on-debian) · [Terminal](#terminal) · [CMake](#cmake) · [CLion](#clion) · [Qt Creator](#qt-creator) · [VS Code](#vs-code) · [Options](#options) · [Timing and charts](#timing-and-charts) · [Troubleshooting](#troubleshooting)
+
+**Start with the [tiny example](../examples/first-build/).** It calls C from C++, prints `Hello from C and C++: 42` and runs a test. You can try the same presets in your own project. Your existing GCC build stays usable.
+
+## Install on Debian
+
+Run these commands where compilation actually happens. For a remote IDE that means the Debian build host. An amd64 package runs on Intel and AMD x86-64. An arm64 package runs on 64-bit ARM. Neither package runs directly on macOS.
+
+~~~sh
+dpkg --print-architecture
+apt-cache policy gcc-14 g++-14
+~~~
+
+The [0.4.0 pilot](https://github.com/russkiylis/igcc/releases/tag/v0.4.0) requires **Debian 13 and exactly 14.2.0-19 of both GCC packages**. If APT would downgrade packages or remove unrelated tools, cancel the install. Use a separate matching Debian environment or [check the build requirements](BUILD.md) before adapting igcc to your GCC version. The examples use [CMake 3.29 or newer for mold](https://cmake.org/cmake/help/v3.31/variable/CMAKE_LINKER_TYPE.html), Ninja, GNU time and Python 3.
+
+~~~sh
+sudo apt install curl git build-essential cmake ninja-build time python3
+(
+  set -eu
+  mkdir -p "$HOME/Downloads/igcc-0.4.0"
+  cd "$HOME/Downloads/igcc-0.4.0"
+  base=https://github.com/russkiylis/igcc/releases/download/v0.4.0
+  deb="igcc_0.4.0_$(dpkg --print-architecture).deb"
+  curl -fLO "$base/$deb"
+  curl -fLO "$base/$deb.sha256"
+  sha256sum -c "$deb.sha256"
+  sudo apt-get --no-remove install "./$deb"
+)
+dpkg-query -W igcc gcc-14 g++-14
+igcc -print-prog-name=cc1
+ig++ -print-prog-name=cc1plus
+~~~
+
+APT pulls in mold and ccache. Use `/usr/bin/igcc` for C and `/usr/bin/ig++` for C++ and for linking C++ programs. The last two commands should print `/usr/libexec/igcc/14/cc1` and `/usr/libexec/igcc/14/cc1plus`. These are the internal programs that compile your source. Point the IDE at the two drivers under `/usr/bin`. System GCC, G++, `cc` and `ld` keep their original names and paths.
+
+## First run
+
+From a directory where you keep projects, clone once. If you already have a checkout, start in its root and skip the first two lines.
+
+~~~sh
+git clone https://github.com/russkiylis/igcc.git
+cd igcc
+IGCC_REPO="$PWD"
+cd examples/first-build
+cmake --preset igcc-check
+cmake --build --preset igcc-check
+ctest --preset igcc-check
+./out/igcc-check/hello
+~~~
+
+Expect one passing test called `answer`. Edit the greeting in `main.cpp` without changing the call to `answer()` and repeat the last three commands. Only the C++ file and the final link should need work. No configuration step is needed after an ordinary source edit. The example needs no Qt installation.
+
+## Terminal
+
+From `examples/first-build`, try the three stages by hand. These commands keep the output in `out/terminal`.
+
+~~~sh
+mkdir -p out/terminal
+igcc -O2 -Wall -Wextra -c answer.c -o out/terminal/answer.o
+IGCC_TRACE=1 IGCC_CACHE=0 ig++ -std=c++17 -O2 -Wall -Wextra -c main.cpp -o out/terminal/main.o
+ig++ out/terminal/main.o out/terminal/answer.o -fuse-ld=mold -o out/terminal/hello
+./out/terminal/hello
+~~~
+
+`-c` creates one object file, `-o` names the output. The last `ig++` command links both objects. For a single standalone `app.cpp`, `ig++ -std=c++20 -O2 app.cpp -o app` does both jobs. Run `./app`.
+
+In a Make project that honors compiler variables, pass `make -j4 CC=igcc CXX=ig++` to a fresh build. For a script that calls `gcc` or `g++` by name, `PATH="/usr/lib/igcc/bin:$PATH" make -j4` selects the package's aliases for that command. Absolute paths in the script still win.
+
+## CMake
+
+A **preset** is a named set of options. For your project, use either the template below or the manual commands. Choose a fresh build directory for each compiler. [CMake remembers its initial compiler choice](https://cmake.org/cmake/help/latest/envvar/CXX.html).
+
+**With presets.** From the directory containing your project's top-level `CMakeLists.txt`, copy the [template](../examples/first-build/CMakePresets.json) as `CMakeUserPresets.json`. `IGCC_REPO` is the checkout path from the first run. If the file exists, merge the named entries and keep your project's existing settings. Keep `CMakeUserPresets.json` and `out/` local. Skip the copy in `examples/first-build`, which already contains these presets.
+
+~~~sh
+cp -n "$IGCC_REPO/examples/first-build/CMakePresets.json" CMakeUserPresets.json
+cmake --list-presets
+cmake --preset igcc-dev
+cmake --build --preset igcc-dev
+ctest --preset igcc-dev
+~~~
+
+| Profile | Use | Output |
+|---|---|---|
+| `igcc-dev` | Daily work with automatic caching | `out/igcc-dev` |
+| `igcc-check` | igcc with the object cache disabled | `out/igcc-check` |
+| `gcc-check` | System GCC with the same settings | `out/gcc-check` |
+| `clang-check` | Optional third comparison, requires `clang-19` and a compatible project | `out/clang-check` |
+
+All four select Ninja, four jobs, RelWithDebInfo and mold, with CMake precompiled headers (PCH) and unity builds disabled. Unity combines source files into larger units. The template clears CMake compiler launchers to avoid stacking two caches. Adjust `jobs` and `CMAKE_BUILD_TYPE` together for a fair comparison. Preserve your project's SDK, dependencies and required `-D` settings. [CMake preset format](https://cmake.org/cmake/help/v3.31/manual/cmake-presets.7.html)
+
+**Without presets.** From your project root, configure once, then rebuild as needed.
+
+~~~sh
+CC=/usr/bin/igcc CXX=/usr/bin/ig++ cmake -S . -B out/manual -G Ninja \
+  -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_LINKER_TYPE=MOLD \
+  -DCMAKE_DISABLE_PRECOMPILE_HEADERS=ON -DCMAKE_UNITY_BUILD=OFF \
+  -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+IGCC_CACHE=0 cmake --build out/manual -j4 --verbose
+ctest --test-dir out/manual --output-on-failure
+~~~
+
+`-S .` selects the source directory, `-B` the output directory and `-G` the build tool. `-DNAME=value` sets a CMake variable. For Qt installed outside the system, append e.g. `-DCMAKE_PREFIX_PATH=/opt/Qt/6.8.2/gcc_64` to the configure command, using the actual Qt prefix. `-j4` runs at most four build jobs. Use `--target MyApp` to build one target. CTest runs tests already registered by your project. “No tests were found” gives no evidence of a passing application.
+
+## CLion
+
+1. Open the folder containing `CMakeLists.txt`. In **Settings → Build, Execution, Deployment → Toolchains**, add a Linux toolchain or copy the current one. Choose the actual Debian build host. Set **C Compiler** to `/usr/bin/igcc` and **C++ Compiler** to `/usr/bin/ig++`. Keep the working debugger. Select CMake 3.29+ and Ninja.
+2. In **Settings → Build, Execution, Deployment → CMake**, add a profile `igcc` with that toolchain, build type `RelWithDebInfo`, Ninja and a separate build directory `cmake-build-igcc`.
+3. Put `-DCMAKE_LINKER_TYPE=MOLD -DCMAKE_DISABLE_PRECOMPILE_HEADERS=ON -DCMAKE_UNITY_BUILD=OFF` in **CMake options**. Put `IGCC_CACHE=0` in the profile's **Environment** for a compiler-only comparison. The Run configuration's environment applies to your application.
+4. Apply, reload CMake, select that profile and **Build Project**. Inspect the CMake output for both driver paths. With the template, you can instead use **Find Action → Load CMake Presets** and enable the imported profile in CMake settings. Imported profiles may start disabled.
+
+[JetBrains toolchains](https://www.jetbrains.com/help/clion/how-to-create-toolchain-in-clion.html) · [Profiles](https://www.jetbrains.com/help/clion/cmake-profile.html) · [Presets](https://www.jetbrains.com/help/clion/cmake-presets.html)
+
+## Qt Creator
+
+1. A **kit** groups a compiler, Qt version, debugger and build device. In **Preferences → Kits → Compilers**, add or clone GCC entries, one for C and one for C++. Set their compiler paths to `/usr/bin/igcc` and `/usr/bin/ig++`. Give them distinct names.
+2. In **Preferences → Kits**, clone a working Desktop kit for your Qt version. Select the two new compilers. Keep the same device, ABI, Qt version and debugger. Name the kit `Desktop igcc`.
+3. Under **Projects → Build & Run**, activate that kit. Choose **Build**, set a new build directory, e.g. `build-qt-igcc`. Under **Initial Configuration** check `CMAKE_C_COMPILER` and `CMAKE_CXX_COMPILER`. Add `CMAKE_LINKER_TYPE=MOLD`, `CMAKE_DISABLE_PRECOMPILE_HEADERS=ON` and `CMAKE_UNITY_BUILD=OFF` as separate entries. Put `IGCC_CACHE=0` in the **build environment** for a comparison.
+4. Run CMake, build and inspect **Compile Output**. If the old compiler is cached, start with another empty build directory. With the preset template, **Build → Reload CMake Presets** is another way to load the configurations.
+
+For legacy qmake projects, use a separate build folder, run `qmake ../app.pro QMAKE_CC=/usr/bin/igcc QMAKE_CXX=/usr/bin/ig++ QMAKE_LINK=/usr/bin/ig++` and then `make -j4`. Replace `app.pro` with the project file. Qt tools such as `moc` and `rcc` still generate source and resources.
+
+[qmake variables](https://doc.qt.io/qt-6/qmake-variable-reference.html) · [Qt Creator compilers](https://doc.qt.io/qtcreator/creator-tool-chains.html) · [Kits](https://doc.qt.io/qtcreator/creator-targets.html) · [CMake presets](https://doc.qt.io/qtcreator/creator-build-settings-cmake-presets.html)
+
+## VS Code
+
+1. Install Microsoft's **CMake Tools** and **C/C++** extensions in the environment that builds the project. For a remote Debian session, open the remote folder with `CMakeLists.txt`.
+2. Save the preset template as described above. In workspace settings set `cmake.useCMakePresets` to `always`. This also covers projects with only `CMakeUserPresets.json`.
+3. Open the command palette with `Ctrl+Shift+P`. Run **CMake: Select Configure Preset** → `igcc-dev`, **CMake: Configure**, **CMake: Select Build Preset** → `igcc-dev` and **CMake: Build**.
+4. Check the CMake output and run `ctest --preset igcc-dev` in the integrated terminal. Changing only `compilerPath` in `c_cpp_properties.json` configures IntelliSense. The selected CMake preset controls the actual build.
+
+[Microsoft's preset guide](https://github.com/microsoft/vscode-cmake-tools/blob/main/docs/cmake-presets.md)
+
+## Options
+
+**Where does a setting go?** In `IGCC_CACHE=0 cmake --build out/manual -j4`, the first part is an environment variable for the build process. In `cmake -S . -B out/manual -DCMAKE_BUILD_TYPE=Debug`, `-D` sets a CMake variable during configuration. On an `ig++` command line, `-DDEBUG=1` defines a C/C++ macro. Setting `-DIGCC_CACHE=0` in CMake does not tell igcc to switch off its cache.
+
+| Driver environment | Default and effect |
+|---|---|
+| `IGCC_TRACE=1` | Print the decision for each invocation to standard error. Off by default. |
+| `IGCC_CACHE=auto` | Use ccache for ordinary eligible `-c -MD` commands. `1` also tries other eligible compilations. `0` turns off igcc's cache launcher. External launchers can still run. |
+| `IGCC_PIPE=auto` | For ordinary builds with debug info, pass assembly to the assembler through a pipe. `1` also tries eligible builds without debug info. `0` stops igcc adding `-pipe`. |
+| `IGCC_LD=auto` | Try mold for a simple link with at least eight `.o` inputs totaling at least 1 MiB if `ld.mold` is installed. `system` leaves the choice to GCC. `mold`, `bfd`, `gold` and `lld` request an installed linker. Explicit `-fuse-ld=...` wins. |
+| `IGCC_DISABLE=1` | Use the system GCC 14 programs for this invocation. Useful for isolating a failure. Flags supplied by the project still apply. |
+
+The presets set their own environment and request mold explicitly. To change a preset's environment edit the local JSON. To compare with the default system linker, remove `CMAKE_LINKER_TYPE` from a copy of the template and use fresh build trees. With an external ccache launcher, use `IGCC_CACHE=0`. Inspect `ccache -s` before and after a build to see actual hits. These statistics can include other projects.
+
+~~~sh
+grep -E '^CMAKE_(C|CXX)_COMPILER:' out/igcc-check/CMakeCache.txt
+IGCC_TRACE=1 IGCC_CACHE=0 ig++ -g -c main.cpp -o out/igcc-check/probe.o
+~~~
+
+Expect `driver=/usr/bin/g++-14 frontend=/usr/libexec/igcc/14 cache=off pipe=added linker=none`. The `frontend` field tells you which set of compiler programs runs. `cache=depend` means igcc requested ccache's dependency mode. It does not prove a hit. `linker=gcc` means igcc left the link command alone. CMake may already have supplied `-fuse-ld=mold`. An up-to-date build launches no compiler, so it prints no trace.
+
+For some inputs the [driver](../src/igcc.c) deliberately selects `frontend=system`, including response files (arguments read from a file), `-B`, compiler plugins, custom specs, OpenMP/OpenACC and an existing `COMPILER_PATH` or `GCC_EXEC_PREFIX`. A project can use both paths. The name `GNU` in CMake is expected for either one.
+
+| Common compiler option | What it changes |
+|---|---|
+| `-std=c++20`, `-Wall -Wextra` | Select the language version and enable common warnings. |
+| `-O0`, `-Og`, `-O2`, `-O3` | From little optimization through debugger-friendly optimization to stronger optimization. Higher levels can take longer to compile. Check actual flags in `compile_commands.json`. |
+| `-g`, `-g0` | Emit or omit debug information. Debug, Release and RelWithDebInfo are CMake configurations. Projects can override their flags. |
+| `-Iinc`, `-DNAME=1` | Find headers under `inc` and define a macro. |
+| `-Llib`, `-lfoo`, `-fuse-ld=mold` | Search `lib` for libraries, link `foo` and select mold. Place libraries after the objects that use them. |
+| `-MD`, `-MMD` | Also write header dependencies so build tools can rebuild affected files. `-MMD` skips system headers. Ninja with CMake normally handles this. |
+
+In a CMake project use `target_compile_features`, `target_compile_options`, `target_compile_definitions`, `target_include_directories` and `target_link_libraries` on the relevant target. Switching compilers alone does not require rewriting `CMakeLists.txt`. [GCC options](https://gcc.gnu.org/onlinedocs/gcc-14.2.0/gcc/Option-Summary.html) · [CMake build targets](https://cmake.org/cmake/help/v3.31/manual/cmake-buildsystem.7.html)
+
+## Timing and charts
+
+**Time one build.** Use the configured `out/manual` tree above. Edit a source first if you want a rebuild. For a clean sample configure a new directory and time its first build. Keep logs outside the source tree.
+
+~~~sh
+logs=$(mktemp -d)
+echo "$logs"
+date -Is >"$logs/date.txt"
+git rev-parse HEAD >"$logs/revision.txt"
+IGCC_CACHE=0 /usr/bin/time -f 'wall=%e s  max_rss=%M KiB  status=%x' \
+  -o "$logs/time.txt" cmake --build out/manual -j4 --verbose >"$logs/build.log" 2>&1
+cat "$logs/time.txt"
+ctest --test-dir out/manual --output-on-failure
+~~~
+
+Use `wall` for elapsed seconds. `max_rss` is a peak for one process. Parallel jobs may use more RAM in total. Check `status=0` and the tests. Skip the Git line outside a repository. Note changes since the commit, CPU, compiler versions, target, job count and flags. Copy the logs somewhere permanent if needed. Commands and errors can contain sensitive information.
+
+**Compare your own project.** The optional [igcc-pilot](../pilot/README.md) package manages two independent CMake/Ninja builds. Allow disk space for both. Install it once on the same Debian host.
+
+~~~sh
+(
+  set -eu
+  cd "$HOME/Downloads/igcc-0.4.0"
+  base=https://github.com/russkiylis/igcc/releases/download/v0.4.0
+  deb=igcc-pilot_0.1.0_all.deb
+  curl -fLO "$base/$deb"
+  curl -fLO "$base/$deb.sha256"
+  sha256sum -c "$deb.sha256"
+  sudo apt-get --no-remove install "./$deb"
+)
+~~~
+
+Start in `examples/first-build` or the root of your project. Pick an unused directory outside your sources. `init` already builds two clean pairs, alternating which compiler runs first. On a one-hour project that is **four builds**. Try the example first.
+
+~~~sh
+trial="$HOME/igcc-first-01"
+igcc-pilot init . "$trial" --config RelWithDebInfo -j4 --rounds 2 --no-cache --test --exclude out
+~~~
+
+Now change just the greeting in `main.cpp` and save. Run the following after each new edit. Let both builds finish before typing the next change.
+
+~~~sh
+igcc-pilot run "$trial"
+igcc-pilot report "$trial"
+python3 "$IGCC_REPO/tools/igcc_bars.py" "$trial/share.json" "$trial/times.svg" --lang en
+~~~
+
+Open `times.svg` in a browser. Shorter is faster. Each group has its own scale. [Data for this small example](results/first-build/share.json) show how the report works. Timings at this scale are noisy.
+
+![GCC and igcc elapsed times for two clean pairs and a single source edit](results/first-build/times-en.svg)
+
+- **Clean** compares median wall times. **New edits** compares totals for previously unseen changes. The ratio is GCC time divided by igcc time. For example, 12 s vs 9 s gives 1.33× and saves 25% of elapsed time.
+- Running again without changes measures an idle build. Reusing an earlier version may measure a warm cache. The chart excludes both. Try a `.cpp`, a private header and a widely included header separately. You can label a header with `run "$trial" --kind private` or `--kind public`.
+- The timer covers Ninja, generators and linking. Initial configuration and CTest are separate. Keep the same machine, project settings, linker and parallelism. Pilot disables PCH and by default unity builds. `--no-cache` turns off both caches. Replace it with `--gcc-cache` to enable both. Omitting both options enables ccache only on igcc. Use a new trial for different settings.
+- Drop `--test` if there are no registered tests. Use `--target MyApp` for a specific build target, `--linker system` to leave linking to GCC, and repeat `-D` for your project settings. `--exclude out` skips an existing output directory when looking for source changes. Exclude only generated files.
+- If `run` fails, inspect `logs/`, fix the problem, then use `igcc-pilot run "$trial" --sync` to resynchronize both trees outside the timed comparison. If `init` fails, start in another empty location. Review `share.json` before sharing. Keep `private.json`, source, caches and logs private. There is no automatic upload.
+
+## Troubleshooting
+
+**Wrong compiler or no change in timing.** Check the driver paths, `IGCC_TRACE=1`, the actual commands with `--verbose` and whether Ninja had any work. Ensure the IDE uses the build environment. Compare the same failing command with `IGCC_DISABLE=1`. A successful compile alone says little about application behavior. Run your application and tests.
+
+**Optional local error log.** The [igcc-log installation guide](../feedback/README.md) covers the separate `igcc-log_0.3.0_amd64.deb` or `arm64` package and a no-install method. For an installed logger add the following to a fresh diagnostics profile. Leave it off during timing.
+
+~~~sh
+CC=/usr/bin/igcc CXX=/usr/bin/ig++ cmake -S . -B out/diagnostics -G Ninja \
+  -DCMAKE_C_COMPILER_LAUNCHER=/usr/bin/igcc-log \
+  -DCMAKE_CXX_COMPILER_LAUNCHER=/usr/bin/igcc-log
+cmake --build out/diagnostics -j4
+igcc-log --summary
+~~~
+
+It records failures locally under `$XDG_STATE_HOME/igcc/events` or `~/.local/state/igcc/events`. Give `IGCC_LOG_DIR` an absolute directory for both the build and summary. `IGCC_LOG_WARNINGS=1` includes warnings. `IGCC_LOG_DETAIL=1` may store names, paths and code fragments. Review before sharing.
+
+**Go back to GCC.** Select your old profile or configure `gcc-check` and build there. Remove optional packages with `sudo apt remove igcc-pilot igcc-log` if installed, then `sudo apt remove igcc`. Keep any trial results you need. You can then remove only the output and trial directories you created for this exercise.
+
+[Back to the project](../README.md)
+
+# По-русски
+
+[English ↑](#your-first-build-with-igcc) · [Установка](#установка-на-debian) · [Терминал](#терминал) · [CMake](#настройка-cmake) · [CLion](#настройка-clion) · [Qt Creator](#настройка-qt-creator) · [VS Code](#настройка-vs-code) · [Флаги](#флаги-и-переменные) · [Время и графики](#замеры-и-графики) · [Ошибки и откат](#ошибки-и-откат)
+
+**Начни с [маленького проекта](../examples/first-build/).** Он вызывает функцию на C из C++, печатает `Hello from C and C++: 42` и проверяет ответ тестом. Можно пройти весь путь без Qt, а потом перенести настройки в свой проект. Старая сборка на GCC останется рабочей.
+
+## Установка на Debian
+
+Ставь пакеты там, где запускается компилятор. Если IDE открыта на Mac, а собираешь ты на удалённом Debian, команды выполняй на Debian. Для Intel и AMD x86-64 нужен пакет `amd64`, для 64-битного ARM нужен `arm64`. На самом macOS эти пакеты не запускаются.
+
+~~~sh
+dpkg --print-architecture
+apt-cache policy gcc-14 g++-14
+~~~
+
+Для [пробной версии 0.4.0](https://github.com/russkiylis/igcc/releases/tag/v0.4.0) нужны **Debian 13 и оба пакета GCC версии 14.2.0-19**. Посмотри на установленную и доступную версии. Если APT предлагает откатить GCC или снести другие инструменты, прерви установку. Можно взять отдельный Debian с подходящими версиями или [сверить требования к сборке](BUILD.md) перед адаптацией igcc к своей версии GCC. В примерах для [выбора mold нужен CMake от 3.29](https://cmake.org/cmake/help/v3.31/variable/CMAKE_LINKER_TYPE.html), а также Ninja, GNU time и Python 3.
+
+~~~sh
+sudo apt install curl git build-essential cmake ninja-build time python3
+(
+  set -eu
+  mkdir -p "$HOME/Downloads/igcc-0.4.0"
+  cd "$HOME/Downloads/igcc-0.4.0"
+  base=https://github.com/russkiylis/igcc/releases/download/v0.4.0
+  deb="igcc_0.4.0_$(dpkg --print-architecture).deb"
+  curl -fLO "$base/$deb"
+  curl -fLO "$base/$deb.sha256"
+  sha256sum -c "$deb.sha256"
+  sudo apt-get --no-remove install "./$deb"
+)
+dpkg-query -W igcc gcc-14 g++-14
+igcc -print-prog-name=cc1
+ig++ -print-prog-name=cc1plus
+~~~
+
+Вместе с igcc APT поставит линковщик mold и кеш компиляции ccache. Драйвер `/usr/bin/igcc` нужен для C, `/usr/bin/ig++` для C++ и линковки программ на C++. Последние две команды должны показать `/usr/libexec/igcc/14/cc1` и `/usr/libexec/igcc/14/cc1plus`. Это внутренние программы, которые обрабатывают исходники. В IDE указывай пути к драйверам из `/usr/bin`. Системные `gcc`, `g++`, `cc` и `ld` останутся на своих местах.
+
+## Первый запуск
+
+Перейди в папку, где держишь проекты. Если igcc уже скачан через Git, открой корень его репозитория и пропусти первые две команды.
+
+~~~sh
+git clone https://github.com/russkiylis/igcc.git
+cd igcc
+IGCC_REPO="$PWD"
+cd examples/first-build
+cmake --preset igcc-check
+cmake --build --preset igcc-check
+ctest --preset igcc-check
+./out/igcc-check/hello
+~~~
+
+Должен пройти один тест `answer`. Поменяй текст приветствия в `main.cpp`, оставь вызов `answer()` и повтори последние три команды. Должны пересобраться один файл C++ и исполняемая программа. После обычной правки исходника заново настраивать CMake не нужно. Переменная `IGCC_REPO` хранит путь к репозиторию в этом терминале. Если откроешь новый, задай её заново.
+
+## Терминал
+
+В `examples/first-build` можно вручную собрать тот же пример по шагам. Результат попадёт в `out/terminal`.
+
+~~~sh
+mkdir -p out/terminal
+igcc -O2 -Wall -Wextra -c answer.c -o out/terminal/answer.o
+IGCC_TRACE=1 IGCC_CACHE=0 ig++ -std=c++17 -O2 -Wall -Wextra -c main.cpp -o out/terminal/main.o
+ig++ out/terminal/main.o out/terminal/answer.o -fuse-ld=mold -o out/terminal/hello
+./out/terminal/hello
+~~~
+
+Флаг `-c` просит получить отдельный объектный файл, `-o` задаёт имя результата. Последний вызов `ig++` связывает два объекта в программу. Если есть единственный `app.cpp`, достаточно `ig++ -std=c++20 -O2 app.cpp -o app`, затем `./app`.
+
+Для Makefile с поддержкой переменных компилятора попробуй `make -j4 CC=igcc CXX=ig++` в чистом дереве сборки. Если скрипт ищет `gcc` и `g++` по имени, `PATH="/usr/lib/igcc/bin:$PATH" make -j4` подключит их версии из пакета только для этой команды. Прописанные в скрипте абсолютные пути останутся прежними.
+
+## Настройка CMake
+
+**Пресет** — именованный набор настроек. Выбери один из двух способов ниже. Заведи для каждого компилятора свой каталог сборки. [CMake запоминает первоначальный выбор компилятора](https://cmake.org/cmake/help/latest/envvar/CXX.html).
+
+**Через пресет.** Открой папку своего проекта с главным `CMakeLists.txt`. Скопируй [шаблон](../examples/first-build/CMakePresets.json) под именем `CMakeUserPresets.json`. Если файл уже есть, перенеси нужные записи вручную с учётом наследования и сохрани свои настройки. `CMakeUserPresets.json` и `out/` оставь локально. В учебном примере шаблон уже подключён, повторно копировать его туда не нужно.
+
+~~~sh
+cp -n "$IGCC_REPO/examples/first-build/CMakePresets.json" CMakeUserPresets.json
+cmake --list-presets
+cmake --preset igcc-dev
+cmake --build --preset igcc-dev
+ctest --preset igcc-dev
+~~~
+
+| Профиль | Для чего | Куда пишет |
+|---|---|---|
+| `igcc-dev` | Повседневная работа с автоматическим кешем | `out/igcc-dev` |
+| `igcc-check` | Проверка igcc с отключённым кешем объектов | `out/igcc-check` |
+| `gcc-check` | Обычный GCC с теми же настройками | `out/gcc-check` |
+| `clang-check` | Дополнительное сравнение с Clang, нужен пакет `clang-19` и поддержка в проекте | `out/clang-check` |
+
+Везде используются Ninja, четыре параллельные задачи, RelWithDebInfo и mold. Предкомпилированные заголовки (PCH) и сборка групп исходников одним вызовом (unity) в CMake отключены. Шаблон сбрасывает внешние программы запуска компилятора, чтобы два кеша не мешали друг другу. Для сравнения меняй `jobs` и `CMAKE_BUILD_TYPE` одинаково во всех профилях. Перенеси настройки своего SDK, библиотек и нужные параметры `-D`. [Формат пресетов CMake](https://cmake.org/cmake/help/v3.31/manual/cmake-presets.7.html)
+
+**Вручную.** Из корня проекта один раз настрой сборку. Дальше запускай только сборку и тесты.
+
+~~~sh
+CC=/usr/bin/igcc CXX=/usr/bin/ig++ cmake -S . -B out/manual -G Ninja \
+  -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_LINKER_TYPE=MOLD \
+  -DCMAKE_DISABLE_PRECOMPILE_HEADERS=ON -DCMAKE_UNITY_BUILD=OFF \
+  -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+IGCC_CACHE=0 cmake --build out/manual -j4 --verbose
+ctest --test-dir out/manual --output-on-failure
+~~~
+
+`-S .` указывает на текущую папку с исходниками, `-B` на папку для результата, `-G` выбирает систему сборки. `-DИМЯ=значение` задаёт переменную CMake. Если Qt установлен отдельно, допиши к первой команде, например, `-DCMAKE_PREFIX_PATH=/opt/Qt/6.8.2/gcc_64` со своим путём к Qt. `-j4` разрешает до четырёх параллельных задач. Добавь `--target MyApp` к команде сборки для одной цели. CTest запустит зарегистрированные в проекте тесты. Строка “No tests were found” означает, что проверять было нечего.
+
+## Настройка CLion
+
+1. Открой каталог с `CMakeLists.txt`. В **Settings → Build, Execution, Deployment → Toolchains** создай набор инструментов Linux или скопируй рабочий. Выбери машину с Debian, на которой собираешь. В **C Compiler** укажи `/usr/bin/igcc`, в **C++ Compiler** укажи `/usr/bin/ig++`. Оставь рабочий отладчик. Выбери CMake от 3.29 и Ninja.
+2. Зайди в **Settings → Build, Execution, Deployment → CMake**. Добавь профиль `igcc` с этим набором, типом сборки `RelWithDebInfo`, Ninja и отдельной папкой `cmake-build-igcc`.
+3. В **CMake options** впиши `-DCMAKE_LINKER_TYPE=MOLD -DCMAKE_DISABLE_PRECOMPILE_HEADERS=ON -DCMAKE_UNITY_BUILD=OFF`. Для сравнения без кеша в **Environment** самого профиля добавь `IGCC_CACHE=0`. Поле окружения в Run Configuration относится к запуску готовой программы.
+4. Примени настройки, перезагрузи CMake, выбери новый профиль и нажми **Build Project**. Проверь пути к компиляторам в выводе CMake. Если пользуешься готовым шаблоном, можно вызвать **Find Action → Load CMake Presets** и включить импортированный профиль в настройках CMake. Изначально он может быть выключен.
+
+[Наборы инструментов JetBrains](https://www.jetbrains.com/help/clion/how-to-create-toolchain-in-clion.html) · [Профили](https://www.jetbrains.com/help/clion/cmake-profile.html) · [Пресеты](https://www.jetbrains.com/help/clion/cmake-presets.html)
+
+## Настройка Qt Creator
+
+1. **Кит** объединяет компиляторы, версию Qt, отладчик и устройство сборки. В **Preferences → Kits → Compilers** добавь или скопируй две записи GCC для C и C++. Укажи `/usr/bin/igcc` и `/usr/bin/ig++` соответственно, дай им понятные имена.
+2. В **Preferences → Kits** скопируй рабочий Desktop-кит со своей версией Qt. Выбери новые компиляторы. Сохрани устройство, ABI, версию Qt и отладчик. Назови копию `Desktop igcc`.
+3. В **Projects → Build & Run** активируй этот кит. Открой **Build** и задай новый каталог сборки, например `build-qt-igcc`. В **Initial Configuration** проверь `CMAKE_C_COMPILER` и `CMAKE_CXX_COMPILER`. Отдельными строками добавь `CMAKE_LINKER_TYPE=MOLD`, `CMAKE_DISABLE_PRECOMPILE_HEADERS=ON` и `CMAKE_UNITY_BUILD=OFF`. Для сравнения без кеша в **окружении сборки** укажи `IGCC_CACHE=0`.
+4. Запусти CMake и сборку, посмотри **Compile Output**. Если остался старый компилятор, укажи другой пустой каталог сборки. Для шаблона с пресетами есть **Build → Reload CMake Presets**.
+
+Если проект ещё на qmake, создай отдельный каталог рядом с `app.pro`. В нём выполни `qmake ../app.pro QMAKE_CC=/usr/bin/igcc QMAKE_CXX=/usr/bin/ig++ QMAKE_LINK=/usr/bin/ig++`, затем `make -j4`. Подставь своё имя проекта. Инструменты Qt вроде `moc` и `rcc` по-прежнему генерируют код и ресурсы.
+
+[Переменные qmake](https://doc.qt.io/qt-6/qmake-variable-reference.html) · [Компиляторы в Qt Creator](https://doc.qt.io/qtcreator/creator-tool-chains.html) · [Киты](https://doc.qt.io/qtcreator/creator-targets.html) · [Пресеты CMake](https://doc.qt.io/qtcreator/creator-build-settings-cmake-presets.html)
+
+## Настройка VS Code
+
+1. Установи расширения Microsoft **CMake Tools** и **C/C++** в окружении сборки. При удалённой работе открой на Debian папку с `CMakeLists.txt`.
+2. Положи в неё файл пресетов, как в разделе про CMake. В настройках рабочей области выставь `cmake.useCMakePresets` в `always`. Тогда сработает и вариант с одним `CMakeUserPresets.json`.
+3. Нажми `Ctrl+Shift+P`. По очереди выбери **CMake: Select Configure Preset** → `igcc-dev`, **CMake: Configure**, **CMake: Select Build Preset** → `igcc-dev` и **CMake: Build**.
+4. Проверь вывод CMake и выполни `ctest --preset igcc-dev` во встроенном терминале. Поле `compilerPath` в `c_cpp_properties.json` настраивает подсказки IntelliSense. Компилятор при сборке выбирает пресет CMake.
+
+[Инструкция Microsoft по пресетам](https://github.com/microsoft/vscode-cmake-tools/blob/main/docs/cmake-presets.md)
+
+## Флаги и переменные
+
+**Куда что писать?** В `IGCC_CACHE=0 cmake --build out/manual -j4` первая часть задаёт переменную окружения на время сборки. В `cmake -S . -B out/manual -DCMAKE_BUILD_TYPE=Debug` параметр `-D` задаёт настройку CMake. В команде `ig++ -DDEBUG=1` он определяет макрос в коде. Если написать `-DIGCC_CACHE=0` в настройках CMake, драйвер igcc об этом не узнает.
+
+| Переменная окружения | Что делает |
+|---|---|
+| `IGCC_TRACE=1` | Печатает в поток ошибок решения драйвера на каждом вызове. Обычно выключена. |
+| `IGCC_CACHE=auto` | Подключает ccache к подходящим командам `-c -MD`. При `1` пробует и другие подходящие компиляции. При `0` сам igcc кеш не запускает. Внешний кеш проекта может остаться. |
+| `IGCC_PIPE=auto` | При обычной сборке с отладочной информацией передаёт ассемблерный текст по каналу без промежуточного файла. При `1` пробует это и без отладочной информации. При `0` перестаёт добавлять `-pipe`. |
+| `IGCC_LD=auto` | Для простой линковки пробует установленный mold, если есть хотя бы восемь входных `.o` размером от 1 МиБ в сумме. `system` оставляет выбор за GCC. `mold`, `bfd`, `gold`, `lld` запрашивают конкретный установленный линковщик. Явный `-fuse-ld=...` важнее. |
+| `IGCC_DISABLE=1` | Передаёт этот вызов системному GCC 14. Удобно для поиска причины ошибки. Флаги самого проекта сохраняются. |
+
+Пресеты сами задают окружение и указывают mold явно. Меняй их настройки в локальном JSON. Для сравнения со штатным линковщиком убери `CMAKE_LINKER_TYPE` в своей копии шаблона и создай новые каталоги сборки. Если проект уже запускает ccache сам, задай `IGCC_CACHE=0`. Сравни вывод `ccache -s` до и после сборки, чтобы увидеть попадания в кеш. В общей статистике могут быть другие проекты.
+
+В примере после сборки `igcc-check` проверь выбор компилятора и отдельно скомпилируй один файл с трассировкой.
+
+~~~sh
+grep -E '^CMAKE_(C|CXX)_COMPILER:' out/igcc-check/CMakeCache.txt
+IGCC_TRACE=1 IGCC_CACHE=0 ig++ -g -c main.cpp -o out/igcc-check/probe.o
+~~~
+
+Ожидай строку с `driver=/usr/bin/g++-14 frontend=/usr/libexec/igcc/14 cache=off pipe=added linker=none`. По `frontend` видно, какой комплект внутренних программ выбран. `cache=depend` означает, что запрошен режим ccache с учётом зависимостей. Попадание в кеш нужно проверять по статистике. `linker=gcc` означает, что igcc оставил команду линковки как есть. В ней уже может быть `-fuse-ld=mold` от CMake. Если Ninja нечего собирать, то и трассировки не будет.
+
+В некоторых случаях [драйвер](../src/igcc.c) намеренно выбирает `frontend=system`. Среди них файл с аргументами (`@file`), `-B`, плагины GCC, свои specs, OpenMP/OpenACC, переменные `COMPILER_PATH` или `GCC_EXEC_PREFIX`. В одном проекте могут встречаться оба пути. CMake в обоих случаях закономерно пишет `GNU`.
+
+| Флаг компилятора | Для чего |
+|---|---|
+| `-std=c++20`, `-Wall -Wextra` | Выбрать стандарт языка и включить распространённые предупреждения. |
+| `-O0`, `-Og`, `-O2`, `-O3` | От минимума оптимизаций через режим для отладки к более сильной оптимизации. Компиляция может стать дольше. Реальные флаги проверь в `compile_commands.json`. |
+| `-g`, `-g0` | Добавить или убрать отладочную информацию. Debug, Release и RelWithDebInfo — конфигурации CMake. Проект может переопределять их флаги. |
+| `-Iinc`, `-DNAME=1` | Искать заголовки в `inc` и определить макрос. |
+| `-Llib`, `-lfoo`, `-fuse-ld=mold` | Искать библиотеки в `lib`, подключить `foo` и выбрать mold. Библиотеки указывай после объектов, которые их используют. |
+| `-MD`, `-MMD` | Записать зависимости от заголовков, чтобы система сборки знала, что пересобрать. `-MMD` пропускает системные заголовки. Обычно за это отвечают CMake и Ninja. |
+
+В CMake настраивай конкретную цель через `target_compile_features`, `target_compile_options`, `target_compile_definitions`, `target_include_directories` и `target_link_libraries`. Ради самого перехода на igcc переписывать `CMakeLists.txt` не нужно. [Флаги GCC](https://gcc.gnu.org/onlinedocs/gcc-14.2.0/gcc/Option-Summary.html) · [Цели CMake](https://cmake.org/cmake/help/v3.31/manual/cmake-buildsystem.7.html)
+
+## Замеры и графики
+
+**Один замер вручную.** Ниже используем уже настроенный `out/manual`. Для пересборки сначала поправь исходник. Для чистой сборки настрой новый пустой каталог и измерь первый запуск. Журналы складываем отдельно от исходников.
+
+~~~sh
+logs=$(mktemp -d)
+echo "$logs"
+date -Is >"$logs/date.txt"
+git rev-parse HEAD >"$logs/revision.txt"
+IGCC_CACHE=0 /usr/bin/time -f 'wall=%e s  max_rss=%M KiB  status=%x' \
+  -o "$logs/time.txt" cmake --build out/manual -j4 --verbose >"$logs/build.log" 2>&1
+cat "$logs/time.txt"
+ctest --test-dir out/manual --output-on-failure
+~~~
+
+`wall` — сколько секунд ты ждал. `max_rss` — пик памяти одного процесса, по нему нельзя судить о суммарном расходе всей параллельной сборки. Проверь `status=0` и результат тестов. Вне репозитория пропусти строку с Git. Отдельно запиши незакоммиченные правки, процессор, версии компиляторов, цель, число задач и флаги. Для долгого хранения скопируй результаты из временного каталога. В выводе команд и ошибок бывают закрытые данные.
+
+**Сравнение на своём проекте.** Дополнительный пакет [igcc-pilot](../pilot/README.md) ведёт два независимых дерева CMake/Ninja. Проверь, что хватит места для обоих. Установи его один раз на той же машине, где собираешь.
+
+~~~sh
+(
+  set -eu
+  cd "$HOME/Downloads/igcc-0.4.0"
+  base=https://github.com/russkiylis/igcc/releases/download/v0.4.0
+  deb=igcc-pilot_0.1.0_all.deb
+  curl -fLO "$base/$deb"
+  curl -fLO "$base/$deb.sha256"
+  sha256sum -c "$deb.sha256"
+  sudo apt-get --no-remove install "./$deb"
+)
+~~~
+
+Открой `examples/first-build` или корень своего проекта. Выбери ещё не существующий каталог вне исходников. Уже на шаге `init` будут выполнены две пары чистых сборок с чередованием порядка. Если одну сборку ты обычно ждёшь час, здесь их будет **четыре**. Начни с маленького примера.
+
+~~~sh
+trial="$HOME/igcc-first-01"
+igcc-pilot init . "$trial" --config RelWithDebInfo -j4 --rounds 2 --no-cache --test --exclude out
+~~~
+
+Теперь поменяй только приветствие в `main.cpp` и сохрани. После каждой новой правки запускай следующие команды. Пока обе сборки идут, исходники больше не трогай.
+
+~~~sh
+igcc-pilot run "$trial"
+igcc-pilot report "$trial"
+python3 "$IGCC_REPO/tools/igcc_bars.py" "$trial/share.json" "$trial/times.svg" --lang ru
+~~~
+
+Открой `times.svg` браузером. Чем короче полоска, тем быстрее. У каждой группы своя шкала. На [данных маленького примера](results/first-build/share.json) видно, как выглядит отчёт. На таком масштабе случайные колебания времени велики.
+
+![Полоски времени GCC и igcc для двух пар чистых сборок и одной правки](results/first-build/times-ru.svg)
+
+- **С нуля** сравниваем медианы. Для **новых правок** сравниваем суммарное время ранее не встречавшихся изменений. Делим время GCC на время igcc. Если было 12 секунд, а стало 9, ускорение составило 1,33 раза, экономия времени 25%.
+- Повтор команды без правки даст пустой запуск. Возврат к уже собранной версии может дать попадание в кеш. В график они не попадают. Отдельно попробуй `.cpp`, приватный заголовок и заголовок с множеством включений. Тип заголовка можно отметить через `igcc-pilot run "$trial" --kind private` или `--kind public`.
+- В замер входят Ninja, генераторы и линковка. Первичная настройка и CTest идут отдельно. Оставь те же машину, параметры проекта, линковщик и число задач. Пилот отключает PCH и по умолчанию unity. `--no-cache` отключает оба кеша. Для кеша у обоих замени его на `--gcc-cache`. Без этих двух параметров ccache включён только у igcc. Для других условий заведи новый каталог испытания.
+- Убери `--test`, если тесты не зарегистрированы. `--target MyApp` выбирает одну цель, `--linker system` оставляет выбор линковщика за GCC. Повторяй `-D` для настроек проекта. `--exclude out` пропускает старые сборки при поиске изменений в исходниках. Исключай только каталоги, которые не участвуют в сборке как входные данные.
+- Если `run` упал, посмотри `logs/`, устрани причину, затем выполни `igcc-pilot run "$trial" --sync`. Обе сборки вернутся к одним исходникам вне зачёта. После ошибки `init` начни заново в другом каталоге. Перед передачей проверь `share.json`. Файл `private.json`, код, кеши и журналы оставь у себя. Автоматической отправки нет.
+
+## Ошибки и откат
+
+**Собирает старым компилятором или время не изменилось.** Проверь пути, `IGCC_TRACE=1` и реальные команды с `--verbose`. Посмотри, было ли Ninja что собирать. Убедись, что переменные заданы в окружении сборки IDE. Если есть ошибка, повтори упавшую команду с `IGCC_DISABLE=1`. После успешной сборки запусти программу и тесты.
+
+**Локальный журнал по желанию.** В [инструкции igcc-log](../feedback/README.md) есть установка отдельного пакета `igcc-log_0.3.0_amd64.deb` или версии для `arm64` и способ запуска без установки. Если пакет установлен, для диагностики создай отдельный профиль с такими параметрами. Замеры скорости проводи без журнала.
+
+~~~sh
+CC=/usr/bin/igcc CXX=/usr/bin/ig++ cmake -S . -B out/diagnostics -G Ninja \
+  -DCMAKE_C_COMPILER_LAUNCHER=/usr/bin/igcc-log \
+  -DCMAKE_CXX_COMPILER_LAUNCHER=/usr/bin/igcc-log
+cmake --build out/diagnostics -j4
+igcc-log --summary
+~~~
+
+По умолчанию ошибки сохраняются в `$XDG_STATE_HOME/igcc/events` или `~/.local/state/igcc/events`. Чтобы задать своё место, укажи один и тот же абсолютный путь в `IGCC_LOG_DIR` при сборке и при чтении сводки. `IGCC_LOG_WARNINGS=1` добавляет предупреждения. С `IGCC_LOG_DETAIL=1` в журнал могут попасть имена, пути и фрагменты кода. Проверь содержимое перед отправкой.
+
+**Вернуться на GCC.** Выбери старый профиль или настрой и собери `gcc-check`. Если ставил дополнительные пакеты, удали установленные через `sudo apt remove igcc-pilot igcc-log`, затем сам компилятор через `sudo apt remove igcc`. Сохрани нужные результаты. После этого можно убрать созданные тобой каталоги сборок и испытаний.
+
+[К проекту](../README.md#по-русски)

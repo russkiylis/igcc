@@ -1,0 +1,119 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 29,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "name": "igcc-common",
+      "hidden": true,
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/out/${presetName}",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "RelWithDebInfo",
+        "CMAKE_LINKER_TYPE": "MOLD",
+        "CMAKE_DISABLE_PRECOMPILE_HEADERS": true,
+        "CMAKE_UNITY_BUILD": false,
+        "CMAKE_EXPORT_COMPILE_COMMANDS": true,
+        "CMAKE_C_COMPILER_LAUNCHER": "",
+        "CMAKE_CXX_COMPILER_LAUNCHER": ""
+      },
+      "environment": {
+        "IGCC_CACHE": "0",
+        "IGCC_LD": "system",
+        "CCACHE_DISABLE": "1",
+        "IGCC_PIPE": "auto"
+      }
+    },
+    {
+      "name": "gcc-check",
+      "inherits": "igcc-common",
+      "cacheVariables": {
+        "CMAKE_C_COMPILER": "/usr/bin/gcc",
+        "CMAKE_CXX_COMPILER": "/usr/bin/g++"
+      }
+    },
+    {
+      "name": "igcc-check",
+      "inherits": "igcc-common",
+      "cacheVariables": {
+        "CMAKE_C_COMPILER": "/usr/bin/igcc",
+        "CMAKE_CXX_COMPILER": "/usr/bin/ig++"
+      }
+    },
+    {
+      "name": "igcc-dev",
+      "inherits": "igcc-check",
+      "environment": {
+        "CCACHE_DISABLE": null,
+        "IGCC_CACHE": "auto"
+      }
+    },
+    {
+      "name": "clang-check",
+      "inherits": "igcc-common",
+      "cacheVariables": {
+        "CMAKE_C_COMPILER": "/usr/bin/clang-19",
+        "CMAKE_CXX_COMPILER": "/usr/bin/clang++-19"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "gcc-check",
+      "configurePreset": "gcc-check",
+      "jobs": 4,
+      "inheritConfigureEnvironment": true
+    },
+    {
+      "name": "igcc-check",
+      "configurePreset": "igcc-check",
+      "jobs": 4,
+      "inheritConfigureEnvironment": true
+    },
+    {
+      "name": "igcc-dev",
+      "configurePreset": "igcc-dev",
+      "jobs": 4,
+      "inheritConfigureEnvironment": true
+    },
+    {
+      "name": "clang-check",
+      "configurePreset": "clang-check",
+      "jobs": 4,
+      "inheritConfigureEnvironment": true
+    }
+  ],
+  "testPresets": [
+    {
+      "name": "gcc-check",
+      "configurePreset": "gcc-check",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "igcc-check",
+      "configurePreset": "igcc-check",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "igcc-dev",
+      "configurePreset": "igcc-dev",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "clang-check",
+      "configurePreset": "clang-check",
+      "output": {
+        "outputOnFailure": true
+      }
+    }
+  ]
+}

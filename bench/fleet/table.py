@@ -4,6 +4,10 @@
 from pathlib import Path
 import argparse
 import json
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
+from igcc_bars import chart
 
 HERE = Path(__file__).resolve().parents[2] / "releases/0.4.0/fleet"
 PROJECTS = {"onetbb": "oneTBB", "protobuf": "Protobuf", "openssl": "OpenSSL",
@@ -41,11 +45,38 @@ def table(rows, ru):
     return "\n".join(result)
 
 
+def figures(rows):
+    for machine, label in HOSTS.items():
+        series = [r for r in rows if r["machine"] == machine]
+        if not series:
+            continue
+        groups = []
+        for item in series:
+            trials = item["trials"]
+            values = [trials[d]["seconds"] for d in ("gcc", "igcc", "clang")]
+            detail = "1 run per compiler" if item["same_clang_set"] else "Clang built a different object set"
+            groups.append((PROJECTS[item["project"]], detail, values))
+        yield machine + ".svg", chart(
+            "igcc   /   " + label,
+            f"Clean builds   ·   {series[0]['jobs']} jobs   ·   PCH off   ·   unity off   ·   ccache off",
+            groups, "Shorter is faster. Each project has its own scale. Setup and checks are timed separately.")
+
+
+def links(rows, ru):
+    links = []
+    for machine, label in HOSTS.items():
+        if any(r["machine"] == machine for r in rows):
+            links.append(f"[{label}]({machine}.svg)")
+    return ("**Графики**  " if ru else "**Charts**  ") + " · ".join(links)
+
+
 def render(rows):
     n = len(rows) * 3
     return f"""# GCC, igcc and Clang on five projects
 
 **{n} of 45 clean builds verified.** Each row covers three fresh builds and three successful smoke tests. [Projects, flags and reproduction](../../../bench/fleet/) · [Machine-readable summary](summary.json) · [Pinned GitHub sources](../../../bench/fleet/sources.json)
+
+{links(rows, False)}
 
 {table(rows, False)}
 
@@ -59,6 +90,8 @@ The last column counts byte-identical GCC and igcc objects. Absolute paths, embe
 
 **Проверено {n} из 45 чистых сборок.** В строке три сборки с нуля и три успешные проверки запуска. [Проекты, флаги и команды](../../../bench/fleet/) · [Сводка в JSON](summary.json) · [Ревизии исходников](../../../bench/fleet/sources.json)
 
+{links(rows, True)}
+
 {table(rows, True)}
 
 Каждое время получено за один запуск. Минус в столбце сравнения означает экономию времени при переходе с GCC на igcc. GCC 14.2, igcc 0.4.0 и Clang 19.1.7 работали по очереди на Debian 13. На Ryzen использовалось десять заданий, на остальных машинах по четыре. Порядок менялся. Настройка и проверка запуска измерены отдельно. PCH, unity и кэш объектов отключены.
@@ -71,9 +104,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--write", action="store_true")
     args = parser.parse_args()
-    expected = render(json.loads((HERE / "summary.json").read_text())["rows"])
-    dest = HERE / "README.md"
-    if args.write:
-        dest.write_text(expected)
-    elif dest.read_text() != expected:
-        raise SystemExit("Run bench/fleet/table.py --write after verifying the new results")
+    rows = json.loads((HERE / "summary.json").read_text())["rows"]
+    for name, expected in [("README.md", render(rows)), *figures(rows)]:
+        dest = HERE / name
+        if args.write:
+            dest.write_text(expected)
+        elif dest.read_text() != expected:
+            raise SystemExit("Run bench/fleet/table.py --write after verifying the new results")

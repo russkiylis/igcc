@@ -10,6 +10,8 @@
 | [FFmpeg 7.1.1](https://github.com/FFmpeg/FFmpeg/tree/n7.1.1) | Native codecs, ffmpeg and ffprobe. Generate 1,000 PCM samples and probe the WAV. No external codecs, network, ffplay or x86asm. |
 | [OpenCV 4.11.0](https://github.com/opencv/opencv/tree/4.11.0) | Eleven modules including core, imgproc, features2d, calib3d, stitching and video. Bundled PNG and zlib. Smoke test includes a PNG round trip. No DNN or extra CPU dispatch variants. |
 
+On the Ryzen, a small transfer of existing Qt logs overlapped the first GCC oneTBB build. Treat the four-second sample as particularly sensitive to background activity. A [separate Protobuf check](paths.py) recompiles only the differing files with system GCC in the same paths as igcc. It is outside the timing and leaves the original hashes in the table.
+
 ## Repeat on Debian 13
 
 Use an ordinary account and an isolated Linux build directory without spaces. Requires Python 3.13, GNU time, Perl, make, CMake 3.31, Ninja, pkg-config, mold, GCC/G++ 14, igcc 0.4.0 and Clang 19. Keep the [source archives](sources.json) on an SSD. On a connected machine, provide an empty directory for the archives.
@@ -43,4 +45,6 @@ The CMake builds use release configurations with `-O0 -DNDEBUG` and mold. FFmpeg
 
 Положи архивы на SSD первой командой выше. Сборку запускай от обычного пользователя в отдельном каталоге Linux без пробелов. Для каждого испытания нужен запас места. Время подготовки и проверки записывается отдельно, в сравнении учитывается только сборка. При штатном завершении и обработанной ошибке временное дерево удаляется. При принудительной остановке каталог может остаться.
 
-Для CMake выбраны `-O0 -DNDEBUG` и mold. У FFmpeg целевой код с `-O1`, у OpenSSL штатный Release, обе сборки Make используют системный линковщик. Отключены PCH, unity и кэш объектов. Страничный кэш ОС сохраняется. Сопоставляй времена в пределах одной строки. Время одного запуска может зависеть от фоновой нагрузки и порядка компиляторов.
+Для CMake выбраны `-O0 -DNDEBUG` и mold. У FFmpeg целевой код с `-O1`, у OpenSSL штатный Release, обе сборки Make используют системный линковщик. Отключены PCH, unity и кэш объектов. Страничный кэш ОС сохраняется. Сопоставляй времена в пределах одной строки. Время одного запуска может зависеть от фоновой нагрузки и порядка компиляторов. На Ryzen первая четырёхсекундная сборка oneTBB с GCC пересеклась с копированием журналов Qt. Выигрыш на таком коротком запуске особенно чувствителен к фону.
+
+Для Protobuf скрипт [paths.py](paths.py) воспроизводит системным GCC только отличавшиеся файлы в тех же каталогах, что и у igcc. Повтор в замер времени не входит. Таблица сохраняет исходное число совпадений.

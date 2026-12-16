@@ -1,12 +1,21 @@
 # GCC, igcc and Clang on five projects
 
-**9 of 45 clean builds verified.** Each row covers three fresh builds and three successful smoke tests. [Projects, flags and reproduction](../../../bench/fleet/) · [Machine-readable summary](summary.json) · [Pinned GitHub sources](../../../bench/fleet/sources.json)
+**30 of 45 clean builds verified.** Each row covers three fresh builds and three successful smoke tests. [Projects, flags and reproduction](../../../bench/fleet/) · [Machine-readable summary](summary.json) · [Pinned GitHub sources](../../../bench/fleet/sources.json)
+
+**Charts**  [Ryzen 5 3600](pc.svg) · [Core i3 M 380](x86.svg)
 
 | Project | Machine | GCC objects | GCC, s | igcc, s | Clang, s | igcc time vs GCC | Identical .o |
 |---|---|---:|---:|---:|---:|---:|---:|
+| [oneTBB](pc/onetbb.json.xz) | Ryzen 5 3600 | 40 | 4.10 | **3.59** | 5.32 | -12.3% | 40 |
 | [oneTBB](x86/onetbb.json.xz) | Core i3 M 380 | 40 | 30.95 | **27.40** | 41.09 | -11.5% | 40 |
+| [Protobuf](pc/protobuf.json.xz) | Ryzen 5 3600 | 200 | 18.26 | **15.58** | 26.64 | -14.7% | 91 |
 | [Protobuf](x86/protobuf.json.xz) | Core i3 M 380 | 200 | 143.69 | **123.34** | 215.74 | -14.2% | 91 |
+| [OpenSSL](pc/openssl.json.xz) | Ryzen 5 3600 | 2180 | 35.53 | **33.39** | 42.87 | -6.0% | 2178 |
 | [OpenSSL](x86/openssl.json.xz) | Core i3 M 380 | 2180 | 259.27 | **244.78** | 338.04 | -5.6% | 2178 |
+| [FFmpeg](pc/ffmpeg.json.xz) | Ryzen 5 3600 | 2026 | 33.86 | **32.04** | 43.11 | -5.4% | 2006 |
+| [FFmpeg](x86/ffmpeg.json.xz) | Core i3 M 380 | 2026 | 252.54 | **240.36** | 327.73 | -4.8% | 2006 |
+| [OpenCV](pc/opencv.json.xz) | Ryzen 5 3600 | 386 | 45.37 | **37.92** | 62.48 | -16.4% | 91 |
+| [OpenCV](x86/opencv.json.xz) | Core i3 M 380 | 386 | 358.32 | **299.46** | 505.13 | -16.4% | 91 |
 
 Each value is one wall-clock measurement. Negative percentages mean less waiting with igcc. GCC 14.2, igcc 0.4.0 and Clang 19.1.7 ran sequentially on Debian 13. Ryzen uses ten jobs and the other machines four. The order rotates. Setup and smoke tests are outside the timed section. PCH, unity and object cache are disabled.
 
@@ -16,13 +25,22 @@ The last column counts byte-identical GCC and igcc objects. Absolute paths, embe
 
 # GCC, igcc и Clang на пяти проектах
 
-**Проверено 9 из 45 чистых сборок.** В строке три сборки с нуля и три успешные проверки запуска. [Проекты, флаги и команды](../../../bench/fleet/) · [Сводка в JSON](summary.json) · [Ревизии исходников](../../../bench/fleet/sources.json)
+**Проверено 30 из 45 чистых сборок.** В строке три сборки с нуля и три успешные проверки запуска. [Проекты, флаги и команды](../../../bench/fleet/) · [Сводка в JSON](summary.json) · [Ревизии исходников](../../../bench/fleet/sources.json)
+
+**Графики**  [Ryzen 5 3600](pc.svg) · [Core i3 M 380](x86.svg)
 
 | Проект | Стенд | Объектов GCC | GCC, с | igcc, с | Clang, с | Время igcc к GCC | Идентичных .o |
 |---|---|---:|---:|---:|---:|---:|---:|
+| [oneTBB](pc/onetbb.json.xz) | Ryzen 5 3600 | 40 | 4,10 | **3,59** | 5,32 | -12,3% | 40 |
 | [oneTBB](x86/onetbb.json.xz) | Core i3 M 380 | 40 | 30,95 | **27,40** | 41,09 | -11,5% | 40 |
+| [Protobuf](pc/protobuf.json.xz) | Ryzen 5 3600 | 200 | 18,26 | **15,58** | 26,64 | -14,7% | 91 |
 | [Protobuf](x86/protobuf.json.xz) | Core i3 M 380 | 200 | 143,69 | **123,34** | 215,74 | -14,2% | 91 |
+| [OpenSSL](pc/openssl.json.xz) | Ryzen 5 3600 | 2180 | 35,53 | **33,39** | 42,87 | -6,0% | 2178 |
 | [OpenSSL](x86/openssl.json.xz) | Core i3 M 380 | 2180 | 259,27 | **244,78** | 338,04 | -5,6% | 2178 |
+| [FFmpeg](pc/ffmpeg.json.xz) | Ryzen 5 3600 | 2026 | 33,86 | **32,04** | 43,11 | -5,4% | 2006 |
+| [FFmpeg](x86/ffmpeg.json.xz) | Core i3 M 380 | 2026 | 252,54 | **240,36** | 327,73 | -4,8% | 2006 |
+| [OpenCV](pc/opencv.json.xz) | Ryzen 5 3600 | 386 | 45,37 | **37,92** | 62,48 | -16,4% | 91 |
+| [OpenCV](x86/opencv.json.xz) | Core i3 M 380 | 386 | 358,32 | **299,46** | 505,13 | -16,4% | 91 |
 
 Каждое время получено за один запуск. Минус в столбце сравнения означает экономию времени при переходе с GCC на igcc. GCC 14.2, igcc 0.4.0 и Clang 19.1.7 работали по очереди на Debian 13. На Ryzen использовалось десять заданий, на остальных машинах по четыре. Порядок менялся. Настройка и проверка запуска измерены отдельно. PCH, unity и кэш объектов отключены.
 

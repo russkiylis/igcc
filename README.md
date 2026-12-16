@@ -2,6 +2,8 @@
 
 **Save time on C and C++ builds while keeping the GNU toolchain.** In our first full Qt 6.8.2 comparison, igcc saved **4 min 31 s** on 8,691 compilations. Same Ryzen, same mold linker, no precompiled headers, unity builds or object cache.
 
+[**First build, IDE setup and timing guide →**](docs/QUICKSTART.md) · [CLion](docs/QUICKSTART.md#clion) · [Qt Creator](docs/QUICKSTART.md#qt-creator) · [VS Code](docs/QUICKSTART.md#vs-code)
+
 [**Download v0.4.0**](https://github.com/russkiylis/igcc/releases/tag/v0.4.0) · [Install](#install) · [Measurements](#measurements) · [How it works](#how-it-works) · [**По-русски ↓**](#по-русски)
 
 - **Keep your build files.** Set `CC=igcc CXX=ig++`. CMake detects GNU 14.2. The Debian drivers, system headers, libstdc++ and your target flags stay in use.
@@ -44,7 +46,7 @@ ctest --test-dir build-igcc --output-on-failure
 
 ## Measurements
 
-[**GCC, igcc and Clang on five projects**](releases/0.4.0/fleet/) · [Reproduce on Debian](bench/fleet/)
+[**GCC, igcc and Clang on five projects**](releases/0.4.0/fleet/) · [Qt with Clang](releases/0.4.0/github/qt.svg) · [Reproduce on Debian](bench/fleet/)
 
 These are **elapsed build times**. They do not measure the execution speed of the compiled program. All rows below use mold on both sides, without PCH, unity or ccache. Lower is better.
 
@@ -81,7 +83,9 @@ igcc ships its own patched GCC `cc1` and `cc1plus`. We build those executables w
 
 **igcc ускоряет сборку C и C++ на Debian, сохраняя привычный GCC.** В первой полной паре на Qt 6.8.2 он сэкономил **4 минуты 31 секунду** на 8 691 компиляции. На обеих сторонах одинаковый mold. Предкомпилированные заголовки, объединение файлов и кэш объектов отключены.
 
-[**Скачать 0.4.0**](https://github.com/russkiylis/igcc/releases/tag/v0.4.0) · [Подробное руководство](GUIDE.ru.md) · [Сравнить на своём проекте](pilot/README.md) · [Открыть замеры](releases/0.4.0/github/)
+[**Первая сборка, настройка IDE и замеры →**](docs/QUICKSTART.md#по-русски) · [CLion](docs/QUICKSTART.md#настройка-clion) · [Qt Creator](docs/QUICKSTART.md#настройка-qt-creator) · [VS Code](docs/QUICKSTART.md#настройка-vs-code)
+
+[**Скачать 0.4.0**](https://github.com/russkiylis/igcc/releases/tag/v0.4.0) · [Техническая справка](GUIDE.ru.md) · [Сравнить на своём проекте](pilot/README.md) · [Открыть замеры](releases/0.4.0/github/)
 
 - **Сохраняешь проект и флаги.** Достаточно указать `CC=igcc CXX=ig++`. CMake видит GNU 14.2, используются штатные заголовки и libstdc++.
 - **Ставишь рядом с GCC.** Системные компиляторы и линковщик остаются на месте. Для отката достаточно вернуться в прежний каталог сборки.
@@ -118,7 +122,7 @@ ctest --test-dir build-igcc --output-on-failure
 
 ### Сколько времени экономит igcc
 
-[**Сравнение GCC, igcc и Clang на пяти проектах**](releases/0.4.0/fleet/) · [Как повторить на Debian](bench/fleet/)
+[**Сравнение GCC, igcc и Clang на пяти проектах**](releases/0.4.0/fleet/) · [Qt с Clang](releases/0.4.0/github/qt.svg) · [Как повторить на Debian](bench/fleet/)
 
 Сравниваем время ожидания сборки. Скорость выполнения готового приложения здесь не измеряется.
 

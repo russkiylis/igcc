@@ -149,7 +149,7 @@ function duration(seconds) {
 }
 function projectReport(r){
  const count=n=>n.toLocaleString("ru-RU");
- const g=runMedian(r.clean,0), i=runMedian(r.clean,1), longest=Math.max(g,i);
+ const g=runMedian(r.clean,0), i=runMedian(r.clean,1), longest=Math.max(g,i,r.clang||0);
  const progress=(name,v,col)=>'<div class="build-strip"><b>'+name+'</b><svg viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true"><rect fill="var(--line)" width="100" height="8" rx=".6"/><rect fill="var(--'+col+')" width="'+100*v/longest+'" height="8" rx=".6"/></svg><strong>'+duration(v)+'</strong></div>';
  const elapsed=g-i, delta=Math.abs(elapsed/g)*100;
  const score=(elapsed>=0?"Сэкономлено ":"Дольше на ")+duration(Math.abs(elapsed))+" · "+fmt(delta,1)+"%";
@@ -177,12 +177,12 @@ function projectReport(r){
    return '<div class="table"><table aria-label="Пересборка после правки"><thead><tr><th>Сценарий</th><th>Объекты</th><th>GCC, с</th><th>igcc, с</th>'+(three?'<th>Clang, с</th>':'')+'<th>GCC / igcc</th></tr></thead><tbody>'+
    ["idle",...timed].map(k=>line(labels[k],runs[k])).join("")+line("Сумма трёх правок",runs.cpp.slice(0,-1).map((_,i)=>sum(i)).concat("—"),true)+'</tbody></table></div><p class="subtle">'+description+'. Время включает генераторы и линковку. Складываем медианы трёх правок без пустой сборки.</p>';
  };
- const clang=r.clang==null?"":'<p class="subtle"><strong>Clang 19 · '+duration(r.clang)+' с нуля.</strong> '+(r.project==="real"?"В Debug основная часть Qt с GCC и igcc использует -Og, с Clang действует уровень по умолчанию.":"В Qt Creator распределение уровней оптимизации совпало.")+'</p>';
+ const clang=r.clang==null?"":'<p class="subtle"><strong>Clang 19.</strong> '+(r.project==="real"?"В Debug основная часть Qt с GCC и igcc использует -Og, с Clang действует уровень по умолчанию.":"В Qt Creator распределение уровней оптимизации совпало.")+'</p>';
  const info=[count(r.commands)+" компиляций"];
  if(r.sources!=null)info.push(count(r.sources)+" из исходников");
  if(r.qml!=null)info.push(count(r.qml)+" из qmlcache");
  return '<section class="panel report github"><div class="bar"><div><h2>'+projectTitle(r)+'</h2><div class="project-facts">'+info.join(" · ")+'</div></div><div class="build-score '+(i<=g?"ok":"warn")+'">'+ratio({ratio:g/i})+'</div></div>'+
- '<div class="build-compare"><div>'+progress("GCC",g,"blue")+progress("igcc",i,"a")+'</div><div class="build-delta"><span>С нуля · мин:сек,сотые</span><strong>'+score+'</strong><span>'+(r.clean.length===1?"Первая пара измерений":"Медианы двух пар, порядок обратный")+'</span></div></div>'+
+ '<div class="build-compare"><div>'+progress("GCC",g,"blue")+progress("igcc",i,"a")+(r.clang?progress("Clang",r.clang,"amber"):"")+'</div><div class="build-delta"><span>С нуля · мин:сек,сотые</span><strong>'+score+'</strong><span>'+(r.clean.length===1?"Первая пара измерений":"Медианы двух пар, порядок обратный")+'</span></div></div>'+
  (r.clean.length>1?'<p class="subtle">'+passes+' · GCC / igcc</p>':"")+clang+editTable()+
  (proof.length?'<ul class="project-proof">'+proof.map(s=>'<li>'+s+'</li>').join("")+'</ul>':"")+'</section>';
 }
@@ -199,14 +199,16 @@ function fleetReport(){
      const diff=100*(g-i)/g;
      const cells=r.data.map(([v,n,k],idx)=>{
        const mark=v===Math.min(g,i,c)&&r.same_clang_set;
-       return '<td class="'+(mark?'fast':'')+'" title="Пиковая память процесса · '+fmt(k/1024,1)+' МиБ">'+duration(v)+(idx===2&&!r.same_clang_set?' *':'')+'</td>';
+       const color=["--blue","--a","--amber"][idx];
+       const strip='<svg class="fleet-strip" aria-hidden="true" viewBox="0 0 100 6" preserveAspectRatio="none"><rect fill="var(--line)" width="100" height="6" rx="1.5"/><rect width="'+100*v/Math.max(g,i,c)+'" height="6" fill="var('+color+')" rx="1.5"/></svg>';
+       return '<td class="'+(mark?'fast':'')+'" title="Пиковая память процесса · '+fmt(k/1024,1)+' МиБ">'+duration(v)+(idx===2&&!r.same_clang_set?' *':'')+strip+'</td>';
      }).join("");
      return '<tr><td>'+label+'</td><td>'+r.data[0][1].toLocaleString("ru-RU")+'</td>'+cells+'<td class="'+(diff>0?"gain":diff<0?"loss":"")+'">'+(diff>0?"−":diff<0?"+":"")+fmt(Math.abs(diff),1)+'%</td></tr>';
    }).join("");
    const note=series.some(r=>!r.same_clang_set)?'<p class="subtle">* Clang собрал другой набор объектов. Для этой строки самый быстрый результат не выделен.</p>':"";
    return '<section class="panel report fleet"><div class="bar"><h2>'+title+'</h2><div class="project-facts">-j'+(machine==="pc"?10:4)+' · '+series.length+' из 5 проектов</div></div><div class="fleet-scroll"><table><thead><tr><th>Проект</th><th>Объекты GCC</th><th>GCC 14</th><th>igcc 0.4</th><th>Clang 19</th><th>igcc к GCC</th></tr></thead><tbody>'+body+'</tbody></table></div>'+note+'</section>';
  };
- return '<section class="panel fleet-header"><div class="bar"><h2>Чистые сборки · '+3*rows.length+' из 45</h2><span class="project-facts">5 проектов × 3 стенда × 3 компилятора</span></div><progress max="45" value="'+(3*rows.length)+'" aria-label="Проверенные сборки"></progress><p class="subtle">Строка появляется после проверки трёх сборок. Время в минутах и секундах. Зелёным выделено лучшее время в строке. Минус в последней колонке означает экономию времени, плюс — замедление. Один запуск на точку.</p></section>'+
+ return '<section class="panel fleet-header"><div class="bar"><h2>Чистые сборки · '+3*rows.length+' из 45</h2><span class="project-facts">5 проектов × 3 стенда × 3 компилятора</span></div><progress max="45" value="'+(3*rows.length)+'" aria-label="Проверенные сборки"></progress><p class="subtle">Строка появляется после проверки трёх сборок. Время в минутах и секундах. У каждой строки своя шкала. Чем короче полоса, тем быстрее сборка. Лучшее время выделено зелёным. Минус в последней колонке означает экономию времени, плюс — замедление. Один запуск на точку.</p></section>'+
    Object.entries(machines).map(([id,title])=>table(id,title)).join("");
 }
 function showResults(){

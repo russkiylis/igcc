@@ -1,0 +1,3 @@
+set(CMAKE_C_COMPILER "/usr/bin/clang-19")
+set(CMAKE_C_COMPILER_ID "Clang")
+set(CMAKE_C_COMPILER_VERSION "19.1.7")

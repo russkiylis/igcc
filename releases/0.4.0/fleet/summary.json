@@ -2,6 +2,41 @@
   "rows": [
     {
       "identical": 40,
+      "jobs": 10,
+      "machine": "pc",
+      "order": [
+        "gcc",
+        "igcc",
+        "clang"
+      ],
+      "project": "onetbb",
+      "same_clang_set": true,
+      "trials": {
+        "clang": {
+          "lines": 40,
+          "objects": 40,
+          "rss_kib": 172592,
+          "seconds": 5.31749,
+          "warnings": 11
+        },
+        "gcc": {
+          "lines": 40,
+          "objects": 40,
+          "rss_kib": 250596,
+          "seconds": 4.09612,
+          "warnings": 11
+        },
+        "igcc": {
+          "lines": 40,
+          "objects": 40,
+          "rss_kib": 256528,
+          "seconds": 3.594029,
+          "warnings": 11
+        }
+      }
+    },
+    {
+      "identical": 40,
       "jobs": 4,
       "machine": "x86",
       "order": [
@@ -32,6 +67,41 @@
           "rss_kib": 256700,
           "seconds": 27.398305,
           "warnings": 11
+        }
+      }
+    },
+    {
+      "identical": 91,
+      "jobs": 10,
+      "machine": "pc",
+      "order": [
+        "igcc",
+        "clang",
+        "gcc"
+      ],
+      "project": "protobuf",
+      "same_clang_set": true,
+      "trials": {
+        "clang": {
+          "lines": 200,
+          "objects": 200,
+          "rss_kib": 243128,
+          "seconds": 26.644511,
+          "warnings": 0
+        },
+        "gcc": {
+          "lines": 200,
+          "objects": 200,
+          "rss_kib": 395384,
+          "seconds": 18.256961,
+          "warnings": 71
+        },
+        "igcc": {
+          "lines": 200,
+          "objects": 200,
+          "rss_kib": 438248,
+          "seconds": 15.577985,
+          "warnings": 71
         }
       }
     },
@@ -72,6 +142,41 @@
     },
     {
       "identical": 2178,
+      "jobs": 10,
+      "machine": "pc",
+      "order": [
+        "clang",
+        "gcc",
+        "igcc"
+      ],
+      "project": "openssl",
+      "same_clang_set": true,
+      "trials": {
+        "clang": {
+          "lines": 2180,
+          "objects": 2180,
+          "rss_kib": 136160,
+          "seconds": 42.869394,
+          "warnings": 0
+        },
+        "gcc": {
+          "lines": 2180,
+          "objects": 2180,
+          "rss_kib": 124416,
+          "seconds": 35.53361,
+          "warnings": 0
+        },
+        "igcc": {
+          "lines": 2180,
+          "objects": 2180,
+          "rss_kib": 148396,
+          "seconds": 33.3893,
+          "warnings": 0
+        }
+      }
+    },
+    {
+      "identical": 2178,
       "jobs": 4,
       "machine": "x86",
       "order": [
@@ -101,6 +206,146 @@
           "objects": 2180,
           "rss_kib": 143668,
           "seconds": 244.781647,
+          "warnings": 0
+        }
+      }
+    },
+    {
+      "identical": 2006,
+      "jobs": 10,
+      "machine": "pc",
+      "order": [
+        "gcc",
+        "igcc",
+        "clang"
+      ],
+      "project": "ffmpeg",
+      "same_clang_set": true,
+      "trials": {
+        "clang": {
+          "lines": 2026,
+          "objects": 2026,
+          "rss_kib": 170548,
+          "seconds": 43.114274,
+          "warnings": 513
+        },
+        "gcc": {
+          "lines": 2026,
+          "objects": 2026,
+          "rss_kib": 177840,
+          "seconds": 33.861647,
+          "warnings": 29
+        },
+        "igcc": {
+          "lines": 2026,
+          "objects": 2026,
+          "rss_kib": 200464,
+          "seconds": 32.035484,
+          "warnings": 29
+        }
+      }
+    },
+    {
+      "identical": 2006,
+      "jobs": 4,
+      "machine": "x86",
+      "order": [
+        "clang",
+        "gcc",
+        "igcc"
+      ],
+      "project": "ffmpeg",
+      "same_clang_set": true,
+      "trials": {
+        "clang": {
+          "lines": 2026,
+          "objects": 2026,
+          "rss_kib": 170352,
+          "seconds": 327.728659,
+          "warnings": 513
+        },
+        "gcc": {
+          "lines": 2026,
+          "objects": 2026,
+          "rss_kib": 177980,
+          "seconds": 252.540264,
+          "warnings": 29
+        },
+        "igcc": {
+          "lines": 2026,
+          "objects": 2026,
+          "rss_kib": 199856,
+          "seconds": 240.360834,
+          "warnings": 29
+        }
+      }
+    },
+    {
+      "identical": 91,
+      "jobs": 10,
+      "machine": "pc",
+      "order": [
+        "igcc",
+        "clang",
+        "gcc"
+      ],
+      "project": "opencv",
+      "same_clang_set": true,
+      "trials": {
+        "clang": {
+          "lines": 386,
+          "objects": 386,
+          "rss_kib": 230760,
+          "seconds": 62.484413,
+          "warnings": 0
+        },
+        "gcc": {
+          "lines": 386,
+          "objects": 386,
+          "rss_kib": 384940,
+          "seconds": 45.365462,
+          "warnings": 0
+        },
+        "igcc": {
+          "lines": 386,
+          "objects": 386,
+          "rss_kib": 424560,
+          "seconds": 37.91553,
+          "warnings": 0
+        }
+      }
+    },
+    {
+      "identical": 91,
+      "jobs": 4,
+      "machine": "x86",
+      "order": [
+        "gcc",
+        "igcc",
+        "clang"
+      ],
+      "project": "opencv",
+      "same_clang_set": true,
+      "trials": {
+        "clang": {
+          "lines": 386,
+          "objects": 386,
+          "rss_kib": 230860,
+          "seconds": 505.133819,
+          "warnings": 0
+        },
+        "gcc": {
+          "lines": 386,
+          "objects": 386,
+          "rss_kib": 382336,
+          "seconds": 358.322988,
+          "warnings": 0
+        },
+        "igcc": {
+          "lines": 386,
+          "objects": 386,
+          "rss_kib": 424292,
+          "seconds": 299.462915,
           "warnings": 0
         }
       }

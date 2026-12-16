@@ -6,11 +6,15 @@ import lzma
 from hashlib import sha256
 from pathlib import Path
 import re
+import sys
 import xml.etree.ElementTree as ET
 
 import check
 import edits
 import objects
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
+from igcc_bars import chart
 
 
 def clean(base, project, plan, details):
@@ -142,17 +146,32 @@ def generate(base):
     return results
 
 
+def qt_chart(row):
+    check.require(row["gnu_options"] == {"-Og": 8686, "-O0": 4, "-O3": 1}
+                  and row["clang_options"] == {"default": 8686, "-O0": 4, "-O3": 1}, "Qt flags")
+    groups = [("Clean build", "8,691 objects", [*row["clean"][0], row["clang"]])]
+    if "triples" in row:
+        for key, title in (("cpp", "C++ edit"), ("qml", "QML edit"), ("header", "Header edit")):
+            groups.append((title, "Median of six runs", [x/1000 for x in row["triples"][key][:3]]))
+    return chart("igcc   /   Qt 6.8.2", "Ryzen 5 3600   ·   Ninja -j10   ·   mold   ·   Debug   ·   PCH, unity and ccache off",
+                 groups, "One clean run each. For 8,686 objects Qt sets -Og for GCC and igcc. Clang uses its default.")
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--write", action="store_true")
     opts = ap.parse_args()
     folder = Path(__file__).resolve().parents[2] / "releases/0.4.0/github"
-    generated = json.dumps(generate(folder), sort_keys=True, indent=2) + "\n"
+    data = generate(folder)
+    generated = json.dumps(data, sort_keys=True, indent=2) + "\n"
+    figure = qt_chart(data["real"])
     out = folder / "summary.json"
     if opts.write:
         tmp = out.with_suffix(".new")
         tmp.write_text(generated)
         tmp.replace(out)
+        (folder / "qt.svg").write_text(figure)
     else:
         check.require(out.read_text() == generated, "summary.json is stale")
+        check.require((folder / "qt.svg").read_text() == figure, "qt.svg is stale")
     print(generated, end="")

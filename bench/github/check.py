@@ -97,10 +97,11 @@ def pair(root, project):
     return a, dict(**info, gcc_sha256=ha, igcc_sha256=hb)
 
 
-def timing(folder, label, objects, jobs=10):
+def timing(folder, label, objects, jobs=10, target="all"):
     report = read(folder / f"{label}-build.time").decode()
     require(re.search(r"(?m)^\s*Exit status: 0$", report) and "terminated by signal" not in report, label)
-    require(jobs > 0 and re.search(rf'(?m)^\s*Command being timed: "ninja -C {re.escape(label)} -j{jobs} all"$', report), label)
+    require(jobs > 0 and target in ("all", "Core") and re.search(
+        rf'(?m)^\s*Command being timed: "ninja -C {re.escape(label)} -j{jobs} {target}"$', report), label)
     wall = re.search(r"Elapsed .*?\): ([0-9.:]+)", report)[1]
     seconds = 0.
     for field in wall.split(":"):

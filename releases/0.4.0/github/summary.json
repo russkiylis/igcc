@@ -1,6 +1,15 @@
 {
   "real": {
     "checks": 24,
+    "clang": 3257.75,
+    "clang_options": {
+      "-O0": 4,
+      "-O3": 1,
+      "default": 8686
+    },
+    "clang_passed": 24,
+    "clang_plan_sha256": "9046c1ffa83b866b665f2f23126aa8a60b488c610391e0f9d551e114ae7126e3",
+    "clang_warnings": 70,
     "clean": [
       [
         2207.02,
@@ -32,11 +41,42 @@
       ]
     },
     "edits_rounds": 4,
+    "gnu_options": {
+      "-O0": 4,
+      "-O3": 1,
+      "-Og": 8686
+    },
     "identical": 5896,
     "passed": 24,
     "qml": 1305,
     "replayed": 2794,
     "sources": 4507,
+    "triples": {
+      "cpp": [
+        2200.4965,
+        2046.6635,
+        2970.579,
+        1
+      ],
+      "header": [
+        3458.403,
+        3166.0115,
+        5844.2335,
+        10
+      ],
+      "idle": [
+        1019.011,
+        1007.343,
+        1001.733,
+        0
+      ],
+      "qml": [
+        2336.5865,
+        2199.023,
+        3629.3125,
+        2
+      ]
+    },
     "untested": 0,
     "warnings": 73
   }
