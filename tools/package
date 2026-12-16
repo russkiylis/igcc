@@ -65,6 +65,21 @@ for tool in cc1 cc1plus; do
         exit 1
     }
 done
+# A matched object test cannot catch a dropped backtrace. Exercise the
+# stripped front end (including any IGCC_BINARIES override) before packaging.
+# This testcase is marked dg-ice in our pinned GCC 14 Debian source.
+if [[ $phase == optimize && $IGCC_HOST == clang ]]; then
+    probe=()
+    if [[ ${1:-} == --bolt ]]; then probe+=(--require-bolt); fi
+    input="$work/src/gcc/testsuite/g++.dg/cpp0x/vt-88982.C"
+    if ! python3 -B review/backtrace/smoke.py "$input" --cc1plus "$front/cc1plus" \
+            "${probe[@]}" >"$stage/stack.json"; then
+        echo "The stripped cc1plus failed the GCC 14 stack test. Check the build and WORK." >&2
+        cat "$stage/stack.json" >&2
+        exit 1
+    fi
+    echo "Named frames verified on the staged cc1plus"
+fi
 # An '@' mapper name is resolved relative to cc1plus by GCC itself.
 # Keep the server supplied and updated by the matching Debian G++ package.
 mapper=/usr/libexec/gcc/$target/14/g++-mapper-server

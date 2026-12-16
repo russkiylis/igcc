@@ -1,0 +1,18 @@
+2026-12-16T17:33:46+00:00
+/work/native041/build/libbacktrace/Makefile:FORMAT_FILE = elf.lo
+/work/native041/build/libbacktrace/config.h:#define BACKTRACE_ELF_SIZE 64
+/work/native041/build/libbacktrace/backtrace-supported.h:#define BACKTRACE_SUPPORTED 1
+atomic.o
+dwarf.o
+fileline.o
+posix.o
+print.o
+sort.o
+state.o
+backtrace.o
+simple.o
+elf.o
+mmapio.o
+mmap.o
+a7f45206e220eb4dd872a2330bcbe60460743f7e333a624e20483a4c1724e49a  tools/build-gcc
+a37b220a6e755c8945146ad5b9790b3f01e863eb94f813b601b8270d4f9ab9a4  /work/checks041/review/backtrace/smoke.py

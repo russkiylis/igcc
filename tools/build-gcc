@@ -122,6 +122,12 @@ configure_gcc() {
         grep -q '^lt_cv_sys_global_symbol_pipe=.*sed' lto-plugin/config.log
     fi
 }
+check_backtrace_config() {
+    grep -Fxq 'FORMAT_FILE = elf.lo' libbacktrace/Makefile &&
+        grep -Fxq '#define BACKTRACE_ELF_SIZE 64' libbacktrace/config.h &&
+        grep -Fxq '#define BACKTRACE_SUPPORTED 1' libbacktrace/backtrace-supported.h ||
+        igcc_fail "Expected ELF64 stack traces. Check build/libbacktrace/config.log and use a fresh WORK."
+}
 checking=release
 case "${1:-}" in
     plain)
@@ -238,6 +244,12 @@ SUMS
         # This concerns rebuilding the compiler, not the user's linker choice.
         ldflags="-fuse-ld=bfd -Wl,--emit-relocs"
         if [[ $host == clang ]]; then
+            # filetype.awk needs a native object for the host format probe.
+            # all-gcc reuses this configuration but passes the ThinLTO flags below.
+            make -j"$jobs" configure-libbacktrace CFLAGS='-O2 -g0 -fno-lto' \
+                CXXFLAGS='-O2 -g0 -fno-lto' LDFLAGS='-fuse-ld=lld-19' \
+                >../configure-backtrace.log 2>&1
+            check_backtrace_config
             flags="$host_flags -fprofile-use=$work/compiler.profdata -flto=thin"
             flags+=" -ffunction-sections -fdata-sections"
             ldflags="-fuse-ld=lld-19 -Wl,--emit-relocs"
@@ -250,6 +262,13 @@ SUMS
         fi
         make -j"$jobs" all-gcc CFLAGS="$flags" CXXFLAGS="$flags" \
             LDFLAGS="$ldflags" >../optimize.log 2>&1
+        if [[ $host == clang ]]; then
+            check_backtrace_config
+            "$AR" t libbacktrace/.libs/libbacktrace.a |
+                awk '/^elf\.o$/ { elf++ } /^(unknown|nounwind)\.o$/ { bad++ }
+                     END { exit !(elf == 1 && !bad) }' ||
+                igcc_fail "Expected the ELF backend in the optimized libbacktrace.a"
+        fi
         for exe in "${outputs[@]}"; do
             test -x gcc/"$exe"
             readelf -SW gcc/"$exe" | grep ' .rela.text '
