@@ -15,7 +15,7 @@ stage=$(mktemp -d "$PWD/build/src.XXXXXXXX")
 trap 'rm -rf -- "$stage"' EXIT
 src=$stage/$base
 mkdir -p "$src"/{debian-source,corpus}
-cp -R COPYING Makefile VERSION README.md CONTEXT.md bench docs packaging patches src \
+cp -R COPYING Makefile VERSION README.md CONTEXT.md ROADMAP.md bench docs packaging patches src \
     tests tools review releases experimental feedback "$src/"
 printf '%s\n' "$version" >"$src/VERSION"
 find "$src" -type d -name __pycache__ -prune -exec rm -rf -- {} +
