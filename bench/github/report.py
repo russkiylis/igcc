@@ -42,16 +42,19 @@ def clean(base, project, plan, details):
     return times
 
 
-def changes(base, project):
-    file = base / f"{project}-edits.json"
+def changes(base, project, three=False):
+    prefix = project + ("-three" if three else "")
+    file = base / f"{prefix}-edits.json"
     if not file.exists():
         return {}
     data = json.loads(file.read_text())
     check.require(data["project"] == project and data["target"] == "all", file)
     summary = edits.verify(data)
-    logs = json.loads(lzma.decompress((base / f"{project}-logs.json.xz").read_bytes()))
-    check.require(len(logs) == 2 * len(data["pairs"]), "wrong number of edit logs")
-    for pair in data["pairs"]:
+    logs = json.loads(lzma.decompress((base / f"{prefix}-logs.json.xz").read_bytes()))
+    rows = data["triples" if three else "pairs"]
+    drivers = edits.ALL if three else edits.GNU
+    check.require(len(logs) == len(drivers) * len(rows), "wrong number of edit logs")
+    for pair in rows:
         for sample in pair["samples"]:
             label = f"{pair['round']}-{pair['step']}-{sample['driver']}.log"
             text = logs[label]
@@ -65,23 +68,47 @@ def changes(base, project):
     result = {}
     for step in ("cpp", "qml", "header", "idle"):
         vals = summary[step]
-        count, = {len(row["samples"][0]["objects"]) for row in data["pairs"] if row["step"] == step}
-        result[step] = [round(vals["gcc_ms"], 4), round(vals["igcc_ms"], 4), count]
+        count, = {len(row["samples"][0]["objects"]) for row in rows if row["step"] == step}
+        result[step] = [round(vals[d + "_ms"], 4) for d in drivers] + [count]
+    if three:
+        return dict(triples=result)
     return dict(edits=result, edits_rounds=data["rounds"])
+
+
+def clang_run(base, project, plan, info):
+    """Match the language, targets and sources. Preserve different vendor flags."""
+    label = project + "-clang"
+    if not (base / "runs" / (label + "-build.time")).is_file():
+        return {}
+    other, counts, checksum = check.plan(base / "plans", project, "clang")
+    check.require(plan.keys() == other.keys() and all(plan[k][:2] == other[k][:2] for k in plan),
+                  "Clang source or target mismatch")
+    elapsed = check.timing(base / "runs", label, other)
+    logged, _ = check.diagnostics(base / "runs", label)
+    check.require(logged["cxx"] == counts["languages"]["C++"]
+                  and logged["c"] == counts["languages"]["C"], label)
+    return dict(clang=elapsed["seconds"], clang_plan_sha256=checksum,
+                clang_warnings=logged["warnings"], clang_options=counts["optimization"],
+                gnu_options=info["optimization"])
 
 
 def tests(base, project):
     if project != "real" or not (base / "tests").is_dir():
         return {}
     status = []
-    for driver in ("gcc", "igcc"):
+    for driver in edits.ALL:
+        if driver == "clang" and not any((base / "tests").glob("clang.xml*")):
+            continue
         root = ET.fromstring(check.read(base / "tests" / (driver + ".xml")))
         cases = root.findall(".//testcase")
         check.require(len(cases) == 24, "sample size")
         status.append({c.get("name"): c.get("status") == "run" and not any(
             c.find(tag) is not None for tag in ("failure", "error", "skipped")) for c in cases})
-    check.require(len(status[0]) == 24 and status[0].keys() == status[1].keys(), "test names")
-    return dict(checks=24, passed=sum(status[0][k] and status[1][k] for k in status[0]))
+    check.require(len(status[0]) == 24 and all(s.keys() == status[0].keys() for s in status), "test names")
+    out = dict(checks=24, passed=sum(status[0][k] and status[1][k] for k in status[0]))
+    if len(status) == 3:
+        out["clang_passed"] = sum(status[2].values())
+    return out
 
 
 def generate(base):
@@ -94,6 +121,10 @@ def generate(base):
                                       sources=info["classes"]["source"],
                                       clean=clean(base, project, plan, info))
         row.update(changes(base, project), **tests(base, project))
+        row.update(clang_run(base, project, plan, info))
+        row.update(changes(base, project, three=True))
+        check.require("clang" in row or not {"triples", "clang_passed"}.intersection(row),
+                      "Clang test without build evidence")
         raw = base / (project+"-objects.json.xz")
         if raw.exists():
             counts = objects.verify(raw, plan, info)

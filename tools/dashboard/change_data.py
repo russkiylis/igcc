@@ -11,7 +11,7 @@ EXPERIMENTS = (
     "bindings/direct", "bindings/previous", "cache/cpp", "cache/once",
     "includes/once-list", "macro/fused", "macro/packed", "macro/sized", "walk/visibility2",
     "directives/raw-end", "directives/terminal-cr", "gc/drop", "gc/adaptive", "gc/budget", "lexer/bidi-named",
-    "lexer/token-range", "options/pragma", "options/targets", "pch/buffer",
+    "lexer/token-range", "options/pragma", "options/targets", "pch/buffer", "qt-codegen/order",
     "simd/dispatch", "simd/dispatch-v2", "simd/dispatch-lut", "substitution/canonical", "template-hash/word", "types/layout",
 )
 STATES = ("shipped", "testing", "shelved", "separate", "measured")

@@ -1,17 +1,47 @@
 [
   {
-    "id": "real-qt",
+    "id": "fleet-builds",
     "state": "testing",
     "area": "tools",
     "version": "0.4.0",
-    "title": "Добавил Qt и Qt Creator с GitHub",
-    "what": "Выбрал семь модулей Qt 6.8.2 с тестами, примерами и QML. Сравниваю чистые сборки на Ryzen с одинаковым mold, без PCH, unity и кеша объектов.",
-    "impact": "Цель all содержит 8 691 компиляцию Qt, в том числе 1 305 в qmlcache. В отдельном приложении Qt Creator ещё 3 374 команды. Планы GCC и igcc совпадают.",
-    "proof": "Счётчик Ninja включает все шаги. Число фактически собранных объектов проверяется по .ninja_log.",
+    "title": "Пять проектов с GCC, igcc и Clang",
+    "what": "Добавил oneTBB, Protobuf, OpenSSL, FFmpeg и OpenCV. На каждом стенде запускаю по одному компилятору, меняю порядок и проверяю результат перед удалением дерева.",
+    "impact": "В таблице видны только тройки успешно собранных и запущенных программ. Время подготовки и короткого теста записано отдельно.",
+    "proof": "Ревизии и SHA-256 архивов, команды сборки, журналы времени и хеши каждого объекта. Для каждой комбинации один замер.",
+    "refs": [
+      "bench/fleet/README.md",
+      "bench/fleet/sources.json",
+      "releases/0.4.0/fleet/summary.json"
+    ]
+  },
+  {
+    "id": "ssa-object-size",
+    "state": "testing",
+    "area": "core",
+    "version": "после 0.4.0",
+    "title": "Нашёл причину трёх разных байтов в HarfBuzz",
+    "what": "В tree-object-size.cc два вызова make_ssa_name в аргументах одной функции могли получать номера в разном порядке. Разнёс их по строкам в экспериментальной сборке.",
+    "impact": "В исходном пилоте различается выбор регистров при вычислении максимума. На Ryzen после изменения объект hb-blob.cc.o совпал с GCC. В опубликованном .deb этой правки нет.",
+    "proof": "Контроль без правки воспроизводит различие. Ускорение от неё не проверялось.",
+    "refs": [
+      "review/qt-codegen/hb-blob.md",
+      "review/qt-codegen/order.patch",
+      "review/qt-codegen/verify.py"
+    ]
+  },
+  {
+    "id": "real-qt",
+    "state": "measured",
+    "area": "tools",
+    "version": "0.4.0",
+    "title": "Собрал Qt 6.8.2 с тестами и примерами на Ryzen",
+    "what": "Семь модулей, 8 691 компиляция, из них 1 305 в qmlcache. Одинаковый mold, без PCH, unity и кеша объектов.",
+    "impact": "Первая пара с нуля 36:47,02 → 32:15,53. Сумма медиан правок в C++, QML и заголовке 8,006 → 7,469 с. Выигрыш по времени 12,3% и 6,7%.",
+    "proof": "В каждой сборке прошли 24 выбранных CTest. После проверки в одном каталоге совпали 8 690 объектов из 8 691.",
     "refs": [
       "bench/github/sources.json",
-      "bench/github/check.py",
-      "releases/0.4.0/github/plans.json"
+      "releases/0.4.0/github/README.md",
+      "releases/0.4.0/github/real-clean.json"
     ]
   },
   {

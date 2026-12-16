@@ -5,6 +5,7 @@ import unittest
 from unittest.mock import patch
 import check
 import edits
+import report as evidence
 
 
 class GitHubBuild(unittest.TestCase):
@@ -69,6 +70,46 @@ class GitHubBuild(unittest.TestCase):
         with self.assertRaises(ValueError):
             edits.install(path, b"v3", b"v1")
         self.assertEqual(path.read_bytes(), b"v2")
+
+    def test_clang_matching_sources_different_options(self):
+        (self.root / "runs").mkdir()
+        (self.root / "runs/real-clang-build.time").touch()
+        clang = {"x.cpp.o": ("C++", "SRC/x.cpp", "-O1 -c x.cpp")}
+        details = dict(languages={"C++": 1, "C": 0}, optimization={"-O1": 1})
+        with patch.object(check, "plan", return_value=(clang, details, "sha")), \
+                patch.object(check, "timing", return_value=dict(seconds=1.5)), \
+                patch.object(check, "diagnostics", return_value=(dict(cxx=1, c=0, warnings=0), {})):
+            def run():
+                return evidence.clang_run(self.root, "real", self.commands, dict(optimization={"-O0": 1}))
+
+            row = run()
+            self.assertNotEqual(row["clang_options"], row["gnu_options"])
+            self.assertEqual(row["clang"], 1.5)
+            clang["x.cpp.o"] = ("C++", "SRC/y.cpp", "-O1 -c y.cpp")
+            with self.assertRaisesRegex(ValueError, "source or target"):
+                run()
+
+    def test_six_orders_of_three_compilers(self):
+        rows = []
+        steps = ("cpp", "qml", "header")
+        trials = [(0, "idle")] + [(n, step) for n in range(1, 7) for step in steps]
+        for i, (n, step) in enumerate(trials + [(0, "restore"), (0, "end")]):
+            dirty = step not in ("idle", "end")
+            samples = [dict(driver=d, objects=["x.o"] if dirty else [], links=["exe"] if dirty else [],
+                            ms={"gcc": 10, "igcc": 9, "clang": 12}[d] + n)
+                       for d in edits.order(True, i, n, step)]
+            rows.append(dict(round=n, step=step, samples=samples))
+        for step in steps:
+            orders = {tuple(s["driver"] for s in row["samples"]) for row in rows if row["step"] == step}
+            self.assertEqual(len(orders), 6)
+        record = dict(project="real", rounds=6, triples=rows)
+        result = edits.verify(record)["new_edits"]
+        self.assertEqual(result["clang_ms"], 46.5)
+        self.assertEqual(result["igcc_ms"], 37.5)
+        sample = rows[1]["samples"][-1]
+        for key, bad in (("driver", "gcc"), ("objects", ["y.o"]), ("links", []), ("ms", float("inf"))):
+            with self.subTest(key=key), patch.dict(sample, {key: bad}), self.assertRaises(ValueError):
+                edits.verify(record)
 
     def test_order_and_different_targets_rejected(self):
         report = dict(project="real", rounds=2, pairs=[])

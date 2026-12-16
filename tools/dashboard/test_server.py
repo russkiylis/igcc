@@ -98,6 +98,22 @@ class DashboardTest(unittest.TestCase):
         file.write_text(json.dumps(dict(real=row)))
         self.assertNotIn("edits", server.large_builds(file)[0])
 
+    def test_clang_needs_valid_rebuild_samples_and_bounded_test_results(self):
+        file = self.board / "triple.json"
+        row = dict(commands=8691, clean=[[2207, 1936]], clang=2517, checks=24, clang_passed=24,
+                   triples={s: [1510, 1290, 1500, 1] for s in ("cpp", "qml", "header", "idle")})
+        def read():
+            file.write_text(json.dumps(dict(real=row)))
+            return server.large_builds(file)[0]
+        self.assertEqual(read()["triples"]["cpp"][2], 1500)
+        self.assertEqual(read()["clang_passed"], 24)
+        row["clang_passed"] = 25
+        self.assertNotIn("clang_passed", read())
+        row["triples"]["qml"][2] = "other"
+        self.assertNotIn("triples", read())
+        row["clang"] = True
+        self.assertNotIn("clang", read())
+
     def test_disconnected_board_and_stale_sample(self):
         empty = server.state()
         self.assertEqual(empty["machines"], {"x86": {}, "arm": {}, "pc": {}})

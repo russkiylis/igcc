@@ -3,7 +3,9 @@
 import argparse
 from collections import defaultdict
 from hashlib import sha256
+from itertools import permutations
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -82,35 +84,55 @@ def run(project, target, driver, out):
     return dict(driver=driver, ms=wall, objects=objects, links=links, sha256=digest(r.stdout))
 
 
+GNU = ("gcc", "igcc")
+ALL = GNU + ("clang",)
+ORDERS = tuple(permutations(ALL))
+
+
+def order(three, index, n, step):
+    if not three:
+        return GNU[::1 if index % 2 == 0 else -1]
+    # Rotate the six permutations independently for each edit kind. Each
+    # compiler goes first, second and third exactly twice per kind.
+    if n:
+        return ORDERS[(n - 1 + 2 * ("cpp", "qml", "header").index(step)) % 6]
+    return ORDERS[index % 6]
+
+
 def verify(report):
     project = report["project"]
     rounds = report["rounds"]
-    require(rounds in (2, 4, 6, 8), rounds)
+    three = "triples" in report
+    require(three != ("pairs" in report), "ambiguous report")
+    drivers = ALL if three else GNU
+    require(rounds == 6 if three else rounds in (2, 4, 6, 8), rounds)
     expected = [(0, "idle")] + [(n, step) for n in range(1, rounds+1)
                                 for step, *_ in EDITS[project]] + [(0, "restore"), (0, "end")]
-    rows = report["pairs"]
+    rows = report["triples" if three else "pairs"]
     require([(x["round"], x["step"]) for x in rows] == expected, "incomplete sequence")
     times = defaultdict(lambda: defaultdict(list))
     for i, row in enumerate(rows):
         step = row["step"]
-        a, b = row["samples"]
-        require([a["driver"], b["driver"]] == ["gcc", "igcc"][::1 if i % 2 == 0 else -1],
+        samples = row["samples"]
+        require(tuple(s["driver"] for s in samples) == order(three, i, row["round"], step),
                 "driver order")
-        require(a["objects"] == b["objects"] and sorted(a["links"]) == sorted(b["links"]), step)
+        a = samples[0]
+        require(all(a["objects"] == b["objects"] and sorted(a["links"]) == sorted(b["links"])
+                    for b in samples[1:]), step)
         if step in ("idle", "end"):
             require(not a["objects"] and not a["links"], step)
         else:
             require(a["objects"] and a["links"], step)
-        for sample in (a, b):
-            require(sample["ms"] > 0, step)
+        for sample in samples:
+            require(math.isfinite(sample["ms"]) and sample["ms"] > 0, step)
             times[step][sample["driver"]].append(sample["ms"])
     summary = {}
     for step, data in times.items():
-        g, i = [median(data[name]) for name in ("gcc", "igcc")]
-        summary[step] = {"gcc_ms": g, "igcc_ms": i, "speedup": g/i}
-    total = [sum(summary[step][key] for step in ("cpp", "qml", "header"))
-             for key in ("gcc_ms", "igcc_ms")]
-    summary["new_edits"] = dict(gcc_ms=total[0], igcc_ms=total[1], speedup=total[0]/total[1])
+        summary[step] = {d + "_ms": median(data[d]) for d in drivers}
+    summary["new_edits"] = {d + "_ms": sum(summary[s][d + "_ms"] for s in ("cpp", "qml", "header"))
+                            for d in drivers}
+    for metrics in summary.values():
+        metrics["speedup"] = metrics["gcc_ms"] / metrics["igcc_ms"]
     return summary
 
 
@@ -118,9 +140,13 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("project", choices=EDITS)
     ap.add_argument("out", type=Path)
-    ap.add_argument("--rounds", type=int, choices=(2, 4, 6, 8), default=4)
+    ap.add_argument("--rounds", type=int, choices=(2, 4, 6, 8))
+    ap.add_argument("--clang", action="store_true", help="Also build with Clang, six rounds")
     ap.add_argument("--target", default="all")
     opts = ap.parse_args()
+    if opts.clang and opts.rounds not in (None, 6):
+        ap.error("Clang comparisons need six rounds")
+    opts.rounds = opts.rounds or (6 if opts.clang else 4)
     project = opts.project
     originals = sources(project)
     prior = originals.copy()
@@ -128,19 +154,20 @@ def main():
     out.mkdir()
     for p, data in originals.items():
         (out / (p.name + ".original")).write_bytes(data)
-    report = dict(project=project, rounds=opts.rounds, target=opts.target, pairs=[])
+    report = dict(project=project, rounds=opts.rounds, target=opts.target)
+    rows = report["triples" if opts.clang else "pairs"] = []
 
-    def pair(n, step):
-        i = len(report["pairs"])
-        drivers = ["gcc", "igcc"][::1 if i % 2 == 0 else -1]
+    def measure(n, step):
+        drivers = order(opts.clang, len(rows), n, step)
         items = [run(project, opts.target, d, out / f"{n}-{step}-{d}.log") for d in drivers]
-        require(items[0]["objects"] == items[1]["objects"], step)
-        report["pairs"].append(dict(round=n, step=step, samples=items))
+        require(all(items[0]["objects"] == b["objects"] and sorted(items[0]["links"]) == sorted(b["links"])
+                    for b in items[1:]), step)
+        rows.append(dict(round=n, step=step, samples=items))
         (out / "edits.json").write_text(json.dumps(report, indent=2) + "\n")
         print(n, step, len(items[0]["objects"]), [(x["driver"], x["ms"]) for x in items], flush=True)
 
-    pair(0, "idle")
-    require(all(not s["objects"] and not s["links"] for s in report["pairs"][0]["samples"]),
+    measure(0, "idle")
+    require(all(not s["objects"] and not s["links"] for s in rows[0]["samples"]),
             "build is not up to date")
     try:
         for n in range(1, opts.rounds + 1):
@@ -149,14 +176,14 @@ def main():
                 new = originals[p].replace(old.encode(), replacement.format(n=n).encode())
                 install(p, new, prior[p])
                 prior[p] = new
-                pair(n, step)
+                measure(n, step)
     finally:
         for p, data in originals.items():
             if prior[p] != data:
                 install(p, data, prior[p])
         require(sources(project) == originals, "restore failed")
-    pair(0, "restore")
-    pair(0, "end")
+    measure(0, "restore")
+    measure(0, "end")
     print(json.dumps(verify(report), indent=2))
 
 

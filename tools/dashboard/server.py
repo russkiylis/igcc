@@ -334,17 +334,28 @@ def large_builds(path):
             continue
         if item.get("passed", 0) > item.get("checks", 0):
             continue
-        edits = row.get("edits")
-        if isinstance(edits, dict) and item.get("edits_rounds") in (2, 4, 6, 8):
+        if number(row.get("clang"), .1, 86400):
+            item["clang"] = row["clang"]
+            clang_passed = row.get("clang_passed")
+            if type(clang_passed) is int and 0 <= clang_passed <= item.get("checks", -1):
+                item["clang_passed"] = clang_passed
+        for field, drivers in (("edits", 2), ("triples", 3)):
+            edits = row.get(field)
+            if not isinstance(edits, dict):
+                continue
+            if drivers == 2 and item.get("edits_rounds") not in (2, 4, 6, 8):
+                continue
+            if drivers == 3 and "clang" not in item:
+                continue
             steps = {}
             for name in ("cpp", "qml", "header", "idle"):
                 values = edits.get(name)
-                if (isinstance(values, list) and len(values) == 3
-                        and type(values[2]) is int and 0 <= values[2] <= count
-                        and all(number(t, .001, 86400000) for t in values[:2])):
+                if (isinstance(values, list) and len(values) == drivers + 1
+                        and type(values[-1]) is int and 0 <= values[-1] <= count
+                        and all(number(t, .001, 86400000) for t in values[:-1])):
                     steps[name] = values
             if len(steps) == 4:
-                item["edits"] = steps
+                item[field] = steps
         results.append(item)
     return results
 

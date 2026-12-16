@@ -161,22 +161,29 @@ function projectReport(r){
   if(r.different)proof.push("Объекты с отличиями в байтах · "+count(r.different));
   if(r.untested)proof.push("Не проверено "+count(r.untested)+" объектов");
  }
- if(r.checks!=null)proof.push("CTest на двух сборках · "+r.passed+" из "+r.checks);
+ if(r.checks!=null)proof.push("CTest · GCC и igcc вместе прошли "+r.passed+" из "+r.checks+(r.clang_passed!=null?", Clang прошёл "+r.clang_passed+" из "+r.checks:""));
  const editTable=()=>{
-   if(!r.edits)return "";
+   const runs=r.triples||r.edits, three=!!r.triples;
+   if(!runs)return "";
    const labels={cpp:"Файл C++",qml:"Разметка QML",header:"Заголовок с Q_OBJECT",idle:"Без правок"};
    const timed=["cpp","qml","header"];
-   const sum=k=>timed.reduce((s,name)=>s+r.edits[name][k],0);
-   const line=(name,a,b,n="—",total=false)=>'<tr'+(total?' class="total"':'')+'><td>'+name+'</td><td>'+n+'</td><td>'+fmt(a/1000,3)+'</td><td>'+fmt(b/1000,3)+'</td><td class="'+(a>=b?"ok":"warn")+'">'+(n===0?"—":ratio({ratio:a/b}))+'</td></tr>';
-   return '<div class="table"><table aria-label="Пересборка после правки"><thead><tr><th>Сценарий</th><th>Объекты</th><th>GCC, с</th><th>igcc, с</th><th>Ускорение</th></tr></thead><tbody>'+
-   ["idle",...timed].map(k=>line(labels[k],...r.edits[k])).join("")+line("Сумма трёх правок",sum(0),sum(1),"—",true)+'</tbody></table></div><p class="subtle">Медианы новых правок · повторов '+r.edits_rounds+'. Запуск без изменений показан отдельно. Время включает генераторы и линковку.</p>';
+   const sum=k=>timed.reduce((s,name)=>s+runs[name][k],0);
+   const line=(name,values,total=false)=>{
+     const [a,b]=values, n=values[values.length-1];
+     const cells=values.slice(0,-1).map(ms=>'<td>'+fmt(ms/1000,3)+'</td>').join("");
+     return '<tr'+(total?' class="total"':'')+'><td>'+name+'</td><td>'+n+'</td>'+cells+'<td class="'+(a>=b?"ok":"warn")+'">'+(n===0?"—":ratio({ratio:a/b}))+'</td></tr>';
+   };
+   const description=three?"Шесть порядков запуска для каждой правки":"Повторов в паре · "+r.edits_rounds;
+   return '<div class="table"><table aria-label="Пересборка после правки"><thead><tr><th>Сценарий</th><th>Объекты</th><th>GCC, с</th><th>igcc, с</th>'+(three?'<th>Clang, с</th>':'')+'<th>GCC / igcc</th></tr></thead><tbody>'+
+   ["idle",...timed].map(k=>line(labels[k],runs[k])).join("")+line("Сумма трёх правок",runs.cpp.slice(0,-1).map((_,i)=>sum(i)).concat("—"),true)+'</tbody></table></div><p class="subtle">'+description+'. Время включает генераторы и линковку. Складываем медианы трёх правок без пустой сборки.</p>';
  };
+ const clang=r.clang==null?"":'<p class="subtle"><strong>Clang 19 · '+duration(r.clang)+' с нуля.</strong> '+(r.project==="real"?"В Debug основная часть Qt с GCC и igcc использует -Og, с Clang действует уровень по умолчанию.":"В Qt Creator распределение уровней оптимизации совпало.")+'</p>';
  const info=[count(r.commands)+" компиляций"];
  if(r.sources!=null)info.push(count(r.sources)+" из исходников");
  if(r.qml!=null)info.push(count(r.qml)+" из qmlcache");
  return '<section class="panel report github"><div class="bar"><div><h2>'+projectTitle(r)+'</h2><div class="project-facts">'+info.join(" · ")+'</div></div><div class="build-score '+(i<=g?"ok":"warn")+'">'+ratio({ratio:g/i})+'</div></div>'+
  '<div class="build-compare"><div>'+progress("GCC",g,"blue")+progress("igcc",i,"a")+'</div><div class="build-delta"><span>С нуля · мин:сек,сотые</span><strong>'+score+'</strong><span>'+(r.clean.length===1?"Первая пара измерений":"Медианы двух пар, порядок обратный")+'</span></div></div>'+
- (r.clean.length>1?'<p class="subtle">'+passes+' · GCC / igcc</p>':"")+editTable()+
+ (r.clean.length>1?'<p class="subtle">'+passes+' · GCC / igcc</p>':"")+clang+editTable()+
  (proof.length?'<ul class="project-proof">'+proof.map(s=>'<li>'+s+'</li>').join("")+'</ul>':"")+'</section>';
 }
 function fleetReport(){
