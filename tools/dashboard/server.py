@@ -339,7 +339,7 @@ def large_builds(path):
             clang_passed = row.get("clang_passed")
             if type(clang_passed) is int and 0 <= clang_passed <= item.get("checks", -1):
                 item["clang_passed"] = clang_passed
-        for field, drivers in (("edits", 2), ("triples", 3)):
+        for field, drivers in (("edits", 2), ("triples", 3), ("focused", 3)):
             edits = row.get(field)
             if not isinstance(edits, dict):
                 continue
@@ -354,9 +354,29 @@ def large_builds(path):
                         and type(values[-1]) is int and 0 <= values[-1] <= count
                         and all(number(t, .001, 86400000) for t in values[:-1])):
                     steps[name] = values
-            if len(steps) == 4:
-                item[field] = steps
+            if len(steps) != 4:
+                continue
+            if field == "focused":
+                if "triples" not in item or project != "real":
+                    continue
+                if any(v[-1] != item["triples"][k][-1] for k, v in steps.items()):
+                    continue
+            item[field] = steps
         results.append(item)
+
+    # The laptop timed only Core. Do not show it as another full Qt build.
+    for host, target, count in (("x86", "Core", 358), ("arm", "all", 8648)):
+        other = datafile(path.parent / host / "summary.json", {})
+        if (other.get("target") != target or other.get("objects") != count
+                or other.get("jobs") != 4):
+            continue
+        drivers = other.get("compilers")
+        if not isinstance(drivers, dict) or set(drivers) != {"gcc", "igcc"}:
+            continue
+        elapsed = [number(d.get("seconds"), .1, 86400) if isinstance(d, dict) else None
+                   for d in (drivers["gcc"], drivers["igcc"])]
+        if all(elapsed):
+            results.append(dict(project="real", host=host, commands=count, clean=[elapsed]))
     return results
 
 

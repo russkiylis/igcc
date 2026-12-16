@@ -10,7 +10,16 @@
 | [FFmpeg 7.1.1](https://github.com/FFmpeg/FFmpeg/tree/n7.1.1) | Native codecs, ffmpeg and ffprobe. Generate 1,000 PCM samples and probe the WAV. No external codecs, network, ffplay or x86asm. |
 | [OpenCV 4.11.0](https://github.com/opencv/opencv/tree/4.11.0) | Eleven modules including core, imgproc, features2d, calib3d, stitching and video. Bundled PNG and zlib. Smoke test includes a PNG round trip. No DNN or extra CPU dispatch variants. |
 
-On the Ryzen, a small transfer of existing Qt logs overlapped the first GCC oneTBB build. Treat the four-second sample as particularly sensitive to background activity. A [separate Protobuf check](paths.py) recompiles only the differing files with system GCC in the same paths as igcc. It is outside the timing and leaves the original hashes in the table.
+On the Ryzen, a small transfer of existing Qt logs overlapped the first GCC oneTBB build. Treat the four-second sample as particularly sensitive to background activity. A [separate replay](paths.py) recompiles only differing objects with system GCC at the original igcc paths. It is outside the timing and leaves the original hashes in the table. CMake projects must reproduce the original plan. The Make projects compare complete compiler arguments. OpenCV needs its generated OpenCL headers even with OpenCL disabled. OpenSSL records the original compiler invocation in its generated build information.
+
+~~~sh
+for project in protobuf opencv ffmpeg openssl
+do
+  python3 -B bench/fleet/paths.py pc "releases/0.4.0/fleet/pc/$project-paths.json" --project "$project"
+done
+~~~
+
+This verifies saved evidence offline. On a matching trusted original stand use a new output file and append `--replay /absolute/result/dir /absolute/archives` to run the checks. The temporary directory must no longer exist. The script creates it at the path from the log and removes only the new copy.
 
 ## Repeat on Debian 13
 
@@ -47,4 +56,6 @@ The CMake builds use release configurations with `-O0 -DNDEBUG` and mold. FFmpeg
 
 Для CMake выбраны `-O0 -DNDEBUG` и mold. У FFmpeg целевой код с `-O1`, у OpenSSL штатный Release, обе сборки Make используют системный линковщик. Отключены PCH, unity и кэш объектов. Страничный кэш ОС сохраняется. Сопоставляй времена в пределах одной строки. Время одного запуска может зависеть от фоновой нагрузки и порядка компиляторов. На Ryzen первая четырёхсекундная сборка oneTBB с GCC пересеклась с копированием журналов Qt. Выигрыш на таком коротком запуске особенно чувствителен к фону.
 
-Для Protobuf скрипт [paths.py](paths.py) воспроизводит системным GCC только отличавшиеся файлы в тех же каталогах, что и у igcc. Повтор в замер времени не входит. Таблица сохраняет исходное число совпадений.
+Скрипт [paths.py](paths.py) заново компилирует системным GCC только различавшиеся объекты в тех же каталогах и с такими же сгенерированными входами, как у igcc. Для CMake сверяем план, для Make сверяем аргументы команд компиляции. Команды из сохранённых журналов не исполняются. Повтор в замер времени не входит. Таблица сохраняет исходное число совпадений.
+
+На Ryzen повторены 109 объектов Protobuf, 295 OpenCV, 20 FFmpeg и два объекта OpenSSL. Все 426 совпали при повторе. Внутри объектов у 109, 295, 11 и 0 соответственно обнаружился путь к временному каталогу. Для OpenSSL сначала создаётся `crypto/buildinf.h` с именем исходного драйвера. Для OpenCV нужны восемь сгенерированных заголовков с ядрами OpenCL даже в этой конфигурации. Результат проверки показывает, что системный GCC воспроизводит байты при выравнивании условий. Он не устанавливает индивидуальную причину каждого расхождения и не распространяется на другие архитектуры.

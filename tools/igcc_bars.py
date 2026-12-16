@@ -36,8 +36,8 @@ def duration(s, ru=False):
     return value.replace(".", ",") if ru else value
 
 
-def chart(title, subtitle, groups, note, ru=False):
-    """A separate zero-based linear scale per group. Only text labels and finite times."""
+def chart(title, subtitle, groups, note, ru=False, *, common_scale=False):
+    """Zero-based linear scales. Share one scale across groups only for comparable quantities."""
     require(0 < len(groups) <= 12, "Expected 1 to 12 groups")
     elements = []
     description = [subtitle]
@@ -48,16 +48,18 @@ def chart(title, subtitle, groups, note, ru=False):
     label(34, 46, title, 28, bold=True)
     label(34, 79, subtitle, 18, "#b5cfd3")
     y = 103
-    for heading, detail, values in groups:
+    for _, _, values in groups:
         require(len(values) in (2, 3) and all(type(v) in (int, float) and 0 < v < 1e9 and math.isfinite(v)
                                                for v in values), "Invalid build time")
+    common = max(max(values) for _, _, values in groups) if common_scale else None
+    for heading, detail, values in groups:
         elements.append(f'<path stroke="#335155" d="M34 {y}h932"/>')
         label(34, y+35, heading, 22, bold=True)
         label(966, y+35, detail, 18, "#b5cfd3", end=True)
         description.append(heading + " " + detail)
         y += 71
         for (name, color), elapsed in zip(PALETTE, values):
-            length = 648*elapsed/max(values)
+            length = 648*elapsed/(common or max(values))
             value = duration(elapsed, ru)
             description.append(name + " " + value)
             label(34, y+7, name, 20, color, bold=True)

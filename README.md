@@ -58,7 +58,7 @@ These are **elapsed build times**. They do not measure the execution speed of th
 | [Qt · 17 units](releases/0.4.0/intel/qt-direct040.json) · Core i3 M 380 | 91.93 s | 77.16 s | **16.1%** |
 | [Qt · 17 units](releases/0.4.0/arm64/qt-direct040.json) · ARM64 VM | 35.76 s | 31.50 s | **11.9%** |
 
-The first two rows cover seven Qt modules, tests and examples on the Ryzen with Ninja `-j10`. The 8,691 jobs include 4,184 generated inputs. The edit row sums the medians of three distinct edits over four alternating rounds. Both builds passed the same 24 selected CTest tests. [Method and raw records](releases/0.4.0/github/) · [Reproduce the runs](bench/github/)
+The first two rows cover seven Qt modules, tests and examples on the Ryzen with Ninja `-j10`. The 8,691 jobs include 4,184 generated inputs. The edit row sums the medians of three distinct edits over four alternating rounds. A [second series with all six compiler orders](releases/0.4.0/github/real-three-edits.json) took 7.995 s with GCC, 7.412 s with igcc and 12.444 s with Clang. Qt selected different Debug optimization flags for Clang. All three passed the same 24 selected CTest tests. [Method and raw records](releases/0.4.0/github/) · [Reproduce the runs](bench/github/)
 
 **Where it loses.** On [9,000 tiny files](releases/0.4.0/scale/), filling the default cache took 30.36 s versus 22.79 s with bare GCC and 30.62 s with GCC + ccache. Restoring all 9,000 objects took 6.30 s versus 5.82 s with GCC + ccache. A new edit, a cache hit and an idle Ninja run are different measurements.
 
@@ -134,7 +134,7 @@ ctest --test-dir build-igcc --output-on-failure
 | [Qt на Core i3 M 380](releases/0.4.0/intel/qt-direct040.json) · 17 файлов | 91,93 с | 77,16 с | **16,1%** |
 | [Qt на ARM64](releases/0.4.0/arm64/qt-direct040.json) · 17 файлов | 35,76 с | 31,50 с | **11,9%** |
 
-В первых двух строках семь модулей Qt с тестами и примерами на Ryzen, Ninja `-j10`. Из 8 691 компиляции 4 184 приходятся на сгенерированные файлы. Для правок взяли медиану четырёх замеров каждого вида и сложили три медианы. Обе сборки прошли 24 выбранных теста CTest. [Методика и журналы](releases/0.4.0/github/) · [Как повторить](bench/github/)
+В первых двух строках семь модулей Qt с тестами и примерами на Ryzen, Ninja `-j10`. Из 8 691 компиляции 4 184 приходятся на сгенерированные файлы. Для правок взяли медиану четырёх замеров каждого вида и сложили три медианы. Во [второй серии с шестью порядками запуска](releases/0.4.0/github/real-three-edits.json) получились 7,995 с у GCC, 7,412 с у igcc и 12,444 с у Clang. Для Clang Qt выбрал другие флаги оптимизации Debug. Все три сборки прошли 24 выбранных теста CTest. [Методика и журналы](releases/0.4.0/github/) · [Как повторить](bench/github/)
 
 **Где медленнее.** На [9 000 маленьких файлах](releases/0.4.0/scale/) первое заполнение кэша заняло 30,36 с. У GCC без кэша ушло 22,79 с, у GCC с ccache — 30,62 с. При восстановлении готовых объектов у igcc получилось 6,30 с, у GCC с ccache — 5,82 с. Восстановление объектов, сборку после правки и пустой запуск Ninja считаем отдельно.
 

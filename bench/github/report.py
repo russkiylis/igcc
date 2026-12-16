@@ -46,13 +46,15 @@ def clean(base, project, plan, details):
     return times
 
 
-def changes(base, project, three=False):
-    prefix = project + ("-three" if three else "")
+def changes(base, project, three=False, focused=False):
+    check.require(not focused or (three and project == "real"), "unexpected scope")
+    prefix = project + ("-goals" if focused else "-three" if three else "")
     file = base / f"{prefix}-edits.json"
     if not file.exists():
         return {}
     data = json.loads(file.read_text())
-    check.require(data["project"] == project and data["target"] == "all", file)
+    target = ["galleryexample", "contactlistexample"] if focused else "all"
+    check.require(data["project"] == project and data["target"] == target, file)
     summary = edits.verify(data)
     logs = json.loads(lzma.decompress((base / f"{prefix}-logs.json.xz").read_bytes()))
     rows = data["triples" if three else "pairs"]
@@ -74,9 +76,22 @@ def changes(base, project, three=False):
         vals = summary[step]
         count, = {len(row["samples"][0]["objects"]) for row in rows if row["step"] == step}
         result[step] = [round(vals[d + "_ms"], 4) for d in drivers] + [count]
+    if focused:
+        reference = json.loads((base / "real-three-edits.json").read_text())
+        compare_scopes(reference, data)
+        return dict(focused=result)
     if three:
         return dict(triples=result)
     return dict(edits=result, edits_rounds=data["rounds"])
+
+
+def compare_scopes(reference, other):
+    """Only compare the graph traversal cost when the actual compile/link steps agree."""
+    def work(data):
+        return [(r["step"], r["round"], sample["driver"], sample["objects"], sorted(sample["links"]))
+                for r in data["triples"] for sample in r["samples"]]
+    check.require(reference["target"] == "all" and other["target"] == ["galleryexample", "contactlistexample"]
+                  and work(reference) == work(other), "different build steps for narrowed targets")
 
 
 def clang_run(base, project, plan, info):
@@ -127,6 +142,8 @@ def generate(base):
         row.update(changes(base, project), **tests(base, project))
         row.update(clang_run(base, project, plan, info))
         row.update(changes(base, project, three=True))
+        if project == "real" and "triples" in row:
+            row.update(changes(base, project, three=True, focused=True))
         check.require("clang" in row or not {"triples", "clang_passed"}.intersection(row),
                       "Clang test without build evidence")
         raw = base / (project+"-objects.json.xz")
@@ -144,6 +161,17 @@ def generate(base):
         check.require(data == shaders["real-igcc"] and len(data) == 309
                       and all(entry[0] >= 1 for entry in data.values()), "shader replay")
     return results
+
+
+def target_chart(row):
+    groups = []
+    for field, name in (("triples", "Ninja all"), ("focused", "Ninja galleryexample contactlistexample")):
+        totals = [sum(row[field][step][d] for step in ("cpp", "qml", "header"))/1000 for d in range(3)]
+        groups.append((name, "Same compile and link jobs", totals))
+    return chart("Qt 6.8.2   /   Which targets to rebuild",
+                 "Ryzen 5 3600   ·   Sum of three edit medians   ·   Six trials per edit   ·   PCH and ccache off",
+                 groups, "One scale in seconds. Qt uses different Debug optimization flags with Clang.",
+                 common_scale=True)
 
 
 def qt_chart(row):
@@ -174,4 +202,10 @@ if __name__ == "__main__":
     else:
         check.require(out.read_text() == generated, "summary.json is stale")
         check.require((folder / "qt.svg").read_text() == figure, "qt.svg is stale")
+    if "focused" in data["real"]:
+        targets = target_chart(data["real"])
+        if opts.write:
+            (folder / "qt-targets.svg").write_text(targets)
+        else:
+            check.require((folder / "qt-targets.svg").read_text() == targets, "stale target chart")
     print(generated, end="")

@@ -170,9 +170,61 @@ def summarize(manifest, report):
                                      for k, v in expected.items()))
 
 
-def run(manifest, args):
-    root = args.root.resolve()
+def check_reference(manifest, report):
+    """Strict check for the first published run, separate from checking a new candidate."""
+    summary = summarize(manifest, report)
+    require(report["rounds"] == 4 and report["dependencies"] == 1357 and report["rebased_headers"] == 605,
+            "unexpected 0.4.0 workload")
+    require(report["archive_sha256"] == "8f462c9d575128205428b5ef922c816bf20774ea8a8b03ba176ab93ea3e33ee0",
+            "different source archive")
+    for side, driver, frontend in (
+            ("base", "g++", "3064a74d411cc6a72fa3d8d2ce47d72925a42807d89d60618d8467b0eb10c948"),
+            ("candidate", "ig++", "5a89e1cfa158909280c0f3d76b7fdff47efc62b602a66b2262abff0be64e5823")):
+        entry = report["drivers"][side]
+        require(entry["name"] == driver and entry["cc1plus_sha256"] == frontend, "unexpected compiler")
+    require(summary["matches"] == summary["diagnostics"] == summary["original_matches"]
+            == len(manifest["cases"]) == 8, "different object or diagnostics")
+    return summary
+
+
+def unpack(archive, root):
+    """Rebase generated forwarding headers, leaving the archive and original sources alone."""
+    old = b'#include "' + ORIGINAL.encode() + b'/'
+    new = b'#include "' + os.fsencode(root) + b'/'
+    count = 0
+    with tarfile.open(archive, "r:xz") as tar:
+        for member in tar:
+            name = Path(member.name)
+            require(member.isfile() and len(name.parts) > 1 and name.parts[0] in ("src", "real-gcc")
+                    and ".." not in name.parts, "unexpected archive entry")
+            data = tar.extractfile(member).read()
+            if name.parts[0] == "real-gcc" and name.suffix == ".h" and data.startswith(old):
+                require(data.count(b"\n") <= 1 and data.count(old) == 1, name)
+                data = new + data[len(old):]
+                count += 1
+            dest = root / name
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            with dest.open("xb") as f:
+                f.write(data)
+    return count
+
+
+def rebase_flags(flags, root):
+    # Qt uses path-valued -D macros as runtime string literals. Moving them changes the object.
+    result = []
+    for arg in flags:
+        if ORIGINAL in arg and not arg.startswith("-D"):
+            require(arg.startswith("-I" + ORIGINAL + "/"), "unknown path option")
+            arg = arg.replace(ORIGINAL, str(root))
+        result.append(arg)
+    if str(root) != ORIGINAL:
+        result.append(f"-ffile-prefix-map={root}={ORIGINAL}")
+    return result
+
+
+def run(manifest, args, root):
     require(not args.result.exists() and not re.search(r"\s", str(root)), "use a fresh destination")
+    count = unpack(args.archive, root)
     require(root.is_dir() and (root / "real-gcc").is_dir(), root)
     drivers = {"base": args.base.absolute(), "candidate": args.candidate.absolute()}
     require(all(x.is_file() and os.access(x, os.X_OK) for x in drivers.values()), drivers)
@@ -180,15 +232,14 @@ def run(manifest, args):
     dependencies_all = {}
     for case, flags, source in compiler_rows(manifest, args.database):
         source = source.replace(ORIGINAL, str(root))
-        flags = [x.replace(ORIGINAL, str(root)) for x in flags]
-        if str(root) != ORIGINAL:
-            flags.append(f"-ffile-prefix-map={root}={ORIGINAL}")
+        flags = rebase_flags(flags, root)
         for name in dependencies(root, flags, source):
             if name not in dependencies_all:
                 dependencies_all[name] = digest(root / name)
         jobs.append((case, flags, source))
     report = dict(cases_sha256=sha256(json.dumps(manifest, sort_keys=True).encode()).hexdigest(),
                   input_sha256=sha256(json.dumps(dependencies_all, sort_keys=True).encode()).hexdigest(),
+                  archive_sha256=digest(args.archive), rebased_headers=count,
                   dependencies=len(dependencies_all), rounds=args.rounds, runs=[], drivers={})
     for side, exe in drivers.items():
         identity = subprocess.check_output([exe, "-print-prog-name=cc1plus"], env=environment()).decode().strip()
@@ -211,9 +262,11 @@ if __name__ == "__main__":
     modes = parser.add_subparsers(dest="mode", required=True)
     modes.add_parser("select").add_argument("--write", action="store_true")
     modes.add_parser("capture").add_argument("archive", type=Path)
-    modes.add_parser("verify").add_argument("result", type=Path)
+    verify = modes.add_parser("verify")
+    verify.add_argument("result", type=Path)
+    verify.add_argument("--reference", action="store_true", help="also require the published 0.4.0 identities")
     replay = modes.add_parser("run")
-    replay.add_argument("root", type=Path)
+    replay.add_argument("archive", type=Path)
     replay.add_argument("result", type=Path)
     replay.add_argument("--database", type=Path, default=BASE / "plans/real-gcc/compile_commands.json")
     replay.add_argument("--rounds", type=int, choices=(2, 4, 6, 8), default=4)
@@ -228,10 +281,12 @@ if __name__ == "__main__":
         for case in selection["cases"]:
             print(case["id"], case["pool"], case["reference_ms"], Path(case["source"]).name)
     elif opts.mode == "verify":
-        print(summarize(json.loads(LIST.read_text()), json.loads(opts.result.read_text())))
+        routine = check_reference if opts.reference else summarize
+        print(routine(json.loads(LIST.read_text()), json.loads(opts.result.read_text())))
     else:
         require(os.getuid() != 0, "use an unprivileged account")
         if opts.mode == "capture":
             capture(json.loads(LIST.read_text()), opts.archive)
         else:
-            run(json.loads(LIST.read_text()), opts)
+            with tempfile.TemporaryDirectory(prefix="qt-sample-") as td:
+                run(json.loads(LIST.read_text()), opts, Path(td).resolve())

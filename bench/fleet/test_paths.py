@@ -19,6 +19,16 @@ class Replay(TestCase):
         gcc = {"compiler": {"/usr/bin/g++": {"sha256": "d"}}}
         self.bundle = {"trials": {"gcc": {"result.json": json.dumps(gcc)}}}
 
+    def test_make_compares_full_argument_lists_without_executing_saved_commands(self):
+        line = '/usr/bin/gcc -DVERSION="1 2" -c -o a.o ../a.c'
+        driver = "/usr/bin/gcc"
+        expected = {"a.o": None}
+        self.assertEqual(paths.compile_lines("note\n" + line, expected, driver),
+                         {"a.o": ["-DVERSION=1 2", "-c", "-o", "a.o", "../a.c"]})
+        for text in ("", line.replace("-c ", ""), line.replace("a.o", "b.o"), line + "\n" + line):
+            with self.assertRaises(ValueError):
+                paths.compile_lines(text, expected, driver)
+
     def test_complete_replay_can_still_have_differences(self):
         self.assertEqual(paths.verify(self.bundle, "x86", self.case),
                          dict(identical=10, replayed=2, identical_after_replay=1, embedded_root=1, remaining=1))

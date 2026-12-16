@@ -1,0 +1,96 @@
+--- a/gcc/cp/name-lookup.cc
++++ b/gcc/cp/name-lookup.cc
+@@ -1776,0 +1777,75 @@
++/* Diagnostic build only.  Record positions and aggregate work, never
++   use previous state to answer a lookup.  Numeric address repeats are
++   approximate because an address can be reused after garbage collection.  */
++struct igcc_field_bucket
++{
++  unsigned long long calls, steps, found, hit_steps, complete, complete_steps;
++  unsigned long long want_type, anonymous, repeated, repeated_steps, changed;
++};
++
++struct igcc_field_key
++{
++  uintptr_t owner, name, head;
++  bool want_type;
++};
++
++static struct igcc_field_stats
++{
++  igcc_field_bucket counts[8];
++  igcc_field_key slots[256];
++
++  ~igcc_field_stats ()
++  {
++    if (getenv ("IGCC_FIELD_COUNTS"))
++      for (unsigned i = 0; i < 8; ++i)
++        {
++          const igcc_field_bucket &b = counts[i];
++          fprintf (stderr, "igcc-fields-v1 %u %llu %llu %llu %llu %llu %llu"
++                   " %llu %llu %llu %llu %llu\n", i, b.calls, b.steps,
++                   b.found, b.hit_steps, b.complete, b.complete_steps,
++                   b.want_type, b.anonymous, b.repeated, b.repeated_steps,
++                   b.changed);
++        }
++  }
++} igcc_fields;
++
++struct igcc_field_trial
++{
++  bool complete, want_type, same, changed, found, anonymous;
++  unsigned steps;
++
++  igcc_field_trial (tree klass, tree name, bool type)
++    : complete (COMPLETE_TYPE_P (klass)), want_type (type), found (false),
++      anonymous (false), steps (0)
++  {
++    igcc_field_key now = {(uintptr_t) klass, (uintptr_t) name,
++                          (uintptr_t) TYPE_FIELDS (klass), type};
++    unsigned i = ((now.owner >> 5) ^ (now.name >> 5) ^ type) & 255;
++    igcc_field_key &last = igcc_fields.slots[i];
++    bool repeat = (now.owner == last.owner && now.name == last.name
++                   && type == last.want_type);
++    same = repeat && now.head == last.head;
++    changed = repeat && !same;
++    last = now;
++  }
++
++  ~igcc_field_trial ()
++  {
++    unsigned i = (steps == 0 ? 0 : steps < 4 ? 1 : steps < 8 ? 2
++                  : steps < 16 ? 3 : steps < 64 ? 4 : steps < 256 ? 5
++                  : steps < 1024 ? 6 : 7);
++    igcc_field_bucket &b = igcc_fields.counts[i];
++    ++b.calls;
++    b.steps += steps;
++    b.found += found;
++    b.hit_steps += found ? steps : 0;
++    b.complete += complete;
++    b.complete_steps += complete ? steps : 0;
++    b.want_type += want_type;
++    b.anonymous += anonymous;
++    b.repeated += same;
++    b.repeated_steps += same ? steps : 0;
++    b.changed += changed;
++  }
++};
++
+@@ -1781,0 +1857 @@
++  igcc_field_trial probe (klass, name, want_type);
+@@ -1783,0 +1860 @@
++      ++probe.steps;
+@@ -1788,0 +1866 @@
++          probe.anonymous = true;
+@@ -1790 +1868,4 @@
+-	    return temp;
++            {
++              probe.found = true;
++              return temp;
++            }
+@@ -1808 +1889,4 @@
+-	return decl;
++        {
++          probe.found = true;
++          return decl;
++        }

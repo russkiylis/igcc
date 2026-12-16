@@ -4,7 +4,10 @@
 from pathlib import Path
 import argparse
 import json
+import lzma
 import sys
+
+import paths
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
 from igcc_bars import chart
@@ -70,8 +73,30 @@ def links(rows, ru):
     return ("**Графики**  " if ru else "**Charts**  ") + " · ".join(links)
 
 
+def replays(rows):
+    # Keep the first-pass identity columns intact and derive the second pass independently.
+    total, initial = 0, 0
+    extra = {"pc": 0, "x86": 0}
+    for row in rows:
+        host, project = row["machine"], row["project"]
+        if host == "pc":
+            total += row["trials"]["gcc"]["objects"]
+            initial += row["identical"]
+        if (host != "pc" or project == "onetbb") and not (host == "x86" and project == "protobuf"):
+            continue
+        base = HERE / host
+        bundle = json.loads(lzma.decompress((base / (project + ".json.xz")).read_bytes()))
+        result = paths.verify(bundle, host, json.loads((base / (project + "-paths.json")).read_text()), project)
+        paths.require(result["remaining"] == 0 and result["identical"] == row["identical"],
+                      "unexpected same-tree result")
+        extra[host] += result["identical_after_replay"]
+    paths.require(total == initial + extra["pc"] == 4832 and extra["x86"] == 109, "incomplete x86 replay")
+    return initial, extra["pc"]
+
+
 def render(rows):
     n = len(rows) * 3
+    initial, replayed = replays(rows)
     return f"""# GCC, igcc and Clang on five projects
 
 **{n} of 45 clean builds verified.** Each row covers three fresh builds and three successful smoke tests. [Projects, flags and reproduction](../../../bench/fleet/) · [Machine-readable summary](summary.json) · [Pinned GitHub sources](../../../bench/fleet/sources.json)
@@ -83,6 +108,8 @@ def render(rows):
 Each value is one wall-clock measurement. Negative percentages mean less waiting with igcc. GCC 14.2, igcc 0.4.0 and Clang 19.1.7 ran sequentially on Debian 13. Ryzen uses ten jobs and the other machines four. The order rotates. Setup and smoke tests are outside the timed section. PCH, unity and object cache are disabled.
 
 The last column counts byte-identical GCC and igcc objects. Absolute paths, embedded compiler names and generated inputs can change the bytes. A smoke test covers selected behavior only. A dagger marks a different Clang object set, where no winner is highlighted. Click a project name to download the compressed JSON with logs, checksums, execution order and peak process memory.
+
+**Same-tree check on Ryzen.** {initial:,} of 4,832 objects matched immediately. System GCC reproduced all {replayed} remaining objects using the original igcc paths and generated inputs. This check is outside the timers. [Protobuf](pc/protobuf-paths.json) · [OpenSSL](pc/openssl-paths.json) · [FFmpeg](pc/ffmpeg-paths.json) · [OpenCV](pc/opencv-paths.json). On the [Core i3](x86/protobuf-paths.json) we repeated the check for Protobuf only, matching the other 109 of 200 files.
 
 ---
 
@@ -97,6 +124,8 @@ The last column counts byte-identical GCC and igcc objects. Absolute paths, embe
 Каждое время получено за один запуск. Минус в столбце сравнения означает экономию времени при переходе с GCC на igcc. GCC 14.2, igcc 0.4.0 и Clang 19.1.7 работали по очереди на Debian 13. На Ryzen использовалось десять заданий, на остальных машинах по четыре. Порядок менялся. Настройка и проверка запуска измерены отдельно. PCH, unity и кэш объектов отключены.
 
 Последняя колонка показывает число побайтно одинаковых объектов GCC и igcc. На байты могут влиять пути, названия компиляторов и генерируемые входы. Короткая проверка запуска охватывает отдельные сценарии. Знак † отмечает другой набор объектов Clang, в такой строке лучшее время не выделяем. По названию проекта можно скачать сжатый JSON с журналами, хешами, порядком запусков и пиковым расходом памяти одного процесса.
+
+**Повтор на Ryzen.** Сразу совпали {initial} из 4 832 объектов. Системный GCC воспроизвёл все оставшиеся {replayed} при одинаковых путях и сгенерированных входах. Время повторной проверки в таблицу не входит. [Protobuf](pc/protobuf-paths.json) · [OpenSSL](pc/openssl-paths.json) · [FFmpeg](pc/ffmpeg-paths.json) · [OpenCV](pc/opencv-paths.json). На [Core i3](x86/protobuf-paths.json) так проверили только Protobuf, совпали ещё 109 из 200 файлов.
 """
 
 

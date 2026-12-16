@@ -1,0 +1,93 @@
+--- a/gcc/cp/name-lookup.cc
++++ b/gcc/cp/name-lookup.cc
+@@ -1741,0 +1742,26 @@
++/* Diagnostic build only.  A hint contains an offset, never a tree or
++   a retained pointer.  Observe the normal search without changing its
++   result, even when the offset was populated by an unrelated lookup.  */
++static struct igcc_members_meter
++{
++  unsigned long long direct, direct_sorted, other_sorted, ordered, hits;
++  unsigned long long first, last, inner, probes, hit_probes, before, after;
++  unsigned long long hints, hint_eligible, hint_baseline, repeat_gap;
++  unsigned long long slots, slot_probes, slot_big, slot_big_probes;
++  unsigned long long linear, fields, field_steps;
++  unsigned hint[256];
++  ~igcc_members_meter ()
++  {
++    if (getenv ("IGCC_MEMBER_COUNTS"))
++      fprintf (stderr, "igcc-members-v1 direct=%llu direct_sorted=%llu other_sorted=%llu"
++               " ordered=%llu hits=%llu first=%llu last=%llu inner=%llu probes=%llu"
++               " hit_probes=%llu before=%llu after=%llu hints=%llu hint_eligible=%llu"
++               " hint_baseline=%llu repeat_gap=%llu slots=%llu slot_probes=%llu"
++               " slot_big=%llu slot_big_probes=%llu linear=%llu fields=%llu field_steps=%llu\n",
++               direct, direct_sorted, other_sorted, ordered, hits, first, last, inner,
++               probes, hit_probes, before, after, hints, hint_eligible, hint_baseline,
++               repeat_gap, slots, slot_probes, slot_big, slot_big_probes, linear, fields,
++               field_steps);
++  }
++} igcc_members;
++
+@@ -1746,0 +1773,5 @@
++  ++igcc_members.ordered;
++  unsigned n = member_vec->length (), steps = 0, lower = 0;
++  unsigned key = (((uintptr_t) member_vec >> 5) ^ ((uintptr_t) name >> 5)) & 255;
++  unsigned pos = igcc_members.hint[key];
++  igcc_members.hint_eligible += pos < n;
+@@ -1748,0 +1780 @@
++      ++steps;
+@@ -1756 +1788 @@
+-	lo = mid + 1;
++        lower = lo = mid + 1;
+@@ -1758,3 +1790,25 @@
+-	return binding;
+-    }
+-
++        {
++          ++igcc_members.hits;
++          igcc_members.probes += steps;
++          igcc_members.hit_probes += steps;
++          igcc_members.first += mid == 0;
++          igcc_members.last += mid + 1 == n;
++          if (pos == mid)
++            {
++              ++igcc_members.hints;
++              igcc_members.hint_baseline += steps;
++            }
++          igcc_members.hint[key] = mid;
++          return binding;
++        }
++    }
++
++  igcc_members.probes += steps;
++  if (!lower)
++    ++igcc_members.before;
++  else if (lower == n)
++    ++igcc_members.after;
++  else
++    ++igcc_members.inner;
++  igcc_members.repeat_gap += pos == lower;
++  igcc_members.hint[key] = lower;
+@@ -1768,0 +1823 @@
++      ++igcc_members.linear;
+@@ -1781,0 +1837 @@
++      ++igcc_members.fields;
+@@ -1783,0 +1840 @@
++      ++igcc_members.field_steps;
+@@ -1901,0 +1959 @@
++      ++igcc_members.direct;
+@@ -1912,0 +1971 @@
++      ++igcc_members.direct_sorted;
+@@ -2073,0 +2133,5 @@
++  if (complete_p)
++    {
++      ++igcc_members.slots;
++      igcc_members.slot_big += length >= 16;
++    }
+@@ -2075,0 +2140,5 @@
++      if (complete_p)
++        {
++          ++igcc_members.slot_probes;
++          igcc_members.slot_big_probes += length >= 16;
++        }
+@@ -4180,0 +4250 @@
++      ++igcc_members.other_sorted;

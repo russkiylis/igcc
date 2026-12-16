@@ -79,6 +79,23 @@ class DashboardTest(unittest.TestCase):
         self.addCleanup(result.close)
         return result
 
+    def test_other_hosts_keep_the_scope_of_their_actual_targets(self):
+        path = self.board / "summary.json"
+        for host, target, count in (("x86", "Core", 358), ("arm", "all", 8648)):
+            folder = self.board / host
+            folder.mkdir()
+            values = dict(gcc=dict(seconds=485.78, note="private"), igcc=dict(seconds=430.65))
+            row = dict(target=target, jobs=4, objects=count, compilers=values)
+            file = folder / "summary.json"
+            for bad in (dict(jobs=10), dict(target="other"), dict(objects=count+1),
+                        dict(compilers=dict(values, gcc=dict(seconds=True))), dict(compilers={})):
+                file.write_text(json.dumps({**row, **bad}))
+                self.assertFalse(server.large_builds(path))
+            file.write_text(json.dumps(row))
+            self.assertEqual(server.large_builds(path), [dict(project="real", host=host, commands=count,
+                                                             clean=[[485.78, 430.65]])])
+            file.unlink()
+
     def test_large_builds_only_known_numeric_fields(self):
         file = self.board / "report.json"
         row = dict(commands=8691, clean=[[2207.02, 1935.53]], qml=1305,
@@ -107,10 +124,16 @@ class DashboardTest(unittest.TestCase):
             return server.large_builds(file)[0]
         self.assertEqual(read()["triples"]["cpp"][2], 1500)
         self.assertEqual(read()["clang_passed"], 24)
+        row["focused"] = {key: [500, 450, 650, 1] for key in row["triples"]}
+        self.assertEqual(read()["focused"]["header"][1], 450)
+        row["focused"]["header"][3] = 2
+        self.assertNotIn("focused", read())
+        row["focused"]["header"][3] = 1
         row["clang_passed"] = 25
         self.assertNotIn("clang_passed", read())
         row["triples"]["qml"][2] = "other"
         self.assertNotIn("triples", read())
+        self.assertNotIn("focused", read())
         row["clang"] = True
         self.assertNotIn("clang", read())
 

@@ -101,7 +101,7 @@ function showOverview(){
  $("machines").innerHTML=Object.keys(hosts).map(node).join("");
  $("recent").innerHTML=data.events.slice(0,7).map(e=>row(e,true)).join("")||'<div class="empty">Действий пока нет</div>';
  if(data.github?.length){
-  $("quick").innerHTML='<div class="bar"><h2>Сборка с нуля</h2><a href="#results/github" class="link">Все замеры ↗</a></div><div class="subtle">Ryzen · mold · без PCH и кеша</div>'+
+  $("quick").innerHTML='<div class="bar"><h2>Сборка с нуля</h2><a href="#results/github" class="link">Все замеры ↗</a></div><div class="subtle">GCC / igcc · mold · без PCH и кеша</div>'+
   data.github.map(r=>'<div class="metric"><span>'+projectTitle(r)+'</span><strong>'+ratio({ratio:runMedian(r.clean,0)/runMedian(r.clean,1)})+'</strong></div>').join("");
   return;
  }
@@ -141,7 +141,11 @@ function reuseReport(r) {
  '<p class="subtle">После отмены правки на линковку ушло '+fmt(back.link_ms,1)+' мс из '+fmt(back.ms,1)+' мс. При возврате всех объектов из кеша — '+fmt(warm.link_ms,1)+' мс из '+fmt(warm.ms,1)+' мс. Размер кеша igcc в этот момент — '+fmt(warm.cache_kib/1024,1)+' МиБ.</p>'+
  '<p class="subtle">По времени приведены медианы, по попаданиям — суммы за все круги. Коэффициент выше ×1 означает, что igcc быстрее. В обоих режимах с кешем проверены одинаковые счётчики попаданий. Хеши всех возвращённых .o совпали с исходными в каждом каталоге.</p>'+reportNote(r)+'</section>';
 }
-const projectTitle = r=>r.project==="real"?"Qt 6.8.2":"Qt Creator 16.0.1";
+const projectTitle = r=>r.host==="x86"?"Qt Core · Core i3 M 380":r.host==="arm"?"Qt 6.8.2 · ARM64":r.project==="real"?"Qt 6.8.2 · Ryzen 5 3600":"Qt Creator 16.0.1 · Ryzen 5 3600";
+function timeStrip(v,longest,idx){
+ const color=["--blue","--a","--amber"][idx];
+ return '<svg class="fleet-strip" aria-hidden="true" viewBox="0 0 100 6" preserveAspectRatio="none"><rect fill="var(--line)" width="100" height="6" rx="1.5"/><rect width="'+100*v/longest+'" height="6" fill="var('+color+')" rx="1.5"/></svg>';
+}
 const runMedian = (runs,col)=>runs.reduce((sum,pair)=>sum+pair[col],0)/runs.length;
 function duration(seconds) {
  const ticks = Math.round(seconds*100);
@@ -161,7 +165,7 @@ function projectReport(r){
   if(r.different)proof.push("Объекты с отличиями в байтах · "+count(r.different));
   if(r.untested)proof.push("Не проверено "+count(r.untested)+" объектов");
  }
- if(r.checks!=null)proof.push("CTest · GCC и igcc вместе прошли "+r.passed+" из "+r.checks+(r.clang_passed!=null?", Clang прошёл "+r.clang_passed+" из "+r.checks:""));
+ if(r.checks!=null)proof.push("CTest · у GCC и igcc прошло по "+r.passed+" из "+r.checks+(r.clang_passed!=null?", Clang прошёл "+r.clang_passed+" из "+r.checks:""));
  const editTable=()=>{
    const runs=r.triples||r.edits, three=!!r.triples;
    if(!runs)return "";
@@ -170,15 +174,20 @@ function projectReport(r){
    const sum=k=>timed.reduce((s,name)=>s+runs[name][k],0);
    const line=(name,values,total=false)=>{
      const [a,b]=values, n=values[values.length-1];
-     const cells=values.slice(0,-1).map(ms=>'<td>'+fmt(ms/1000,3)+'</td>').join("");
+     const times=values.slice(0,-1), max=Math.max(...times);
+     const cells=times.map((ms,index)=>'<td>'+fmt(ms/1000,3)+timeStrip(ms,max,index)+'</td>').join("");
      return '<tr'+(total?' class="total"':'')+'><td>'+name+'</td><td>'+n+'</td>'+cells+'<td class="'+(a>=b?"ok":"warn")+'">'+(n===0?"—":ratio({ratio:a/b}))+'</td></tr>';
    };
-   const description=three?"Шесть порядков запуска для каждой правки":"Повторов в паре · "+r.edits_rounds;
+   const narrow=r.focused&&three?
+     line("Две цели вместо all", [0,1,2].map(col=>timed.reduce((acc,k)=>acc+r.focused[k][col],0)).concat("—"),true):"";
+   const scope=narrow?' Отдельно запустили те же правки для galleryexample и contactlistexample. Компиляции и линковки совпали, изменился объём проверки графа Ninja.':"";
+   const description=three?"Медианы шести порядков запуска для каждой правки":"Повторов в паре · "+r.edits_rounds;
    return '<div class="table"><table aria-label="Пересборка после правки"><thead><tr><th>Сценарий</th><th>Объекты</th><th>GCC, с</th><th>igcc, с</th>'+(three?'<th>Clang, с</th>':'')+'<th>GCC / igcc</th></tr></thead><tbody>'+
-   ["idle",...timed].map(k=>line(labels[k],runs[k])).join("")+line("Сумма трёх правок",runs.cpp.slice(0,-1).map((_,i)=>sum(i)).concat("—"),true)+'</tbody></table></div><p class="subtle">'+description+'. Время включает генераторы и линковку. Складываем медианы трёх правок без пустой сборки.</p>';
+   ["idle",...timed].map(k=>line(labels[k],runs[k])).join("")+line("Сумма трёх правок",runs.cpp.slice(0,-1).map((_,i)=>sum(i)).concat("—"),true)+narrow+'</tbody></table></div><p class="subtle">'+description+'. В каждой строке своя шкала. Время включает генераторы и линковку. Складываем медианы трёх правок без пустой сборки.'+scope+'</p>';
  };
  const clang=r.clang==null?"":'<p class="subtle"><strong>Clang 19.</strong> '+(r.project==="real"?"В Debug основная часть Qt с GCC и igcc использует -Og, с Clang действует уровень по умолчанию.":"В Qt Creator распределение уровней оптимизации совпало.")+'</p>';
- const info=[count(r.commands)+" компиляций"];
+ const info=[count(r.commands)+" компиляций", r.host?"Ninja -j4":"Ninja -j10"];
+ if(r.host==="x86")info.push("Только цель Core и её зависимости");
  if(r.sources!=null)info.push(count(r.sources)+" из исходников");
  if(r.qml!=null)info.push(count(r.qml)+" из qmlcache");
  return '<section class="panel report github"><div class="bar"><div><h2>'+projectTitle(r)+'</h2><div class="project-facts">'+info.join(" · ")+'</div></div><div class="build-score '+(i<=g?"ok":"warn")+'">'+ratio({ratio:g/i})+'</div></div>'+
@@ -199,8 +208,7 @@ function fleetReport(){
      const diff=100*(g-i)/g;
      const cells=r.data.map(([v,n,k],idx)=>{
        const mark=v===Math.min(g,i,c)&&r.same_clang_set;
-       const color=["--blue","--a","--amber"][idx];
-       const strip='<svg class="fleet-strip" aria-hidden="true" viewBox="0 0 100 6" preserveAspectRatio="none"><rect fill="var(--line)" width="100" height="6" rx="1.5"/><rect width="'+100*v/Math.max(g,i,c)+'" height="6" fill="var('+color+')" rx="1.5"/></svg>';
+       const strip=timeStrip(v,Math.max(g,i,c),idx);
        return '<td class="'+(mark?'fast':'')+'" title="Пиковая память процесса · '+fmt(k/1024,1)+' МиБ">'+duration(v)+(idx===2&&!r.same_clang_set?' *':'')+strip+'</td>';
      }).join("");
      return '<tr><td>'+label+'</td><td>'+r.data[0][1].toLocaleString("ru-RU")+'</td>'+cells+'<td class="'+(diff>0?"gain":diff<0?"loss":"")+'">'+(diff>0?"−":diff<0?"+":"")+fmt(Math.abs(diff),1)+'%</td></tr>';
@@ -225,7 +233,7 @@ function showResults(){
   return;
  }
  if(isLarge){
-  $("resultsLead").textContent="GCC 14.2 и igcc 0.4.0 на Ryzen 5 3600. Одинаковые команды Ninja -j10 и mold. Без PCH, unity и кеша объектов. Конфигурация CMake в замер не входит.";
+  $("resultsLead").textContent="Сравнивай полоски внутри одной группы. Чем короче, тем быстрее. Для каждого стенда свои цели Qt. Ninja и mold, без PCH, unity и кеша объектов. Время настройки CMake учитывается отдельно.";
   $("reports").innerHTML=(data.github||[]).map(projectReport).join("")||'<p class="subtle">Жду завершения первой пары.</p>';
   return;
  }

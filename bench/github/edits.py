@@ -73,7 +73,8 @@ def run(project, target, driver, out):
     env = dict(os.environ, LC_ALL="C", CCACHE_DISABLE="1", IGCC_CACHE="0",
                QT_QPA_PLATFORM="offscreen", NINJA_STATUS="[%f/%t %e] ")
     start = time.monotonic_ns()
-    r = subprocess.run(["ninja", "-C", folder, "-j10", target], env=env,
+    goals = target if isinstance(target, list) else [target]
+    r = subprocess.run(["ninja", "-C", folder, "-j10", *goals], env=env,
                        stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     wall = round((time.monotonic_ns() - start) / 1e6, 3)
     out.write_bytes(r.stdout)
@@ -142,8 +143,13 @@ def main():
     ap.add_argument("out", type=Path)
     ap.add_argument("--rounds", type=int, choices=(2, 4, 6, 8))
     ap.add_argument("--clang", action="store_true", help="Also build with Clang, six rounds")
-    ap.add_argument("--target", default="all")
+    ap.add_argument("--target", action="append", help="Ninja goal, repeat for multiple goals (default all)")
     opts = ap.parse_args()
+    goals = opts.target or ["all"]
+    if len(set(goals)) != len(goals) or any(not re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9_./+-]*", g)
+                                            or ".." in g for g in goals):
+        ap.error("choose distinct Ninja targets")
+    opts.target = goals[0] if len(goals) == 1 else goals
     if opts.clang and opts.rounds not in (None, 6):
         ap.error("Clang comparisons need six rounds")
     opts.rounds = opts.rounds or (6 if opts.clang else 4)

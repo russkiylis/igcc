@@ -47,6 +47,13 @@ class BuildCharts(unittest.TestCase):
         self.assertEqual(fg, [162, 324, 648, 648, 648])
         self.assertEqual(root.find("{*}title").text, "One < Two")
 
+    def test_shared_scale_preserves_times_across_two_target_sets(self):
+        groups = [("all", "", [2, 4]), ("selected", "", [1, 2])]
+        root = ElementTree.fromstring(bars.chart("Build", "", groups, "", common_scale=True))
+        colors = dict(bars.PALETTE).values()
+        fg = [float(r.get("width")) for r in root.findall(".//{*}rect") if r.get("fill") in colors]
+        self.assertEqual(fg, [324, 648, 162, 324])
+
     def test_never_replace_unrelated_output(self):
         with tempfile.TemporaryDirectory() as folder:
             target = Path(folder) / "existing.svg"

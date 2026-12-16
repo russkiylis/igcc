@@ -1,5 +1,134 @@
 [
   {
+    "id": "incomplete-field-scan",
+    "state": "measured",
+    "area": "core",
+    "version": "0.5",
+    "title": "В каких классах GCC подолгу ищет отсутствующие имена",
+    "what": "На восьми файлах Qt второй набор счётчиков разбил вызовы по числу посещённых полей. Прочитаны ещё 16 функций, которые создают класс и меняют его состав.",
+    "impact": "87,67% шагов пришлись на обходы от 16 полей. Из 913 833 таких запросов имя нашлось в 906. Фильтр пока не включён. Если новый тип добавится в конец списка, первый элемент останется прежним и сохранённый промах может стать неверным.",
+    "proof": "Два измерения дали одни и те же 4 057 096 вызовов и 76 874 344 шага. Все восемь объектов совпали с GCC. Доля времени на эти обходы ещё не измерена.",
+    "refs": [
+      "review/members/README.md",
+      "review/members/fields.py",
+      "review/members/fields.json",
+      "review/notes/member-fields.tsv"
+    ]
+  },
+  {
+    "id": "qt-ninja-targets",
+    "state": "measured",
+    "area": "tools",
+    "version": "0.4.0",
+    "title": "Выбрал две программы Qt вместо цели all",
+    "what": "Снова изменил C++, QML и заголовок. Теперь Ninja собирал galleryexample и contactlistexample с зависимостями. Все списки объектов и результатов линковки совпали с серией all.",
+    "impact": "Суммы трёх медиан на Ryzen. GCC 7,995 → 7,047 с, igcc 7,412 → 6,457 с, Clang 12,444 → 11,425 с. Это эффект настройки сборки. В ускорение компилятора его не засчитываю.",
+    "proof": "Пустая сборка igcc сократилась с 1,00 до 0,72 с. Ninja проверил 16 988 узлов вместо 75 104. Настройка в инструкции под заголовком «Как пересобрать только нужную программу».",
+    "refs": [
+      "releases/0.4.0/github/real-goals-edits.json",
+      "releases/0.4.0/github/real-idle.json",
+      "releases/0.4.0/github/README.md",
+      "docs/QUICKSTART.md"
+    ]
+  },
+  {
+    "id": "aligned-paths",
+    "state": "measured",
+    "area": "tools",
+    "version": "0.4.0",
+    "title": "Сверил все 4 832 объекта пяти проектов на Ryzen",
+    "what": "Системный GCC повторно собрал различавшиеся объекты в каталогах igcc. План CMake и аргументы Make сверены. Для OpenSSL сначала создаётся заголовок с исходным именем компилятора.",
+    "impact": "4 406 файлов совпали сразу, ещё 426 после выравнивания путей и сгенерированных входов. На ноутбуке повторил проверку только для Protobuf, там 200 из 200.",
+    "proof": "На Ryzen дополнительно 109 объектов Protobuf, 295 OpenCV, 20 FFmpeg и 2 OpenSSL. Это проверка байтов, не тест всех функций библиотек. Время повторов учтено отдельно от чистой сборки.",
+    "refs": [
+      "bench/fleet/paths.py",
+      "bench/fleet/README.md",
+      "releases/0.4.0/fleet/pc/opencv-paths.json",
+      "releases/0.4.0/fleet/pc/ffmpeg-paths.json",
+      "releases/0.4.0/fleet/pc/openssl-paths.json",
+      "releases/0.4.0/fleet/pc/protobuf-paths.json",
+      "releases/0.4.0/fleet/x86/protobuf-paths.json"
+    ]
+  },
+  {
+    "id": "member-pivot",
+    "state": "shelved",
+    "area": "core",
+    "version": "0.5",
+    "title": "Проверил подсказку позиции члена класса",
+    "what": "В двоичном поиске имени в классе C++ попробовал запоминать номер подходящего элемента. Каждый раз проверяю имя и границы в текущем векторе. Указатели на старые объекты не храню.",
+    "impact": "20,0346 → 19,9960 с. На восьми входах Qt разница всего 0,19%. Три победы из четырёх пар. В пакет не включаю.",
+    "proof": "У 4 262 027 двоичных поисков номер совпал в 81,85% случаев. Результаты 8 из 8 совпали с исходной сборкой. Синтетически проверены 1 472 707 вариантов границ. Полную проверку отложил.",
+    "refs": [
+      "review/members/README.md",
+      "review/members/counts.patch",
+      "review/members/pivot.patch",
+      "review/members/result.json",
+      "review/members/screen.json",
+      "review/members/verify.py"
+    ]
+  },
+  {
+    "id": "qt-speed-screen",
+    "state": "measured",
+    "area": "tools",
+    "version": "0.5",
+    "title": "Короткая проверка на восьми файлах Qt",
+    "what": "Из протокола GCC отобрал QtCore, QML, Qt Quick, тяжёлый тест, qmlcache, moc и ресурс. Перенёс 1 357 файлов, проверил макросы с путями и 605 перенаправляющих заголовков.",
+    "impact": "На Ryzen одна последовательная серия занимает 23,233 с с GCC и 19,605 с с igcc 0.4.0. Это позволяет отсеивать неудачные изменения до большой сборки.",
+    "proof": "Медиана четырёх пар после прогрева. Все восемь объектов совпали с полной сборкой. На одном крошечном ресурсе igcc медленнее.",
+    "refs": [
+      "bench/github/quick.py",
+      "bench/github/README.md",
+      "releases/0.4.0/github/quick.json"
+    ]
+  },
+  {
+    "id": "first-build",
+    "state": "separate",
+    "area": "tools",
+    "version": "0.4.0",
+    "title": "Пример для первого запуска и свои графики",
+    "what": "Собрал проект на C и C++ с четырьмя профилями CMake. В инструкции есть терминал, CLion, Qt Creator, VS Code, сохранение ошибок и замеров.",
+    "impact": "Локальный генератор строит полоски для GCC и igcc по share.json. Отдельно показывает новые правки и чистую сборку. Все графики можно воспроизвести без сети.",
+    "proof": "Debian 13. Запустил все четыре профиля, ручную сборку, две чистые пары, правку, холостой прогон и пример ошибки. Окна IDE не проверялись.",
+    "refs": [
+      "docs/QUICKSTART.md",
+      "examples/first-build/CMakePresets.json",
+      "tools/igcc_bars.py",
+      "docs/results/first-build/share.json"
+    ]
+  },
+  {
+    "id": "triple-qt",
+    "state": "measured",
+    "area": "tools",
+    "version": "0.4.0",
+    "title": "Сравнил чистую сборку и правки Qt с Clang",
+    "what": "Собрал те же 8 691 объекта на Ryzen с Clang 19. Затем повторил три правки в шести порядках. В дашборде добавил янтарные полосы Clang и отдельную шкалу на каждую нагрузку.",
+    "impact": "С нуля GCC 36:47,02, igcc 32:15,53, Clang 54:17,75. Суммы медиан правок 7,9955, 7,4117 и 12,4441 с. igcc сэкономил 7,3% на правках относительно GCC.",
+    "proof": "По 24 успешных программы CTest у всех трёх. Для 8 686 объектов Qt выбрал -Og с GNU, Clang остался без явного флага оптимизации.",
+    "refs": [
+      "releases/0.4.0/github/README.md",
+      "releases/0.4.0/github/summary.json",
+      "releases/0.4.0/github/real-three-edits.json"
+    ]
+  },
+  {
+    "id": "intel-qtcore",
+    "state": "measured",
+    "area": "tools",
+    "version": "0.4.0",
+    "title": "Qt Core на Core i3 без AVX",
+    "what": "Проверил отдельную цель Core на Debian amd64 с Ninja -j4. Контрольный и опытный компиляторы собрали по 303 объекта C++ и 55 объектов C.",
+    "impact": "С нуля 8:05,78 → 7:10,65. В этой паре выиграли 55 секунд. Учитывается только цель Core.",
+    "proof": "Проверены планы CMake, параметры, журнал Ninja и время для 358 объектов. Один запуск каждого компилятора.",
+    "refs": [
+      "bench/github/other_hosts.py",
+      "releases/0.4.0/github/x86/summary.json"
+    ]
+  },
+  {
     "id": "fleet-builds",
     "state": "testing",
     "area": "tools",

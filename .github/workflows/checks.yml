@@ -22,6 +22,9 @@ jobs:
         run: |
           cmp LICENSE COPYING
           python3 -B review/ledger.py
+          python3 -B review/members/verify.py --exercise
+          python3 -B review/members/fields.py review/members/fields.json
+          bash -n review/members/screen.sh
           python3 -B review/qt-codegen/verify.py
           python3 -B releases/0.4.0/verify_release.py
       - name: Check logs and measurement scripts
@@ -32,6 +35,9 @@ jobs:
           python3 -B -m unittest discover -s bench/scale
           python3 -B bench/github/report.py
           python3 -B bench/github/quick.py select
+          python3 -B bench/github/quick.py verify releases/0.4.0/github/quick.json --reference
+          python3 -B bench/github/other_hosts.py x86
+          for host in pc x86; do python3 -B bench/fleet/paths.py "$host" "releases/0.4.0/fleet/$host/protobuf-paths.json"; done
           python3 -B bench/fleet/report.py
           python3 -B bench/fleet/table.py
           for recipe in bench/fleet/recipes/*.sh bench/github/*.sh tools/source-bundle; do bash -n "$recipe"; done

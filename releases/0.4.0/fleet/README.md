@@ -21,6 +21,8 @@ Each value is one wall-clock measurement. Negative percentages mean less waiting
 
 The last column counts byte-identical GCC and igcc objects. Absolute paths, embedded compiler names and generated inputs can change the bytes. A smoke test covers selected behavior only. A dagger marks a different Clang object set, where no winner is highlighted. Click a project name to download the compressed JSON with logs, checksums, execution order and peak process memory.
 
+**Same-tree check on Ryzen.** 4,406 of 4,832 objects matched immediately. System GCC reproduced all 426 remaining objects using the original igcc paths and generated inputs. This check is outside the timers. [Protobuf](pc/protobuf-paths.json) · [OpenSSL](pc/openssl-paths.json) · [FFmpeg](pc/ffmpeg-paths.json) · [OpenCV](pc/opencv-paths.json). On the [Core i3](x86/protobuf-paths.json) we repeated the check for Protobuf only, matching the other 109 of 200 files.
+
 ---
 
 # GCC, igcc и Clang на пяти проектах
@@ -45,3 +47,5 @@ The last column counts byte-identical GCC and igcc objects. Absolute paths, embe
 Каждое время получено за один запуск. Минус в столбце сравнения означает экономию времени при переходе с GCC на igcc. GCC 14.2, igcc 0.4.0 и Clang 19.1.7 работали по очереди на Debian 13. На Ryzen использовалось десять заданий, на остальных машинах по четыре. Порядок менялся. Настройка и проверка запуска измерены отдельно. PCH, unity и кэш объектов отключены.
 
 Последняя колонка показывает число побайтно одинаковых объектов GCC и igcc. На байты могут влиять пути, названия компиляторов и генерируемые входы. Короткая проверка запуска охватывает отдельные сценарии. Знак † отмечает другой набор объектов Clang, в такой строке лучшее время не выделяем. По названию проекта можно скачать сжатый JSON с журналами, хешами, порядком запусков и пиковым расходом памяти одного процесса.
+
+**Повтор на Ryzen.** Сразу совпали 4406 из 4 832 объектов. Системный GCC воспроизвёл все оставшиеся 426 при одинаковых путях и сгенерированных входах. Время повторной проверки в таблицу не входит. [Protobuf](pc/protobuf-paths.json) · [OpenSSL](pc/openssl-paths.json) · [FFmpeg](pc/ffmpeg-paths.json) · [OpenCV](pc/opencv-paths.json). На [Core i3](x86/protobuf-paths.json) так проверили только Protobuf, совпали ещё 109 из 200 файлов.

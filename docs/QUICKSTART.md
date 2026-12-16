@@ -104,12 +104,26 @@ ctest --test-dir out/manual --output-on-failure
 
 `-S .` selects the source directory, `-B` the output directory and `-G` the build tool. `-DNAME=value` sets a CMake variable. For Qt installed outside the system, append e.g. `-DCMAKE_PREFIX_PATH=/opt/Qt/6.8.2/gcc_64` to the configure command, using the actual Qt prefix. `-j4` runs at most four build jobs. Use `--target MyApp` to build one target. CTest runs tests already registered by your project. “No tests were found” gives no evidence of a passing application.
 
+### Build only the application you are editing
+
+A **target** is a named build result, for example the executable `hello` defined by `add_executable(hello ...)`. In the example, list executable targets and build just that one. Using the build preset keeps its cache settings.
+
+~~~sh
+ninja -C out/igcc-check -t targets all | grep 'EXECUTABLE_LINKER'
+cmake --build --preset igcc-check --target hello
+./out/igcc-check/hello
+~~~
+
+In your own project replace `hello` with the name before the first colon. With a manual directory use `IGCC_CACHE=0 cmake --build out/manual --target MyApp -j4`. [CMake also accepts multiple names](https://cmake.org/cmake/help/v3.31/manual/cmake.1.html#build-a-project). Dependencies are built automatically. Other tests, tools and plugins may be separate targets. Run the usual full build and tests before delivery.
+
+On our [Qt graph](../releases/0.4.0/github/README.md#выбор-цели-ninja), asking for two example programs saved another 0.95 s across three igcc edits. GCC and Clang also benefited. This is a build setting. Keep the target identical on both sides of a compiler comparison.
+
 ## CLion
 
 1. Open the folder containing `CMakeLists.txt`. In **Settings → Build, Execution, Deployment → Toolchains**, add a Linux toolchain or copy the current one. Choose the actual Debian build host. Set **C Compiler** to `/usr/bin/igcc` and **C++ Compiler** to `/usr/bin/ig++`. Keep the working debugger. Select CMake 3.29+ and Ninja.
 2. In **Settings → Build, Execution, Deployment → CMake**, add a profile `igcc` with that toolchain, build type `RelWithDebInfo`, Ninja and a separate build directory `cmake-build-igcc`.
 3. Put `-DCMAKE_LINKER_TYPE=MOLD -DCMAKE_DISABLE_PRECOMPILE_HEADERS=ON -DCMAKE_UNITY_BUILD=OFF` in **CMake options**. Put `IGCC_CACHE=0` in the profile's **Environment** for a compiler-only comparison. The Run configuration's environment applies to your application.
-4. Apply, reload CMake, select that profile and **Build Project**. Inspect the CMake output for both driver paths. With the template, you can instead use **Find Action → Load CMake Presets** and enable the imported profile in CMake settings. Imported profiles may start disabled.
+4. Apply and reload CMake. Select that profile and the program in the Run/Debug selector. In **Build**, choose the action for the selected configuration. For the whole profile use **Build All in igcc**. [Build Project can build every configured profile](https://www.jetbrains.com/help/clion/build-actions.html). Inspect the CMake output for both driver paths. With the template, you can instead use **Find Action → Load CMake Presets** and enable the imported profile in CMake settings. Imported profiles may start disabled.
 
 [JetBrains toolchains](https://www.jetbrains.com/help/clion/how-to-create-toolchain-in-clion.html) · [Profiles](https://www.jetbrains.com/help/clion/cmake-profile.html) · [Presets](https://www.jetbrains.com/help/clion/cmake-presets.html)
 
@@ -118,9 +132,9 @@ ctest --test-dir out/manual --output-on-failure
 1. A **kit** groups a compiler, Qt version, debugger and build device. In **Preferences → Kits → Compilers**, add or clone GCC entries, one for C and one for C++. Set their compiler paths to `/usr/bin/igcc` and `/usr/bin/ig++`. Give them distinct names.
 2. In **Preferences → Kits**, clone a working Desktop kit for your Qt version. Select the two new compilers. Keep the same device, ABI, Qt version and debugger. Name the kit `Desktop igcc`.
 3. Under **Projects → Build & Run**, activate that kit. Choose **Build**, set a new build directory, e.g. `build-qt-igcc`. Under **Initial Configuration** check `CMAKE_C_COMPILER` and `CMAKE_CXX_COMPILER`. Add `CMAKE_LINKER_TYPE=MOLD`, `CMAKE_DISABLE_PRECOMPILE_HEADERS=ON` and `CMAKE_UNITY_BUILD=OFF` as separate entries. Put `IGCC_CACHE=0` in the **build environment** for a comparison.
-4. Run CMake, build and inspect **Compile Output**. If the old compiler is cached, start with another empty build directory. With the preset template, **Build → Reload CMake Presets** is another way to load the configurations.
+4. Run CMake. If you want just one program, select it under [Build Steps](https://doc.qt.io/qtcreator/creator-build-settings-cmake.html#cmake-build-steps). Build and inspect **Compile Output**. If the old compiler is cached, start with another empty build directory. With the preset template, **Build → Reload CMake Presets** is another way to load the configurations.
 
-For legacy qmake projects, use a separate build folder, run `qmake ../app.pro QMAKE_CC=/usr/bin/igcc QMAKE_CXX=/usr/bin/ig++ QMAKE_LINK=/usr/bin/ig++` and then `make -j4`. Replace `app.pro` with the project file. Qt tools such as `moc` and `rcc` still generate source and resources.
+For legacy qmake projects, use a separate build folder, run `qmake6 ../app.pro QMAKE_CC=/usr/bin/igcc QMAKE_CXX=/usr/bin/ig++ QMAKE_LINK=/usr/bin/ig++` and then `make -j4`. Replace `app.pro` with the project file and use the qmake executable matching your Qt version. For a shared library also set `QMAKE_LINK_SHLIB=/usr/bin/ig++`. Qt tools such as `moc` and `rcc` still generate source and resources.
 
 [qmake variables](https://doc.qt.io/qt-6/qmake-variable-reference.html) · [Qt Creator compilers](https://doc.qt.io/qtcreator/creator-tool-chains.html) · [Kits](https://doc.qt.io/qtcreator/creator-targets.html) · [CMake presets](https://doc.qt.io/qtcreator/creator-build-settings-cmake-presets.html)
 
@@ -129,7 +143,7 @@ For legacy qmake projects, use a separate build folder, run `qmake ../app.pro QM
 1. Install Microsoft's **CMake Tools** and **C/C++** extensions in the environment that builds the project. For a remote Debian session, open the remote folder with `CMakeLists.txt`.
 2. Save the preset template as described above. In workspace settings set `cmake.useCMakePresets` to `always`. This also covers projects with only `CMakeUserPresets.json`.
 3. Open the command palette with `Ctrl+Shift+P`. Run **CMake: Select Configure Preset** → `igcc-dev`, **CMake: Configure**, **CMake: Select Build Preset** → `igcc-dev` and **CMake: Build**.
-4. Check the CMake output and run `ctest --preset igcc-dev` in the integrated terminal. Changing only `compilerPath` in `c_cpp_properties.json` configures IntelliSense. The selected CMake preset controls the actual build.
+4. For one program use [CMake: Build Target](https://github.com/microsoft/vscode-cmake-tools/blob/main/docs/build.md#build-a-single-target). Check the CMake output and run `ctest --preset igcc-dev` in the integrated terminal. Changing only `compilerPath` in `c_cpp_properties.json` configures IntelliSense. The selected CMake preset controls the actual build.
 
 [Microsoft's preset guide](https://github.com/microsoft/vscode-cmake-tools/blob/main/docs/cmake-presets.md)
 
@@ -350,12 +364,26 @@ ctest --test-dir out/manual --output-on-failure
 
 `-S .` указывает на текущую папку с исходниками, `-B` на папку для результата, `-G` выбирает систему сборки. `-DИМЯ=значение` задаёт переменную CMake. Если Qt установлен отдельно, допиши к первой команде, например, `-DCMAKE_PREFIX_PATH=/opt/Qt/6.8.2/gcc_64` со своим путём к Qt. `-j4` разрешает до четырёх параллельных задач. Добавь `--target MyApp` к команде сборки для одной цели. CTest запустит зарегистрированные в проекте тесты. Строка “No tests were found” означает, что проверять было нечего.
 
+### Как пересобрать только нужную программу
+
+**Цель** — это имя того, что ты собираешь. Например, строка `add_executable(hello ...)` в CMake создаёт цель `hello`. В учебном проекте выведи список программ и собери только её. Команда с `--preset` сохраняет и настройки кеша этого профиля.
+
+~~~sh
+ninja -C out/igcc-check -t targets all | grep 'EXECUTABLE_LINKER'
+cmake --build --preset igcc-check --target hello
+./out/igcc-check/hello
+~~~
+
+В своём проекте подставь вместо `hello` имя до двоеточия. При ручной настройке используй `IGCC_CACHE=0 cmake --build out/manual --target MyApp -j4`. [CMake принимает и несколько имён](https://cmake.org/cmake/help/v3.31/manual/cmake.1.html#build-a-project) через пробел. Зависимости цели соберутся автоматически. Тесты, плагины и вспомогательные программы могут быть отдельными целями. Перед сдачей изменений выполни привычную полную сборку и тесты.
+
+На [нашем примере с Qt](../releases/0.4.0/github/README.md#выбор-цели-ninja) выбор двух программ сэкономил ещё 0,95 с в сумме трёх правок на igcc. GCC и Clang тоже получили выигрыш. Это эффект настройки сборки. При сравнении компиляторов указывай одну и ту же цель с обеих сторон.
+
 ## Настройка CLion
 
 1. Открой каталог с `CMakeLists.txt`. В **Settings → Build, Execution, Deployment → Toolchains** создай набор инструментов Linux или скопируй рабочий. Выбери машину с Debian, на которой собираешь. В **C Compiler** укажи `/usr/bin/igcc`, в **C++ Compiler** укажи `/usr/bin/ig++`. Оставь рабочий отладчик. Выбери CMake от 3.29 и Ninja.
 2. Зайди в **Settings → Build, Execution, Deployment → CMake**. Добавь профиль `igcc` с этим набором, типом сборки `RelWithDebInfo`, Ninja и отдельной папкой `cmake-build-igcc`.
 3. В **CMake options** впиши `-DCMAKE_LINKER_TYPE=MOLD -DCMAKE_DISABLE_PRECOMPILE_HEADERS=ON -DCMAKE_UNITY_BUILD=OFF`. Для сравнения без кеша в **Environment** самого профиля добавь `IGCC_CACHE=0`. Поле окружения в Run Configuration относится к запуску готовой программы.
-4. Примени настройки, перезагрузи CMake, выбери новый профиль и нажми **Build Project**. Проверь пути к компиляторам в выводе CMake. Если пользуешься готовым шаблоном, можно вызвать **Find Action → Load CMake Presets** и включить импортированный профиль в настройках CMake. Изначально он может быть выключен.
+4. Примени настройки и перезагрузи CMake. В переключателе Run/Debug выбери новый профиль и программу. В меню **Build** выбери сборку этой конфигурации. Для всего профиля есть **Build All in igcc**. Команда [Build Project может собрать сразу все профили](https://www.jetbrains.com/help/clion/build-actions.html). Проверь пути к компиляторам в выводе CMake. Если пользуешься готовым шаблоном, можно вызвать **Find Action → Load CMake Presets** и включить импортированный профиль в настройках CMake. Изначально он может быть выключен.
 
 [Наборы инструментов JetBrains](https://www.jetbrains.com/help/clion/how-to-create-toolchain-in-clion.html) · [Профили](https://www.jetbrains.com/help/clion/cmake-profile.html) · [Пресеты](https://www.jetbrains.com/help/clion/cmake-presets.html)
 
@@ -364,9 +392,9 @@ ctest --test-dir out/manual --output-on-failure
 1. **Кит** объединяет компиляторы, версию Qt, отладчик и устройство сборки. В **Preferences → Kits → Compilers** добавь или скопируй две записи GCC для C и C++. Укажи `/usr/bin/igcc` и `/usr/bin/ig++` соответственно, дай им понятные имена.
 2. В **Preferences → Kits** скопируй рабочий Desktop-кит со своей версией Qt. Выбери новые компиляторы. Сохрани устройство, ABI, версию Qt и отладчик. Назови копию `Desktop igcc`.
 3. В **Projects → Build & Run** активируй этот кит. Открой **Build** и задай новый каталог сборки, например `build-qt-igcc`. В **Initial Configuration** проверь `CMAKE_C_COMPILER` и `CMAKE_CXX_COMPILER`. Отдельными строками добавь `CMAKE_LINKER_TYPE=MOLD`, `CMAKE_DISABLE_PRECOMPILE_HEADERS=ON` и `CMAKE_UNITY_BUILD=OFF`. Для сравнения без кеша в **окружении сборки** укажи `IGCC_CACHE=0`.
-4. Запусти CMake и сборку, посмотри **Compile Output**. Если остался старый компилятор, укажи другой пустой каталог сборки. Для шаблона с пресетами есть **Build → Reload CMake Presets**.
+4. Запусти CMake. Если нужна одна программа, выбери её в [Build Steps](https://doc.qt.io/qtcreator/creator-build-settings-cmake.html#cmake-build-steps). Собери проект и посмотри **Compile Output**. Если остался старый компилятор, укажи другой пустой каталог сборки. Для шаблона с пресетами есть **Build → Reload CMake Presets**.
 
-Если проект ещё на qmake, создай отдельный каталог рядом с `app.pro`. В нём выполни `qmake ../app.pro QMAKE_CC=/usr/bin/igcc QMAKE_CXX=/usr/bin/ig++ QMAKE_LINK=/usr/bin/ig++`, затем `make -j4`. Подставь своё имя проекта. Инструменты Qt вроде `moc` и `rcc` по-прежнему генерируют код и ресурсы.
+Если проект ещё на qmake, создай отдельный каталог рядом с `app.pro`. В нём выполни `qmake6 ../app.pro QMAKE_CC=/usr/bin/igcc QMAKE_CXX=/usr/bin/ig++ QMAKE_LINK=/usr/bin/ig++`, затем `make -j4`. Подставь имя своего проекта и команду qmake для своей версии Qt. Для динамической библиотеки добавь `QMAKE_LINK_SHLIB=/usr/bin/ig++`. Инструменты Qt вроде `moc` и `rcc` по-прежнему генерируют код и ресурсы.
 
 [Переменные qmake](https://doc.qt.io/qt-6/qmake-variable-reference.html) · [Компиляторы в Qt Creator](https://doc.qt.io/qtcreator/creator-tool-chains.html) · [Киты](https://doc.qt.io/qtcreator/creator-targets.html) · [Пресеты CMake](https://doc.qt.io/qtcreator/creator-build-settings-cmake-presets.html)
 
@@ -375,7 +403,7 @@ ctest --test-dir out/manual --output-on-failure
 1. Установи расширения Microsoft **CMake Tools** и **C/C++** в окружении сборки. При удалённой работе открой на Debian папку с `CMakeLists.txt`.
 2. Положи в неё файл пресетов, как в разделе про CMake. В настройках рабочей области выставь `cmake.useCMakePresets` в `always`. Тогда сработает и вариант с одним `CMakeUserPresets.json`.
 3. Нажми `Ctrl+Shift+P`. По очереди выбери **CMake: Select Configure Preset** → `igcc-dev`, **CMake: Configure**, **CMake: Select Build Preset** → `igcc-dev` и **CMake: Build**.
-4. Проверь вывод CMake и выполни `ctest --preset igcc-dev` во встроенном терминале. Поле `compilerPath` в `c_cpp_properties.json` настраивает подсказки IntelliSense. Компилятор при сборке выбирает пресет CMake.
+4. Для сборки одной программы используй [CMake: Build Target](https://github.com/microsoft/vscode-cmake-tools/blob/main/docs/build.md#build-a-single-target). Проверь вывод CMake и выполни `ctest --preset igcc-dev` во встроенном терминале. Поле `compilerPath` в `c_cpp_properties.json` настраивает подсказки IntelliSense. Компилятор при сборке выбирает пресет CMake.
 
 [Инструкция Microsoft по пресетам](https://github.com/microsoft/vscode-cmake-tools/blob/main/docs/cmake-presets.md)
 

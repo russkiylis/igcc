@@ -111,6 +111,18 @@ class GitHubBuild(unittest.TestCase):
             with self.subTest(key=key), patch.dict(sample, {key: bad}), self.assertRaises(ValueError):
                 edits.verify(record)
 
+    def test_narrowing_targets_requires_identical_object_and_link_jobs(self):
+        def trial(target):
+            sample = dict(driver="gcc", objects=["a.o"], links=["exe"])
+            return dict(target=target, triples=[dict(round=1, step="cpp", samples=[sample])])
+
+        base = trial("all")
+        narrowed = trial(["galleryexample", "contactlistexample"])
+        evidence.compare_scopes(base, narrowed)
+        for bad in (dict(driver="clang"), dict(objects=["b.o"]), dict(links=[])):
+            with patch.dict(narrowed["triples"][0]["samples"][0], bad), self.assertRaises(ValueError):
+                evidence.compare_scopes(base, narrowed)
+
     def test_order_and_different_targets_rejected(self):
         report = dict(project="real", rounds=2, pairs=[])
         for i, step in enumerate(["idle", "cpp", "qml", "header", "cpp", "qml", "header", "restore", "end"]):

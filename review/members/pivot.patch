@@ -1,0 +1,72 @@
+--- a/gcc/cp/name-lookup.cc
++++ b/gcc/cp/name-lookup.cc
+@@ -1747,14 +1747,55 @@
+-  for (unsigned lo = 0, hi = member_vec->length (); lo < hi;)
+-    {
+-      unsigned mid = (lo + hi) / 2;
+-      tree binding = (*member_vec)[mid];
+-      tree binding_name = OVL_NAME (binding);
+-
+-      if (binding_name > name)
+-	hi = mid;
+-      else if (binding_name < name)
+-	lo = mid + 1;
+-      else
+-	return binding;
+-    }
+-
++  /* An offset is only a guess.  Verify the current binding or both live
++     neighbours of a gap.  Never keep a GC pointer or an old lookup result.
++     As in the original binary search, names in the completed member
++     vector are unique and sorted (see member_vec_dedup).  */
++  static unsigned positions[256];
++  unsigned key = (((uintptr_t) member_vec >> 5) ^ ((uintptr_t) name >> 5)) & 255;
++  unsigned pivot = positions[key];
++  unsigned lo = 0, hi = member_vec->length ();
++
++  if (pivot <= hi)
++    {
++      if (pivot < hi)
++        {
++          tree binding = (*member_vec)[pivot];
++          tree id = OVL_NAME (binding);
++          if (id == name)
++            return binding;
++          if (id < name)
++            lo = pivot + 1;
++          else
++            hi = pivot;
++        }
++      if (pivot && hi == pivot)
++        {
++          tree prev = (*member_vec)[pivot - 1];
++          tree id = OVL_NAME (prev);
++          if (id < name)
++            return NULL_TREE;
++          if (id == name)
++            {
++              positions[key] = pivot - 1;
++              return prev;
++            }
++          --hi;
++        }
++    }
++
++  while (lo < hi)
++    {
++      unsigned mid = lo + (hi - lo) / 2;
++      tree binding = (*member_vec)[mid];
++      tree binding_name = OVL_NAME (binding);
++
++      if (binding_name > name)
++        hi = mid;
++      else if (binding_name < name)
++        lo = mid + 1;
++      else
++        {
++          positions[key] = mid;
++          return binding;
++        }
++    }
++
++  positions[key] = lo;
