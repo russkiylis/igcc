@@ -118,7 +118,33 @@ if __name__=="__main__":
     if args.dist:
         files(args.dist)
     build()
-    check_frontends(DATA/CPU, native_avx2=True)
+    ryzen = check_frontends(DATA/CPU, native_avx2=True)
+    intel = check_frontends(DATA/"intel", native_avx2=False)
+    for lang in ("c", "c++"):
+        first, second = (host["languages"][lang] for host in (ryzen, intel))
+        require(first["scans"] == second["scans"], "host-dependent scan output")
+        for a, b in zip(first["targets"], second["targets"], strict=True):
+            require(a == b or a["flags"] == b["flags"] == ["-march=native"],
+                    "host-dependent explicit target")
+    diff = e.read(DATA/"intel/cross032-diff.json")
+    expected = e.read(ROOT/"review/simd/data/cross-avx-diff.json")
+    require(diff == dict(expected, candidate="installed"), "Intel differential outputs")
+    require(not diff["differences"] and not diff["assembler_temp_names"]
+            and diff["results"] == {"gcc":{"same_object":295, "same_rejection":5},
+                                    "g++":{"same_object":210, "same_rejection":89, "upstream_ice":1}},
+            "Intel differential counts")
+    incident, = diff["upstream_crashes"]
+    require(incident[0] == "g++.dg/cpp0x/vt-88982.C" and
+            incident[2][-1].splitlines()[0] == incident[3][-1].splitlines()[0], "shared ICE")
+    checks = runpy.run_path(str(ROOT/"releases/0.3.1/verify_release.py"))
+    intel_dir = DATA/"intel"
+    require(checks["diagnostics_check"](intel_dir, FRONTS) == 656, "Intel line endings")
+    checks["pch"](intel_dir, FRONTS, "pch032.json")
+    upstream = (intel_dir/"upstream032.log").read_text()
+    require(re.findall(r"100% tests passed, 0 tests failed out of (\d+)", upstream) == ["2", "1", "20"]
+            and "zlib 64-bit test OK" in upstream, "Intel upstream projects")
+    print("Intel 505 objects, 94 rejections, one shared ICE, 656 diagnostics, PCH and 23 CTests")
+    qt(DATA/"qt-intel-17.json", 17, 2, "Debug")
     qt(DATA/"qt-ryzen-17.json", 17, 6, "Debug")
     qt(DATA/"qt-ryzen-65.json", 65, 10, "Debug")
     qt(DATA/"qt-ryzen-release.json", 17, 6, "Release")

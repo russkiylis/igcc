@@ -139,7 +139,20 @@ make source
 tools/check-source dist/igcc_0.4.0_amd64_source.tar.gz "$RUN_DIR/check-source"
 ```
 
-## Отдельный опыт с BOLT
+## Сборка с BOLT для пилота
+
+На Ryzen с 31 ГиБ в [пробной сборке](../review/bolt/README.md) пиковый RSS этапа BOLT составил около 8,6 ГиБ. Для пилота amd64 использованы пять потоков BOLT. На старом ноутбуке готовый пакет запускается без этой нагрузки. Чтобы повторить путь выпуска, после стадии `optimize` выбери команды ниже **вместо** упаковки через `make release`. Для каждой сборки с разным содержимым выдели свой каталог вывода, чтобы не затереть проверенную пару deb и архива.
+
+```bash
+export SOURCE_DATE_EPOCH=$(dpkg-parsechangelog -lpackaging/changelog -S Timestamp)
+JOBS=5 tools/bolt-experiment
+make release-bolt
+make source
+(cd dist && sha256sum -c igcc_0.4.0_amd64.deb.sha256 igcc_0.4.0_amd64_source.tar.gz.sha256)
+tools/check-source dist/igcc_0.4.0_amd64_source.tar.gz "$RUN_DIR/check-source-bolt"
+```
+
+### Отдельный опыт с BOLT
 
 Для экономии памяти остановись после `tools/build-gcc optimize`. Если ресурсов достаточно, можно проверить дополнительную оптимизацию двух программ после линковки. Верни `WORK` к каталогу полной сборки с PGO, если до этого проверял `plain`.
 

@@ -1,0 +1,48 @@
+{
+  "seed": 14020,
+  "cases_sha256": "785053f3e9acf6c278755307f524bef82594e3a73f53d981a5802df714ac6c0b",
+  "groups": [
+    [
+      "gcc",
+      "gnu89",
+      "gcc.c-torture/execute/*.c"
+    ],
+    [
+      "g++",
+      "gnu++20",
+      "g++.dg/**/*.C"
+    ]
+  ],
+  "candidate": "installed",
+  "results": {
+    "gcc": {
+      "same_object": 295,
+      "same_rejection": 5
+    },
+    "g++": {
+      "same_object": 210,
+      "same_rejection": 89,
+      "upstream_ice": 1
+    }
+  },
+  "upstream_crashes": [
+    [
+      "g++.dg/cpp0x/vt-88982.C",
+      "-O0",
+      [
+        1,
+        null,
+        "",
+        "/work/native/src/gcc/testsuite/g++.dg/cpp0x/vt-88982.C:15:27: internal compiler error: in tsubst_pack_expansion, at cp/pt.cc:13687\n   15 | A<int, short>::B<Int, Char> b;\n      |                           ^\n0x14094c3 internal_error(char const*, ...)\n\t???:0\n0x14051f1 fancy_abort(char const*, int, char const*)\n\t???:0\n0x16f1aa2 lookup_template_class(tree_node*, tree_node*, tree_node*, tree_node*, int, int)\n\t???:0\n0x16f11cd finish_template_type(tree_node*, tree_node*, int)\n\t???:0\n0x1ad8529 c_parse_file()\n\t???:0\n0x1abf2f8 c_common_parse_file()\n\t???:0\nPlease submit a full bug report, with preprocessed source (by using -freport-bug).\nPlease include the complete backtrace with any bug report.\nSee <file:///usr/share/doc/gcc-14/README.Bugs> for instructions.\n"
+      ],
+      [
+        1,
+        null,
+        "",
+        "/work/native/src/gcc/testsuite/g++.dg/cpp0x/vt-88982.C:15:27: internal compiler error: in tsubst_pack_expansion, at cp/pt.cc:13687\n   15 | A<int, short>::B<Int, Char> b;\n      |                           ^\nPlease submit a full bug report, with preprocessed source (by using -freport-bug).\nSee <file:///usr/share/doc/gcc-14/README.Bugs> for instructions.\n"
+      ]
+    ]
+  ],
+  "assembler_temp_names": [],
+  "differences": []
+}
