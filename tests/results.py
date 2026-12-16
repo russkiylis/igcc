@@ -14,6 +14,7 @@ from compare_runs import load_records
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "bench"))
 import report  # noqa: E402
+import release_tables  # noqa: E402
 
 VERSION = (ROOT / "VERSION").read_text().strip()
 DATA = ROOT / "docs/results" / VERSION
@@ -39,6 +40,13 @@ def summary(name):
 
 
 class Evidence(unittest.TestCase):
+    def test_markdown(self):
+        for path, tables in release_tables.TABLES.items():
+            docs = (ROOT / "docs" / path).read_text().splitlines()
+            for table in tables:
+                for row in table():
+                    self.assertEqual(docs.count(row), 1, f"Check {path}: {row}")
+
     def test_research_reference(self):
         # Candidate timings used the pre-strip files. Check the archive anchors.
         reference = (DATA / "reference.sha256").read_text().splitlines()
@@ -66,6 +74,14 @@ class Evidence(unittest.TestCase):
         paths = [DATA / (key + ".json") for key in report.SECTIONS]
         html = report.render(paths, research=DATA.parent)
         self.assertIn("igcc " + VERSION, html)
+        for row in release_tables.sensitivity():
+            if "Только GCC" in row or "Кеш пуст" in row:
+                self.assertIn(">" + row.split("|")[2].strip() + "<", html)
+        edit = next(t for t in load("iteration")["trials"] if t["name"] == "edit")
+        times = edit["median_ms"]
+        reduction = 100 * (1 - times["igcc"] / times["gcc-mold"])
+        sign = "−" if reduction > 0 else "+"
+        self.assertIn(">" + sign + report.num(abs(reduction), 2) + "%<", html)
         self.assertNotIn("<script", html)
         self.assertEqual(html.count("<section "), len(paths) + len(report.EXPERIMENTS))
         self.assertEqual(re.findall(r'href="#(set\d+)"', html),
@@ -89,7 +105,7 @@ class Evidence(unittest.TestCase):
 
     def test_projects(self):
         variants = {"projects": "RelWithDebInfo", "projects-release": "Release",
-                    "projects-debug": "Debug"}
+                    "projects-debug": "Debug", "release-repeat": "Release"}
         for key, config in variants.items():
             trials = load(key)["trials"]
             self.assertCountEqual([t["name"] for t in trials],
@@ -101,6 +117,70 @@ class Evidence(unittest.TestCase):
                 misses = int(t["hot_stats"]["cache_miss"])
                 self.assertGreater(misses, 0)
                 self.assertEqual(int(t["hot_stats"]["direct_cache_hit"]), misses*t["rounds"])
+                if key == "release-repeat":
+                    self.assertEqual(t["rounds"], 12)
+                    a, b = (t["control_traces"][k] for k in ("compiler", "core"))
+                    self.assertEqual(a, b)
+                    self.assertGreaterEqual(a["invocations"], misses)
+                    self.assertEqual(sum(a["decisions"].values()), a["invocations"])
+                    self.assertRegex(a["commands_sha256"], r"^[0-9a-f]{64}$")
+                    for decision in a["decisions"]:
+                        self.assertIn("cache=off pipe=gcc", decision)
+                        self.assertNotIn("mold", decision)
+                else:
+                    self.assertEqual(t["rounds"], 5)
+
+    def test_compile_and_link_evidence(self):
+        for name, count, rounds, field in (("installed", 3, 9, "object_sha256"),
+                                            ("eigen", 2, 7, "sha256"),
+                                            ("qcustomplot", 1, 5, "sha256"),
+                                            ("oneshot", 2, 7, "elf_sha256")):
+            data = load(name)
+            self.assertEqual(len(data["trials"]), count)
+            for t in data["trials"]:
+                self.assertEqual(t["rounds"], rounds)
+                self.assertEqual(t["ms"].keys(), t[field].keys())
+                hashes = {h for values in t[field].values() for h in values}
+                self.assertEqual(len(hashes), 1)
+                self.assertRegex(hashes.pop(), "^[0-9a-f]{64}$")
+                if name in ("eigen", "qcustomplot"):
+                    self.assertEqual(t["ms"].keys(), t["median_peak_kib"].keys())
+                    self.assertGreater(min(t["median_peak_kib"].values()), 0)
+        qt = load("qcustomplot")
+        t, = qt["trials"]
+        self.assertEqual(t["client"], "stock g++ and Qt offscreen")
+        self.assertIn("-g", t["flags"])
+        self.assertIn("-O2", t["flags"])
+        self.assertEqual(t["lines"], 35496)
+        diagnostics = qt["debug_diagnostics"]
+        self.assertEqual(diagnostics["returncode"], 1)
+        self.assertEqual(diagnostics["stdout_bytes"], 0)
+        self.assertEqual(diagnostics["stderr_bytes"], 3386)
+        self.assertEqual(Counter(diagnostics["errors"]), {
+            "-Werror=deprecated-declarations": 4, "-Werror=implicit-fallthrough=": 1})
+        validation = (ROOT / "docs/VALIDATION.md").read_text().split("## Пакет 0.2.2\n")[0]
+        self.assertIn(diagnostics["stderr_sha256"], validation)
+
+    def test_same_linker(self):
+        row, = load("comparison-mold")["trials"]
+        self.assertEqual(row["config"], "RelWithDebInfo")
+        self.assertEqual(row["target"], "ninja")
+        self.assertEqual(row["ninja_jobs"], 4)
+        self.assertEqual(row["rounds"], 5)
+        self.assertEqual(set(row["ms"]), {"GCC", "igcc-compiler", "igcc-empty", "igcc-warm",
+                                           "gcc-mold", "igcc-compiler-mold"})
+        self.assertEqual(row["mold_targets"].keys(), row["ms"].keys())
+        self.assertEqual(row["cache_stats"].keys(), row["ms"].keys())
+        for variant, outputs in row["mold_targets"].items():
+            self.assertEqual(outputs, {"ninja": variant not in ("GCC", "igcc-compiler")})
+            self.assertEqual(len(row["cache_stats"][variant]), row["rounds"])
+            for counts in row["cache_stats"][variant]:
+                self.assertEqual(counts["cache_miss"], 29 if variant == "igcc-empty" else 0)
+                self.assertEqual(counts["direct_cache_hit"], 29 if variant == "igcc-warm" else 0)
+                self.assertEqual(counts["preprocessed_cache_hit"], 0)
+        row["mold_targets"]["gcc-mold"]["ninja"] = False
+        with self.assertRaises(ValueError):
+            report.trial(row)
 
     def test_lto(self):
         readers = {}
@@ -225,6 +305,10 @@ class Evidence(unittest.TestCase):
             report.trial(t)
         t = load("installed")["trials"][0]
         t["object_sha256"].popitem()
+        with self.assertRaises(ValueError):
+            report.trial(t)
+        t = load("release-repeat")["trials"][0]
+        t["control_traces"]["core"]["commands_sha256"] = "0" * 64
         with self.assertRaises(ValueError):
             report.trial(t)
 

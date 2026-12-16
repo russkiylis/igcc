@@ -1,0 +1,299 @@
+{
+  "time": "2026-12-16 06:06:12 +0300",
+  "kernel": "6.12.95+deb13-arm64",
+  "machine": "aarch64",
+  "cpus": 4,
+  "versions": {
+    "gcc": "gcc (Debian 14.2.0-19) 14.2.0",
+    "g++": "g++ (Debian 14.2.0-19) 14.2.0",
+    "ccache": "ccache version 4.11.2",
+    "mold": "mold 2.37.1 (compatible with GNU ld)",
+    "ld.bfd": "GNU ld (GNU Binutils for Debian) 2.44",
+    "ld.lld": "Debian LLD 19.1.7 (compatible with GNU linkers)",
+    "ld.gold": "GNU gold (GNU Binutils for Debian 2.44) 1.16",
+    "cmake": "cmake version 3.31.6",
+    "ninja": "1.12.1",
+    "installed_igcc": [
+      "igcc 0.2.2-1",
+      "Debian gcc-14-source 14.2.0-19",
+      "cache key 89c2152e8d9a72029e8c545e7a1bf285",
+      "cc1: PGO + ThinLTO + BOLT",
+      "cc1plus: PGO + ThinLTO + BOLT",
+      "Compiler built with: Debian Clang 19.1.7 (3+b1)",
+      "9c6df306cb323059923e68d13bc8d64adb62dcd1678d7093774dd0843f349d28  cc1",
+      "939274d6d0d8038d46d75bbe3aaf0d2997345335673c59aa7196fc81464ce0de  cc1plus"
+    ]
+  },
+  "trials": [
+    {
+      "name": "compile zlib",
+      "rounds": 9,
+      "warmup": true,
+      "order": [
+        [
+          "igcc",
+          "Debian"
+        ],
+        [
+          "Debian",
+          "igcc"
+        ],
+        [
+          "igcc",
+          "Debian"
+        ],
+        [
+          "Debian",
+          "igcc"
+        ],
+        [
+          "Debian",
+          "igcc"
+        ],
+        [
+          "igcc",
+          "Debian"
+        ],
+        [
+          "Debian",
+          "igcc"
+        ],
+        [
+          "igcc",
+          "Debian"
+        ],
+        [
+          "Debian",
+          "igcc"
+        ]
+      ],
+      "ms": {
+        "Debian": [
+          277.40321,
+          286.26921,
+          309.54154,
+          298.37267,
+          308.32496,
+          300.57408,
+          300.77408,
+          300.31108,
+          325.25667
+        ],
+        "igcc": [
+          256.47158,
+          308.56492,
+          272.49258,
+          305.32158,
+          271.15554,
+          266.18983,
+          465.12996,
+          342.40846,
+          269.06033
+        ]
+      },
+      "median_ms": {
+        "Debian": 300.5741,
+        "igcc": 272.4926
+      },
+      "speedup": {
+        "Debian": 1.0,
+        "igcc": 1.1031
+      },
+      "object_sha256": {
+        "Debian": [
+          "293add8b0d7cfb7c6071e5b018e3a59ef97497fa8be182697c5babbfad42fab7"
+        ],
+        "igcc": [
+          "293add8b0d7cfb7c6071e5b018e3a59ef97497fa8be182697c5babbfad42fab7"
+        ]
+      },
+      "flags": [
+        "-O2",
+        "-c",
+        "/var/tmp/igcc/upstream/zlib-1.3.dfsg+really1.3.1/deflate.c"
+      ]
+    },
+    {
+      "name": "compile ninja",
+      "rounds": 9,
+      "warmup": true,
+      "order": [
+        [
+          "igcc",
+          "Debian"
+        ],
+        [
+          "Debian",
+          "igcc"
+        ],
+        [
+          "igcc",
+          "Debian"
+        ],
+        [
+          "Debian",
+          "igcc"
+        ],
+        [
+          "Debian",
+          "igcc"
+        ],
+        [
+          "igcc",
+          "Debian"
+        ],
+        [
+          "Debian",
+          "igcc"
+        ],
+        [
+          "igcc",
+          "Debian"
+        ],
+        [
+          "Debian",
+          "igcc"
+        ]
+      ],
+      "ms": {
+        "Debian": [
+          738.22667,
+          739.72721,
+          732.21713,
+          705.81283,
+          724.18454,
+          975.82817,
+          1317.20108,
+          1251.31171,
+          1186.4865
+        ],
+        "igcc": [
+          665.31783,
+          645.61958,
+          720.28396,
+          670.51454,
+          715.01746,
+          676.08004,
+          1333.09446,
+          1213.85996,
+          952.43608
+        ]
+      },
+      "median_ms": {
+        "Debian": 739.7272,
+        "igcc": 715.0175
+      },
+      "speedup": {
+        "Debian": 1.0,
+        "igcc": 1.0346
+      },
+      "object_sha256": {
+        "Debian": [
+          "fbb19eb09f3fdce5df56e5b6f81493e86d66d6618f2292e78bf3c8437dd4004e"
+        ],
+        "igcc": [
+          "fbb19eb09f3fdce5df56e5b6f81493e86d66d6618f2292e78bf3c8437dd4004e"
+        ]
+      },
+      "flags": [
+        "-std=c++17",
+        "-O0",
+        "-g",
+        "-c",
+        "/var/tmp/igcc/upstream/ninja-build-1.12.1/src/build.cc"
+      ]
+    },
+    {
+      "name": "compile fmt",
+      "rounds": 9,
+      "warmup": true,
+      "order": [
+        [
+          "igcc",
+          "Debian"
+        ],
+        [
+          "Debian",
+          "igcc"
+        ],
+        [
+          "igcc",
+          "Debian"
+        ],
+        [
+          "Debian",
+          "igcc"
+        ],
+        [
+          "Debian",
+          "igcc"
+        ],
+        [
+          "igcc",
+          "Debian"
+        ],
+        [
+          "Debian",
+          "igcc"
+        ],
+        [
+          "igcc",
+          "Debian"
+        ],
+        [
+          "Debian",
+          "igcc"
+        ]
+      ],
+      "ms": {
+        "Debian": [
+          3033.54613,
+          3045.69783,
+          2401.99954,
+          2294.62217,
+          2795.85604,
+          3100.47925,
+          2476.43213,
+          2081.90983,
+          2090.88871
+        ],
+        "igcc": [
+          2783.58888,
+          2834.50538,
+          3045.44742,
+          2225.92942,
+          2233.72375,
+          2206.47896,
+          2279.138,
+          2100.38154,
+          1901.8845
+        ]
+      },
+      "median_ms": {
+        "Debian": 2476.4321,
+        "igcc": 2233.7238
+      },
+      "speedup": {
+        "Debian": 1.0,
+        "igcc": 1.1087
+      },
+      "object_sha256": {
+        "Debian": [
+          "28ad49b7c86341f9be75303c009122ea73f507f1e28e8be13a9c68d7b6ce83dd"
+        ],
+        "igcc": [
+          "28ad49b7c86341f9be75303c009122ea73f507f1e28e8be13a9c68d7b6ce83dd"
+        ]
+      },
+      "flags": [
+        "-std=c++20",
+        "-O2",
+        "-I",
+        "/var/tmp/igcc/upstream/fmtlib-10.1.1+ds1/include",
+        "-c",
+        "/var/tmp/igcc/upstream/fmtlib-10.1.1+ds1/src/format.cc"
+      ]
+    }
+  ],
+  "candidate_sha256": {}
+}

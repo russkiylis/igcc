@@ -1,0 +1,345 @@
+{
+  "time": "2026-12-16 05:42:52 +0300",
+  "kernel": "6.12.95+deb13-arm64",
+  "machine": "aarch64",
+  "cpus": 4,
+  "versions": {
+    "gcc": "gcc (Debian 14.2.0-19) 14.2.0",
+    "g++": "g++ (Debian 14.2.0-19) 14.2.0",
+    "ccache": "ccache version 4.11.2",
+    "mold": "mold 2.37.1 (compatible with GNU ld)",
+    "ld.bfd": "GNU ld (GNU Binutils for Debian) 2.44",
+    "ld.lld": "Debian LLD 19.1.7 (compatible with GNU linkers)",
+    "ld.gold": "GNU gold (GNU Binutils for Debian 2.44) 1.16",
+    "cmake": "cmake version 3.31.6",
+    "ninja": "1.12.1",
+    "installed_igcc": [
+      "igcc 0.2.2-1",
+      "Debian gcc-14-source 14.2.0-19",
+      "cache key 89c2152e8d9a72029e8c545e7a1bf285",
+      "cc1: PGO + ThinLTO + BOLT",
+      "cc1plus: PGO + ThinLTO + BOLT",
+      "Compiler built with: Debian Clang 19.1.7 (3+b1)",
+      "9c6df306cb323059923e68d13bc8d64adb62dcd1678d7093774dd0843f349d28  cc1",
+      "939274d6d0d8038d46d75bbe3aaf0d2997345335673c59aa7196fc81464ce0de  cc1plus"
+    ]
+  },
+  "trials": [
+    {
+      "name": "zlib Release LTO",
+      "rounds": 9,
+      "warmup": true,
+      "order": [
+        [
+          "Clang-host",
+          "igcc",
+          "mold",
+          "LTO-PGO",
+          "Debian",
+          "LTO-PGO+BOLT"
+        ],
+        [
+          "LTO-PGO+BOLT",
+          "Debian",
+          "LTO-PGO",
+          "mold",
+          "igcc",
+          "Clang-host"
+        ],
+        [
+          "mold",
+          "LTO-PGO+BOLT",
+          "LTO-PGO",
+          "igcc",
+          "Clang-host",
+          "Debian"
+        ],
+        [
+          "Debian",
+          "Clang-host",
+          "igcc",
+          "LTO-PGO",
+          "LTO-PGO+BOLT",
+          "mold"
+        ],
+        [
+          "LTO-PGO",
+          "Clang-host",
+          "igcc",
+          "Debian",
+          "LTO-PGO+BOLT",
+          "mold"
+        ],
+        [
+          "mold",
+          "LTO-PGO+BOLT",
+          "Debian",
+          "igcc",
+          "Clang-host",
+          "LTO-PGO"
+        ],
+        [
+          "LTO-PGO+BOLT",
+          "Debian",
+          "igcc",
+          "Clang-host",
+          "LTO-PGO",
+          "mold"
+        ],
+        [
+          "mold",
+          "LTO-PGO",
+          "Clang-host",
+          "igcc",
+          "Debian",
+          "LTO-PGO+BOLT"
+        ],
+        [
+          "LTO-PGO",
+          "igcc",
+          "Clang-host",
+          "mold",
+          "LTO-PGO+BOLT",
+          "Debian"
+        ]
+      ],
+      "ms": {
+        "Debian": [
+          1004.56246,
+          1010.21613,
+          1004.23021,
+          1006.57483,
+          1030.55163,
+          999.76987,
+          1028.95654,
+          1003.36158,
+          1038.09188
+        ],
+        "igcc": [
+          1013.42837,
+          1020.19092,
+          1005.386,
+          1027.9225,
+          1003.69379,
+          1025.75592,
+          1006.58208,
+          1003.64229,
+          999.85642
+        ],
+        "mold": [
+          996.09975,
+          1008.49554,
+          1031.01725,
+          1018.62146,
+          1010.32237,
+          1030.7915,
+          1054.73308,
+          1032.81425,
+          1005.24742
+        ],
+        "Clang-host": [
+          1000.36125,
+          996.77533,
+          977.84171,
+          997.84167,
+          1009.33721,
+          1032.57333,
+          995.95825,
+          977.6955,
+          955.22717
+        ],
+        "LTO-PGO": [
+          977.32637,
+          973.90679,
+          1074.99713,
+          994.18625,
+          973.61733,
+          993.58329,
+          1003.23313,
+          994.23304,
+          991.94904
+        ],
+        "LTO-PGO+BOLT": [
+          969.05854,
+          985.03867,
+          961.22788,
+          962.02954,
+          961.993,
+          962.00442,
+          963.60704,
+          982.24663,
+          980.01496
+        ]
+      },
+      "median_ms": {
+        "Debian": 1006.5748,
+        "igcc": 1006.5821,
+        "mold": 1018.6215,
+        "Clang-host": 996.7753,
+        "LTO-PGO": 993.5833,
+        "LTO-PGO+BOLT": 963.607
+      },
+      "speedup": {
+        "Debian": 1.0,
+        "igcc": 1.0,
+        "mold": 0.9882,
+        "Clang-host": 1.0098,
+        "LTO-PGO": 1.0131,
+        "LTO-PGO+BOLT": 1.0446
+      },
+      "objects": 16,
+      "bytes": 494912,
+      "sources": "zlib-1.3.dfsg+really1.3.1",
+      "command": "gcc -O3 -DNDEBUG -flto=auto -fno-fat-lto-objects adler32.o compress.o crc32.o deflate.o gzclose.o gzlib.o gzread.o gzwrite.o infback.o inffast.o inflate.o inftrees.o trees.o uncompr.o zutil.o example.o -o example",
+      "trace": {
+        "Debian": {
+          "lto1_sha256": "3848eb2e43c6d64ad6092f0489c4dfbd04f9ab9db659dc40d80d11651fd3bd1d",
+          "wpa": 1,
+          "ltrans": 1,
+          "exec": [
+            "gcc",
+            "collect2",
+            "ld",
+            "lto-wrapper",
+            "make",
+            "gcc",
+            "lto1",
+            "make",
+            "gcc",
+            "lto1",
+            "as",
+            "sh",
+            "touch",
+            "mv"
+          ]
+        },
+        "igcc": {
+          "lto1_sha256": "3848eb2e43c6d64ad6092f0489c4dfbd04f9ab9db659dc40d80d11651fd3bd1d",
+          "wpa": 1,
+          "ltrans": 1,
+          "exec": [
+            "igcc",
+            "gcc-14",
+            "collect2",
+            "ld",
+            "lto-wrapper",
+            "make",
+            "gcc",
+            "lto1",
+            "make",
+            "gcc",
+            "lto1",
+            "as",
+            "sh",
+            "touch",
+            "mv"
+          ]
+        },
+        "mold": {
+          "lto1_sha256": "3848eb2e43c6d64ad6092f0489c4dfbd04f9ab9db659dc40d80d11651fd3bd1d",
+          "wpa": 1,
+          "ltrans": 1,
+          "exec": [
+            "gcc",
+            "collect2",
+            "ld.mold",
+            "lto-wrapper",
+            "make",
+            "gcc",
+            "lto1",
+            "make",
+            "gcc",
+            "lto1",
+            "as",
+            "sh",
+            "touch",
+            "mv"
+          ]
+        },
+        "Clang-host": {
+          "lto1_sha256": "05f0ca1b44f3f67217b71966fd8ff1b809f485686166ce6d9d51d5818af77884",
+          "wpa": 1,
+          "ltrans": 1,
+          "exec": [
+            "gcc",
+            "collect2",
+            "ld",
+            "lto-wrapper",
+            "make",
+            "gcc",
+            "lto1",
+            "make",
+            "gcc",
+            "lto1",
+            "as",
+            "sh",
+            "touch",
+            "mv"
+          ]
+        },
+        "LTO-PGO": {
+          "lto1_sha256": "42416ff35bbb6f0b932d115386b9042c31d64b702b940ff7b845fef05bb35fec",
+          "wpa": 1,
+          "ltrans": 1,
+          "exec": [
+            "gcc",
+            "collect2",
+            "ld",
+            "lto-wrapper",
+            "make",
+            "gcc",
+            "lto1",
+            "make",
+            "gcc",
+            "lto1",
+            "as",
+            "sh",
+            "touch",
+            "mv"
+          ]
+        },
+        "LTO-PGO+BOLT": {
+          "lto1_sha256": "c8793c41f3b848c86b903b23e4ef6c74fc98c2a630785eba83ab8f0a6925fca4",
+          "wpa": 1,
+          "ltrans": 1,
+          "exec": [
+            "gcc",
+            "collect2",
+            "ld",
+            "lto-wrapper",
+            "make",
+            "gcc",
+            "lto1",
+            "make",
+            "gcc",
+            "lto1",
+            "as",
+            "sh",
+            "touch",
+            "mv"
+          ]
+        }
+      },
+      "hashes": {
+        "Debian": [
+          "f768878e0305421f258a89931ce687655d2027723d9d87699046803187dce4ba"
+        ],
+        "igcc": [
+          "f768878e0305421f258a89931ce687655d2027723d9d87699046803187dce4ba"
+        ],
+        "mold": [
+          "2a39d59b4cc2eab11cef63170de97a78036bf3f7c88eeab57acec6c7b86f043e"
+        ],
+        "Clang-host": [
+          "f768878e0305421f258a89931ce687655d2027723d9d87699046803187dce4ba"
+        ],
+        "LTO-PGO": [
+          "f768878e0305421f258a89931ce687655d2027723d9d87699046803187dce4ba"
+        ],
+        "LTO-PGO+BOLT": [
+          "f768878e0305421f258a89931ce687655d2027723d9d87699046803187dce4ba"
+        ]
+      }
+    }
+  ]
+}

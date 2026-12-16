@@ -1,0 +1,483 @@
+{
+  "time": "2026-12-16 05:47:31 +0300",
+  "kernel": "6.12.95+deb13-arm64",
+  "machine": "aarch64",
+  "cpus": 4,
+  "versions": {
+    "gcc": "gcc (Debian 14.2.0-19) 14.2.0",
+    "g++": "g++ (Debian 14.2.0-19) 14.2.0",
+    "ccache": "ccache version 4.11.2",
+    "mold": "mold 2.37.1 (compatible with GNU ld)",
+    "ld.bfd": "GNU ld (GNU Binutils for Debian) 2.44",
+    "ld.lld": "Debian LLD 19.1.7 (compatible with GNU linkers)",
+    "ld.gold": "GNU gold (GNU Binutils for Debian 2.44) 1.16",
+    "cmake": "cmake version 3.31.6",
+    "ninja": "1.12.1",
+    "installed_igcc": [
+      "igcc 0.2.2-1",
+      "Debian gcc-14-source 14.2.0-19",
+      "cache key 89c2152e8d9a72029e8c545e7a1bf285",
+      "cc1: PGO + ThinLTO + BOLT",
+      "cc1plus: PGO + ThinLTO + BOLT",
+      "Compiler built with: Debian Clang 19.1.7 (3+b1)",
+      "9c6df306cb323059923e68d13bc8d64adb62dcd1678d7093774dd0843f349d28  cc1",
+      "939274d6d0d8038d46d75bbe3aaf0d2997345335673c59aa7196fc81464ce0de  cc1plus"
+    ]
+  },
+  "trials": [
+    {
+      "name": "rebuild zlib",
+      "rounds": 5,
+      "warmup": true,
+      "order": [
+        [
+          "igcc-empty",
+          "igcc-compiler",
+          "igcc-core",
+          "igcc-warm",
+          "Debian"
+        ],
+        [
+          "Debian",
+          "igcc-warm",
+          "igcc-core",
+          "igcc-compiler",
+          "igcc-empty"
+        ],
+        [
+          "igcc-compiler",
+          "igcc-core",
+          "Debian",
+          "igcc-empty",
+          "igcc-warm"
+        ],
+        [
+          "igcc-warm",
+          "igcc-empty",
+          "Debian",
+          "igcc-core",
+          "igcc-compiler"
+        ],
+        [
+          "igcc-core",
+          "igcc-empty",
+          "Debian",
+          "igcc-warm",
+          "igcc-compiler"
+        ]
+      ],
+      "ms": {
+        "Debian": [
+          1566.50092,
+          1624.40933,
+          1708.45408,
+          1586.56821,
+          1694.6845
+        ],
+        "igcc-compiler": [
+          1793.84558,
+          1548.73958,
+          1547.75617,
+          1570.06642,
+          1718.97204
+        ],
+        "igcc-core": [
+          1544.69092,
+          1526.85938,
+          1556.67933,
+          1561.08913,
+          1628.37983
+        ],
+        "igcc-empty": [
+          1556.21158,
+          1652.11858,
+          1584.65688,
+          1588.51413,
+          1584.43363
+        ],
+        "igcc-warm": [
+          88.29313,
+          93.91463,
+          99.05312,
+          101.91625,
+          82.84508
+        ]
+      },
+      "median_ms": {
+        "Debian": 1624.4093,
+        "igcc-compiler": 1570.0664,
+        "igcc-core": 1556.6793,
+        "igcc-empty": 1584.6569,
+        "igcc-warm": 93.9146
+      },
+      "speedup": {
+        "Debian": 1.0,
+        "igcc-compiler": 1.0346,
+        "igcc-core": 1.0435,
+        "igcc-empty": 1.0251,
+        "igcc-warm": 17.2967
+      },
+      "hot_stats": {
+        "autoconf_test": "0",
+        "bad_compiler_arguments": "0",
+        "bad_input_file": "0",
+        "bad_output_file": "0",
+        "cache_miss": "34",
+        "cache_size_kibibyte": "648",
+        "called_for_link": "0",
+        "called_for_preprocessing": "0",
+        "cleanups_performed": "0",
+        "compile_failed": "0",
+        "compiler_check_failed": "0",
+        "compiler_produced_empty_output": "0",
+        "compiler_produced_no_output": "0",
+        "compiler_produced_stdout": "0",
+        "could_not_find_compiler": "0",
+        "could_not_use_modules": "0",
+        "could_not_use_precompiled_header": "0",
+        "direct_cache_hit": "170",
+        "direct_cache_miss": "34",
+        "disabled": "0",
+        "error_hashing_extra_file": "0",
+        "files_in_cache": "68",
+        "internal_error": "0",
+        "local_storage_hit": "170",
+        "local_storage_miss": "34",
+        "local_storage_read_hit": "340",
+        "local_storage_read_miss": "34",
+        "local_storage_write": "68",
+        "max_cache_size_kibibyte": "5242880",
+        "max_files_in_cache": "0",
+        "missing_cache_file": "0",
+        "modified_input_file": "0",
+        "multiple_source_files": "0",
+        "no_input_file": "0",
+        "output_to_stdout": "0",
+        "preprocessed_cache_hit": "0",
+        "preprocessed_cache_miss": "0",
+        "preprocessor_error": "0",
+        "recache": "0",
+        "remote_storage_error": "0",
+        "remote_storage_hit": "0",
+        "remote_storage_miss": "0",
+        "remote_storage_read_hit": "0",
+        "remote_storage_read_miss": "0",
+        "remote_storage_timeout": "0",
+        "remote_storage_write": "0",
+        "stats_updated_timestamp": "1797389010",
+        "stats_zeroed_timestamp": "0",
+        "unsupported_code_directive": "0",
+        "unsupported_compiler_option": "0",
+        "unsupported_environment_variable": "0",
+        "unsupported_source_language": "0"
+      },
+      "sources": "zlib-1.3.dfsg+really1.3.1",
+      "config": "RelWithDebInfo",
+      "objects": 34,
+      "ninja_jobs": 4
+    },
+    {
+      "name": "rebuild fmtlib",
+      "rounds": 5,
+      "warmup": true,
+      "order": [
+        [
+          "igcc-empty",
+          "igcc-compiler",
+          "igcc-core",
+          "igcc-warm",
+          "Debian"
+        ],
+        [
+          "Debian",
+          "igcc-warm",
+          "igcc-core",
+          "igcc-compiler",
+          "igcc-empty"
+        ],
+        [
+          "igcc-compiler",
+          "igcc-core",
+          "Debian",
+          "igcc-empty",
+          "igcc-warm"
+        ],
+        [
+          "igcc-warm",
+          "igcc-empty",
+          "Debian",
+          "igcc-core",
+          "igcc-compiler"
+        ],
+        [
+          "igcc-core",
+          "igcc-empty",
+          "Debian",
+          "igcc-warm",
+          "igcc-compiler"
+        ]
+      ],
+      "ms": {
+        "Debian": [
+          2558.20496,
+          2564.4855,
+          2506.72663,
+          2539.84288,
+          2566.27717
+        ],
+        "igcc-compiler": [
+          2490.78233,
+          2450.32804,
+          2455.13817,
+          2540.09775,
+          2443.27083
+        ],
+        "igcc-core": [
+          2411.01175,
+          2395.66842,
+          2420.75638,
+          2389.19367,
+          2348.66483
+        ],
+        "igcc-empty": [
+          2461.30592,
+          2380.33638,
+          2430.10767,
+          2415.37046,
+          2357.72733
+        ],
+        "igcc-warm": [
+          42.96508,
+          43.70379,
+          41.76575,
+          43.91038,
+          40.03671
+        ]
+      },
+      "median_ms": {
+        "Debian": 2558.205,
+        "igcc-compiler": 2455.1382,
+        "igcc-core": 2395.6684,
+        "igcc-empty": 2415.3705,
+        "igcc-warm": 42.9651
+      },
+      "speedup": {
+        "Debian": 1.0,
+        "igcc-compiler": 1.042,
+        "igcc-core": 1.0678,
+        "igcc-empty": 1.0591,
+        "igcc-warm": 59.5415
+      },
+      "hot_stats": {
+        "autoconf_test": "0",
+        "bad_compiler_arguments": "0",
+        "bad_input_file": "0",
+        "bad_output_file": "0",
+        "cache_miss": "2",
+        "cache_size_kibibyte": "672",
+        "called_for_link": "0",
+        "called_for_preprocessing": "0",
+        "cleanups_performed": "0",
+        "compile_failed": "0",
+        "compiler_check_failed": "0",
+        "compiler_produced_empty_output": "0",
+        "compiler_produced_no_output": "0",
+        "compiler_produced_stdout": "0",
+        "could_not_find_compiler": "0",
+        "could_not_use_modules": "0",
+        "could_not_use_precompiled_header": "0",
+        "direct_cache_hit": "10",
+        "direct_cache_miss": "2",
+        "disabled": "0",
+        "error_hashing_extra_file": "0",
+        "files_in_cache": "4",
+        "internal_error": "0",
+        "local_storage_hit": "10",
+        "local_storage_miss": "2",
+        "local_storage_read_hit": "20",
+        "local_storage_read_miss": "2",
+        "local_storage_write": "4",
+        "max_cache_size_kibibyte": "5242880",
+        "max_files_in_cache": "0",
+        "missing_cache_file": "0",
+        "modified_input_file": "0",
+        "multiple_source_files": "0",
+        "no_input_file": "0",
+        "output_to_stdout": "0",
+        "preprocessed_cache_hit": "0",
+        "preprocessed_cache_miss": "0",
+        "preprocessor_error": "0",
+        "recache": "0",
+        "remote_storage_error": "0",
+        "remote_storage_hit": "0",
+        "remote_storage_miss": "0",
+        "remote_storage_read_hit": "0",
+        "remote_storage_read_miss": "0",
+        "remote_storage_timeout": "0",
+        "remote_storage_write": "0",
+        "stats_updated_timestamp": "1797389074",
+        "stats_zeroed_timestamp": "0",
+        "unsupported_code_directive": "0",
+        "unsupported_compiler_option": "0",
+        "unsupported_environment_variable": "0",
+        "unsupported_source_language": "0"
+      },
+      "sources": "fmtlib-10.1.1+ds1",
+      "config": "RelWithDebInfo",
+      "objects": 2,
+      "ninja_jobs": 4
+    },
+    {
+      "name": "rebuild ninja-build",
+      "rounds": 5,
+      "warmup": true,
+      "order": [
+        [
+          "igcc-empty",
+          "igcc-compiler",
+          "igcc-core",
+          "igcc-warm",
+          "Debian"
+        ],
+        [
+          "Debian",
+          "igcc-warm",
+          "igcc-core",
+          "igcc-compiler",
+          "igcc-empty"
+        ],
+        [
+          "igcc-compiler",
+          "igcc-core",
+          "Debian",
+          "igcc-empty",
+          "igcc-warm"
+        ],
+        [
+          "igcc-warm",
+          "igcc-empty",
+          "Debian",
+          "igcc-core",
+          "igcc-compiler"
+        ],
+        [
+          "igcc-core",
+          "igcc-empty",
+          "Debian",
+          "igcc-warm",
+          "igcc-compiler"
+        ]
+      ],
+      "ms": {
+        "Debian": [
+          7250.9488,
+          7156.429,
+          7234.42117,
+          7287.82517,
+          7094.1413
+        ],
+        "igcc-compiler": [
+          6808.77909,
+          6804.60696,
+          7002.15559,
+          7009.70475,
+          6731.32125
+        ],
+        "igcc-core": [
+          6541.44542,
+          6904.17442,
+          6768.12946,
+          6709.65046,
+          6660.95059
+        ],
+        "igcc-empty": [
+          6884.07325,
+          7218.20996,
+          7161.65659,
+          6987.2475,
+          6852.19784
+        ],
+        "igcc-warm": [
+          90.43058,
+          80.23642,
+          86.45942,
+          90.20337,
+          80.56912
+        ]
+      },
+      "median_ms": {
+        "Debian": 7234.4212,
+        "igcc-compiler": 6808.7791,
+        "igcc-core": 6709.6505,
+        "igcc-empty": 6987.2475,
+        "igcc-warm": 86.4594
+      },
+      "speedup": {
+        "Debian": 1.0,
+        "igcc-compiler": 1.0625,
+        "igcc-core": 1.0782,
+        "igcc-empty": 1.0354,
+        "igcc-warm": 83.6742
+      },
+      "hot_stats": {
+        "autoconf_test": "0",
+        "bad_compiler_arguments": "0",
+        "bad_input_file": "0",
+        "bad_output_file": "0",
+        "cache_miss": "29",
+        "cache_size_kibibyte": "5040",
+        "called_for_link": "0",
+        "called_for_preprocessing": "0",
+        "cleanups_performed": "0",
+        "compile_failed": "0",
+        "compiler_check_failed": "0",
+        "compiler_produced_empty_output": "0",
+        "compiler_produced_no_output": "0",
+        "compiler_produced_stdout": "0",
+        "could_not_find_compiler": "0",
+        "could_not_use_modules": "0",
+        "could_not_use_precompiled_header": "0",
+        "direct_cache_hit": "145",
+        "direct_cache_miss": "29",
+        "disabled": "0",
+        "error_hashing_extra_file": "0",
+        "files_in_cache": "58",
+        "internal_error": "0",
+        "local_storage_hit": "145",
+        "local_storage_miss": "29",
+        "local_storage_read_hit": "290",
+        "local_storage_read_miss": "29",
+        "local_storage_write": "58",
+        "max_cache_size_kibibyte": "5242880",
+        "max_files_in_cache": "0",
+        "missing_cache_file": "0",
+        "modified_input_file": "0",
+        "multiple_source_files": "0",
+        "no_input_file": "0",
+        "output_to_stdout": "0",
+        "preprocessed_cache_hit": "0",
+        "preprocessed_cache_miss": "0",
+        "preprocessor_error": "0",
+        "recache": "0",
+        "remote_storage_error": "0",
+        "remote_storage_hit": "0",
+        "remote_storage_miss": "0",
+        "remote_storage_read_hit": "0",
+        "remote_storage_read_miss": "0",
+        "remote_storage_timeout": "0",
+        "remote_storage_write": "0",
+        "stats_updated_timestamp": "1797389244",
+        "stats_zeroed_timestamp": "0",
+        "unsupported_code_directive": "0",
+        "unsupported_compiler_option": "0",
+        "unsupported_environment_variable": "0",
+        "unsupported_source_language": "0"
+      },
+      "sources": "ninja-build-1.12.1",
+      "config": "RelWithDebInfo",
+      "objects": 31,
+      "ninja_jobs": 4
+    }
+  ],
+  "candidate_sha256": {}
+}

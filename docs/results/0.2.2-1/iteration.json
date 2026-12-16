@@ -1,0 +1,597 @@
+{
+  "time": "2026-12-16 06:04:57 +0300",
+  "kernel": "6.12.95+deb13-arm64",
+  "machine": "aarch64",
+  "cpus": 4,
+  "versions": {
+    "gcc": "gcc (Debian 14.2.0-19) 14.2.0",
+    "g++": "g++ (Debian 14.2.0-19) 14.2.0",
+    "ccache": "ccache version 4.11.2",
+    "mold": "mold 2.37.1 (compatible with GNU ld)",
+    "ld.bfd": "GNU ld (GNU Binutils for Debian) 2.44",
+    "ld.lld": "Debian LLD 19.1.7 (compatible with GNU linkers)",
+    "ld.gold": "GNU gold (GNU Binutils for Debian 2.44) 1.16",
+    "cmake": "cmake version 3.31.6",
+    "ninja": "1.12.1",
+    "installed_igcc": [
+      "igcc 0.2.2-1",
+      "Debian gcc-14-source 14.2.0-19",
+      "cache key 89c2152e8d9a72029e8c545e7a1bf285",
+      "cc1: PGO + ThinLTO + BOLT",
+      "cc1plus: PGO + ThinLTO + BOLT",
+      "Compiler built with: Debian Clang 19.1.7 (3+b1)",
+      "9c6df306cb323059923e68d13bc8d64adb62dcd1678d7093774dd0843f349d28  cc1",
+      "939274d6d0d8038d46d75bbe3aaf0d2997345335673c59aa7196fc81464ce0de  cc1plus"
+    ]
+  },
+  "trials": [
+    {
+      "name": "empty",
+      "rounds": 5,
+      "warmup": true,
+      "order": [
+        [
+          "igcc",
+          "gcc-mold",
+          "gcc-tools",
+          "igcc-no-pipe",
+          "gcc"
+        ],
+        [
+          "gcc",
+          "igcc-no-pipe",
+          "gcc-tools",
+          "gcc-mold",
+          "igcc"
+        ],
+        [
+          "gcc-mold",
+          "gcc-tools",
+          "gcc",
+          "igcc",
+          "igcc-no-pipe"
+        ],
+        [
+          "igcc-no-pipe",
+          "igcc",
+          "gcc",
+          "gcc-tools",
+          "gcc-mold"
+        ],
+        [
+          "gcc-tools",
+          "igcc",
+          "gcc",
+          "igcc-no-pipe",
+          "gcc-mold"
+        ]
+      ],
+      "ms": {
+        "gcc": [
+          9546.99417,
+          9707.20867,
+          9689.31234,
+          9565.38601,
+          9454.23959
+        ],
+        "gcc-mold": [
+          9928.96659,
+          9439.9093,
+          9398.2263,
+          9596.74313,
+          9496.47825
+        ],
+        "gcc-tools": [
+          10120.6978,
+          9463.70842,
+          9569.85292,
+          9977.83655,
+          10443.56096
+        ],
+        "igcc": [
+          9336.0808,
+          9447.5388,
+          9321.13009,
+          9187.10117,
+          9358.46696
+        ],
+        "igcc-no-pipe": [
+          9343.16209,
+          9148.9683,
+          9336.98571,
+          9466.422,
+          9061.10192
+        ]
+      },
+      "median_ms": {
+        "gcc": 9565.386,
+        "gcc-mold": 9496.4783,
+        "gcc-tools": 9977.8365,
+        "igcc": 9336.0808,
+        "igcc-no-pipe": 9336.9857
+      },
+      "speedup": {
+        "gcc": 1.0,
+        "gcc-mold": 1.0073,
+        "gcc-tools": 0.9587,
+        "igcc": 1.0246,
+        "igcc-no-pipe": 1.0245
+      },
+      "rebuilt": [
+        "CMakeFiles/libninja-re2c.dir/depfile_parser.cc.o",
+        "CMakeFiles/libninja-re2c.dir/lexer.cc.o",
+        "CMakeFiles/libninja.dir/src/build.cc.o",
+        "CMakeFiles/libninja.dir/src/build_log.cc.o",
+        "CMakeFiles/libninja.dir/src/clean.cc.o",
+        "CMakeFiles/libninja.dir/src/clparser.cc.o",
+        "CMakeFiles/libninja.dir/src/debug_flags.cc.o",
+        "CMakeFiles/libninja.dir/src/deps_log.cc.o",
+        "CMakeFiles/libninja.dir/src/disk_interface.cc.o",
+        "CMakeFiles/libninja.dir/src/dyndep.cc.o",
+        "CMakeFiles/libninja.dir/src/dyndep_parser.cc.o",
+        "CMakeFiles/libninja.dir/src/edit_distance.cc.o",
+        "CMakeFiles/libninja.dir/src/eval_env.cc.o",
+        "CMakeFiles/libninja.dir/src/graph.cc.o",
+        "CMakeFiles/libninja.dir/src/graphviz.cc.o",
+        "CMakeFiles/libninja.dir/src/json.cc.o",
+        "CMakeFiles/libninja.dir/src/line_printer.cc.o",
+        "CMakeFiles/libninja.dir/src/manifest_parser.cc.o",
+        "CMakeFiles/libninja.dir/src/metrics.cc.o",
+        "CMakeFiles/libninja.dir/src/missing_deps.cc.o",
+        "CMakeFiles/libninja.dir/src/parser.cc.o",
+        "CMakeFiles/libninja.dir/src/state.cc.o",
+        "CMakeFiles/libninja.dir/src/status.cc.o",
+        "CMakeFiles/libninja.dir/src/string_piece_util.cc.o",
+        "CMakeFiles/libninja.dir/src/subprocess-posix.cc.o",
+        "CMakeFiles/libninja.dir/src/util.cc.o",
+        "CMakeFiles/libninja.dir/src/version.cc.o",
+        "CMakeFiles/ninja.dir/src/browse.cc.o",
+        "CMakeFiles/ninja.dir/src/ninja.cc.o"
+      ],
+      "counters": {
+        "gcc": {
+          "cache_miss": 0,
+          "direct_cache_hit": 0,
+          "preprocessed_cache_hit": 0
+        },
+        "gcc-mold": {
+          "cache_miss": 0,
+          "direct_cache_hit": 0,
+          "preprocessed_cache_hit": 0
+        },
+        "gcc-tools": {
+          "cache_miss": 29,
+          "direct_cache_hit": 0,
+          "preprocessed_cache_hit": 0
+        },
+        "igcc": {
+          "cache_miss": 29,
+          "direct_cache_hit": 0,
+          "preprocessed_cache_hit": 0
+        },
+        "igcc-no-pipe": {
+          "cache_miss": 29,
+          "direct_cache_hit": 0,
+          "preprocessed_cache_hit": 0
+        }
+      }
+    },
+    {
+      "name": "edit",
+      "rounds": 5,
+      "warmup": true,
+      "order": [
+        [
+          "igcc",
+          "gcc-mold",
+          "gcc-tools",
+          "igcc-no-pipe",
+          "gcc"
+        ],
+        [
+          "gcc",
+          "igcc-no-pipe",
+          "gcc-tools",
+          "gcc-mold",
+          "igcc"
+        ],
+        [
+          "gcc-mold",
+          "gcc-tools",
+          "gcc",
+          "igcc",
+          "igcc-no-pipe"
+        ],
+        [
+          "igcc-no-pipe",
+          "igcc",
+          "gcc",
+          "gcc-tools",
+          "gcc-mold"
+        ],
+        [
+          "gcc-tools",
+          "igcc",
+          "gcc",
+          "igcc-no-pipe",
+          "gcc-mold"
+        ]
+      ],
+      "ms": {
+        "gcc": [
+          1552.43883,
+          1567.06196,
+          1533.48371,
+          1571.39788,
+          1471.52433
+        ],
+        "gcc-mold": [
+          1520.8755,
+          1519.12429,
+          1499.45221,
+          1514.09971,
+          1488.34288
+        ],
+        "gcc-tools": [
+          1538.94958,
+          1530.9875,
+          1565.45158,
+          1503.1905,
+          1511.37975
+        ],
+        "igcc": [
+          1432.77808,
+          1422.58879,
+          1416.07717,
+          1444.67442,
+          1587.39921
+        ],
+        "igcc-no-pipe": [
+          1474.34484,
+          1433.58279,
+          1490.00413,
+          1449.83942,
+          1440.26558
+        ]
+      },
+      "median_ms": {
+        "gcc": 1552.4388,
+        "gcc-mold": 1514.0997,
+        "gcc-tools": 1530.9875,
+        "igcc": 1432.7781,
+        "igcc-no-pipe": 1449.8394
+      },
+      "speedup": {
+        "gcc": 1.0,
+        "gcc-mold": 1.0253,
+        "gcc-tools": 1.014,
+        "igcc": 1.0835,
+        "igcc-no-pipe": 1.0708
+      },
+      "rebuilt": [
+        "CMakeFiles/libninja.dir/src/build.cc.o"
+      ],
+      "counters": {
+        "gcc": {
+          "cache_miss": 0,
+          "direct_cache_hit": 0,
+          "preprocessed_cache_hit": 0
+        },
+        "gcc-mold": {
+          "cache_miss": 0,
+          "direct_cache_hit": 0,
+          "preprocessed_cache_hit": 0
+        },
+        "gcc-tools": {
+          "cache_miss": 1,
+          "direct_cache_hit": 0,
+          "preprocessed_cache_hit": 0
+        },
+        "igcc": {
+          "cache_miss": 1,
+          "direct_cache_hit": 0,
+          "preprocessed_cache_hit": 0
+        },
+        "igcc-no-pipe": {
+          "cache_miss": 1,
+          "direct_cache_hit": 0,
+          "preprocessed_cache_hit": 0
+        }
+      }
+    },
+    {
+      "name": "warm",
+      "rounds": 5,
+      "warmup": true,
+      "order": [
+        [
+          "igcc",
+          "gcc-mold",
+          "gcc-tools",
+          "igcc-no-pipe",
+          "gcc"
+        ],
+        [
+          "gcc",
+          "igcc-no-pipe",
+          "gcc-tools",
+          "gcc-mold",
+          "igcc"
+        ],
+        [
+          "gcc-mold",
+          "gcc-tools",
+          "gcc",
+          "igcc",
+          "igcc-no-pipe"
+        ],
+        [
+          "igcc-no-pipe",
+          "igcc",
+          "gcc",
+          "gcc-tools",
+          "gcc-mold"
+        ],
+        [
+          "gcc-tools",
+          "igcc",
+          "gcc",
+          "igcc-no-pipe",
+          "gcc-mold"
+        ]
+      ],
+      "ms": {
+        "gcc": [
+          10022.65817,
+          9737.22492,
+          9568.4583,
+          9687.23667,
+          9591.79934
+        ],
+        "gcc-mold": [
+          9649.68846,
+          9148.8278,
+          9428.49955,
+          9507.53638,
+          9587.89451
+        ],
+        "gcc-tools": [
+          109.11621,
+          102.06229,
+          109.12046,
+          72.211,
+          117.02583
+        ],
+        "igcc": [
+          119.23496,
+          117.89304,
+          90.20588,
+          98.35617,
+          114.29188
+        ],
+        "igcc-no-pipe": [
+          98.7425,
+          105.01212,
+          114.78142,
+          98.24508,
+          100.32054
+        ]
+      },
+      "median_ms": {
+        "gcc": 9687.2367,
+        "gcc-mold": 9507.5364,
+        "gcc-tools": 109.1162,
+        "igcc": 114.2919,
+        "igcc-no-pipe": 100.3205
+      },
+      "speedup": {
+        "gcc": 1.0,
+        "gcc-mold": 1.0189,
+        "gcc-tools": 88.7791,
+        "igcc": 84.7587,
+        "igcc-no-pipe": 96.5629
+      },
+      "rebuilt": [
+        "CMakeFiles/libninja-re2c.dir/depfile_parser.cc.o",
+        "CMakeFiles/libninja-re2c.dir/lexer.cc.o",
+        "CMakeFiles/libninja.dir/src/build.cc.o",
+        "CMakeFiles/libninja.dir/src/build_log.cc.o",
+        "CMakeFiles/libninja.dir/src/clean.cc.o",
+        "CMakeFiles/libninja.dir/src/clparser.cc.o",
+        "CMakeFiles/libninja.dir/src/debug_flags.cc.o",
+        "CMakeFiles/libninja.dir/src/deps_log.cc.o",
+        "CMakeFiles/libninja.dir/src/disk_interface.cc.o",
+        "CMakeFiles/libninja.dir/src/dyndep.cc.o",
+        "CMakeFiles/libninja.dir/src/dyndep_parser.cc.o",
+        "CMakeFiles/libninja.dir/src/edit_distance.cc.o",
+        "CMakeFiles/libninja.dir/src/eval_env.cc.o",
+        "CMakeFiles/libninja.dir/src/graph.cc.o",
+        "CMakeFiles/libninja.dir/src/graphviz.cc.o",
+        "CMakeFiles/libninja.dir/src/json.cc.o",
+        "CMakeFiles/libninja.dir/src/line_printer.cc.o",
+        "CMakeFiles/libninja.dir/src/manifest_parser.cc.o",
+        "CMakeFiles/libninja.dir/src/metrics.cc.o",
+        "CMakeFiles/libninja.dir/src/missing_deps.cc.o",
+        "CMakeFiles/libninja.dir/src/parser.cc.o",
+        "CMakeFiles/libninja.dir/src/state.cc.o",
+        "CMakeFiles/libninja.dir/src/status.cc.o",
+        "CMakeFiles/libninja.dir/src/string_piece_util.cc.o",
+        "CMakeFiles/libninja.dir/src/subprocess-posix.cc.o",
+        "CMakeFiles/libninja.dir/src/util.cc.o",
+        "CMakeFiles/libninja.dir/src/version.cc.o",
+        "CMakeFiles/ninja.dir/src/browse.cc.o",
+        "CMakeFiles/ninja.dir/src/ninja.cc.o"
+      ],
+      "counters": {
+        "gcc": {
+          "cache_miss": 0,
+          "direct_cache_hit": 0,
+          "preprocessed_cache_hit": 0
+        },
+        "gcc-mold": {
+          "cache_miss": 0,
+          "direct_cache_hit": 0,
+          "preprocessed_cache_hit": 0
+        },
+        "gcc-tools": {
+          "cache_miss": 0,
+          "direct_cache_hit": 29,
+          "preprocessed_cache_hit": 0
+        },
+        "igcc": {
+          "cache_miss": 0,
+          "direct_cache_hit": 29,
+          "preprocessed_cache_hit": 0
+        },
+        "igcc-no-pipe": {
+          "cache_miss": 0,
+          "direct_cache_hit": 29,
+          "preprocessed_cache_hit": 0
+        }
+      }
+    },
+    {
+      "name": "header",
+      "rounds": 5,
+      "warmup": true,
+      "order": [
+        [
+          "igcc",
+          "gcc-mold",
+          "gcc-tools",
+          "igcc-no-pipe",
+          "gcc"
+        ],
+        [
+          "gcc",
+          "igcc-no-pipe",
+          "gcc-tools",
+          "gcc-mold",
+          "igcc"
+        ],
+        [
+          "gcc-mold",
+          "gcc-tools",
+          "gcc",
+          "igcc",
+          "igcc-no-pipe"
+        ],
+        [
+          "igcc-no-pipe",
+          "igcc",
+          "gcc",
+          "gcc-tools",
+          "gcc-mold"
+        ],
+        [
+          "gcc-tools",
+          "igcc",
+          "gcc",
+          "igcc-no-pipe",
+          "gcc-mold"
+        ]
+      ],
+      "ms": {
+        "gcc": [
+          6829.86963,
+          6887.69121,
+          6835.27125,
+          6992.66167,
+          7338.71763
+        ],
+        "gcc-mold": [
+          6893.88413,
+          6657.06159,
+          6910.21892,
+          6813.76071,
+          7089.0405
+        ],
+        "gcc-tools": [
+          6868.29242,
+          6882.03138,
+          6878.05188,
+          7627.76509,
+          6780.22163
+        ],
+        "igcc": [
+          6633.43567,
+          6593.70463,
+          6584.26371,
+          6588.74525,
+          7570.52884
+        ],
+        "igcc-no-pipe": [
+          6527.204,
+          6697.73563,
+          6545.72463,
+          5760.19671,
+          6532.27238
+        ]
+      },
+      "median_ms": {
+        "gcc": 6887.6912,
+        "gcc-mold": 6893.8841,
+        "gcc-tools": 6878.0519,
+        "igcc": 6593.7046,
+        "igcc-no-pipe": 6532.2724
+      },
+      "speedup": {
+        "gcc": 1.0,
+        "gcc-mold": 0.9991,
+        "gcc-tools": 1.0014,
+        "igcc": 1.0446,
+        "igcc-no-pipe": 1.0544
+      },
+      "rebuilt": [
+        "CMakeFiles/libninja.dir/src/build.cc.o",
+        "CMakeFiles/libninja.dir/src/build_log.cc.o",
+        "CMakeFiles/libninja.dir/src/clean.cc.o",
+        "CMakeFiles/libninja.dir/src/deps_log.cc.o",
+        "CMakeFiles/libninja.dir/src/dyndep.cc.o",
+        "CMakeFiles/libninja.dir/src/dyndep_parser.cc.o",
+        "CMakeFiles/libninja.dir/src/graph.cc.o",
+        "CMakeFiles/libninja.dir/src/graphviz.cc.o",
+        "CMakeFiles/libninja.dir/src/manifest_parser.cc.o",
+        "CMakeFiles/libninja.dir/src/missing_deps.cc.o",
+        "CMakeFiles/libninja.dir/src/state.cc.o",
+        "CMakeFiles/libninja.dir/src/status.cc.o",
+        "CMakeFiles/ninja.dir/src/ninja.cc.o"
+      ],
+      "counters": {
+        "gcc": {
+          "cache_miss": 0,
+          "direct_cache_hit": 0,
+          "preprocessed_cache_hit": 0
+        },
+        "gcc-mold": {
+          "cache_miss": 0,
+          "direct_cache_hit": 0,
+          "preprocessed_cache_hit": 0
+        },
+        "gcc-tools": {
+          "cache_miss": 13,
+          "direct_cache_hit": 0,
+          "preprocessed_cache_hit": 0
+        },
+        "igcc": {
+          "cache_miss": 13,
+          "direct_cache_hit": 0,
+          "preprocessed_cache_hit": 0
+        },
+        "igcc-no-pipe": {
+          "cache_miss": 13,
+          "direct_cache_hit": 0,
+          "preprocessed_cache_hit": 0
+        }
+      }
+    }
+  ],
+  "elfs": {
+    "gcc": "String dump of section '.comment':\n  [     0]  GCC: (Debian 14.2.0-19) 14.2.0",
+    "gcc-mold": "String dump of section '.comment':\n  [     0]  mold 2.37.1 (compatible with GNU ld)\n  [    25]  GCC: (Debian 14.2.0-19) 14.2.0",
+    "gcc-tools": "String dump of section '.comment':\n  [     0]  mold 2.37.1 (compatible with GNU ld)\n  [    25]  GCC: (Debian 14.2.0-19) 14.2.0",
+    "igcc": "String dump of section '.comment':\n  [     0]  mold 2.37.1 (compatible with GNU ld)\n  [    25]  GCC: (Debian 14.2.0-19) 14.2.0",
+    "igcc-no-pipe": "String dump of section '.comment':\n  [     0]  mold 2.37.1 (compatible with GNU ld)\n  [    25]  GCC: (Debian 14.2.0-19) 14.2.0"
+  },
+  "version": "ninja-build-1.12.1"
+}

@@ -19,12 +19,21 @@ SECTIONS = {
                   "После правки кода в исполняемом файле проверяется новый символ. "
                   "Для сравнения приведён GCC с вручную подключёнными ccache и mold. "
                   "Правка заголовка graph.h затрагивает сразу несколько исходников."),
+    "comparison-mold": ("Ninja · один и тот же mold",
+                        "Каждая сборка начинается в чистом каталоге. Сравни две последние строки. "
+                        "Для обеих через CMake выбран mold, выключены кеш и автоматический -pipe. "
+                        "Выбор линковщика проверен по секции .comment после сборки. "
+                        "Время настройки CMake и проверки исключено."),
     "projects-release": ("Проекты · Release", "Те же три проекта в режиме Release. "
                          "Оба режима igcc без кеша используют системный ld. В этом наборе "
                          "Release не запрашивает отладочные данные. Автоматический -pipe "
                          "не включается, разница первых двух строк igcc показывает разброс."),
     "projects-debug": ("Проекты · Debug", "Те же три проекта в режиме Debug. Вариант без кеша "
                        "использует системный ld. При компиляции с -g драйвер может добавить -pipe."),
+    "release-repeat": ("Повторная серия · Release",
+                       "Ещё 12 повторов для каждого из трёх проектов. В основную сводку наверху "
+                       "они не включены. У двух режимов igcc без кеша после замеров дополнительно "
+                       "сопоставлены команды Ninja и решения драйвера."),
     "installed": ("Компиляция одного файла", "Время команды с -c вместе с ассемблером, без кеша."),
     "eigen": ("Шаблоны Eigen", "Ковариационная матрица с комплексными элементами. Кеш отключён."),
     "qcustomplot": ("Qt и QCustomPlot", "Компиляция qcustomplot.cpp по команде из CMake. "
@@ -63,6 +72,7 @@ LABELS = {
     "igcc-warm": "igcc, кеш заполнен", "igcc-compiler": "igcc, только GCC",
     "igcc-no-pipe": "igcc без -pipe", "gcc-tools": "GCC + ccache + mold",
     "gcc-mold": "GCC + mold",
+    "igcc-compiler-mold": "igcc, только GCC + mold",
     "gcc": "GCC", "Debian": "GCC из Debian",
     "Clang+BOLT": "Clang + BOLT", "GCC+BOLT": "GCC + BOLT",
     "Clang-host": "Clang · профиль cc1 и cc1plus",
@@ -114,14 +124,20 @@ def overview(series, experiments):
          f"{len(core)} задач без кеша, один драйвер GCC"),
         ("Полная пересборка", change(projects, "igcc-empty", "Debian"),
          f"С пустым кешем быстрее в {wins} из {len(projects)} случаев"),
-        ("Правка одного файла", change([edit], "igcc", "gcc-tools"),
-         "Ninja, сравнение с G++ с ccache и mold"),
+        ("Правка одного файла", change([edit], "igcc", "gcc-mold"),
+         "Ninja, по сравнению с G++ и mold"),
     ]
     cards = "".join(f"<div><span>{title}</span><b>{value}</b><small>{note}</small></div>"
                     for title, value, note in items)
     return ('<aside aria-label="Изменение времени сборки">' + cards + '</aside>'
-            '<p>Сверху показано изменение времени. Для групп задач использовано среднее '
-            'геометрическое отношений медиан. Каждая задача имеет одинаковый вес.</p>')
+            '<p>Показано изменение времени сборки. Отрицательное значение означает выигрыш. '
+            'Для групп задач использовано среднее геометрическое отношений медиан. '
+            'Каждая задача имеет одинаковый вес.</p>'
+            f'<p>При полной пересборке всех {len(projects)} конфигураций с установленным igcc, '
+            'без кеша, автоматического выбора линковщика и добавления -pipe, изменение времени '
+            f'составило <strong>{change(projects, "igcc-compiler", "Debian")}</strong>. '
+            'Время заполнения кеша входит в результаты по умолчанию. Восстановление объектов '
+            'из кеша показано отдельно.</p>')
 
 
 def trial(t):
@@ -195,11 +211,32 @@ def trial(t):
         stats = t["hot_stats"]
         info.append("Прямых попаданий ccache за серию с заполненным кешем — "
                     + str(int(stats["direct_cache_hit"])))
+    if "control_traces" in t:
+        a, b = (t["control_traces"][label] for label in ("compiler", "core"))
+        if a != b or not a["decisions"] or sum(a["decisions"].values()) != a["invocations"]:
+            raise ValueError(f"{name}: control commands or compiler choices differ")
+        info.append(f'Сверены все вызовы igcc без кеша — {a["invocations"]} за сборку')
     if "cache_stats" in t:
         warm = t["cache_stats"].get("igcc-warm", [])
         hits = sum(s["direct_cache_hit"] + s["preprocessed_cache_hit"] for s in warm)
         misses = sum(s["cache_miss"] for s in warm)
         info.append(f"При сохранённом кеше попаданий {hits}, промахов {misses}")
+    if "mold_targets" in t:
+        targets = t["mold_targets"]
+        names = targets.get("GCC", {}).keys()
+        if not names or targets.keys() != times.keys():
+            raise ValueError(f"{name}: missing mold comparison")
+        for mode, outputs in targets.items():
+            if outputs.keys() != names or not all(isinstance(flag, bool) for flag in outputs.values()):
+                raise ValueError(f"{name}: inconsistent ELF target set")
+            if mode.endswith("-mold") and not all(outputs.values()):
+                raise ValueError(f"{name}: mold missing in {mode}")
+            if mode in ("GCC", "igcc-compiler") and any(outputs.values()):
+                raise ValueError(f"{name}: baseline already linked with mold")
+        change = 100 * (t["median_ms"]["igcc-compiler-mold"] / t["median_ms"]["gcc-mold"] - 1)
+        sign = "−" if change < 0 else "+"
+        info.append(f"Проверено целей ELF в каждой сборке — {len(names)}")
+        info.append(f"С одним и тем же mold без кеша и автоматического -pipe — {sign}{num(abs(change), 2)}%")
     for field, noun in (("sha256", "Объекты"), ("object_sha256", "Объекты"),
                         ("elf_sha256", "Программы")):
         if field in t:
@@ -253,10 +290,12 @@ def render(paths, research=None):
             release_info = current
             series[path.stem] = data["trials"]
         key = path.stem
-        if "cache_stats" in data["trials"][0]:
+        if "cache_stats" in data["trials"][0] and not (research and key == "comparison-mold"):
             title = "Проект CMake"
             text = ("Каждый запуск использует свежий каталог сборки. В режиме «только GCC» "
                     "отключены кеш, автоматический выбор mold и добавление -pipe.")
+            if "mold_targets" in data["trials"][0]:
+                text += " В двух последних строках выбран один и тот же mold, кеш выключен."
         else:
             title, text = SECTIONS.get(key, (key, "Базовый вариант указан в первой строке."))
         add(key, title, text, data["trials"])

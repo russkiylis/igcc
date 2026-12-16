@@ -1,0 +1,179 @@
+{
+  "time": "2026-12-16 06:06:57 +0300",
+  "kernel": "6.12.95+deb13-arm64",
+  "machine": "aarch64",
+  "cpus": 4,
+  "versions": {
+    "gcc": "gcc (Debian 14.2.0-19) 14.2.0",
+    "g++": "g++ (Debian 14.2.0-19) 14.2.0",
+    "ccache": "ccache version 4.11.2",
+    "mold": "mold 2.37.1 (compatible with GNU ld)",
+    "ld.bfd": "GNU ld (GNU Binutils for Debian) 2.44",
+    "ld.lld": "Debian LLD 19.1.7 (compatible with GNU linkers)",
+    "ld.gold": "GNU gold (GNU Binutils for Debian 2.44) 1.16",
+    "cmake": "cmake version 3.31.6",
+    "ninja": "1.12.1",
+    "installed_igcc": [
+      "igcc 0.2.2-1",
+      "Debian gcc-14-source 14.2.0-19",
+      "cache key 89c2152e8d9a72029e8c545e7a1bf285",
+      "cc1: PGO + ThinLTO + BOLT",
+      "cc1plus: PGO + ThinLTO + BOLT",
+      "Compiler built with: Debian Clang 19.1.7 (3+b1)",
+      "9c6df306cb323059923e68d13bc8d64adb62dcd1678d7093774dd0843f349d28  cc1",
+      "939274d6d0d8038d46d75bbe3aaf0d2997345335673c59aa7196fc81464ce0de  cc1plus"
+    ]
+  },
+  "trials": [
+    {
+      "name": "Eigen debug",
+      "rounds": 7,
+      "warmup": true,
+      "order": [
+        [
+          "igcc",
+          "GCC"
+        ],
+        [
+          "GCC",
+          "igcc"
+        ],
+        [
+          "igcc",
+          "GCC"
+        ],
+        [
+          "GCC",
+          "igcc"
+        ],
+        [
+          "GCC",
+          "igcc"
+        ],
+        [
+          "igcc",
+          "GCC"
+        ],
+        [
+          "GCC",
+          "igcc"
+        ]
+      ],
+      "ms": {
+        "GCC": [
+          1666.28713,
+          1561.31263,
+          1503.84204,
+          1600.17775,
+          1552.81571,
+          1560.54608,
+          1532.37458
+        ],
+        "igcc": [
+          1387.01354,
+          1315.95938,
+          1320.41729,
+          1320.65854,
+          1334.28683,
+          1302.96246,
+          1310.96808
+        ]
+      },
+      "median_ms": {
+        "GCC": 1560.5461,
+        "igcc": 1320.4173
+      },
+      "speedup": {
+        "GCC": 1.0,
+        "igcc": 1.1819
+      },
+      "median_peak_kib": {
+        "GCC": 413920,
+        "igcc": 467188
+      },
+      "sha256": {
+        "GCC": [
+          "5f896c947d208f9f89defeca0621c8809e26a57fd15c811c60e01b75f4b9d885"
+        ],
+        "igcc": [
+          "5f896c947d208f9f89defeca0621c8809e26a57fd15c811c60e01b75f4b9d885"
+        ]
+      }
+    },
+    {
+      "name": "Eigen release",
+      "rounds": 7,
+      "warmup": true,
+      "order": [
+        [
+          "igcc",
+          "GCC"
+        ],
+        [
+          "GCC",
+          "igcc"
+        ],
+        [
+          "igcc",
+          "GCC"
+        ],
+        [
+          "GCC",
+          "igcc"
+        ],
+        [
+          "GCC",
+          "igcc"
+        ],
+        [
+          "igcc",
+          "GCC"
+        ],
+        [
+          "GCC",
+          "igcc"
+        ]
+      ],
+      "ms": {
+        "GCC": [
+          1460.69113,
+          1421.62196,
+          1434.64525,
+          1437.18592,
+          1420.54517,
+          1434.7185,
+          1433.17142
+        ],
+        "igcc": [
+          1254.39779,
+          1258.83887,
+          1277.06838,
+          1254.499,
+          1279.80058,
+          1278.83979,
+          1298.70671
+        ]
+      },
+      "median_ms": {
+        "GCC": 1434.6453,
+        "igcc": 1277.0684
+      },
+      "speedup": {
+        "GCC": 1.0,
+        "igcc": 1.1234
+      },
+      "median_peak_kib": {
+        "GCC": 363256,
+        "igcc": 408892
+      },
+      "sha256": {
+        "GCC": [
+          "f3f808a121c372d345fce13321283541b2176ce8107734b0a6578ef26d74c47d"
+        ],
+        "igcc": [
+          "f3f808a121c372d345fce13321283541b2176ce8107734b0a6578ef26d74c47d"
+        ]
+      }
+    }
+  ]
+}

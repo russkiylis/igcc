@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Measure installed igcc, including forced cold and forced repeated builds."""
 import argparse
+from collections import Counter
 from functools import partial
 import hashlib
 from pathlib import Path
@@ -57,7 +58,8 @@ def frontends(root, rounds, candidates, eigen=False):
             raise RuntimeError(f"{name}: differing object bytes, see result file")
 
 
-def project(name, root, rounds, jobs, candidates=(), config="RelWithDebInfo", with_compiler=False):
+def project(name, root, rounds, jobs, candidates=(), config="RelWithDebInfo", with_compiler=False,
+            verify_controls=False):
     opts, target = {
         "zlib": (["-DZLIB_BUILD_EXAMPLES=ON"], "all"),
         "ninja-build": (["-DBUILD_TESTING=OFF"], "ninja"),
@@ -126,17 +128,21 @@ def project(name, root, rounds, jobs, candidates=(), config="RelWithDebInfo", wi
                       object_hashes=expected)
         return result
 
+    def environment(mode):
+        env = common.copy()
+        if mode in ("compiler", "core"):
+            env.update(IGCC_CACHE="0", IGCC_LD="system")
+        if mode == "compiler":
+            env["IGCC_PIPE"] = "0"
+        return env
+
     def build_once(label, mode):
         out = build / label
         clean(out)
         if mode == "empty":
             shutil.rmtree(cache, ignore_errors=True)
             cache.mkdir()
-        env = common.copy()
-        if mode in ("compiler", "core"):
-            env.update(IGCC_CACHE="0", IGCC_LD="system")
-        if mode == "compiler":
-            env["IGCC_PIPE"] = "0"
+        env = environment(mode)
         elapsed = timed("ninja", "-C", out, "-j", str(jobs), target, env=env)
         check(out)
         if mode == "empty":
@@ -174,6 +180,26 @@ def project(name, root, rounds, jobs, candidates=(), config="RelWithDebInfo", wi
     result["config"] = config
     result["objects"] = len(list((build / "igcc").rglob("*.o")))
     result["ninja_jobs"] = jobs
+    if verify_controls:
+        # Separate builds after timing. Check both the actual Ninja commands
+        # and the driver's decisions, independent of job completion order.
+        out = build / "igcc"
+        traces = {}
+        for mode in ("compiler", "core"):
+            clean(out)
+            env = environment(mode) | {"IGCC_TRACE": "1"}
+            lines = run("ninja", "-C", out, "-v", "-j", str(jobs), target,
+                        env=env, read=True).splitlines()
+            check(out)
+            decisions = Counter(x for x in lines if x.startswith("igcc: driver="))
+            commands = sorted(x.partition("] ")[2].replace(str(root), "$ROOT") for x in lines
+                              if x.startswith("[") and "/usr/bin/ig" in x)
+            if not commands or sum(decisions.values()) != len(commands):
+                raise RuntimeError(f"{name}, {mode}: incomplete driver trace: {decisions}")
+            traces[mode] = dict(invocations=len(commands), decisions=dict(decisions),
+                                commands_sha256=hashlib.sha256("\n".join(commands).encode()).hexdigest())
+        result["control_traces"] = traces
+        print(name, "identical controls", traces["compiler"] == traces["core"], flush=True)
     return result
 
 
@@ -183,6 +209,8 @@ if __name__ == "__main__":
     p.add_argument("--frontends", action="store_true")
     p.add_argument("--with-compiler", action="store_true",
                    help="add installed compiler with cache, linker selection and -pipe disabled")
+    p.add_argument("--verify-controls", action="store_true",
+                   help="trace two extra builds after timing to compare uncached controls")
     p.add_argument("--eigen", action="store_true", help="include Eigen in --frontends")
     p.add_argument("--candidate", action="append", default=[], help="name=/absolute/COMPILER_PATH")
     p.add_argument("--projects", nargs="*", choices=["zlib", "ninja-build", "fmtlib"])
@@ -195,6 +223,8 @@ if __name__ == "__main__":
         p.error("Specify --frontends and/or --projects")
     if args.with_compiler and (not args.projects or args.candidate):
         p.error("--with-compiler requires installed compiler project tests")
+    if args.verify_controls and not args.with_compiler:
+        p.error("--verify-controls requires --with-compiler")
     candidates = [spec.split("=", 1) for spec in args.candidate]
     digests = {k: {name: hashlib.sha256((Path(d)/name).read_bytes()).hexdigest()
                    for name in ("cc1", "cc1plus")} for k, d in candidates}
@@ -207,5 +237,5 @@ if __name__ == "__main__":
                 save(args.output, trials, candidate_sha256=digests)
         for name in args.projects or []:
             trials.append(project(name, root, args.rounds, args.jobs, candidates, args.config,
-                                  args.with_compiler))
+                                  args.with_compiler, args.verify_controls))
             save(args.output, trials, candidate_sha256=digests)
