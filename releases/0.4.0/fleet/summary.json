@@ -34,6 +34,41 @@
           "warnings": 11
         }
       }
+    },
+    {
+      "identical": 91,
+      "jobs": 4,
+      "machine": "x86",
+      "order": [
+        "gcc",
+        "igcc",
+        "clang"
+      ],
+      "project": "protobuf",
+      "same_clang_set": true,
+      "trials": {
+        "clang": {
+          "lines": 200,
+          "objects": 200,
+          "rss_kib": 243248,
+          "seconds": 215.735148,
+          "warnings": 0
+        },
+        "gcc": {
+          "lines": 200,
+          "objects": 200,
+          "rss_kib": 395488,
+          "seconds": 143.694596,
+          "warnings": 71
+        },
+        "igcc": {
+          "lines": 200,
+          "objects": 200,
+          "rss_kib": 439112,
+          "seconds": 123.339024,
+          "warnings": 71
+        }
+      }
     }
   ]
 }
