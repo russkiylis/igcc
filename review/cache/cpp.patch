@@ -1,0 +1,19 @@
+--- a/src/igcc.c
++++ b/src/igcc.c
+@@ -212 +212,3 @@
+-    const bool depend = r.md && !r.mmd;
++    const bool full_deps = r.md && !r.mmd;
++    const bool cpp = full_deps && cache_mode && eq(cache_mode, "cpp");
++    const bool depend = full_deps && !cpp;
+@@ -216 +218 @@
+-         (depend && (!cache_mode || eq(cache_mode, "auto")))) && cache_available();
++         (depend && (!cache_mode || eq(cache_mode, "auto"))) || cpp) && cache_available();
+@@ -244 +246,2 @@
+-                stock ? "system" : FRONTENDS, cache ? (depend ? "depend" : "on") : "off",
++                stock ? "system" : FRONTENDS,
++                !cache ? "off" : (cpp ? "cpp" : (depend ? "depend" : "on")),
+@@ -258,2 +261,2 @@
+-        const char prefix[] = "igcc-" CACHE_KEY ":";
+-        char *key = malloc(sizeof(prefix) + (ns ? strlen(ns) : 0));
++        const char *prefix = cpp ? "igcc-cpp-" CACHE_KEY ":" : "igcc-" CACHE_KEY ":";
++        char *key = malloc(strlen(prefix) + 1 + (ns ? strlen(ns) : 0));
