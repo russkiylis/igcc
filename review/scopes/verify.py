@@ -96,7 +96,8 @@ def check_counts(data, frontends):
     return rows
 
 
-def check_measurements(series, base, candidate, *, frontend_digests=None, inputs=None):
+def check_measurements(series, base, candidate, *, frontend_digests=None, inputs=None,
+                       calibration=False):
     labels = [base, candidate]
     rounds = series["rounds"]
     require(rounds >= 2 and rounds % 2 == 0 and series["warmup"] == 1, "incomplete series")
@@ -108,7 +109,9 @@ def check_measurements(series, base, candidate, *, frontend_digests=None, inputs
     require(series["labels"] == labels, "variant labels")
     if frontend_digests:
         require(series["frontends"] == {k: frontend_digests[k] for k in labels}, "wrong binaries")
-    require(series["frontends"][base] != series["frontends"][candidate], "identical binaries")
+    require(base != candidate and set(series["frontends"]) == set(labels), "variant identity")
+    identical = series["frontends"][base] == series["frontends"][candidate]
+    require(identical == calibration, "expected A/A binaries" if calibration else "identical binaries")
     seen = set()
     for row in series["trials"]:
         name = row["name"]

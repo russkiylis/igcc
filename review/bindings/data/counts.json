@@ -1,0 +1,493 @@
+{
+  "frontends": {
+    "audit": "477c725566a1c80f035a41c03009e0b237d9fc49c9f40e4df1582ed994e21326",
+    "auditnew": "d08ce67ffbd66e18664476d3306a14a1f1233f3d85a211ac775b6021303b9284"
+  },
+  "patches": {
+    "direct.patch": "230a71d8f03582462266e3445539a5c2f19ad465289b2b9ba9373b190a54240a",
+    "audit.patch": "a64f4126c659243fb57d86362303c2a23953a7653112d121f360df257cf24980",
+    "audit-direct.patch": "40620a9295b4445afa5f6e27e452f37ca2a1fe330644b921f50d7123ea151122"
+  },
+  "units": [
+    {
+      "name": "collisions",
+      "flags": [
+        "-std=c++20"
+      ],
+      "source": "collisions.cc",
+      "sha256": "dcdb21181ac81f71d5db03ed2e32c2334afc86eeef92c22f2cd1bc9b200c70ca",
+      "bytes": 1739,
+      "role": "control",
+      "audit": {
+        "accepted": 121,
+        "class_saved": 45,
+        "class_repeat": 0,
+        "local_repeat": 0,
+        "premarked": 0,
+        "grows": 7,
+        "pushes": 407,
+        "capacity_peak": 7,
+        "previous": 51,
+        "previous_items": 42,
+        "previous_saved": 42,
+        "previous_other": 0
+      },
+      "auditnew": {
+        "accepted": 121,
+        "class_saved": 45,
+        "class_repeat": 0,
+        "local_repeat": 0,
+        "premarked": 0,
+        "grows": 3,
+        "pushes": 407,
+        "capacity_peak": 10,
+        "previous": 51,
+        "previous_items": 42,
+        "previous_saved": 42,
+        "previous_other": 0
+      },
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "block-32",
+      "flags": [
+        "-std=c++20"
+      ],
+      "source": "block-32.cc",
+      "sha256": "6fd588741c13eb5edb5b51d6b51324de9218259a7e7ef9ab94fc79564473cc3e",
+      "bytes": 9624,
+      "role": "stress",
+      "audit": {
+        "accepted": 16384,
+        "class_saved": 0,
+        "class_repeat": 0,
+        "local_repeat": 0,
+        "premarked": 0,
+        "grows": 1,
+        "pushes": 846,
+        "capacity_peak": 42,
+        "previous": 512,
+        "previous_items": 0,
+        "previous_saved": 0,
+        "previous_other": 0
+      },
+      "auditnew": {
+        "accepted": 16384,
+        "class_saved": 0,
+        "class_repeat": 0,
+        "local_repeat": 0,
+        "premarked": 0,
+        "grows": 4,
+        "pushes": 846,
+        "capacity_peak": 42,
+        "previous": 512,
+        "previous_items": 0,
+        "previous_saved": 0,
+        "previous_other": 0
+      },
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "block-2048",
+      "flags": [
+        "-std=c++20"
+      ],
+      "source": "block-2048.cc",
+      "sha256": "b5109ee0f0d106d1866aae129bb3ccfac2e51b7b70a884ad53b74a1a97d9dcc3",
+      "bytes": 56974,
+      "role": "stress",
+      "audit": {
+        "accepted": 1048576,
+        "class_saved": 0,
+        "class_repeat": 0,
+        "local_repeat": 0,
+        "premarked": 0,
+        "grows": 1,
+        "pushes": 846,
+        "capacity_peak": 2730,
+        "previous": 512,
+        "previous_items": 0,
+        "previous_saved": 0,
+        "previous_other": 0
+      },
+      "auditnew": {
+        "accepted": 1048576,
+        "class_saved": 0,
+        "class_repeat": 0,
+        "local_repeat": 0,
+        "premarked": 0,
+        "grows": 10,
+        "pushes": 846,
+        "capacity_peak": 2730,
+        "previous": 512,
+        "previous_items": 0,
+        "previous_saved": 0,
+        "previous_other": 0
+      },
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "class-32",
+      "flags": [
+        "-std=c++20"
+      ],
+      "source": "class-32.cc",
+      "sha256": "46705a1a6b4b6d5347771d1fb047c8115c373662c6a3480dbaa5250eb78cebd5",
+      "bytes": 9576,
+      "role": "stress",
+      "audit": {
+        "accepted": 16896,
+        "class_saved": 16896,
+        "class_repeat": 0,
+        "local_repeat": 0,
+        "premarked": 0,
+        "grows": 1,
+        "pushes": 846,
+        "capacity_peak": 42,
+        "previous": 512,
+        "previous_items": 16896,
+        "previous_saved": 16896,
+        "previous_other": 0
+      },
+      "auditnew": {
+        "accepted": 16896,
+        "class_saved": 16896,
+        "class_repeat": 0,
+        "local_repeat": 0,
+        "premarked": 0,
+        "grows": 4,
+        "pushes": 846,
+        "capacity_peak": 42,
+        "previous": 512,
+        "previous_items": 16896,
+        "previous_saved": 16896,
+        "previous_other": 0
+      },
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "class-2048",
+      "flags": [
+        "-std=c++20"
+      ],
+      "source": "class-2048.cc",
+      "sha256": "c5fd77a648f972af596ec736d212f41f5e24de756cd9b8feb3ec57d700a63ae4",
+      "bytes": 56926,
+      "role": "stress",
+      "audit": {
+        "accepted": 1049088,
+        "class_saved": 1049088,
+        "class_repeat": 0,
+        "local_repeat": 0,
+        "premarked": 0,
+        "grows": 1,
+        "pushes": 846,
+        "capacity_peak": 2730,
+        "previous": 512,
+        "previous_items": 1049088,
+        "previous_saved": 1049088,
+        "previous_other": 0
+      },
+      "auditnew": {
+        "accepted": 1049088,
+        "class_saved": 1049088,
+        "class_repeat": 0,
+        "local_repeat": 0,
+        "premarked": 0,
+        "grows": 10,
+        "pushes": 846,
+        "capacity_peak": 2730,
+        "previous": 512,
+        "previous_items": 1049088,
+        "previous_saved": 1049088,
+        "previous_other": 0
+      },
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "mixed-32",
+      "flags": [
+        "-std=c++20"
+      ],
+      "source": "mixed-32.cc",
+      "sha256": "a2be139b054a5155930eb24b614749039664f10827734c8b9142786bb29e5abb",
+      "bytes": 11258,
+      "role": "stress",
+      "audit": {
+        "accepted": 16896,
+        "class_saved": 16896,
+        "class_repeat": 0,
+        "local_repeat": 0,
+        "premarked": 0,
+        "grows": 1,
+        "pushes": 846,
+        "capacity_peak": 42,
+        "previous": 512,
+        "previous_items": 16896,
+        "previous_saved": 16896,
+        "previous_other": 0
+      },
+      "auditnew": {
+        "accepted": 16896,
+        "class_saved": 16896,
+        "class_repeat": 0,
+        "local_repeat": 0,
+        "premarked": 0,
+        "grows": 4,
+        "pushes": 846,
+        "capacity_peak": 42,
+        "previous": 512,
+        "previous_items": 16896,
+        "previous_saved": 16896,
+        "previous_other": 0
+      },
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "mixed-2048",
+      "flags": [
+        "-std=c++20"
+      ],
+      "source": "mixed-2048.cc",
+      "sha256": "748fa778ff5e322f0337ca133b027db75fa32436b496522bde24cefaf0c80239",
+      "bytes": 161372,
+      "role": "stress",
+      "audit": {
+        "accepted": 1049088,
+        "class_saved": 1049088,
+        "class_repeat": 0,
+        "local_repeat": 0,
+        "premarked": 0,
+        "grows": 1,
+        "pushes": 846,
+        "capacity_peak": 2730,
+        "previous": 512,
+        "previous_items": 1049088,
+        "previous_saved": 1049088,
+        "previous_other": 0
+      },
+      "auditnew": {
+        "accepted": 1049088,
+        "class_saved": 1049088,
+        "class_repeat": 0,
+        "local_repeat": 0,
+        "premarked": 0,
+        "grows": 10,
+        "pushes": 846,
+        "capacity_peak": 2730,
+        "previous": 512,
+        "previous_items": 1049088,
+        "previous_saved": 1049088,
+        "previous_other": 0
+      },
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "shadow",
+      "flags": [
+        "-std=c++20"
+      ],
+      "source": "shadow.cc",
+      "sha256": "277e96844dbb956041befdb06a97588cd6e94343581f99e08b3860f9bc8e0e7c",
+      "bytes": 1899,
+      "role": "control",
+      "audit": {
+        "accepted": 228,
+        "class_saved": 21,
+        "class_repeat": 0,
+        "local_repeat": 0,
+        "premarked": 0,
+        "grows": 8,
+        "pushes": 470,
+        "capacity_peak": 4,
+        "previous": 82,
+        "previous_items": 0,
+        "previous_saved": 0,
+        "previous_other": 0
+      },
+      "auditnew": {
+        "accepted": 228,
+        "class_saved": 21,
+        "class_repeat": 0,
+        "local_repeat": 0,
+        "premarked": 0,
+        "grows": 4,
+        "pushes": 470,
+        "capacity_peak": 4,
+        "previous": 82,
+        "previous_items": 0,
+        "previous_saved": 0,
+        "previous_other": 0
+      },
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "ninja",
+      "flags": [
+        "-std=c++17"
+      ],
+      "source": "build.cc",
+      "sha256": "8cd8210aa7cccdc882167437fba8ab74863bc03c8e8686981c7c674ae3b42f9c",
+      "bytes": 34460,
+      "role": "project",
+      "audit": {
+        "accepted": 82873,
+        "class_saved": 68277,
+        "class_repeat": 0,
+        "local_repeat": 0,
+        "premarked": 0,
+        "grows": 47,
+        "pushes": 18631,
+        "capacity_peak": 170,
+        "previous": 5679,
+        "previous_items": 8138,
+        "previous_saved": 8138,
+        "previous_other": 0
+      },
+      "auditnew": {
+        "accepted": 82873,
+        "class_saved": 68277,
+        "class_repeat": 0,
+        "local_repeat": 0,
+        "premarked": 0,
+        "grows": 39,
+        "pushes": 18631,
+        "capacity_peak": 170,
+        "previous": 5679,
+        "previous_items": 8138,
+        "previous_saved": 8138,
+        "previous_other": 0
+      },
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "fmt",
+      "flags": [
+        "-std=c++20",
+        "-I$TOP/upstream/fmtlib-10.1.1+ds1/include"
+      ],
+      "source": "format.cc",
+      "sha256": "b57f3cba7860115d82218d1539eba8126ccbda16be83f0231dc1fd996f1a22b2",
+      "bytes": 1333,
+      "role": "project",
+      "audit": {
+        "accepted": 51587,
+        "class_saved": 15241,
+        "class_repeat": 0,
+        "local_repeat": 0,
+        "premarked": 0,
+        "grows": 30,
+        "pushes": 15405,
+        "capacity_peak": 170,
+        "previous": 7954,
+        "previous_items": 5780,
+        "previous_saved": 5780,
+        "previous_other": 0
+      },
+      "auditnew": {
+        "accepted": 51587,
+        "class_saved": 15241,
+        "class_repeat": 0,
+        "local_repeat": 0,
+        "premarked": 0,
+        "grows": 22,
+        "pushes": 15405,
+        "capacity_peak": 170,
+        "previous": 7954,
+        "previous_items": 5780,
+        "previous_saved": 5780,
+        "previous_other": 0
+      },
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "eigen",
+      "flags": [
+        "-std=c++20",
+        "-I/usr/include/eigen3"
+      ],
+      "source": "eigen.cpp",
+      "sha256": "d4f6e80d725dc95480f36574ee80d7962a330cc2f2ee5b4a46d5d950e44a2cb1",
+      "bytes": 247,
+      "role": "project",
+      "audit": {
+        "accepted": 224955,
+        "class_saved": 150285,
+        "class_repeat": 0,
+        "local_repeat": 0,
+        "premarked": 0,
+        "grows": 86,
+        "pushes": 27406,
+        "capacity_peak": 341,
+        "previous": 14231,
+        "previous_items": 7978,
+        "previous_saved": 7978,
+        "previous_other": 0
+      },
+      "auditnew": {
+        "accepted": 224955,
+        "class_saved": 150285,
+        "class_repeat": 0,
+        "local_repeat": 0,
+        "premarked": 0,
+        "grows": 85,
+        "pushes": 27406,
+        "capacity_peak": 341,
+        "previous": 14231,
+        "previous_items": 7978,
+        "previous_saved": 7978,
+        "previous_other": 0
+      },
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "qcustomplot",
+      "flags": [
+        "-std=c++17",
+        "-fPIC",
+        "-I/usr/include/aarch64-linux-gnu/qt5/QtWidgets",
+        "-I/usr/include/aarch64-linux-gnu/qt5",
+        "-I/usr/include/aarch64-linux-gnu/qt5/QtCore",
+        "-I/usr/include/aarch64-linux-gnu/qt5/QtGui",
+        "-DQT_PRINTSUPPORT_LIB",
+        "-I/usr/include/aarch64-linux-gnu/qt5/QtPrintSupport",
+        "-DQT_WIDGETS_LIB",
+        "-DQT_GUI_LIB",
+        "-DQT_CORE_LIB"
+      ],
+      "source": "qcustomplot.cpp",
+      "sha256": "ac923c987a114b3f845fc995adc82e104ebe358f3a50869e98a8c3f4258c13e6",
+      "bytes": 1306237,
+      "role": "project",
+      "audit": {
+        "accepted": 227285,
+        "class_saved": 165600,
+        "class_repeat": 0,
+        "local_repeat": 0,
+        "premarked": 0,
+        "grows": 41,
+        "pushes": 72894,
+        "capacity_peak": 1365,
+        "previous": 26021,
+        "previous_items": 120423,
+        "previous_saved": 120423,
+        "previous_other": 0
+      },
+      "auditnew": {
+        "accepted": 227285,
+        "class_saved": 165600,
+        "class_repeat": 0,
+        "local_repeat": 0,
+        "premarked": 0,
+        "grows": 44,
+        "pushes": 72894,
+        "capacity_peak": 1365,
+        "previous": 26021,
+        "previous_items": 120423,
+        "previous_saved": 120423,
+        "previous_other": 0
+      },
+      "stderr": "8ff9c570d5b817390ddffe1501414f79c8b297959dfa36cf0bd022cfc2ceeab2"
+    }
+  ]
+}
