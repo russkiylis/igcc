@@ -34,6 +34,19 @@ igcc-log --summary | tee counts
 grep -q 'events=2 groups=2 ignored=0' counts
 grep -q 'object failed' counts
 grep -q 'driver linker' counts
+igcc-log --summary --by-build --json >summary.json
+python3 - <<'PY'
+from hashlib import sha256
+import json
+from pathlib import Path
+r = json.loads(Path("summary.json").read_text())
+build = sha256(Path("/usr/share/doc/igcc/build-info").read_bytes()).hexdigest()[:16]
+if (r["events"] != 2 or r["ignored"] or not r["by_build"]
+        or {g["build"] for g in r["groups"]} != {build}
+        or {g["kind"] for g in r["groups"]} != {"failed", "linker"}):
+    raise SystemExit("CMake event grouping mismatch")
+print("Build ID", build, "verified for both failure stages")
+PY
 if grep -Eq 'missing_name|absent_symbol|do_not_store|main.cc|PRIVATE_VALUE' events/*.json; then exit 1; fi
 export IGCC_LOG_DETAIL=1
 echo 'int main(){return intended_error;}' >main.cc

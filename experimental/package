@@ -5,19 +5,24 @@ export LC_ALL=C
 umask 022
 cd "$(dirname "$(realpath "$0")")/.."
 [[ $(dpkg --print-architecture) == arm64 ]]
+version=0.2.0
 make -C experimental/rust-c all
+make -C feedback all
 mkdir -p build dist/experimental
 stage=$(mktemp -d "$PWD/build/igcc-lab.XXXXXXXX")
 trap 'rm -rf -- "$stage"' EXIT
 d="$stage/igcc-lab"
 doc="$d/usr/share/doc/igcc-lab"
-mkdir -p "$doc" "$d/DEBIAN" "$d/usr/bin" "$stage/debian"
+mkdir -p "$doc" "$d/DEBIAN" "$d/usr/bin" "$stage/debian" "$d/usr/libexec/igcc-lab"
 install -m755 build/rust-c/igcc-rs "$d/usr/bin/"
-install -m755 feedback/igcc-log "$d/usr/bin/"
+install -m755 build/feedback/igcc-log "$d/usr/bin/"
+install -m644 feedback/igcc-log "$d/usr/libexec/igcc-lab/igcc-log.py"
 install -m644 experimental/rust-c/example.c "$doc/"
 install -m644 feedback/README.md "$doc/feedback.md"
 install -m644 experimental/README.md "$doc/README.md"
-tar -czf "$doc/igcc-lab-source.tar.gz" --exclude=__pycache__ --exclude='*.pyc' \
+timestamp=()
+if [[ -n ${SOURCE_DATE_EPOCH:-} ]]; then timestamp=(--mtime="@$SOURCE_DATE_EPOCH"); fi
+tar -czf "$doc/igcc-lab-source.tar.gz" "${timestamp[@]}" --exclude=__pycache__ --exclude='*.pyc' \
     --owner=0 --group=0 --numeric-owner --sort=name \
     experimental/rust-c experimental/package experimental/README.md feedback COPYING
 {
@@ -35,11 +40,11 @@ Package: igcc-lab
 Architecture: arm64
 Description: local compiler feedback and a research C subset for AArch64
 META
-libs=$(cd "$stage"; dpkg-shlibdeps -O igcc-lab/usr/bin/igcc-rs)
+libs=$(cd "$stage"; dpkg-shlibdeps -O igcc-lab/usr/bin/{igcc-rs,igcc-log})
 [[ $libs = shlibs:Depends=*libc6* ]]
 cat >"$d/DEBIAN/control" <<META
 Package: igcc-lab
-Version: 0.1.0
+Version: $version
 Section: devel
 Priority: optional
 Architecture: arm64
@@ -50,6 +55,6 @@ Description: optional local feedback launcher and C subset compiler
  experimental AArch64 compiler for a restricted C integer grammar.
 META
 (cd "$d"; find usr -type f -print0 | sort -z | xargs -0 md5sum > DEBIAN/md5sums)
-artifact=igcc-lab_0.1.0_arm64.deb
+artifact=igcc-lab_${version}_arm64.deb
 dpkg-deb --root-owner-group -Zxz -z3 --build "$d" "dist/experimental/$artifact"
 (cd dist/experimental; sha256sum "$artifact" >"$artifact.sha256"; sha256sum -c "$artifact.sha256")

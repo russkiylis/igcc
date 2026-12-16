@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import signal
 import stat
 import subprocess
@@ -19,11 +20,16 @@ STREAM = 1
 TOOLS = {"gcc", "g++", "gcc-14", "g++-14", "cc", "c++", "igcc", "ig++", "igcc-rs",
          "clang", "clang++", "clang-19", "clang++-19"}
 STAGES = {"-c": "object", "-S": "assembly", "-E": "preprocess", "-fsyntax-only": "syntax"}
+KINDS = {"signal", "internal", "diagnostic", "linker", "resource", "missing-file",
+         "option", "failed", "diagnostic-abort", "silent-failure", "diagnostic-file"}
+FILE_OUTPUT = {"-fdiagnostics-format=json-file", "-fdiagnostics-format=sarif-file"}
 OPTIONS = {"-O0", "-O1", "-O2", "-O3", "-Os", "-Ofast", "-Og", "-Oz", "-g", "-flto",
            "-fopenmp", "-pthread", "-std=c11", "-std=c17", "-std=c23", "-std=c++11",
            "-std=c++14", "-std=c++17", "-std=c++20", "-std=c++23", "-std=gnu++17",
            "-std=gnu++20", "-std=gnu++23", "-Wall", "-Werror", "-Wextra", "-fPIC",
-           "-pipe", "-fuse-ld=mold", "-fuse-ld=bfd", "-fuse-ld=lld", "-MD", "-MMD"}
+           "-pipe", "-fuse-ld=mold", "-fuse-ld=bfd", "-fuse-ld=lld", "-MD", "-MMD",
+           "-fdiagnostics-format=json", "-fdiagnostics-format=json-stderr",
+           "-fdiagnostics-format=sarif-stderr"} | FILE_OUTPUT
 
 
 def directory():
@@ -46,6 +52,42 @@ def protect(create=False):
     return path
 
 
+def package_id(command):
+    """Identify the installed driver, not an unrelated executable with the same basename."""
+    try:
+        resolved = shutil.which(command)
+        if resolved and os.path.samefile(resolved, "/usr/bin/igcc"):
+            info = Path("/usr/share/doc/igcc/build-info")
+            return hashlib.sha256(info.read_bytes()).hexdigest()[:16]
+    except OSError:
+        pass
+    return None
+
+
+def failure_kind(cmd, code, raw, overflow):
+    if code < 0:
+        return "signal"
+    if b"internal compiler error" in raw or b"please submit a full bug report" in raw:
+        return "internal"
+    if not code:
+        return "diagnostic"
+    if re.search(rb"(?m)^(?:[^\n]*:\s*)?confused by earlier errors, bailing out\s*$", raw):
+        return "diagnostic-abort"
+    if not overflow and not raw.strip():
+        # GCC can intentionally send its entire diagnostic stream to a file.
+        output = next((arg for arg in reversed(cmd[1:]) if arg.startswith("-fdiagnostics-format=")), "")
+        return "diagnostic-file" if output in FILE_OUTPUT else "silent-failure"
+    if b"no space left" in raw or b"out of memory" in raw or b"killed signal" in raw:
+        return "resource"
+    if b"undefined reference" in raw or b"ld returned" in raw or b"ld: " in raw:
+        return "linker"
+    if b"no such file" in raw:
+        return "missing-file"
+    if b"unrecognized command-line option" in raw:
+        return "option"
+    return "failed"
+
+
 def record(cmd, code, elapsed, data, count, overflow):
     if code == 0 and (not count or os.getenv("IGCC_LOG_WARNINGS") != "1"):
         return
@@ -55,22 +97,7 @@ def record(cmd, code, elapsed, data, count, overflow):
         raise OSError("event limit reached, archive old files")
     parsed = re.sub(rb"\x1b\[[0-9;]*[a-zA-Z]", b"", data)
     raw = parsed.lower()
-    if code < 0:
-        kind = "signal"
-    elif b"internal compiler error" in raw or b"please submit a full bug report" in raw:
-        kind = "internal"
-    elif not code:
-        kind = "diagnostic"
-    elif b"undefined reference" in raw or b"ld returned" in raw or b"ld: " in raw:
-        kind = "linker"
-    elif b"no space left" in raw or b"out of memory" in raw or b"killed signal" in raw:
-        kind = "resource"
-    elif b"no such file" in raw:
-        kind = "missing-file"
-    elif b"unrecognized command-line option" in raw:
-        kind = "option"
-    else:
-        kind = "failed"
+    kind = failure_kind(cmd, code, raw, overflow)
     lines = raw.splitlines()
     first = next((s for s in lines if b"error:" in s or b"internal compiler error" in s),
                  lines[0] if lines else b"")
@@ -78,10 +105,10 @@ def record(cmd, code, elapsed, data, count, overflow):
     first = re.sub(rb"(?:0x[0-9a-f]+|/[^ \t:]+|\d+)", b"?", first)
     tool = Path(cmd[0]).name
     stage = next((STAGES[f] for f in cmd[1:] if f in STAGES), "driver")
-    version = None
-    info = Path("/usr/share/doc/igcc/build-info")
-    if tool in {"igcc", "ig++"} and info.is_file():
-        version = hashlib.sha256(info.read_bytes()).hexdigest()[:16]
+    version = package_id(cmd[0])
+    if kind in {"diagnostic-abort", "silent-failure", "diagnostic-file"}:
+        # The remaining text often only identifies a source file, not a cause.
+        first = b""
     bucket = hashlib.sha256(kind.encode() + b"/" + first).hexdigest()[:20]
     when = datetime.datetime.now(datetime.timezone.utc)
     item = dict(schema=STREAM, time_utc=when.isoformat(), arch=os.uname().machine,
@@ -104,30 +131,41 @@ def record(cmd, code, elapsed, data, count, overflow):
         tmp.unlink(missing_ok=True)
 
 
-def summary():
+def summary(by_build=False, as_json=False):
     counts = collections.Counter()
     bad = 0
     try:
-        root = protect()
+        paths = protect().glob("*.json")
     except FileNotFoundError:
-        print("No events")
-        return 0
-    for path in root.glob("*.json"):
+        if not as_json:
+            print("No events")
+            return 0
+        paths = []
+    fields = ("tool", "stage", "kind", "bucket") + (("build",) if by_build else ())
+    for path in paths:
         try:
             meta = path.lstat()
             if not stat.S_ISREG(meta.st_mode) or meta.st_size > 1024*1024:
                 raise ValueError("invalid event")
             item = json.loads(path.read_bytes())
-            keys = tuple(item[k] for k in ("tool", "stage", "kind", "bucket"))
-            if item["schema"] != STREAM or any(not isinstance(k, str) or
-                    not re.fullmatch(r"[a-zA-Z0-9+_.-]{1,36}", k) for k in keys):
+            if (item["schema"] != STREAM or item["tool"] not in TOOLS | {"other"}
+                    or item["stage"] not in (*STAGES.values(), "driver")
+                    or item["kind"] not in KINDS or not re.fullmatch(r"[0-9a-f]{20}", item["bucket"])
+                    or (item.get("build") is not None and not re.fullmatch(r"[0-9a-f]{16}", item["build"]))):
                 raise ValueError("invalid schema")
+            keys = tuple(item.get(k) for k in fields)
             counts[keys] += 1
-        except (OSError, ValueError, KeyError, TypeError):
+        except (OSError, ValueError, KeyError, TypeError, RecursionError):
             bad += 1
-    print("count tool stage kind bucket")
-    for group, n in counts.most_common():
-        print(n, *group)
+    rows = sorted(counts.items(), key=lambda v: (-v[1], tuple(x or "" for x in v[0])))
+    if as_json:
+        groups = [dict(zip(fields, group), count=n) for group, n in rows]
+        print(json.dumps(dict(schema=STREAM, groups=groups, events=sum(counts.values()), ignored=bad,
+                              by_build=by_build), sort_keys=True))
+        return 0
+    print("count", *fields)
+    for group, n in rows:
+        print(n, *(x or "-" for x in group))
     print(f"events={sum(counts.values())} groups={len(counts)} ignored={bad}")
     return 0
 
@@ -179,15 +217,37 @@ def launch(cmd):
     return code
 
 
+def receive(args):
+    """Read the bounded sample passed over a private pipe by the native launcher."""
+    try:
+        if len(args) < 4:
+            raise ValueError("missing stream metadata")
+        code, elapsed, size = map(int, args[:3])
+        sample = sys.stdin.buffer.read(LIMIT + 1)
+        if not -127 <= code <= 255 or elapsed < 0 or size < 0 or len(sample) != min(size, LIMIT):
+            raise ValueError("invalid stream metadata")
+        record(args[3:], code, elapsed, sample, size, size > LIMIT)
+    except Exception as exc:
+        print("igcc-log: could not save the event:", exc, file=sys.stderr)
+        return 1
+    return 0
+
+
 if __name__ == "__main__":
     args = sys.argv[1:]
-    if args == ["--summary"]:
+    if args[:1] == ["--record-stream"]:
+        sys.exit(receive(args[1:]))
+    usage = "usage: igcc-log COMPILER [ARG ...] | igcc-log --summary [--by-build] [--json]"
+    if args[:1] == ["--summary"]:
+        if set(args[1:]) - {"--by-build", "--json"}:
+            print(usage, file=sys.stderr)
+            sys.exit(2)
         try:
-            sys.exit(summary())
+            sys.exit(summary("--by-build" in args, "--json" in args))
         except OSError as exc:
             print("igcc-log:", exc, file=sys.stderr)
             sys.exit(1)
     if not args or args == ["--help"]:
-        print("usage: igcc-log COMPILER [ARG ...] | igcc-log --summary")
+        print(usage)
         sys.exit(0 if args else 2)
     sys.exit(launch(args))
