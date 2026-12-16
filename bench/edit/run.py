@@ -94,6 +94,7 @@ class Build:
         self.project = project
         self.batch = args.batch if mode.endswith("-batch") else 0
         self.jobs = args.jobs
+        self.hash_objects = getattr(args, 'hash_objects', False)
         self.mold = args.linker == "mold"
         self.qt = project.kind == "qt"
         compiler = "ig++" if mode.startswith("igcc") else "g++"
@@ -170,6 +171,20 @@ class Build:
             links = [x.split("\t") for x in (out/".ninja_log").read_text().splitlines()
                      if "\tedit\t" in x]
             link = int(links[-1][1]) - int(links[-1][0])
+        if self.hash_objects:
+            # Outside the Ninja timer. Compare each mode to its own clean
+            # baseline, since Debug embeds a per-mode build directory.
+            hashes = {}
+            for path in sorted((out/"CMakeFiles").rglob("*.o")):
+                if not any(d.endswith(".dir") for d in path.parts):
+                    continue
+                if path.name in hashes or not path.is_file() or not path.stat().st_size:
+                    raise RuntimeError("missing, empty or ambiguous object: "+path.name)
+                with path.open("rb") as stream:
+                    hashes[path.name] = hashlib.file_digest(stream, "sha256").hexdigest()
+            if set(hashes) != all_objects:
+                raise RuntimeError("incomplete object inventory")
+            row["object_bytes"] = hashes
         row.update(mode=self.name, round=turn, step=step, observed=actual, objects=len(touched),
                    link_ms=link, cache_delta=delta, cache_kib=counts["cache_size_kibibyte"],
                    objects_sha256=hashlib.sha256("\n".join(sorted(touched)).encode()).hexdigest())
@@ -239,6 +254,8 @@ def main():
     p.add_argument("--jobs", type=int, default=4)
     p.add_argument("--linker", choices=["mold", "system"], default="mold")
     p.add_argument("--no-plot", action="store_true", help="omit QCustomPlot for an independent Qt run")
+    p.add_argument("--hash-objects", action="store_true",
+                   help="record each object's SHA256 after Ninja stops, for same-build cache checks")
     p.add_argument("--config", choices=["Debug", "RelWithDebInfo", "Release"], default="Debug")
     args = p.parse_args()
     if args.jobs < 1 or args.rounds < 1 or args.batch < 2 or len(set(args.modes)) != len(args.modes):

@@ -16,7 +16,7 @@ SERIES = ("current", "repeat", "prev", "scale", "large", "compare", "rc", "rclar
 
 
 def publish(source, machine, series, *, data=DATA):
-    if machine not in MACHINES or series not in SERIES:
+    if machine not in MACHINES or series not in (*SERIES, 'warm'):
         raise ValueError("Unknown machine or series")
     raw = source.read_bytes()
     record = json.loads(raw)
@@ -29,7 +29,8 @@ def publish(source, machine, series, *, data=DATA):
     with tempfile.TemporaryDirectory() as td:
         snapshot = Path(td) / "benchmark.json"
         snapshot.write_bytes(raw)
-        out = subprocess.check_output([sys.executable, "-B", str(ROOT / "bench/edit/score.py"),
+        scorer = "reuse.py" if series == "warm" else "score.py"
+        out = subprocess.check_output([sys.executable, "-B", str(ROOT / "bench/edit" / scorer),
                                        str(snapshot), "--json"], cwd=ROOT, stderr=subprocess.PIPE)
     summary = json.loads(out)
     summary.update(ts=ts, jobs=record["jobs"], sha256=sha256(raw).hexdigest())
@@ -47,7 +48,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("source", type=Path)
     p.add_argument("--machine", choices=MACHINES, required=True)
-    p.add_argument("--series", choices=SERIES, default="current")
+    p.add_argument("--series", choices=(*SERIES, "warm"), default="current")
     args = p.parse_args()
     print(publish(args.source, args.machine, args.series).relative_to(ROOT))
 

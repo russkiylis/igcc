@@ -242,6 +242,53 @@ def result(path, machine):
     return out if out["steps"] else None
 
 
+def reuse_result(path, machine):
+    data = datafile(path)
+    if not data or not isinstance(data.get("steps"), dict):
+        return None
+    if data.get("linker") != "mold" or data.get("kind") not in ("qt", "scale"):
+        return None
+    out = {k: clean(data.get(k), 32) for k in ("package", "kind", "config", "linker")}
+    out.update(machine=machine, ts=number(data.get("ts")), steps={})
+    for key in ("jobs", "units", "rounds"):
+        n = number(data.get(key), 1, 100000)
+        if type(n) is not int:
+            return None
+        out[key] = n
+    checksum = data.get("sha256")
+    if not isinstance(checksum, str) or not re.fullmatch("[a-f0-9]{64}", checksum):
+        return None
+    out["sha256"] = checksum
+    count = out["units"] + int(out["kind"] == "qt")
+    for step in ("clean", "local", "undo", "warm", "idle"):
+        table = data["steps"].get(step)
+        if not isinstance(table, dict):
+            return None
+        out["steps"][step] = {}
+        objects = count if step in ("clean", "warm") else int(step != "idle")
+        for mode in ("gcc", "gcc-cache", "igcc"):
+            row = table.get(mode)
+            if not isinstance(row, dict) or number(row.get("objects")) != objects:
+                return None
+            sample = {key: number(row.get(key)) for key in
+                      ("ms", "cache_miss", "direct_cache_hit", "preprocessed_cache_hit", "cache_kib")}
+            if not all(v is not None for v in sample.values()) or not sample["ms"]:
+                return None
+            if not all(type(sample[k]) is int for k in ("cache_miss","direct_cache_hit","preprocessed_cache_hit")):
+                return None
+            link = number(row.get("link_ms"))
+            if (step != "idle" and (link is None or link > sample["ms"] + 2)) or (
+                    step == "idle" and row.get("link_ms") is not None):
+                return None
+            total = 0 if mode == "gcc" else objects*out["rounds"]
+            hits = sample["direct_cache_hit"] + sample["preprocessed_cache_hit"]
+            if hits != (total if step in ("undo", "warm") else 0) or sample["cache_miss"] != total-hits:
+                return None
+            out["steps"][step][mode] = dict(ms=sample["ms"], link_ms=link, hits=hits, total=total,
+                                           cache_kib=sample["cache_kib"])
+    return out
+
+
 def state(base=DATA):
     now = time.time()
     events = []
@@ -255,6 +302,8 @@ def state(base=DATA):
     tasks = datafile(base/"focus.json", {})
     focus = {k: clean(tasks.get(k), 320) for k in ("title","description",*MACHINES,"next")}
     focus["ts"] = number(tasks.get("ts"))
+    reuse = [r for m in ("arm", "pc", "x86") if (r := reuse_result(base/(m+"-warm.json"), m))]
+    reuse.sort(key=lambda item: item["ts"] or 0, reverse=True)
     reports = []
     for suffix in publish.SERIES:
         for m in ("arm", "pc", "x86"):
@@ -284,7 +333,7 @@ def state(base=DATA):
                                "Это выборка с интервалом в несколько секунд. Она может пропускать короткие команды."))
     inputs.sort(key=lambda x: x["ts"], reverse=True)
     return dict(now=now, machines=machines,
-                inputs=inputs[:400], events=events[:1800], focus=focus, reports=reports)
+                inputs=inputs[:400], events=events[:1800], focus=focus, reports=reports, reuse=reuse)
 
 
 class Handler(BaseHTTPRequestHandler):

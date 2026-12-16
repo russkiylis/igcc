@@ -41,6 +41,26 @@ class PublishTest(unittest.TestCase):
         self.assertEqual([r["ts"] for r in reports], [3, 2, 1])
         self.assertEqual(reports[0]["machine"], "pc")
 
+    def test_warm_results_are_verified_and_kept_out_of_fresh_scores(self):
+        source = publish.ROOT/"releases/0.4.0/amd64/qt-warm040.json"
+        target = publish.publish(source, "pc", "warm", data=self.data)
+        self.assertEqual(target.name, "pc-warm.json")
+        state = server.state(self.data)
+        self.assertEqual([], state["reports"])
+        cache, = state["reuse"]
+        self.assertEqual(cache["steps"]["warm"]["igcc"]["hits"], 72)
+        self.assertEqual(cache["steps"]["local"]["gcc-cache"]["hits"], 0)
+        self.assertEqual(cache["steps"]["idle"]["igcc"]["total"], 0)
+        modified = json.loads(target.read_text())
+        modified["steps"]["warm"]["igcc"]["direct_cache_hit"] -= 1
+        target.write_text(json.dumps(modified))
+        self.assertEqual(server.state(self.data)["reuse"], [])
+
+    def test_no_warm_publication_without_per_object_bytes(self):
+        with self.assertRaises(subprocess.CalledProcessError):
+            publish.publish(self.raw, "arm", "warm", data=self.data)
+        self.assertFalse((self.data/"arm-warm.json").exists())
+
     def test_reject_bad_inputs_before_publish(self):
         for machine, slot in [("pc", "current"), ("x86", "prev"), ("../../", "current"), ("arm", "..")]:
             with self.subTest(machine=machine, slot=slot):

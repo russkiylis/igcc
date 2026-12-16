@@ -17,7 +17,7 @@ SYS = Path("/sys")
 JOBS = re.compile(r"(?:(?:clang(?:\+\+)?|gcc|g\+\+)(?:-(?:14|19))?|cc1(?:plus)?|igcc|ig\+\+|"
                   r"ninja|make|cmake|ccache|as|ld(?:\.lld|\.bfd|\.mold)?|mold|llvm-bolt)")
 SOURCE = re.compile(r"(?:^|[\s/])([a-zA-Z_][-a-zA-Z0-9_+]{0,62}\.(?:cc|c|cpp|cxx))(?=[\s'\";]|$)")
-QT_SAMPLE = re.compile(r"(?m)^([1-4]) (clean|local|spread|private) "
+QT_SAMPLE = re.compile(r"(?m)^([1-4]) (clean|local|spread|private|undo|warm|idle) "
                        r"(gcc|igcc|igcc-core|igcc-nocache|gcc-cache) [0-9.]+ ms \d+ obj\b")
 LABELS = {
     "prepare": "Подготовка сборки", "instrument": "Сборка GCC со счётчиками",
@@ -152,7 +152,10 @@ def object_count(root, path):
 
 
 def qt_count(path, text, stamp):
-    samples = set(QT_SAMPLE.findall(text))
+    warm = path.name.startswith("qt-warm")
+    steps = ("clean", "local", "undo", "warm", "idle") if warm else ("clean", "local", "spread", "private")
+    modes = ("gcc", "igcc", "gcc-cache") if warm else ("gcc", "igcc", "igcc-core", "igcc-nocache", "gcc-cache")
+    samples = {(turn, s, m) for turn, s, m in QT_SAMPLE.findall(text) if s in steps and m in modes}
     if not samples:
         # bench/edit/run.py replaces this report after each completed sample.
         # Never count a stale report when the next run has just opened its log.
@@ -163,11 +166,10 @@ def qt_count(path, text, stamp):
             trials = json.loads(tail(report, 256*1024))["trials"]
             samples = {(t["round"], t["step"], s["mode"]) for t in trials for s in t["samples"]
                        if t["round"] in (1, 2, 3, 4)
-                       and t["step"] in ("clean", "local", "spread", "private")
-                       and s["mode"] in ("gcc", "igcc", "igcc-core", "igcc-nocache", "gcc-cache")}
+                       and t["step"] in steps and s["mode"] in modes}
         except (OSError, ValueError, KeyError, TypeError, RecursionError):
             pass
-    return min(32, len(samples))
+    return min(60 if warm else 32, len(samples))
 
 
 def progress(root, machine, jobs, now):
@@ -274,11 +276,12 @@ def progress(root, machine, jobs, now):
         phase = stages[-1]
     text = tail(path) if path and path.suffix == ".log" else ""
     qt = path is not None and bool(re.fullmatch(
-        r"qt-(?:direct|confirm|release|large|relwithdeb|nocache|nopl)(?:031|032|040)", path.stem))
+        r"qt-(?:direct|confirm|release|large|relwithdeb|nocache|nopl|warm)(?:031|032|040)", path.stem))
     dg = re.fullmatch(r"dg(?:031|032|040)?-(gcc|igcc)-(core|scopes)", path.stem) if path else None
     if qt:
+        limit = 60 if path.name.startswith('qt-warm') else 32
         completed = qt_count(path, text, stamp)
-        phase = "done" if completed >= 32 and not jobs else "benchmark"
+        phase = "done" if completed >= limit and not jobs else "benchmark"
     item = ""
     if not finished and phase in ("instrument", "optimize") and now-stamp/1e9 < 240:
         sources = [s for line in text.splitlines() if " -c " in line for s in SOURCE.findall(line)]
@@ -296,8 +299,8 @@ def progress(root, machine, jobs, now):
                   "package": "Пакет собран"}.get(phase, detail)
     elif phase in ("instrument", "optimize") and objects is not None:
         detail += f" · {objects} .o"
-    if qt and phase in ("benchmark", "done") and not (completed == 32 and jobs):
-        detail += f" · Qt · {completed}/32"
+    if qt and phase in ("benchmark", "done") and not (completed == limit and jobs):
+        detail += f" · Qt · {completed}/{limit}"
     elif dg and phase == "test":
         language, family = dg.groups()
         count = len(set(re.findall(r"(?m)^Finished ([a-z0-9+-]+) exit [0-9]+ ", text)))

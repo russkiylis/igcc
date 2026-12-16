@@ -209,6 +209,17 @@ class ProbeTest(unittest.TestCase):
         self.put("box/build/results/dg040-igcc-scopes.log", "Finished lookup exit 0 {'PASS': 1}\n")
         self.assertEqual(self.progress("pc")["details"], "DejaGNU · igcc · C++ · 1/9")
 
+    def test_cache_series_counts_reused_and_fresh_work(self):
+        steps = ("clean", "local", "undo", "warm", "idle")
+        lines = [f"{turn} {step} {mode} 17.2 ms 1 obj {{}}\n"
+                 for turn in range(1, 5) for step in steps for mode in ("gcc", "gcc-cache", "igcc")]
+        path = "box/build/results/qt-warm040.log"
+        self.put(path, "".join(lines[:42]+lines[38:42]))
+        self.assertIn("42/60", self.progress("pc")["details"])
+        self.put(path, "".join(lines))
+        self.assertIn("60/60", self.progress("pc")["details"])
+        self.assertEqual("done", self.progress("pc")["phase"])
+
     def test_arm_qt_active(self):
         self.put("r031/bolt/final/cc1plus")
         self.put("package031/dist/igcc_0.3.1_arm64.deb.sha256")

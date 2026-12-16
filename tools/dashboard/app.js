@@ -97,7 +97,30 @@ function reportNote(r){
  if(r.ts)notes.push("Замер · "+stamp(r.ts,true)+" МСК");
  return notes.map(n=>'<p class="subtle">'+esc(n)+'</p>').join("");
 }
+const warmLabels = {clean:"С нуля",local:"Новая правка",undo:"Отмена правки",warm:"Все .o удалены",idle:"Без изменений"};
+function reuseReport(r) {
+ const rows = Object.entries(r.steps).map(([step,v])=>{
+  const g=v.gcc.ms,c=v["gcc-cache"].ms,i=v.igcc;
+  const hits=i.total?i.hits+" / "+i.total:"—";
+  return '<tr><td>'+warmLabels[step]+'</td><td>'+fmt(g/1000,3)+'</td><td>'+fmt(c/1000,3)+'</td><td>'+fmt(i.ms/1000,3)+'</td><td>'+hits+'</td><td>'+(step==="idle"?"—":ratio({ratio:g/i.ms}))+'</td><td>'+(step==="idle"?"—":ratio({ratio:c/i.ms}))+'</td></tr>';
+ }).join("");
+ const warm=r.steps.warm.igcc, back=r.steps.undo.igcc;
+ return '<section class="panel report"><div class="bar"><h2>'+esc(r.package)+' · '+names[r.machine]+' · '+caseName(r.kind)+'</h2><span class="subtle">'+r.units+' исх. · -j'+r.jobs+' · повторов '+r.rounds+' · '+esc(r.config)+' · '+esc(r.linker)+'</span></div>'+
+ '<div class="table"><table aria-label="Сборка с кешем"><thead><tr><th>Сценарий</th><th>GCC, с</th><th>GCC + кеш, с</th><th>igcc, с</th><th>Попадания igcc</th><th>К GCC</th><th>К GCC + кеш</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
+ '<p class="subtle">После отмены правки на линковку ушло '+fmt(back.link_ms,1)+' мс из '+fmt(back.ms,1)+' мс. При возврате всех объектов из кеша — '+fmt(warm.link_ms,1)+' мс из '+fmt(warm.ms,1)+' мс. Размер кеша igcc в этот момент — '+fmt(warm.cache_kib/1024,1)+' МиБ.</p>'+
+ '<p class="subtle">По времени приведены медианы, по попаданиям — суммы за все круги. Коэффициент выше ×1 означает, что igcc быстрее. В обоих режимах с кешем проверены одинаковые счётчики попаданий. Хеши всех возвращённых .o совпали с исходными в каждом каталоге.</p>'+reportNote(r)+'</section>';
+}
 function showResults(){
+ const isWarm = location.hash === "#results/cache";
+ $("rebuildCache").setAttribute("aria-current", isWarm?"page":"false");
+ $("rebuildClean").setAttribute("aria-current", !isWarm?"page":"false");
+ $("resultsLead").textContent=isWarm
+  ? "Отдельно замерены отмена правки и возврат всех объектов после ninja -t clean. База сравнения — GCC с тем же ccache и без него. Сборка без PCH и группировки файлов."
+  : "Тестовые проекты без PCH и группировки файлов. Внутри пары одна машина, один линковщик и одинаковый список пересобранных файлов. Попаданий в кеш в этих замерах нет.";
+ if(isWarm){
+  $("reports").innerHTML=(data.reuse||[]).map(reuseReport).join("")||'<p>Проверенных замеров с тёплым кешем пока нет.</p>';
+  return;
+ }
  $("reports").innerHTML=data.reports.map(r=>'<section class="panel report"><div class="bar"><h2>'+esc(r.package)+' · '+names[r.machine]+' · '+caseName(r.kind)+(r.series==="repeat"?" · повтор":"")+'</h2><span class="subtle">'+r.units+' исх. · '+(r.jobs?'-j'+r.jobs+' · ':'')+'повторов '+r.rounds+' · '+esc(r.config)+' · '+esc(r.linker)+'</span></div><div class="table"><table><thead><tr><th>Сценарий</th><th>GCC, с</th><th>igcc, с</th><th>Ускорение</th><th>Побед</th></tr></thead><tbody>'+
  Object.entries(r.steps).map(([k,v])=>'<tr class="'+(k==="fresh"?"total":"")+'"><td>'+steps[k]+'</td><td>'+fmt(v.base_ms/1000,3)+'</td><td>'+fmt(v.igcc_ms/1000,3)+'</td><td class="'+(v.ratio>1?"ok":"warn")+'">'+ratio(v)+'</td><td>'+(v.wins!=null?v.wins+" / "+r.rounds:"—")+'</td></tr>').join("")+
  '</tbody></table></div>'+variation(r)+reportNote(r)+'<p class="subtle">Приведены медианы. Выше ×1 — быстрее.'+(r.steps.fresh?' В последней строке суммируются медианы правок.':'')+'</p></section>').join("")||'<p>Проверенных замеров ещё нет.</p>';

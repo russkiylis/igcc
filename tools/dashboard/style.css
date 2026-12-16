@@ -72,3 +72,8 @@ nav{gap:14px;font-size:13px}.change-filters select{width:0;flex:auto}.change-fil
  .change-filters button{width:100%}.node .meter{flex-wrap:wrap}.grid .node .name h2{font-size:15px}.grid .platform{font-size:10px}.node .chip{font-size:10px}
  .note-main,.note-impact,.note-detail{min-width:0;overflow-wrap:anywhere}
 }
+.report-nav{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.report-nav a{font-weight:500;font-size:14px;padding:8px 14px;border:1px solid var(--line);border-radius:8px;color:var(--muted);text-decoration:none}
+.report-nav a:hover,.report-nav a:focus-visible{border-color:var(--muted);color:var(--text)}
+.report-nav a[aria-current=page]{color:var(--a);border-color:#397e68;background:#172e28}
+.report table[aria-label="Сборка с кешем"]{min-width:780px}

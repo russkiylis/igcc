@@ -50,7 +50,8 @@
 <div class="filters"><input type="search" id="search" autocomplete="off" placeholder="Найти файл, действие или команду" aria-label="Поиск по журналу"><select id="machine" aria-label="Стенд"><option value="">Все машины</option><option value="pc">ПК · Ryzen</option><option value="x86">Ноутбук · Intel</option><option value="arm">ARM · виртуалка</option><option value="mac">Mac</option></select><select id="kind" aria-label="Действие"></select><button id="reset">Сбросить</button></div>
 <div class="panel"><div class="bar"><h2 id="matches"></h2><span class="subtle">Нажми на запись для подробностей</span></div><div id="list"></div></div>
 <button id="more" hidden>Показать ещё</button></section>
-<section class="view" id="results" hidden><div class="heading"><div><div class="overline">ПРЯМОЕ СРАВНЕНИЕ</div><h1>Замеры компиляции</h1><p>Тестовые проекты без PCH и группировки файлов. Внутри пары одна машина, один линковщик и одинаковый список пересобранных файлов. Попаданий в кеш в этих замерах нет.</p></div></div>
+<section class="view" id="results" hidden><div class="heading"><div><div class="overline">ПРЯМОЕ СРАВНЕНИЕ</div><h1>Замеры компиляции</h1><p id="resultsLead">Тестовые проекты без PCH и группировки файлов. Внутри пары одна машина, один линковщик и одинаковый список пересобранных файлов. Попаданий в кеш в этих замерах нет.</p></div></div>
+<div class="report-nav" role="group" aria-label="Вид сравнения"><a id="rebuildClean" href="#results" aria-current="page">Свежие правки</a><a id="rebuildCache" href="#results/cache">Тёплый кеш</a></div>
 <div id="reports"></div></section>
 <footer><span>igcc · Только чтение · Время московское</span><button class="link" id="help">Источники и ограничения</button></footer>
 </main>
