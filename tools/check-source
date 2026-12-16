@@ -1,0 +1,62 @@
+#!/bin/bash
+# Rebuild in a fresh user-owned tree. The archive must be from a trusted source.
+set -euo pipefail
+export LC_ALL=C PATH=/usr/bin:/bin
+umask 022
+if [[ $# -lt 2 || $# -gt 3 || ( $# == 3 && $3 != --rebuild ) ]]; then
+    echo "Usage: tools/check-source ARCHIVE NEW-DIRECTORY [--rebuild]" >&2
+    exit 2
+fi
+archive=$(realpath "$1")
+file=$(basename "$archive")
+[[ $file =~ ^igcc_([0-9][0-9a-zA-Z.+~-]*)_source\.tar\.gz$ ]]
+version=${BASH_REMATCH[1]}
+output=$(realpath -m "$2")
+[[ ! -e "$output" && "$output" != *[[:space:]]* ]] || {
+    echo "Specify a new directory without whitespace" >&2
+    exit 2
+}
+# Verify this specific file. Do not follow filenames from a checksum list.
+(cd "$(dirname "$archive")" && sha256sum "$file" | cmp - "$file.sha256")
+echo "Archive checksum OK: $file"
+mkdir "$output"
+cd "$output"
+tar --no-same-owner -xzf "$archive"
+cd "igcc-$version"
+[[ $(cat VERSION) == "$version" && -s debian-source/debian/changelog ]]
+unset GCC_EXEC_PREFIX COMPILER_PATH LD_PRELOAD IGCC_BINARIES BOLT_OUT
+unset CC CXX CFLAGS CXXFLAGS CPPFLAGS LDFLAGS BUILD CACHE_KEY FRONTENDS
+export VERSION="$version" WORK="$output/compiler" TRAIN_SRC="$output/training"
+IGCC_HOST=$(cat host)
+export IGCC_HOST
+for f in profile-data.tar.gz bolt-data.tar.gz; do
+    if [[ $f == profile-data.tar.gz || -e $f ]]; then gzip -t "$f"; fi
+done
+if [[ $IGCC_HOST == clang ]]; then
+    llvm-profdata-19 show compiler.profdata
+fi
+make all
+tools/build-gcc prepare
+test -f "$WORK/stamps/igcc-ggc"
+test -s "$WORK/src/gcc/distro-defaults.h"
+grep -q 'igcc cap' "$WORK/src/gcc/ggc-common.cc"
+test -s "$TRAIN_SRC"/libjsoncpp-*/src/lib_json/json_reader.cpp
+test -s "$TRAIN_SRC"/libpng1.6-*/pngread.c
+echo "Source preparation passed for $version with $IGCC_HOST"
+if [[ ${3:-} != --rebuild ]]; then exit 0; fi
+
+# Retrain locally. The archived profiles are retained as evidence only.
+make compiler
+make bolt
+make release
+deb="dist/igcc_${version}_arm64.deb"
+dpkg-deb -x "$deb" "$output/unpacked"
+front="$output/unpacked/usr/libexec/igcc/14"
+# The package launcher points to /usr, so compile a disposable launcher
+# which uses only the new payload, without touching an installed release.
+key=$(awk '/^cache key / {print $3}' "$output/unpacked/usr/share/doc/igcc/build-info")
+[[ $key =~ ^[0-9a-f]{32}$ ]]
+bin="$output/driver"
+make BUILD="$bin" FRONTENDS="$front" CACHE_KEY="$key" all
+IGCC_BINDIR="$bin" IGCC_TEST_FRONTENDS="$front" python3 tests/integration.py
+echo "Rebuild passed for $version, $IGCC_HOST, cache key $key"

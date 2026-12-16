@@ -43,3 +43,5 @@ with tempfile.TemporaryDirectory() as tmp:
         print(row["median_peak_kib"], flush=True)
         trials.append(row)
         save(args.output, trials)
+        if args.installed and len(set.union(*digests.values())) != 1:
+            raise RuntimeError(f"{mode}: differing object bytes, see result file")

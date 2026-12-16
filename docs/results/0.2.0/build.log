@@ -1,0 +1,96 @@
+Debian package versions
+binutils	2.44-3
+bolt-19	1:19.1.7-3+b1
+ccache	4.11.2-2
+clang-19	1:19.1.7-3+b1
+cmake	3.31.6-2
+g++-14	14.2.0-19
+gcc-14	14.2.0-19
+gcc-14-source	14.2.0-19
+lld-19	1:19.1.7-3+b1
+llvm-19	1:19.1.7-3+b1
+mold	2.37.1+dfsg-1
+ninja-build	1.12.1-1+b1
+
+Inputs
+8a4a42c41cabb37b61de3a5ef3ef62b4e10b79decfb504705b5cefa092da765f  /usr/src/gcc-14/gcc-14.2.0-dfsg.tar.xz
+c340bfe2fb40524de7c0bc3e92697034794f4beac132a8382dca44fe6eb98fc2  source/patches/ggc-headroom.patch
+85925d3cfecdee58f6ac8dcb1bbc94c0af92384d63865eb81757e71698f4f44e  llvm-pgo/compiler.profdata
+6e0f8ff4a4f7d9b52b970e1499727238ba8fa2fe47a66866e0372ad85d7e9d3a  llvm-pgo/bolt/cc1.fdata
+bee7513b71cce2fed1360b8208c714a417770e55f565284fbad0b91f15dcc88c  llvm-pgo/bolt/cc1plus.fdata
+
+Build stages
+instrument 644.94 sec 720548 KiB
+train 43.62 sec 317388 KiB
+optimize 1033.51 sec 1808248 KiB
+bolt 294.58 sec 7119716 KiB
+train -O0 -g
+train -O2
+train -O3 -DNDEBUG
+25M	/var/tmp/igcc/llvm-pgo/profiles
+/var/tmp/igcc/llvm-pgo/profiles/gcc-14668703703009927900_0.profraw
+/var/tmp/igcc/llvm-pgo/profiles/gcc-13853944878602097152_0.profraw
+Instrumentation level: IR  entry_first = 0
+Total functions: 54255
+Maximum function count: 36830330
+Maximum internal block count: 276893367
+Profile hash mismatch warnings during build: 103
+llvm-pgo/bolt/cc1.optimize.log
+BOLT-INFO: pre-processing profile using branch profile reader
+BOLT-WARNING: 1 collisions detected while hashing binary objects. Use -v=1 to see the list.
+BOLT-INFO: 5741 out of 47799 functions in the binary (12.0%) have non-empty execution profile
+BOLT-INFO: 244 functions with profile could not be optimized
+BOLT-INFO: profile for 1 objects was ignored
+BOLT-INFO: basic block reordering modified layout of 3967 functions (69.10% of profiled, 8.21% of total)
+llvm-pgo/bolt/cc1plus.optimize.log
+BOLT-INFO: pre-processing profile using branch profile reader
+BOLT-WARNING: 2 collisions detected while hashing binary objects. Use -v=1 to see the list.
+BOLT-INFO: 7437 out of 51027 functions in the binary (14.6%) have non-empty execution profile
+BOLT-INFO: 283 functions with profile could not be optimized
+BOLT-INFO: profile for 1 objects was ignored
+BOLT-INFO: basic block reordering modified layout of 5278 functions (70.97% of profiled, 10.23% of total)
+
+Release
+igcc_0.2.0_arm64.deb: OK
+9c91b81a730a33f9da7bc03349e5db1949b39370e69744928a4320f0b144df89  igcc_0.2.0_arm64.deb
+igcc_0.2.0_arm64.deb 46190388 bytes
+Version: 0.2.0
+Section: devel
+Priority: optional
+Maintainer: igcc local builds <igcc@localhost.invalid>
+Installed-Size: 167068
+Package: igcc
+Architecture: arm64
+Depends: gcc-14 (= 14.2.0-19), g++-14 (= 14.2.0-19), ccache (>= 4.8), mold, libc6 (>= 2.38), libgcc-s1 (>= 4.2), libgmp10 (>= 2:6.3.0+dfsg), libisl23 (>= 0.15), libmpc3 (>= 1.1.0), libmpfr6 (>= 3.1.3), libstdc++6 (>= 11), libzstd1 (>= 1.5.5), zlib1g (>= 1:1.2.2)
+Built-Using: gcc-14 (= 14.2.0-19)
+Description: profile-optimized GCC 14 C and C++ compilers for Debian
+ Provides igcc and ig++ with private cc1 and cc1plus executables.
+ Uses the Debian GCC driver, libraries and specs. System compilers
+ are left in place. Optional drop-in names live in /usr/lib/igcc/bin.
+drwxr-xr-x root/root         0 2026-12-16 02:51 ./
+drwxr-xr-x root/root         0 2026-12-16 02:51 ./usr/
+drwxr-xr-x root/root         0 2026-12-16 02:51 ./usr/bin/
+-rwxr-xr-x root/root     67560 2026-12-16 02:51 ./usr/bin/igcc
+drwxr-xr-x root/root         0 2026-12-16 02:51 ./usr/lib/
+drwxr-xr-x root/root         0 2026-12-16 02:51 ./usr/lib/igcc/
+drwxr-xr-x root/root         0 2026-12-16 02:51 ./usr/lib/igcc/bin/
+drwxr-xr-x root/root         0 2026-12-16 02:51 ./usr/libexec/
+drwxr-xr-x root/root         0 2026-12-16 02:51 ./usr/libexec/igcc/
+drwxr-xr-x root/root         0 2026-12-16 02:51 ./usr/libexec/igcc/14/
+-rwxr-xr-x root/root  81112856 2026-12-16 02:51 ./usr/libexec/igcc/14/cc1
+-rwxr-xr-x root/root  89753632 2026-12-16 02:51 ./usr/libexec/igcc/14/cc1plus
+drwxr-xr-x root/root         0 2026-12-16 02:51 ./usr/share/
+drwxr-xr-x root/root         0 2026-12-16 02:51 ./usr/share/doc/
+drwxr-xr-x root/root         0 2026-12-16 02:51 ./usr/share/doc/igcc/
+-rw-r--r-- root/root      4285 2026-12-16 02:51 ./usr/share/doc/igcc/README.md.gz
+-rw-r--r-- root/root       333 2026-12-16 02:51 ./usr/share/doc/igcc/build-info
+-rw-r--r-- root/root     69165 2026-12-16 02:51 ./usr/share/doc/igcc/copyright
+drwxr-xr-x root/root         0 2026-12-16 02:51 ./usr/share/man/
+drwxr-xr-x root/root         0 2026-12-16 02:51 ./usr/share/man/man1/
+-rw-r--r-- root/root       996 2026-12-16 02:51 ./usr/share/man/man1/igcc.1.gz
+lrwxrwxrwx root/root         0 2026-12-16 02:51 ./usr/bin/ig++ -> igcc
+lrwxrwxrwx root/root         0 2026-12-16 02:51 ./usr/lib/igcc/bin/c++ -> ../../../bin/igcc
+lrwxrwxrwx root/root         0 2026-12-16 02:51 ./usr/lib/igcc/bin/cc -> ../../../bin/igcc
+lrwxrwxrwx root/root         0 2026-12-16 02:51 ./usr/lib/igcc/bin/g++ -> ../../../bin/igcc
+lrwxrwxrwx root/root         0 2026-12-16 02:51 ./usr/lib/igcc/bin/gcc -> ../../../bin/igcc
+lrwxrwxrwx root/root         0 2026-12-16 02:51 ./usr/share/man/man1/ig++.1.gz -> igcc.1.gz

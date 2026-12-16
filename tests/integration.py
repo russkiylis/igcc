@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Exercise the installed compilers or a provisional launcher. No user cache."""
+from concurrent.futures import ThreadPoolExecutor
 import os
 from pathlib import Path
 import shlex
@@ -171,6 +172,64 @@ class Contracts(unittest.TestCase):
         self.write("layout.ld", "SECTIONS { .extra : { *(.igcc) } } INSERT AFTER .text;\n")
         self.cmd(CC, "unit.o", "-Wl,-T,layout.ld")
         self.cmd("./a.out")
+
+    def test_parallel_cache_and_non_ascii_paths(self):
+        # Like separate Ninja jobs with their own depfiles and one cache.
+        names = [f"модуль {i}" for i in range(12)]
+        self.write("общие файлы/параметры.h", "#define OFFSET 1\n")
+        for i, name in enumerate(names):
+            self.write(name + ".c", f'#include "параметры.h"\nint f{i}(void) {{return {i}+OFFSET;}}\n')
+        prototypes = "".join(f"int f{i}(void);\n" for i in range(len(names)))
+        total = "+".join(f"f{i}()" for i in range(len(names)))
+        self.write("main.c", prototypes + "int main(void){return " + total + "!=EXPECTED;}\n")
+        def build(name):
+            self.cmd(CC, "-MD", "-MF", name+".d", "-MQ", name+".o", "-I", "общие файлы",
+                     "-O2", "-g", "-c", name+".c", "-o", name+".o")
+            self.assertIn("параметры.h".encode(), (self.work / (name+".d")).read_bytes())
+            return tuple((self.work / (name+ext)).read_bytes() for ext in (".o", ".d"))
+        def link_and_run(offset):
+            expected = sum(range(len(names))) + offset * len(names)
+            self.cmd(CC, f"-DEXPECTED={expected}", "main.c", *(n+".o" for n in names), "-o", "app")
+            self.cmd("./app")
+        with ThreadPoolExecutor(4) as pool:
+            first = list(pool.map(build, names))
+            link_and_run(1)
+            for name in names:
+                for ext in (".o", ".d"):
+                    (self.work / (name+ext)).unlink()
+            self.assertEqual(list(pool.map(build, names)), first)
+            self.assertEqual(self.stats()["direct_cache_hit"], len(names))
+            link_and_run(1)
+            self.write("общие файлы/параметры.h", "#define OFFSET 7\n")
+            self.assertNotEqual(list(pool.map(build, names)), first)
+            link_and_run(7)
+
+    def test_split_dwarf(self):
+        self.write("api.cpp", "template<int N> int twice(){return 2*N;}\nint f(){return twice<21>();}\n")
+        flags = ("-c", "-g", "-gsplit-dwarf", "-O2", "-MD", "-frecord-gcc-switches",
+                 "-frandom-seed=fixed", "api.cpp", "-o", "api.o")
+        def build(driver):
+            self.cmd(driver, *flags)
+            result = {}
+            for name in ("api.o", "api.d", "api.dwo"):
+                path = self.work / name
+                result[name] = path.read_bytes()
+                self.assertTrue(result[name])
+                path.unlink()
+            return result
+        reference = build(CPP)
+        self.assertEqual(reference, build(CXX))
+        self.assertEqual(reference, build(CXX))
+
+    def test_include_search_environment(self):
+        for i in (1, 2):
+            self.write(f"includes{i}/value.h", f"#define N {i}\n")
+        self.write("env.c", "#include <value.h>\nint main(void){return N-1;}\n")
+        for i in (1, 2, 1):
+            self.cmd(CC, "-c", "-MD", "env.c", CPATH=str(self.work / f"includes{i}"))
+            self.assertIn(f"includes{i}/value.h", (self.work / "env.d").read_text())
+            self.cmd(CC, "env.o")
+            self.cmd("./a.out", ok=i == 1)
 
     def test_cache_policy(self):
         for opts in (("-MMD",), ("-MD", "-MMD"), ("-MD", "-H"), ("-MD", "--coverage")):

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<title>igcc · Сравнение времени сборки</title>
+<style>
+:root{color-scheme:light;--paper:#f5f6f3;--ink:#17292b;--muted:#4c6368;--white:#fff;--line:#d7e0dd;
+      --teal:#046d60;--amber:#a14b15;--grey:#516679;--soft:#edf2ef}
+*{box-sizing:border-box}
+body{margin:auto;max-width:1040px;padding:32px 30px 64px;background:var(--paper);color:var(--ink);
+     font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+h1,h2,h3{letter-spacing:-.025em;line-height:1.15;margin:0}
+h1{font-size:clamp(32px,4.8vw,50px);margin-top:10px}
+h2{font-size:clamp(25px,4vw,34px)}
+h3{font-size:20px}
+p{max-width:78ch;color:var(--muted);margin:10px 0 17px}
+.brand{font:700 16px ui-monospace,monospace;color:var(--teal);letter-spacing:.02em}
+nav{border-top:1px solid var(--line);margin-top:22px;padding-top:15px;
+    display:flex;flex-wrap:wrap;gap:7px 20px}
+a{color:var(--teal);text-decoration:underline;text-underline-offset:4px}
+label,summary{cursor:pointer;font-weight:600}
+details{margin:22px 0;color:var(--muted)}
+li{overflow-wrap:anywhere;font:13px/1.7 ui-monospace,monospace}
+input{width:17px;height:17px;vertical-align:-3px;accent-color:var(--teal)}
+section{padding:36px 0 6px;scroll-margin:10px}
+article{border:1px solid var(--line);border-radius:14px;margin:12px 0;padding:20px 24px;background:var(--white);
+        break-inside:avoid}
+header{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:baseline;justify-content:space-between;
+       padding-bottom:12px;border-bottom:1px solid var(--line)}
+header small,.range,footer,.samples{color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+.row{display:grid;grid-template-columns:185px minmax(80px,1fr) 105px 94px;
+     gap:3px 16px;align-items:center;padding-top:14px}
+.base{--accent:var(--grey)}.lower{--accent:var(--teal)}.higher{--accent:var(--amber)}
+.label{font-weight:500;font-size:15px;overflow-wrap:anywhere}
+.bar{position:relative;height:13px;border-radius:3px;background:var(--soft);margin-right:3px}
+.bar b{display:block;border-radius:3px;height:100%;background:var(--accent);opacity:.73}
+.bar i{position:absolute;display:block;top:3px;margin-left:-3px;width:7px;height:7px;
+       border-radius:50%;background:var(--ink);border:1px solid var(--white)}
+strong,em{text-align:right;white-space:nowrap}
+em{font-weight:650;font-style:normal;color:var(--accent)}
+.range,.samples{grid-column:2/-1}
+.samples{display:none}
+#samples:checked~main .samples{display:block}
+footer{border-top:1px solid var(--line);margin-top:17px;padding-top:10px}
+@media(max-width:760px){
+ body{padding:26px 16px 64px}article{padding:16px}
+ .row{grid-template-columns:1fr auto auto;gap:6px 12px}
+ .label{font-size:14px}strong,em{font-size:14px}
+ .bar{grid-column:1/-1;grid-row:2}.range,.samples{grid-column:1/-1}
+}
+@media print{body{padding:0;background:white}nav,input,label{display:none}
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+<body>
+<div class="brand"><!--version--></div>
+<h1>Время сборки с GCC и igcc</h1>
+<p>Полоса показывает медиану, точки — отдельные запуски. Чем короче полоса, тем быстрее сборка.
+В каждой группе свой масштаб с нуля и своя база в первой строке.</p>
+<p>Зелёным отмечено сокращение времени, рыжим — увеличение. Знак × показывает ускорение в разах.
+Небольшая разница может быть следствием разброса.</p>
+<nav aria-label="Разделы отчёта"><!--links--></nav>
+<details><summary>Данные и условия замеров</summary>
+<p>Время измерено по монотонным часам. В каждой группе варианты запускались по очереди, порядок менялся.
+Прогрев исключён. Пик RSS — медиана максимального объёма физической памяти самого затратного процесса.</p>
+<ul><!--metadata--></ul></details>
+<input type="checkbox" id="samples"> <label for="samples">Показать время каждого запуска</label>
+<main><!--results--></main>
+</body>
+</html>

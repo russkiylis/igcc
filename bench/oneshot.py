@@ -16,14 +16,18 @@ results = []
 with tempfile.TemporaryDirectory() as tmp:
     out = Path(tmp) / "app"
     for name, flags in [("Debug", ["-O0", "-g"]), ("Release", ["-O2"])]:
-        programs = {"GCC": ("g++", []), "GCC -pipe": ("g++", ["-pipe"]),
-                    "igcc": ("ig++", []), "igcc -pipe": ("ig++", ["-pipe"])}
+        programs = {"GCC": ("g++", [], {}), "GCC -pipe": ("g++", ["-pipe"], {}),
+                    "igcc": ("ig++", [], {})}
+        if name == "Debug":
+            programs["igcc-no-pipe"] = ("ig++", [], {"IGCC_PIPE": "0"})
+        else:
+            programs["igcc -pipe"] = ("ig++", ["-pipe"], {})
         hashes = {k: set() for k in programs}
         def build(label):
-            cc, extra = programs[label]
+            cc, extra, env = programs[label]
             elapsed = timed(cc, "-std=c++20", "-I/usr/include/eigen3", "-frandom-seed=igcc",
                             *flags, *extra, ROOT/"oneshot.cpp", "-o", out,
-                            env={"IGCC_CACHE": "0"})
+                            env={"IGCC_CACHE": "0", **env})
             run(out)
             hashes[label].add(hashlib.sha256(out.read_bytes()).hexdigest())
             return elapsed

@@ -1,0 +1,15 @@
+UNSUPPORTED: g++.dg/lto/20100302_0.C
+XFAIL: g++-dg-lto-devirt-23-01.exe scan-wpa-ipa-dump cp "Discovered a virtual call to"
+XFAIL: g++.dg/pch/line-map-3.C  -g -I. -Dwith_PCH  (test for errors, line 1)
+XFAIL: g++.dg/pch/line-map-3.C  -g -I. -Dwith_PCH  (test for bogus messages, line 2)
+XFAIL: g++.dg/pch/line-map-3.C  -g -I. -Dwith_PCH  at line 17 (test for bogus messages, line 2)
+XFAIL: g++.dg/pch/line-map-3.C  -O2 -g -I. -Dwith_PCH  (test for errors, line 1)
+XFAIL: g++.dg/pch/line-map-3.C  -O2 -g -I. -Dwith_PCH  (test for bogus messages, line 2)
+XFAIL: g++.dg/pch/line-map-3.C  -O2 -g -I. -Dwith_PCH  at line 17 (test for bogus messages, line 2)
+XFAIL: g++.dg/pch/line-map-3.C  -O2 -I. -Dwith_PCH  (test for errors, line 1)
+XFAIL: g++.dg/pch/line-map-3.C  -O2 -I. -Dwith_PCH  (test for bogus messages, line 2)
+XFAIL: g++.dg/pch/line-map-3.C  -O2 -I. -Dwith_PCH  at line 17 (test for bogus messages, line 2)
+# of expected passes		2019
+# of expected failures		10
+# of unsupported tests		1
+/usr/bin/ig++  version 14.2.0 (Debian 14.2.0-19)
