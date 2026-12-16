@@ -1,0 +1,2531 @@
+{
+  "compilers": {
+    "debian": {
+      "driver": "/usr/bin/g++",
+      "frontend": "3064a74d411cc6a72fa3d8d2ce47d72925a42807d89d60618d8467b0eb10c948"
+    },
+    "installed": {
+      "driver": "/usr/bin/ig++",
+      "frontend": "8e7d29f315bbff3542b8fe416230772cd0b4818b452bc7e95545ce7ddf40bc15"
+    }
+  },
+  "language": "c++",
+  "repeats": 4,
+  "cases": [
+    {
+      "format": "plain",
+      "size": 4095,
+      "before": "",
+      "oracle": {
+        "code": 1,
+        "bytes": 4197,
+        "stderr": "998a566a78a3995b8ccb1152430cc1e07a388b18aa08b727131af40d354c8d40",
+        "shown": true,
+        "error": true,
+        "confused": false,
+        "ice": false
+      },
+      "trials": [
+        {
+          "ending": "lf",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 1,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 2,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 3,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 1,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 2,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 3,
+          "differences": {}
+        },
+        {
+          "ending": "crlf",
+          "step": 0,
+          "differences": {}
+        }
+      ]
+    },
+    {
+      "format": "plain",
+      "size": 4096,
+      "before": "",
+      "oracle": {
+        "code": 1,
+        "bytes": 4198,
+        "stderr": "b0d0fa7d88b83d7d3ab28ffca8e101e58f6e684535d8202be73d69425500a694",
+        "shown": true,
+        "error": true,
+        "confused": false,
+        "ice": false
+      },
+      "trials": [
+        {
+          "ending": "lf",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 1,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 2,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 3,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 1,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 2,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 3,
+          "differences": {}
+        },
+        {
+          "ending": "crlf",
+          "step": 0,
+          "differences": {}
+        }
+      ]
+    },
+    {
+      "format": "plain",
+      "size": 4097,
+      "before": "",
+      "oracle": {
+        "code": 1,
+        "bytes": 4199,
+        "stderr": "df551f2847d655bfcf67d817934fe34c4be43b7ee2e0fbef4338d88c3a1cfed3",
+        "shown": true,
+        "error": true,
+        "confused": false,
+        "ice": false
+      },
+      "trials": [
+        {
+          "ending": "lf",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "crlf",
+          "step": 0,
+          "differences": {}
+        }
+      ]
+    },
+    {
+      "format": "plain",
+      "size": 8191,
+      "before": "",
+      "oracle": {
+        "code": 1,
+        "bytes": 8293,
+        "stderr": "1d49695454d3c1b224f6e8bfd22810bd6437b41eb03a55e945df57d7d359fe29",
+        "shown": true,
+        "error": true,
+        "confused": false,
+        "ice": false
+      },
+      "trials": [
+        {
+          "ending": "lf",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 1,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 2,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 3,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 1,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 2,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 3,
+          "differences": {}
+        },
+        {
+          "ending": "crlf",
+          "step": 0,
+          "differences": {}
+        }
+      ]
+    },
+    {
+      "format": "plain",
+      "size": 8192,
+      "before": "",
+      "oracle": {
+        "code": 1,
+        "bytes": 8294,
+        "stderr": "2aa023067bb41e16012a6de230acaa47fdc53ef2a114baf47ad815c88a712806",
+        "shown": true,
+        "error": true,
+        "confused": false,
+        "ice": false
+      },
+      "trials": [
+        {
+          "ending": "lf",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 1,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 2,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 3,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 1,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 2,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 3,
+          "differences": {}
+        },
+        {
+          "ending": "crlf",
+          "step": 0,
+          "differences": {}
+        }
+      ]
+    },
+    {
+      "format": "plain",
+      "size": 8193,
+      "before": "",
+      "oracle": {
+        "code": 1,
+        "bytes": 8295,
+        "stderr": "1bd7729baf2724fd9e041a6c6a9adbeda8491fcd6ec34dd580e243541194861c",
+        "shown": true,
+        "error": true,
+        "confused": false,
+        "ice": false
+      },
+      "trials": [
+        {
+          "ending": "lf",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "crlf",
+          "step": 0,
+          "differences": {}
+        }
+      ]
+    },
+    {
+      "format": "plain",
+      "size": 65535,
+      "before": "",
+      "oracle": {
+        "code": 1,
+        "bytes": 65637,
+        "stderr": "3e7c7a2c326e9d1aa256b21a1b17a3864f00a410cc2adbd9e5a94a5b9e24220f",
+        "shown": true,
+        "error": true,
+        "confused": false,
+        "ice": false
+      },
+      "trials": [
+        {
+          "ending": "lf",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 1,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 2,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 3,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 0,
+          "differences": {
+            "debian": {
+              "code": 1,
+              "bytes": 54,
+              "stderr": "4aa212890d9bf702d578bd9e7af1c49640771a5777045138324a153a8cdf39f9",
+              "shown": false,
+              "error": false,
+              "confused": true,
+              "ice": false
+            }
+          }
+        },
+        {
+          "ending": "cr",
+          "step": 1,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 2,
+          "differences": {
+            "debian": {
+              "code": 1,
+              "bytes": 54,
+              "stderr": "4aa212890d9bf702d578bd9e7af1c49640771a5777045138324a153a8cdf39f9",
+              "shown": false,
+              "error": false,
+              "confused": true,
+              "ice": false
+            }
+          }
+        },
+        {
+          "ending": "cr",
+          "step": 3,
+          "differences": {
+            "debian": {
+              "code": 1,
+              "bytes": 54,
+              "stderr": "4aa212890d9bf702d578bd9e7af1c49640771a5777045138324a153a8cdf39f9",
+              "shown": false,
+              "error": false,
+              "confused": true,
+              "ice": false
+            }
+          }
+        },
+        {
+          "ending": "crlf",
+          "step": 0,
+          "differences": {}
+        }
+      ]
+    },
+    {
+      "format": "plain",
+      "size": 65536,
+      "before": "",
+      "oracle": {
+        "code": 1,
+        "bytes": 65638,
+        "stderr": "78aa8e88e2895343749f50365d13944422185d09e987a9400c9e180d5be253a5",
+        "shown": true,
+        "error": true,
+        "confused": false,
+        "ice": false
+      },
+      "trials": [
+        {
+          "ending": "lf",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 0,
+          "differences": {
+            "debian": {
+              "code": 1,
+              "bytes": 54,
+              "stderr": "4aa212890d9bf702d578bd9e7af1c49640771a5777045138324a153a8cdf39f9",
+              "shown": false,
+              "error": false,
+              "confused": true,
+              "ice": false
+            }
+          }
+        },
+        {
+          "ending": "none",
+          "step": 1,
+          "differences": {
+            "debian": {
+              "code": 1,
+              "bytes": 54,
+              "stderr": "4aa212890d9bf702d578bd9e7af1c49640771a5777045138324a153a8cdf39f9",
+              "shown": false,
+              "error": false,
+              "confused": true,
+              "ice": false
+            }
+          }
+        },
+        {
+          "ending": "none",
+          "step": 2,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 3,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 1,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 2,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 3,
+          "differences": {}
+        },
+        {
+          "ending": "crlf",
+          "step": 0,
+          "differences": {}
+        }
+      ]
+    },
+    {
+      "format": "plain",
+      "size": 65537,
+      "before": "",
+      "oracle": {
+        "code": 1,
+        "bytes": 65639,
+        "stderr": "d15ae98d9f6ef809eae5fe8284355bf6e6aa8974a8b60c6212c32601fae5cba0",
+        "shown": true,
+        "error": true,
+        "confused": false,
+        "ice": false
+      },
+      "trials": [
+        {
+          "ending": "lf",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "crlf",
+          "step": 0,
+          "differences": {}
+        }
+      ]
+    },
+    {
+      "format": "plain",
+      "size": 131071,
+      "before": "",
+      "oracle": {
+        "code": 1,
+        "bytes": 131173,
+        "stderr": "be4c8d7eb255f3890f0a64403d05f1d0574328decb46a274f12e03c173e929dc",
+        "shown": true,
+        "error": true,
+        "confused": false,
+        "ice": false
+      },
+      "trials": [
+        {
+          "ending": "lf",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 1,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 2,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 3,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 0,
+          "differences": {
+            "debian": {
+              "code": 1,
+              "bytes": 54,
+              "stderr": "4aa212890d9bf702d578bd9e7af1c49640771a5777045138324a153a8cdf39f9",
+              "shown": false,
+              "error": false,
+              "confused": true,
+              "ice": false
+            }
+          }
+        },
+        {
+          "ending": "cr",
+          "step": 1,
+          "differences": {
+            "debian": {
+              "code": 1,
+              "bytes": 54,
+              "stderr": "4aa212890d9bf702d578bd9e7af1c49640771a5777045138324a153a8cdf39f9",
+              "shown": false,
+              "error": false,
+              "confused": true,
+              "ice": false
+            }
+          }
+        },
+        {
+          "ending": "cr",
+          "step": 2,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 3,
+          "differences": {
+            "debian": {
+              "code": 1,
+              "bytes": 54,
+              "stderr": "4aa212890d9bf702d578bd9e7af1c49640771a5777045138324a153a8cdf39f9",
+              "shown": false,
+              "error": false,
+              "confused": true,
+              "ice": false
+            }
+          }
+        },
+        {
+          "ending": "crlf",
+          "step": 0,
+          "differences": {}
+        }
+      ]
+    },
+    {
+      "format": "plain",
+      "size": 131072,
+      "before": "",
+      "oracle": {
+        "code": 1,
+        "bytes": 131174,
+        "stderr": "03ba95a3d40f369d629c144a944ae2c7115919547843897d23b2f4a61d059fdd",
+        "shown": true,
+        "error": true,
+        "confused": false,
+        "ice": false
+      },
+      "trials": [
+        {
+          "ending": "lf",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 1,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 2,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 3,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 1,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 2,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 3,
+          "differences": {}
+        },
+        {
+          "ending": "crlf",
+          "step": 0,
+          "differences": {}
+        }
+      ]
+    },
+    {
+      "format": "plain",
+      "size": 131073,
+      "before": "",
+      "oracle": {
+        "code": 1,
+        "bytes": 131175,
+        "stderr": "5f144f160a301f000a32b03e5b57a57f63e322a9772e5b72013a751c4cb5998a",
+        "shown": true,
+        "error": true,
+        "confused": false,
+        "ice": false
+      },
+      "trials": [
+        {
+          "ending": "lf",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "crlf",
+          "step": 0,
+          "differences": {}
+        }
+      ]
+    },
+    {
+      "format": "plain",
+      "size": 262143,
+      "before": "",
+      "oracle": {
+        "code": 1,
+        "bytes": 262245,
+        "stderr": "5b5f4ad063fb03792217233d02774a50332341e0eca3176bd1c772e7bef6eaaf",
+        "shown": true,
+        "error": true,
+        "confused": false,
+        "ice": false
+      },
+      "trials": [
+        {
+          "ending": "lf",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 1,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 2,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 3,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 1,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 2,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 3,
+          "differences": {}
+        },
+        {
+          "ending": "crlf",
+          "step": 0,
+          "differences": {}
+        }
+      ]
+    },
+    {
+      "format": "plain",
+      "size": 262144,
+      "before": "",
+      "oracle": {
+        "code": 1,
+        "bytes": 262246,
+        "stderr": "a446e79ad637a683ecd5cc83e7dbfc33b7e9e7e3ce2f3c66d6191468aa848efb",
+        "shown": true,
+        "error": true,
+        "confused": false,
+        "ice": false
+      },
+      "trials": [
+        {
+          "ending": "lf",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 1,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 2,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 3,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 1,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 2,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 3,
+          "differences": {}
+        },
+        {
+          "ending": "crlf",
+          "step": 0,
+          "differences": {}
+        }
+      ]
+    },
+    {
+      "format": "plain",
+      "size": 262145,
+      "before": "",
+      "oracle": {
+        "code": 1,
+        "bytes": 262247,
+        "stderr": "9c02865fb64edaa7f95fe857140dc86916cc2e1c5952f971eed27f1de5997194",
+        "shown": true,
+        "error": true,
+        "confused": false,
+        "ice": false
+      },
+      "trials": [
+        {
+          "ending": "lf",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "crlf",
+          "step": 0,
+          "differences": {}
+        }
+      ]
+    },
+    {
+      "format": "plain",
+      "size": 524287,
+      "before": "",
+      "oracle": {
+        "code": 1,
+        "bytes": 524389,
+        "stderr": "fdb6842310b9fc90bb9e09d17d2651b6b36fce5c458821d5035ecadd42875fe3",
+        "shown": true,
+        "error": true,
+        "confused": false,
+        "ice": false
+      },
+      "trials": [
+        {
+          "ending": "lf",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 1,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 2,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 3,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 1,
+          "differences": {
+            "debian": {
+              "code": 1,
+              "bytes": 54,
+              "stderr": "4aa212890d9bf702d578bd9e7af1c49640771a5777045138324a153a8cdf39f9",
+              "shown": false,
+              "error": false,
+              "confused": true,
+              "ice": false
+            }
+          }
+        },
+        {
+          "ending": "cr",
+          "step": 2,
+          "differences": {
+            "debian": {
+              "code": 1,
+              "bytes": 54,
+              "stderr": "4aa212890d9bf702d578bd9e7af1c49640771a5777045138324a153a8cdf39f9",
+              "shown": false,
+              "error": false,
+              "confused": true,
+              "ice": false
+            }
+          }
+        },
+        {
+          "ending": "cr",
+          "step": 3,
+          "differences": {}
+        },
+        {
+          "ending": "crlf",
+          "step": 0,
+          "differences": {}
+        }
+      ]
+    },
+    {
+      "format": "plain",
+      "size": 524288,
+      "before": "",
+      "oracle": {
+        "code": 1,
+        "bytes": 524390,
+        "stderr": "db00f9d6bb4304f0b4c30effefdae76851bd54a4d5c31ea69e5fd606e6251d60",
+        "shown": true,
+        "error": true,
+        "confused": false,
+        "ice": false
+      },
+      "trials": [
+        {
+          "ending": "lf",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 0,
+          "differences": {
+            "debian": {
+              "code": 1,
+              "bytes": 54,
+              "stderr": "4aa212890d9bf702d578bd9e7af1c49640771a5777045138324a153a8cdf39f9",
+              "shown": false,
+              "error": false,
+              "confused": true,
+              "ice": false
+            }
+          }
+        },
+        {
+          "ending": "none",
+          "step": 1,
+          "differences": {
+            "debian": {
+              "code": 1,
+              "bytes": 54,
+              "stderr": "4aa212890d9bf702d578bd9e7af1c49640771a5777045138324a153a8cdf39f9",
+              "shown": false,
+              "error": false,
+              "confused": true,
+              "ice": false
+            }
+          }
+        },
+        {
+          "ending": "none",
+          "step": 2,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 3,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 1,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 2,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 3,
+          "differences": {}
+        },
+        {
+          "ending": "crlf",
+          "step": 0,
+          "differences": {}
+        }
+      ]
+    },
+    {
+      "format": "plain",
+      "size": 524289,
+      "before": "",
+      "oracle": {
+        "code": 1,
+        "bytes": 524391,
+        "stderr": "b557ae124e0f04d49c17042fa25820a407e59ad3c964991451d0cfcd9315aa6b",
+        "shown": true,
+        "error": true,
+        "confused": false,
+        "ice": false
+      },
+      "trials": [
+        {
+          "ending": "lf",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "crlf",
+          "step": 0,
+          "differences": {}
+        }
+      ]
+    },
+    {
+      "format": "plain",
+      "size": 1048575,
+      "before": "",
+      "oracle": {
+        "code": 1,
+        "bytes": 1048677,
+        "stderr": "761ba697a26ffcb206bbc6ea0487107f83cb9543b0209a437020dbaa9cce2253",
+        "shown": true,
+        "error": true,
+        "confused": false,
+        "ice": false
+      },
+      "trials": [
+        {
+          "ending": "lf",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 1,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 2,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 3,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 0,
+          "differences": {
+            "debian": {
+              "code": 1,
+              "bytes": 54,
+              "stderr": "4aa212890d9bf702d578bd9e7af1c49640771a5777045138324a153a8cdf39f9",
+              "shown": false,
+              "error": false,
+              "confused": true,
+              "ice": false
+            }
+          }
+        },
+        {
+          "ending": "cr",
+          "step": 1,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 2,
+          "differences": {
+            "debian": {
+              "code": 1,
+              "bytes": 54,
+              "stderr": "4aa212890d9bf702d578bd9e7af1c49640771a5777045138324a153a8cdf39f9",
+              "shown": false,
+              "error": false,
+              "confused": true,
+              "ice": false
+            }
+          }
+        },
+        {
+          "ending": "cr",
+          "step": 3,
+          "differences": {
+            "debian": {
+              "code": 1,
+              "bytes": 54,
+              "stderr": "4aa212890d9bf702d578bd9e7af1c49640771a5777045138324a153a8cdf39f9",
+              "shown": false,
+              "error": false,
+              "confused": true,
+              "ice": false
+            }
+          }
+        },
+        {
+          "ending": "crlf",
+          "step": 0,
+          "differences": {}
+        }
+      ]
+    },
+    {
+      "format": "plain",
+      "size": 1048576,
+      "before": "",
+      "oracle": {
+        "code": 1,
+        "bytes": 1048678,
+        "stderr": "109036fab9c65ae02c29039cc36cebed2b25029b3e893a0a589c2923b030edbe",
+        "shown": true,
+        "error": true,
+        "confused": false,
+        "ice": false
+      },
+      "trials": [
+        {
+          "ending": "lf",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 1,
+          "differences": {
+            "debian": {
+              "code": 1,
+              "bytes": 54,
+              "stderr": "4aa212890d9bf702d578bd9e7af1c49640771a5777045138324a153a8cdf39f9",
+              "shown": false,
+              "error": false,
+              "confused": true,
+              "ice": false
+            }
+          }
+        },
+        {
+          "ending": "none",
+          "step": 2,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 3,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 1,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 2,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 3,
+          "differences": {}
+        },
+        {
+          "ending": "crlf",
+          "step": 0,
+          "differences": {}
+        }
+      ]
+    },
+    {
+      "format": "plain",
+      "size": 1048577,
+      "before": "",
+      "oracle": {
+        "code": 1,
+        "bytes": 1048679,
+        "stderr": "7243043dbf39eecb5c6af2c549b7d2df5510a566c7fc8863ab7dcbd92b0d538e",
+        "shown": true,
+        "error": true,
+        "confused": false,
+        "ice": false
+      },
+      "trials": [
+        {
+          "ending": "lf",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "crlf",
+          "step": 0,
+          "differences": {}
+        }
+      ]
+    },
+    {
+      "format": "wrapped",
+      "size": 4096,
+      "before": "",
+      "oracle": {
+        "code": 1,
+        "bytes": 4249,
+        "stderr": "8f2f5cb05cd6b7122aa721e238a32a488d150788419b49d638dffc1d18d7c7a5",
+        "shown": true,
+        "error": true,
+        "confused": false,
+        "ice": false
+      },
+      "trials": [
+        {
+          "ending": "lf",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 1,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 2,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 3,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 1,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 2,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 3,
+          "differences": {}
+        },
+        {
+          "ending": "crlf",
+          "step": 0,
+          "differences": {}
+        }
+      ]
+    },
+    {
+      "format": "json",
+      "size": 4096,
+      "before": "",
+      "oracle": {
+        "code": 1,
+        "bytes": 372,
+        "stderr": "5be2296d828aa5d5c88ce9fadde27fca2b2241aa46bd7eb171634f865214d4f5",
+        "shown": false,
+        "error": true,
+        "confused": false,
+        "ice": false
+      },
+      "trials": [
+        {
+          "ending": "lf",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 1,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 2,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 3,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 1,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 2,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 3,
+          "differences": {}
+        },
+        {
+          "ending": "crlf",
+          "step": 0,
+          "differences": {}
+        }
+      ]
+    },
+    {
+      "format": "utf8",
+      "size": 4096,
+      "before": "",
+      "oracle": {
+        "code": 1,
+        "bytes": 4198,
+        "stderr": "b0d0fa7d88b83d7d3ab28ffca8e101e58f6e684535d8202be73d69425500a694",
+        "shown": true,
+        "error": true,
+        "confused": false,
+        "ice": false
+      },
+      "trials": [
+        {
+          "ending": "lf",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 1,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 2,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 3,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 1,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 2,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 3,
+          "differences": {}
+        },
+        {
+          "ending": "crlf",
+          "step": 0,
+          "differences": {}
+        }
+      ]
+    },
+    {
+      "format": "latin1",
+      "size": 4096,
+      "before": "",
+      "oracle": {
+        "code": 1,
+        "bytes": 4198,
+        "stderr": "b0d0fa7d88b83d7d3ab28ffca8e101e58f6e684535d8202be73d69425500a694",
+        "shown": true,
+        "error": true,
+        "confused": false,
+        "ice": false
+      },
+      "trials": [
+        {
+          "ending": "lf",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 1,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 2,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 3,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 1,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 2,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 3,
+          "differences": {}
+        },
+        {
+          "ending": "crlf",
+          "step": 0,
+          "differences": {}
+        }
+      ]
+    },
+    {
+      "format": "plain",
+      "size": 4093,
+      "before": "efbbbf",
+      "oracle": {
+        "code": 1,
+        "bytes": 4195,
+        "stderr": "285a1c7e87afcdd684e5b4c46b21d90b57f02e56adc1c04ba1f38d4ae08f9eef",
+        "shown": true,
+        "error": true,
+        "confused": false,
+        "ice": false
+      },
+      "trials": [
+        {
+          "ending": "lf",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 1,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 2,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 3,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 1,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 2,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 3,
+          "differences": {}
+        },
+        {
+          "ending": "crlf",
+          "step": 0,
+          "differences": {}
+        }
+      ]
+    },
+    {
+      "format": "plain",
+      "size": 4088,
+      "before": "696e74206f6b3b0a",
+      "oracle": {
+        "code": 1,
+        "bytes": 4190,
+        "stderr": "b451b4b874c7d03d02a8308c787b2ea715275a5df6967787046299b376e8af8d",
+        "shown": true,
+        "error": true,
+        "confused": false,
+        "ice": false
+      },
+      "trials": [
+        {
+          "ending": "lf",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 1,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 2,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 3,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 1,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 2,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 3,
+          "differences": {}
+        },
+        {
+          "ending": "crlf",
+          "step": 0,
+          "differences": {}
+        }
+      ]
+    },
+    {
+      "format": "plain",
+      "size": 4087,
+      "before": "696e74206f6b3b0d0a",
+      "oracle": {
+        "code": 1,
+        "bytes": 4189,
+        "stderr": "ea777f3a57311503640b4454e0c6c5bc8dfc8520f634e1899200ea9906e84827",
+        "shown": true,
+        "error": true,
+        "confused": false,
+        "ice": false
+      },
+      "trials": [
+        {
+          "ending": "lf",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 1,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 2,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 3,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 1,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 2,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 3,
+          "differences": {}
+        },
+        {
+          "ending": "crlf",
+          "step": 0,
+          "differences": {}
+        }
+      ]
+    },
+    {
+      "format": "plain",
+      "size": 4088,
+      "before": "696e74206f6b3b0d",
+      "oracle": {
+        "code": 1,
+        "bytes": 4190,
+        "stderr": "b451b4b874c7d03d02a8308c787b2ea715275a5df6967787046299b376e8af8d",
+        "shown": true,
+        "error": true,
+        "confused": false,
+        "ice": false
+      },
+      "trials": [
+        {
+          "ending": "lf",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 1,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 2,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 3,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 1,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 2,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 3,
+          "differences": {}
+        },
+        {
+          "ending": "crlf",
+          "step": 0,
+          "differences": {}
+        }
+      ]
+    },
+    {
+      "format": "wrapped",
+      "size": 1048576,
+      "before": "",
+      "oracle": {
+        "code": 1,
+        "bytes": 1061785,
+        "stderr": "573508a733dd3407e83d7525ac5abe85b54a1572e2ed29cae649f977d6848114",
+        "shown": true,
+        "error": true,
+        "confused": false,
+        "ice": false
+      },
+      "trials": [
+        {
+          "ending": "lf",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 1,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 2,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 3,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 1,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 2,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 3,
+          "differences": {}
+        },
+        {
+          "ending": "crlf",
+          "step": 0,
+          "differences": {}
+        }
+      ]
+    },
+    {
+      "format": "json",
+      "size": 1048576,
+      "before": "",
+      "oracle": {
+        "code": 1,
+        "bytes": 372,
+        "stderr": "5be2296d828aa5d5c88ce9fadde27fca2b2241aa46bd7eb171634f865214d4f5",
+        "shown": false,
+        "error": true,
+        "confused": false,
+        "ice": false
+      },
+      "trials": [
+        {
+          "ending": "lf",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 1,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 2,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 3,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 1,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 2,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 3,
+          "differences": {}
+        },
+        {
+          "ending": "crlf",
+          "step": 0,
+          "differences": {}
+        }
+      ]
+    },
+    {
+      "format": "utf8",
+      "size": 1048576,
+      "before": "",
+      "oracle": {
+        "code": 1,
+        "bytes": 1048678,
+        "stderr": "109036fab9c65ae02c29039cc36cebed2b25029b3e893a0a589c2923b030edbe",
+        "shown": true,
+        "error": true,
+        "confused": false,
+        "ice": false
+      },
+      "trials": [
+        {
+          "ending": "lf",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 1,
+          "differences": {
+            "debian": {
+              "code": 1,
+              "bytes": 54,
+              "stderr": "4aa212890d9bf702d578bd9e7af1c49640771a5777045138324a153a8cdf39f9",
+              "shown": false,
+              "error": false,
+              "confused": true,
+              "ice": false
+            }
+          }
+        },
+        {
+          "ending": "none",
+          "step": 2,
+          "differences": {
+            "debian": {
+              "code": 1,
+              "bytes": 54,
+              "stderr": "4aa212890d9bf702d578bd9e7af1c49640771a5777045138324a153a8cdf39f9",
+              "shown": false,
+              "error": false,
+              "confused": true,
+              "ice": false
+            }
+          }
+        },
+        {
+          "ending": "none",
+          "step": 3,
+          "differences": {
+            "debian": {
+              "code": 1,
+              "bytes": 54,
+              "stderr": "4aa212890d9bf702d578bd9e7af1c49640771a5777045138324a153a8cdf39f9",
+              "shown": false,
+              "error": false,
+              "confused": true,
+              "ice": false
+            }
+          }
+        },
+        {
+          "ending": "cr",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 1,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 2,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 3,
+          "differences": {}
+        },
+        {
+          "ending": "crlf",
+          "step": 0,
+          "differences": {}
+        }
+      ]
+    },
+    {
+      "format": "latin1",
+      "size": 1048576,
+      "before": "",
+      "oracle": {
+        "code": 1,
+        "bytes": 1048678,
+        "stderr": "109036fab9c65ae02c29039cc36cebed2b25029b3e893a0a589c2923b030edbe",
+        "shown": true,
+        "error": true,
+        "confused": false,
+        "ice": false
+      },
+      "trials": [
+        {
+          "ending": "lf",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 1,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 2,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 3,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 1,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 2,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 3,
+          "differences": {}
+        },
+        {
+          "ending": "crlf",
+          "step": 0,
+          "differences": {}
+        }
+      ]
+    },
+    {
+      "format": "plain",
+      "size": 1048573,
+      "before": "efbbbf",
+      "oracle": {
+        "code": 1,
+        "bytes": 1048675,
+        "stderr": "09303caf7cc649362f086e74f02f776e095166278a8d7be054f676ecbce40c43",
+        "shown": true,
+        "error": true,
+        "confused": false,
+        "ice": false
+      },
+      "trials": [
+        {
+          "ending": "lf",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 0,
+          "differences": {
+            "debian": {
+              "code": 1,
+              "bytes": 54,
+              "stderr": "4aa212890d9bf702d578bd9e7af1c49640771a5777045138324a153a8cdf39f9",
+              "shown": false,
+              "error": false,
+              "confused": true,
+              "ice": false
+            }
+          }
+        },
+        {
+          "ending": "none",
+          "step": 1,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 2,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 3,
+          "differences": {
+            "debian": {
+              "code": 1,
+              "bytes": 54,
+              "stderr": "4aa212890d9bf702d578bd9e7af1c49640771a5777045138324a153a8cdf39f9",
+              "shown": false,
+              "error": false,
+              "confused": true,
+              "ice": false
+            }
+          }
+        },
+        {
+          "ending": "cr",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 1,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 2,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 3,
+          "differences": {}
+        },
+        {
+          "ending": "crlf",
+          "step": 0,
+          "differences": {}
+        }
+      ]
+    },
+    {
+      "format": "plain",
+      "size": 1048568,
+      "before": "696e74206f6b3b0a",
+      "oracle": {
+        "code": 1,
+        "bytes": 1048670,
+        "stderr": "eeb83d9a5fc99d1d52e9e89c69ae60a8d460b0c5a00fcc7c17caa88933f9eb6f",
+        "shown": true,
+        "error": true,
+        "confused": false,
+        "ice": false
+      },
+      "trials": [
+        {
+          "ending": "lf",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 1,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 2,
+          "differences": {
+            "debian": {
+              "code": 1,
+              "bytes": 54,
+              "stderr": "7f45921d7eba6a6eab894770e5c0d8fb97f479f29f067d39d91fc25f5b30fbf3",
+              "shown": false,
+              "error": false,
+              "confused": true,
+              "ice": false
+            }
+          }
+        },
+        {
+          "ending": "none",
+          "step": 3,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 1,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 2,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 3,
+          "differences": {}
+        },
+        {
+          "ending": "crlf",
+          "step": 0,
+          "differences": {}
+        }
+      ]
+    },
+    {
+      "format": "plain",
+      "size": 1048567,
+      "before": "696e74206f6b3b0d0a",
+      "oracle": {
+        "code": 1,
+        "bytes": 1048669,
+        "stderr": "facfb230611cbf7dcf4804eab5b8b4e689c8f875ff66b8c55a25eaef75a50e3b",
+        "shown": true,
+        "error": true,
+        "confused": false,
+        "ice": false
+      },
+      "trials": [
+        {
+          "ending": "lf",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 1,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 2,
+          "differences": {
+            "debian": {
+              "code": 1,
+              "bytes": 54,
+              "stderr": "7f45921d7eba6a6eab894770e5c0d8fb97f479f29f067d39d91fc25f5b30fbf3",
+              "shown": false,
+              "error": false,
+              "confused": true,
+              "ice": false
+            }
+          }
+        },
+        {
+          "ending": "none",
+          "step": 3,
+          "differences": {
+            "debian": {
+              "code": 1,
+              "bytes": 54,
+              "stderr": "7f45921d7eba6a6eab894770e5c0d8fb97f479f29f067d39d91fc25f5b30fbf3",
+              "shown": false,
+              "error": false,
+              "confused": true,
+              "ice": false
+            }
+          }
+        },
+        {
+          "ending": "cr",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 1,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 2,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 3,
+          "differences": {}
+        },
+        {
+          "ending": "crlf",
+          "step": 0,
+          "differences": {}
+        }
+      ]
+    },
+    {
+      "format": "plain",
+      "size": 1048568,
+      "before": "696e74206f6b3b0d",
+      "oracle": {
+        "code": 1,
+        "bytes": 1048670,
+        "stderr": "eeb83d9a5fc99d1d52e9e89c69ae60a8d460b0c5a00fcc7c17caa88933f9eb6f",
+        "shown": true,
+        "error": true,
+        "confused": false,
+        "ice": false
+      },
+      "trials": [
+        {
+          "ending": "lf",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "none",
+          "step": 1,
+          "differences": {
+            "debian": {
+              "code": 1,
+              "bytes": 54,
+              "stderr": "7f45921d7eba6a6eab894770e5c0d8fb97f479f29f067d39d91fc25f5b30fbf3",
+              "shown": false,
+              "error": false,
+              "confused": true,
+              "ice": false
+            }
+          }
+        },
+        {
+          "ending": "none",
+          "step": 2,
+          "differences": {
+            "debian": {
+              "code": 1,
+              "bytes": 54,
+              "stderr": "7f45921d7eba6a6eab894770e5c0d8fb97f479f29f067d39d91fc25f5b30fbf3",
+              "shown": false,
+              "error": false,
+              "confused": true,
+              "ice": false
+            }
+          }
+        },
+        {
+          "ending": "none",
+          "step": 3,
+          "differences": {
+            "debian": {
+              "code": 1,
+              "bytes": 54,
+              "stderr": "7f45921d7eba6a6eab894770e5c0d8fb97f479f29f067d39d91fc25f5b30fbf3",
+              "shown": false,
+              "error": false,
+              "confused": true,
+              "ice": false
+            }
+          }
+        },
+        {
+          "ending": "cr",
+          "step": 0,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 1,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 2,
+          "differences": {}
+        },
+        {
+          "ending": "cr",
+          "step": 3,
+          "differences": {}
+        },
+        {
+          "ending": "crlf",
+          "step": 0,
+          "differences": {}
+        }
+      ]
+    }
+  ],
+  "counts": {
+    "debian": {
+      "match": 301,
+      "confused": 27,
+      "ice": 0,
+      "changed": 27
+    },
+    "installed": {
+      "match": 328,
+      "confused": 0,
+      "ice": 0
+    }
+  }
+}

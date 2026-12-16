@@ -90,8 +90,8 @@ def diagnostics_check(folder, programs):
     return total
 
 
-def pch(folder, programs):
-    data = read(folder/"pch031.json")
+def pch(folder, programs, file="pch031.json"):
+    data = read(folder/file)
     for lang, exe in LANG.items():
         results = set()
         for label in ["stock", "installed"]:
@@ -183,6 +183,28 @@ def qt(folder):
               "edits", out.splitlines()[-1].split()[3])
 
 
+def intel():
+    root = HERE/"intel"
+    src = root/"native"
+    require((root/"build-info").read_bytes()==(HERE/"amd64/build-info").read_bytes(),
+            "Ryzen package not identified on i3")
+    require((root/"stock-before.sha256").read_bytes()==(root/"stock-after.sha256").read_bytes()
+            and len((root/"stock-after.sha256").read_text().splitlines())==10, "system files on i3")
+    require("Ran 33 tests in" in (root/"tests031.log").read_text() and
+            (root/"tests031.log").read_text().rstrip().endswith("\nOK"), "installed on i3")
+    require("Assembly identical" in (root/"offload031.log").read_text() and
+            "ig++ hit" in (root/"trace031.log").read_text(), "driver on i3")
+    require((src/"build-info").read_bytes()!=(root/"build-info").read_bytes() and
+            "OK (skipped=1)" in (src/"staged-tests.log").read_text(), "independent build on i3")
+    for step in ("prepare","instrument","train","optimize"):
+        require("Exit status: 0" in (src/f"amd-{step}.time").read_text(), "i3 "+step)
+    require("Package contents OK" in (src/"repack031.log").read_text() and
+            "Source preparation passed for 0.3.1" in (src/"from031.log").read_text() and
+            "Ran 4 tests in" in (src/"amd64-package.log").read_text(), "i3 packaging")
+    require(read(root/"qt-direct031.json")["jobs"]==2, "Intel parallelism")
+    qt(root)
+
+
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--dist",type=Path)
@@ -196,6 +218,7 @@ def main():
         require(len(list(folder.glob("qt-*.json")))==(1 if arch=="amd64" else 2), "Qt series")
         qt(folder)
         print(arch, "OK", "including Debian archives" if args.dist else "retained evidence only")
+    intel()
 
 
 if __name__=="__main__":
