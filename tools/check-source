@@ -38,6 +38,8 @@ fi
 make all
 tools/build-gcc prepare
 test -f "$WORK/stamps/igcc-ggc"
+test -f "$WORK/stamps/igcc-scope"
+(cd "$WORK/src" && sha256sum -c -) <patches/gcc14.sha256
 test -s "$WORK/src/gcc/distro-defaults.h"
 grep -q 'igcc cap' "$WORK/src/gcc/ggc-common.cc"
 test -s "$TRAIN_SRC"/libjsoncpp-*/src/lib_json/json_reader.cpp

@@ -38,10 +38,19 @@ prepare_sources() {
         DEB_BUILD_OPTIONS='nonvptx nogcn' make -f debian/rules patch >unpack.log 2>&1
     fi
     [[ $version = "$(dpkg-parsechangelog -ldebian/changelog -SVersion)" ]]
+    if [[ ! -e stamps/igcc-scope && ( -d instrumented || -d build ) ]]; then
+        echo "This compiler tree predates the C++ scope fix. Use a fresh WORK directory." >&2
+        exit 1
+    fi
     if [[ ! -f stamps/igcc-ggc ]]; then
-        patch --batch --forward -d src -p1 <"$tools/../patches/ggc-headroom.patch"
+        patch --batch --forward --fuzz=0 -d src -p1 <"$tools/../patches/ggc-headroom.patch"
         touch stamps/igcc-ggc
     fi
+    if [[ ! -f stamps/igcc-scope ]]; then
+        patch --batch --forward --fuzz=0 -d src -p1 <"$tools/../patches/skip-namespace.patch"
+        touch stamps/igcc-scope
+    fi
+    (cd src && sha256sum -c "$tools/../patches/gcc14.sha256")
 }
 configure_gcc() {
     prepare_sources

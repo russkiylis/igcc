@@ -1,0 +1,123 @@
+--- a/gcc/cp/name-lookup.cc
++++ b/gcc/cp/name-lookup.cc
+@@ -8468,0 +8469,55 @@
++/* Investigative build only. One record per compiler process, outside
++   the timing series. No source names, identifiers or output paths.  */
++namespace {
++struct igcc_scope_counts
++{
++  typedef unsigned long long count;
++  count pushes, pops, reused, functions, immediate_global, previous_class;
++  count local_levels, namespace_levels, class_levels, max_levels;
++  count local_names, namespace_names, class_names;
++  count local_hits, namespace_hits, class_hits, duplicates;
++  count local_shadows, namespace_shadows, after_namespace;
++  count empty, total_saved, max_saved, max_scanned, with_namespace;
++  count over_1000, over_10000, over_100000;
++  ~igcc_scope_counts ()
++  {
++    if (!getenv ("IGCC_SCOPE_COUNTS"))
++      return;
++    const char *tag = "igcc-scope-v1";
++    fprintf (stderr, "%s", tag);
++#define IGCC_COUNT(M) fprintf (stderr, " " #M "=%llu", M)
++    IGCC_COUNT (pushes);
++    IGCC_COUNT (pops);
++    IGCC_COUNT (reused);
++    IGCC_COUNT (functions);
++    IGCC_COUNT (immediate_global);
++    IGCC_COUNT (previous_class);
++    IGCC_COUNT (local_levels);
++    IGCC_COUNT (namespace_levels);
++    IGCC_COUNT (class_levels);
++    IGCC_COUNT (max_levels);
++    IGCC_COUNT (local_names);
++    IGCC_COUNT (namespace_names);
++    IGCC_COUNT (class_names);
++    IGCC_COUNT (local_hits);
++    IGCC_COUNT (namespace_hits);
++    IGCC_COUNT (class_hits);
++    IGCC_COUNT (duplicates);
++    IGCC_COUNT (local_shadows);
++    IGCC_COUNT (namespace_shadows);
++    IGCC_COUNT (after_namespace);
++    IGCC_COUNT (empty);
++    IGCC_COUNT (total_saved);
++    IGCC_COUNT (max_saved);
++    IGCC_COUNT (max_scanned);
++    IGCC_COUNT (with_namespace);
++    IGCC_COUNT (over_1000);
++    IGCC_COUNT (over_10000);
++    IGCC_COUNT (over_100000);
++#undef IGCC_COUNT
++    fputc ('\n', stderr);
++  }
++};
++static igcc_scope_counts igcc_scope;
++}
++
+@@ -8503 +8558,2 @@
+-store_bindings (tree names, vec<cxx_saved_binding, va_gc> **old_bindings)
++store_bindings (tree names, vec<cxx_saved_binding, va_gc> **old_bindings,
++                bool is_ns)
+@@ -8511,0 +8568 @@
++      ++(is_ns ? igcc_scope.namespace_names : igcc_scope.local_names);
+@@ -8527 +8584,6 @@
+-	    store_binding (id, old_bindings);
++            {
++              ++(is_ns ? igcc_scope.namespace_hits : igcc_scope.local_hits);
++              store_binding (id, old_bindings);
++            }
++          else
++            ++igcc_scope.duplicates;
+@@ -8543,0 +8606 @@
++  igcc_scope.class_names += vec_safe_length (names);
+@@ -8549,0 +8613 @@
++      igcc_scope.class_hits += bindings_need_stored.length ();
+@@ -8571,0 +8636,9 @@
++  igcc_scope_counts &p = igcc_scope;
++  ++p.pushes;
++  p.reused += free_saved_scope != NULL;
++  p.functions += cfun != NULL;
++  p.previous_class += scope_chain && previous_class_level;
++  unsigned long long depth = 0;
++  unsigned long long scanned = p.namespace_names;
++  bool seen_ns = false;
++
+@@ -8587,0 +8661 @@
++  p.immediate_global += b && global_scope_p (b);
+@@ -8615 +8689,7 @@
+-      store_bindings (b->names, &s->old_bindings);
++      ++depth;
++      bool is_ns = b->kind == sk_namespace;
++      p.after_namespace += seen_ns && !is_ns;
++      seen_ns |= is_ns;
++      ++(is_ns ? p.namespace_levels : p.local_levels);
++      p.class_levels += b->kind == sk_class;
++      store_bindings (b->names, &s->old_bindings, is_ns);
+@@ -8623,3 +8703,20 @@
+-	SET_IDENTIFIER_TYPE_VALUE (TREE_PURPOSE (t), TREE_VALUE (t));
+-    }
+-
++        {
++          ++(is_ns ? p.namespace_shadows : p.local_shadows);
++          SET_IDENTIFIER_TYPE_VALUE (TREE_PURPOSE (t), TREE_VALUE (t));
++        }
++    }
++
++  scanned = p.namespace_names - scanned;
++  p.with_namespace += seen_ns;
++  p.over_1000 += scanned >= 1000;
++  p.over_10000 += scanned >= 10000;
++  p.over_100000 += scanned >= 100000;
++  unsigned long long length = vec_safe_length (s->old_bindings);
++  p.empty += length == 0;
++  p.total_saved += length;
++  if (length > p.max_saved)
++    p.max_saved = length;
++  if (depth > p.max_levels)
++    p.max_levels = depth;
++  if (scanned > p.max_scanned)
++    p.max_scanned = scanned;
+@@ -8657,0 +8755 @@
++  ++igcc_scope.pops;

@@ -5,6 +5,7 @@ export LC_ALL=C
 umask 022
 cd "$(dirname "$(realpath "$0")")/.."
 . ./tools/settings.sh
+(cd "$work/src" && sha256sum -c -) <patches/gcc14.sha256
 train=${TRAIN_SRC:-$(dirname "$work")/train-src}
 version=${VERSION:-$(cat VERSION)}
 dpkg --validate-version "$version"
@@ -14,9 +15,11 @@ stage=$(mktemp -d "$PWD/build/src.XXXXXXXX")
 trap 'rm -rf -- "$stage"' EXIT
 src=$stage/$base
 mkdir -p "$src"/{debian-source,corpus}
-cp -R COPYING Makefile VERSION README.md bench docs packaging patches src tests tools "$src/"
+cp -R COPYING Makefile VERSION README.md CONTEXT.md bench docs packaging patches src \
+    tests tools review releases experimental feedback "$src/"
 printf '%s\n' "$version" >"$src/VERSION"
 find "$src" -type d -name __pycache__ -prune -exec rm -rf -- {} +
+find "$src" -name .DS_Store -type f -delete
 origin=/usr/src/gcc-14
 if [[ -f debian-source/debian/changelog ]]; then origin=$PWD/debian-source; fi
 [[ $(dpkg-parsechangelog -l"$origin/debian/changelog" -SVersion) = \

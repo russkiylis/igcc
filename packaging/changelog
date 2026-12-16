@@ -1,3 +1,12 @@
+igcc (0.3.0) unstable; urgency=medium
+
+  * Avoid rescanning namespace declarations when temporarily switching
+    to the global scope in C++. Adapt Patrick Palka's GCC change 5ac4be2
+    for PR c++/64500 and PR c++/116285 to Debian's GCC 14.2.
+  * Verify patched compiler sources before building and packaging.
+
+ -- igcc local builds <igcc@localhost.invalid>  Wed, 16 Dec 2026 10:21:00 +0300
+
 igcc (0.2.3) unstable; urgency=medium
 
   * Delegate OpenMP options to the system GCC toolchain to preserve offload

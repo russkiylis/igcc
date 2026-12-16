@@ -8,10 +8,11 @@ repo=$PWD
 . ./tools/settings.sh
 version=${VERSION:-$(cat VERSION)}
 arch=$(dpkg --print-architecture)
-[[ $arch = arm64 && -f "$work/optimize.ok" ]] || {
+[[ $arch = arm64 && -f "$work/optimize.ok" && -f "$work/stamps/igcc-scope" ]] || {
     echo "Requires Debian arm64 and a successful tools/build-gcc optimize" >&2
     exit 1
 }
+(cd "$work/src" && sha256sum -c -) <patches/gcc14.sha256
 case "${1:-}" in
     --bolt) compiler=${IGCC_BINARIES:-$work/bolt/final} ;;
     '') compiler=${IGCC_BINARIES:-$work/build/gcc} ;;

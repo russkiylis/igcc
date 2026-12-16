@@ -1,0 +1,21 @@
+--- a/gcc/cp/name-lookup.cc
++++ b/gcc/cp/name-lookup.cc
+@@ -8602,3 +8602,3 @@
+-  /* Have to include the global scope, because class-scope decls
+-     aren't listed anywhere useful.  */
+-  for (; b; b = b->level_chain)
++  /* Only block and class scopes populate the identifier slots.  A
++     namespace keeps its declarations in its own binding table.  */
++  for (; b && b->kind != sk_namespace; b = b->level_chain)
+@@ -8607,7 +8606,0 @@
+-
+-      /* Template IDs are inserted into the global level. If they were
+-	 inserted into namespace level, finish_file wouldn't find them
+-	 when doing pending instantiations. Therefore, don't stop at
+-	 namespace level, but continue until :: .  */
+-      if (global_scope_p (b))
+-	break;
+@@ -8630 +8623,2 @@
+-  s->bindings = b;
++  /* Retain the initial null-scope case during frontend startup.  */
++  s->bindings = b ? NAMESPACE_LEVEL (global_namespace) : nullptr;
