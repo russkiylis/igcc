@@ -29,14 +29,19 @@ dpkg-parsechangelog() { echo 14.2.0-19; }
 llvm-profdata-19() { [[ $1 == show && -s $2 ]]; }
 """
 if sys.platform == "darwin":
-    # BSD compatibility for local runs. Versions here are single digit triples.
+    # BSD compatibility for local runs. Tests use single-digit triples with an optional pre-release.
     FIXTURE += r"""
 dpkg() {
     case $1 in
         --print-architecture) echo "$ARCH" ;;
-        --validate-version) [[ $2 == ?.?.? ]] ;;
+        --validate-version) [[ $2 =~ ^[0-9]\.[0-9]\.[0-9](~(exp|rc)[0-9]+)?$ ]] ;;
         --compare-versions)
-            if [[ $3 == lt ]]; then [[ $2 < $4 ]]; else [[ $3 == ge && ! $2 < $4 ]]; fi ;;
+            # In these fixtures the RHS is a release. A tilde sorts below it.
+            if [[ $3 == lt ]]; then
+                [[ $2 < $4 || $2 == "$4"~* ]]
+            else
+                [[ $3 == ge && ! $2 < $4 && $2 != "$4"~* ]]
+            fi ;;
         *) return 2 ;;
     esac
 }
@@ -46,6 +51,7 @@ realpath() {
 sha256sum() { /sbin/sha256sum "$@"; }
 tar() {
     if [[ $1 == --sort=name ]]; then shift 5; fi
+    if [[ $1 == --owner=0 ]]; then shift 3; fi
     command tar "$@"
 }
 """
@@ -90,7 +96,8 @@ class Packaging(unittest.TestCase):
         for name in ("tools/settings.sh", "tools/package", "tools/check-package", "tools/source-bundle",
                      "tools/check-source", "packaging/control", "packaging/changelog", "packaging/igcc.1"):
             shutil.copy2(ROOT / name, self.repo / name)
-        for name in ("COPYING", "README.md", "CONTEXT.md", "ROADMAP.md", "pilot/igcc-pilot",
+        for name in ("COPYING", "LICENSE", "NOTICE.md", "README.md", "GUIDE.ru.md", "CONTRIBUTING.md",
+                     "CONTEXT.md", "ROADMAP.md", "pilot/igcc-pilot",
                      "debian-source/debian/changelog", "corpus/test.dsc", "corpus/test.tar.gz"):
             (self.repo / name).write_text("fixture\n")
         for name in ("debian", "profiles", "src/gcc", "build/gcc", "stamps"):

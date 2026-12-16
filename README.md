@@ -1,158 +1,145 @@
-# igcc
+# igcc · Faster GCC builds on Debian
 
-[Дорожная карта](ROADMAP.md) · [Установка](#установка) · [Ревью GCC](review/STATUS.md) · [Журнал ошибок](feedback/README.md) · [Локальный дашборд](tools/dashboard/README.md)
+**Save time on C and C++ builds while keeping the GNU toolchain.** In our first full Qt 6.8.2 comparison, igcc saved **4 min 31 s** on 8,691 compilations. Same Ryzen, same mold linker, no precompiled headers, unity builds or object cache.
 
-**0.4.0 — первый пилот для большого проекта на C++ и Qt.** Ориентиры 1.0 составляют ×2 с нуля и ×5 после свежих правок в сравнении с GCC + mold. Все основные замеры проводим без PCH и объединения исходников. Для начала используй [инструкцию к igcc-pilot](pilot/README.md).
+[**Download v0.4.0**](https://github.com/russkiylis/igcc/releases/tag/v0.4.0) · [Install](#install) · [Measurements](#measurements) · [How it works](#how-it-works) · [**По-русски ↓**](#по-русски)
 
-В комплекте собственные `cc1` и `cc1plus` на основе GCC 14.2 из Debian 13. Компилятор умеет обрабатывать C и C++. Для оптимизации его исполняемых файлов применяем Clang 19, профилирование, ThinLTO и BOLT. Поддерживаем [amd64](docs/AMD64-BUILD.md) и [arm64](docs/BUILD.md).
+- **Keep your build files.** Set `CC=igcc CXX=ig++`. CMake detects GNU 14.2. The Debian drivers, system headers, libstdc++ and your target flags stay in use.
+- **Try it alongside GCC.** Two commands and a separate build directory are enough. No changes to `/usr/bin/gcc`, `g++`, `cc`, `c++` or `ld`.
+- **Use the same amd64 package on different CPUs.** The lexer selects SSE2 or AVX2 at runtime. There is a separate native package for ARM64.
+- **Measure your own project.** The optional [igcc-pilot](pilot/README.md) compares clean builds and real edits. [igcc-log](feedback/README.md) records failures locally, with no automatic uploads.
 
-На amd64 выбор SSE2 или AVX2 происходит внутри компилятора при инициализации [лексера](review/simd/REVIEW.md). Код для процессора пользователя по-прежнему задаётся флагами GCC. Для [сборщика мусора](review/gc/LIMITS.md) проверяются видимые лимиты памяти cgroup v2. На ARM обе дополнительные правки пропускаются.
+[![Qt clean build, 36 min 47 s with GCC and 32 min 16 s with igcc](docs/art/qt-build.svg)](releases/0.4.0/github/README.md)
 
-[Замеры пакетов 0.4.0](releases/0.4.0/README.md) на Qt без PCH с тем же mold показали 38,24 → 30,36 с для чистой сборки 65 исходников на Ryzen. Три новые правки в сумме заняли 13,57 с вместо 17,19 с. На 17 исходниках чистая сборка ускорилась в 1,19 раза на старом Intel и в 1,14 раза на ARM. Для масштаба есть два разных испытания. На [9000 мелких файлах](releases/0.4.0/scale/README.md) при холодном кеше igcc оказался на 33,2% медленнее GCC. В [большом тесте с GitHub](releases/0.4.0/github/README.md) у Qt 6.8.2 с примерами и тестами 8 691 компиляция, у Qt Creator 3 374. На Ryzen в Debug пиковая память одного процесса выросла с 595 до 702 МиБ. При внутреннем сбое GCC 0.4.0 может терять имена функций в стеке. [Проверка исправления](review/backtrace/README.md) ведётся отдельно.
+## Install
 
-Ветка разработки `main` сейчас содержит `0.4.1~exp1` с изменением настройки `libbacktrace`. В `dist` для установки бери пакеты пилота. Упрощённый обход типов [exp2](review/backtrace/README.md) доступен через отдельный сценарий сборки.
+**Pilot release for Debian 13.** Requires `gcc-14` and `g++-14` **14.2.0-19**. Check `apt-cache policy gcc-14 g++-14` first. If your system needs a newer GCC package, keep it and build a matching version of igcc. The development branch is experimental.
 
-В 0.3.1 исправлены [вывод последней строки диагностики и повторное сканирование буфера](review/line-scan/README.md), а также [закрытие файла и освобождение массива макросов](review/pch/README.md) при чтении предкомпилированного заголовка.
+| Architecture | Debian package | Matching GCC + igcc sources |
+|---|---|---|
+| Intel / AMD x86-64 | [amd64.deb](https://github.com/russkiylis/igcc/releases/download/v0.4.0/igcc_0.4.0_amd64.deb) | [amd64 source](https://github.com/russkiylis/igcc/releases/download/v0.4.0/igcc_0.4.0_amd64_source.tar.gz) |
+| 64-bit ARM | [arm64.deb](https://github.com/russkiylis/igcc/releases/download/v0.4.0/igcc_0.4.0_arm64.deb) | [arm64 source](https://github.com/russkiylis/igcc/releases/download/v0.4.0/igcc_0.4.0_source.tar.gz) |
 
-С версии 0.3.0 при обработке шаблонов C++ компилятор пропускает повторные обходы объявлений пространств имён. В [разборе функции и замерах](review/scopes/README.md) показано, сколько это даёт на исходниках Ninja, fmt, Eigen и QCustomPlot. Для измерения на твоём проекте есть [отдельная инструкция](#как-сравнить-на-своём-проекте).
+~~~sh
+(
+  set -eu
+  base=https://github.com/russkiylis/igcc/releases/download/v0.4.0
+  deb="igcc_0.4.0_$(dpkg --print-architecture).deb"
+  curl -fLO "$base/$deb"
+  curl -fLO "$base/$deb.sha256"
+  sha256sum -c "$deb.sha256"
+  sudo apt install "./$deb"
+)
+~~~
 
-Команды `igcc` и `ig++` используют драйверы GCC 14 из Debian, системные заголовки, библиотеки и штатные правила обработки флагов. CMake определяет их как GNU. Уровень оптимизации приложения и целевую архитектуру задаёшь ты. [Замеры 0.3.0 на проектах](releases/0.3.0/README.md) разделяют время компиляции, линковки и повторного использования готовых объектов.
+In the root of a CMake project, use a fresh build directory. Keep your usual build type and job count.
 
-## Установка
-
-Выбери пакет для своей архитектуры Debian 13. Команды проверят целостность файла перед установкой.
-
-```sh
-cd dist
-deb="igcc_0.4.0_$(dpkg --print-architecture).deb"
-sha256sum -c "$deb.sha256" && sudo apt install "./$deb"
-```
-
-Пакет рассчитан на `gcc-14` и `g++-14` версии `14.2.0-19`. Для amd64 и arm64 нужны разные бинарники. Под macOS они запускаются в гостевой Linux соответствующей архитектуры. После обновления исходной версии GCC пакет нужно пересобрать. Штатные `/usr/bin/gcc`, `g++`, `cc`, `c++` и `ld` сохраняются.
-
-Начиная с `0.2.3`, компиляция с `-fopenmp` и `-fopenmp-simd` целиком передаётся системному GCC. Это сохраняет таблицы для исполнения кода на ускорителе, даже когда в командной строке нет `-foffload`. После перехода на 0.4.0 пересобери объекты и PCH в новом каталоге. Для OpenMP ускорение не заявляется.
-
-В ревизии `0.2.2-1` изменена упаковка. Оценку размера установленных файлов теперь вычисляет dpkg-gencontrol. Исполняемые файлы остались такими же, как в `0.2.2`.
-
-## Как собрать свой проект
-
-```sh
-igcc -O2 hello.c -o hello
-ig++ -std=c++20 -O2 main.cpp -o app
-```
-
-Для CMake используй новый каталог сборки. CMake запоминает компилятор при первой конфигурации, а предкомпилированные заголовки привязаны к конкретному бинарнику.
-
-```sh
+~~~sh
 CC=igcc CXX=ig++ cmake -S . -B build-igcc -G Ninja -DCMAKE_BUILD_TYPE=Release
 cmake --build build-igcc -j4
 ctest --test-dir build-igcc --output-on-failure
-```
-
-Для проекта на Qt 5 с qmake также используй отдельный каталог. Подставь имя своего `.pro`.
-
-```sh
-mkdir -p build-igcc-qt
-cd build-igcc-qt
-qmake ../app.pro QMAKE_CC=igcc QMAKE_CXX=ig++ QMAKE_LINK=ig++
-make -j4
-```
-
-Для проекта с Autoconf переменные компилятора можно передать в `configure`.
-
-```sh
-CC=igcc CXX=ig++ ./configure
-make -j4
-```
-
-Если сборочный скрипт напрямую вызывает команды `gcc`, `g++`, `cc` или `c++`, подставь имена только для нужной команды.
-
-```sh
-PATH=/usr/lib/igcc/bin:$PATH make -j4
-PATH=/usr/lib/igcc/bin:$PATH cmake -S . -B build-igcc-auto -G Ninja
-```
-
-Абсолютные ссылки на `/usr/bin/gcc` обходят эту настройку. Для такого проекта укажи путь к `/usr/bin/igcc` или `/usr/bin/ig++` в его настройках.
-
-## Как сравнить на своём проекте
-
-Для замера с нуля и после новых правок используй [igcc-pilot](pilot/README.md). Утилита доступна отдельно в `dist/igcc-pilot_0.1.0_all.deb`. В обеих сборках выключены PCH, используется один mold. По умолчанию группировка файлов отключена. Вот пример из каталога проекта CMake. Между командами сделай обычную правку и сохрани файлы.
-
-~~~sh
-igcc-pilot init . "$HOME/igcc-trial" --config RelWithDebInfo -j4 --rounds 2
-# После правки
-igcc-pilot run "$HOME/igcc-trial"
 ~~~
 
-Если обычно используешь ccache, добавь к первой команде `--gcc-cache`. Для автоматической проверки тестов проекта добавь `--test`. В [инструкции](pilot/README.md) описаны ограничения сравнения и состав обезличенного отчёта. Техническая готовность измерителя не означает прохождения порога 0.4.
+`ig++ -print-prog-name=cc1plus` should point to `/usr/libexec/igcc/14/cc1plus`. Check the installed package with `dpkg-query -W igcc`. To roll back, switch to your previous GCC build directory. Remove the package with `sudo apt remove igcc`.
 
-### Отдельная оценка полного повторения сборки и кеша
+## Measurements
 
-Если у тебя есть исходники igcc, запусти из их корня на Debian следующий пример. Укажи свой каталог с CMakeLists.txt. Флаг `--test` подходит проектам с зарегистрированными тестами CTest.
+These are **elapsed build times**. They do not measure the execution speed of the compiled program. All rows below use mold on both sides, without PCH, unity or ccache. Lower is better.
 
-```sh
-python3 bench/cmake_project.py ~/my-project build/comparison.json \
-  --config RelWithDebInfo -j4 --rounds 3 --test
-python3 bench/report.py build/comparison.html build/comparison.json
-```
+| Workload | GCC 14.2 | igcc 0.4.0 | Time saved |
+|---|---:|---:|---:|
+| [Qt 6.8.2 · first clean pair](releases/0.4.0/github/) · 8,691 jobs | 36m 47.02s | 32m 15.53s | **12.3%** |
+| [Qt · C++ + QML + header edits](releases/0.4.0/github/real-edits.json) | 8.006 s | 7.469 s | **6.7%** |
+| [Template-heavy Qt · 65 units](releases/0.4.0/) · Ryzen 5 3600 | 38.24 s | 30.36 s | **20.6%** |
+| [Qt · 17 units](releases/0.4.0/intel/qt-direct040.json) · Core i3 M 380 | 91.93 s | 77.16 s | **16.1%** |
+| [Qt · 17 units](releases/0.4.0/arm64/qt-direct040.json) · ARM64 VM | 35.76 s | 31.50 s | **11.9%** |
 
-Скрипт использует временный каталог на диске Linux и отдельный кеш. В каждом из четырёх режимов есть разминка и указанное число полных сборок. Время конфигурации и тестирования исключено. В таблице `GCC` соответствует системному компилятору, `igcc-compiler` отключает кеш, автоматическую смену линковщика и добавление `-pipe`. Режимы `igcc-empty` и `igcc-warm` показывают поведение по умолчанию с пустым и заполненным кешем. Счётчики попаданий и все замеры сохраняются в JSON.
+The first two rows cover seven Qt modules, tests and examples on the Ryzen with Ninja `-j10`. The 8,691 jobs include 4,184 generated inputs. The edit row sums the medians of three distinct edits over four alternating rounds. Both builds passed the same 24 selected CTest tests. [Method and raw records](releases/0.4.0/github/) · [Reproduce the runs](bench/github/)
 
-Можно задать `--target имя` и передавать параметры CMake через `-D ИМЯ=значение`. Скрипт конфигурирует проект заново с генератором Ninja, явно выбирает компилятор, задаёт пустой внешний launcher и использует системный PATH. Он не читает твой прежний каталог сборки. CMake выполняет команды из исходников проекта, поэтому для прогона используй знакомые проекты и обычную учётную запись.
+**Where it loses.** On [9,000 tiny files](releases/0.4.0/scale/), filling the default cache took 30.36 s versus 22.79 s with bare GCC and 30.62 s with GCC + ccache. Restoring all 9,000 objects took 6.30 s versus 5.82 s with GCC + ccache. A new edit, a cache hit and an idle Ninja run are different measurements.
 
-## Как увидеть, что происходит
+## How it works
 
-```sh
-igcc --version
-ig++ -print-prog-name=cc1plus
-IGCC_TRACE=1 ig++ -std=c++20 -MD -c main.cpp -o main.o
-ccache -s
-```
+igcc ships its own patched GCC `cc1` and `cc1plus`. We build those executables with Clang 19 and profile-guided optimization, ThinLTO and BOLT. Changes include [less repeated C++ lookup work](review/scopes/), [lexer scanning](review/simd/REVIEW.md) and [garbage collection limits](review/gc/LIMITS.md). Clang is also a separate benchmark competitor.
 
-Ожидаемый путь программы компиляции C++ — `/usr/libexec/igcc/14/cc1plus`. По умолчанию версия и макросы соответствуют GCC. Версию пакета показывает `dpkg-query -W igcc`.
-
-| Переменная | Действие |
+| Control | What it does |
 |---|---|
-| `IGCC_TRACE=1` | Показать решение драйвера в stderr |
-| `IGCC_CACHE=auto` | Кешировать обычные вызовы `-c -MD` с зависимостями, включая системные заголовки |
-| `IGCC_CACHE=1` | Также кешировать подходящие вызовы `-c` без `-MD` |
-| `IGCC_CACHE=0` | Пропустить внутренний ccache |
-| `IGCC_PIPE=auto` | При обычной компиляции с `-g` передавать ассемблерный текст по каналу. Работает с `-c` и при простой сборке из исходника в один вызов |
-| `IGCC_PIPE=0` или `1` | Отключить добавление `-pipe` или разрешить его и без `-g` |
-| `IGCC_LD=auto` | Использовать mold при простой линковке от 8 файлов `.o` общим объёмом от 1 МиБ |
-| `IGCC_LD=system` | Оставить выбор линковщика GCC |
-| `IGCC_LD=mold`, `bfd`, `gold`, `lld` | Запросить указанный линковщик. Для gold и LLD нужны отдельные пакеты |
-| `IGCC_DISABLE=1` | Передать команду напрямую системному GCC 14, без всех ускорений igcc |
+| `IGCC_TRACE=1` | Print frontend, cache, pipe and linker choices to stderr |
+| `IGCC_CACHE=0` | Bypass the internal ccache integration |
+| `IGCC_LD=system` | Keep the system linker choice. An explicit `-fuse-ld=` has priority |
+| `IGCC_DISABLE=1` | Run the stock GCC 14 driver without igcc changes |
 
-Приоритет у явного `-fuse-ld=`. При автоматическом выборе линковщика поддерживается `-Wl,--dependency-file=путь` от CMake. Другие `-Wl,`, явные библиотеки и скрипты линковщика оставляют выбор GCC.
+**Known limits.** OpenMP, OpenACC, plugins, custom specs and response files take the system path. Heavy Debug compiles can use more memory. A Ryzen test reached 702 MiB per process versus 595 MiB. Pilot crash backtraces may omit function names. We isolated [one three-byte code generation difference](review/qt-codegen/hb-blob.md) in bundled HarfBuzz. The experimental fix is separate from v0.4.0.
 
-Файлы ответов `@file`, параметры `-B`, `-specs`, `-fplugin`, OpenMP, OpenACC и режимы offload и внешние `COMPILER_PATH` или `GCC_EXEC_PREFIX` передаются штатному GCC целиком. Встроенные ускорения при этом отключены. В скриптах с собственной настройкой ccache разумно оставить один кеш.
+[Build on amd64](docs/AMD64-BUILD.md) · [Build on ARM64](docs/BUILD.md) · [GCC source review](review/STATUS.md) · [Roadmap](ROADMAP.md) · [Contribute](CONTRIBUTING.md) · [GPL-3.0-or-later and third-party notices](NOTICE.md)
 
-Если обычный каталог кеша недоступен, драйвер пропускает ccache. Проверка учитывает `CCACHE_DIR`, `CCACHE_TEMPDIR`, `~/.ccache`, `XDG_CACHE_HOME` и `HOME`. Дополнительные настройки пользовательского файла ccache и свободное место на диске драйвер не проверяет.
+---
 
-Для модулей C++ используется штатный `g++-mapper-server` из того же пакета G++ 14. Версия 0.2.1 добавляет ссылку на него рядом с `cc1plus`. Это важно при явном запросе `'-fmodule-mapper=|@g++-mapper-server'`.
+## По-русски
 
-В 0.2.2 исправлен поиск библиотек при установке только версионных команд `gcc-14` и `g++-14`. Теперь GCC получает абсолютный путь к исполняемому файлу. Если `/usr/bin/gcc` и `/usr/bin/g++` принадлежат той же версии, отображаются обычные имена. Подмены в PATH не мешают найти `liblto_plugin.so` и не перенаправляют повторный запуск GCC при LTO.
+**igcc ускоряет сборку C и C++ на Debian, сохраняя привычный GCC.** В первой полной паре на Qt 6.8.2 он сэкономил **4 минуты 31 секунду** на 8 691 компиляции. На обеих сторонах одинаковый mold. Предкомпилированные заголовки, объединение файлов и кэш объектов отключены.
 
-Для замера только изменённых программ компиляции с обычным системным линковщиком можно запустить `IGCC_CACHE=0 IGCC_PIPE=0 IGCC_LD=system cmake --build build-igcc --clean-first -j4`. Эта команда удаляет результаты в указанном каталоге сборки перед повторной сборкой.
+[**Скачать 0.4.0**](https://github.com/russkiylis/igcc/releases/tag/v0.4.0) · [Подробное руководство](GUIDE.ru.md) · [Сравнить на своём проекте](pilot/README.md) · [Открыть замеры](releases/0.4.0/github/)
 
-## Ограничения
+- **Сохраняешь проект и флаги.** Достаточно указать `CC=igcc CXX=ig++`. CMake видит GNU 14.2, используются штатные заголовки и libstdc++.
+- **Ставишь рядом с GCC.** Системные компиляторы и линковщик остаются на месте. Для отката достаточно вернуться в прежний каталог сборки.
+- **Один пакет для старых и новых x86-64.** Лексер сам выбирает SSE2 или AVX2. Для ARM64 есть отдельный нативный пакет. Архитектуру твоей программы по-прежнему задают флаги.
+- **Проверяешь выигрыш и ошибки у себя.** [igcc-pilot](pilot/README.md) сопоставляет чистые сборки и реальные правки. [igcc-log](feedback/README.md) по желанию пишет локальный журнал без автоматической отправки.
 
-- Время сборки зависит от исходников, параметров и состояния кеша. Первое обращение к ccache требует работы. При обычном повторном запуске Ninja без изменений компилятор вообще не вызывается.
-- Смена линковщика может менять ELF и разрешение символов. Для точного контроля используй `IGCC_LD=system` или `-fuse-ld=bfd`.
-- На машине с достаточной памятью igcc реже запускает внутренний сборщик мусора GCC. На тяжёлых исходниках это может увеличить пиковый расход RAM. Для обычного порога GCC на этой VM используй `--param=ggc-min-heapsize=131072`. Если память ограничена, например внутри контейнера, проверь расход при нужном числе параллельных задач.
-- Если во время разработки появляются новые заголовки, меняющие порядок поиска включаемых файлов, учитывай ограничения прямого режима ccache. При необходимости поставь `IGCC_CACHE=0`.
-- Для проверки отличий от штатного GCC повтори команду с `IGCC_DISABLE=1` в свежем каталоге. При переключении компиляторов пересоздавай PCH.
-- Для удаления достаточно `sudo apt remove igcc`. Общий пользовательский кеш ccache сохраняется.
+### Установка
 
-## Разработка
+Пилот рассчитан на **Debian 13** с `gcc-14` и `g++-14` версии **14.2.0-19**. Проверь версии через `apt-cache policy gcc-14 g++-14`. Если система требует более новый GCC, сохрани его и собери подходящую версию igcc. В `main` идут эксперименты.
 
-- [Замеры, методика и ограничения](docs/BENCHMARKS.md)
-- [Проверки совместимости и известные расхождения](docs/VALIDATION.md)
-- [Разбор GCC, выбора языка и линковщиков](docs/RESEARCH.md)
-- [Воспроизведение сборки и проверок](docs/BUILD.md)
-- [Состояние работ и продолжение проекта](docs/WORKLOG.md)
-- [Поэтапное ревью GCC](review/CONTEXT.md)
-- [Отдельный пакет для экспериментов](experimental/README.md) и [локальная регистрация ошибок](feedback/README.md)
+[Пакет amd64](https://github.com/russkiylis/igcc/releases/download/v0.4.0/igcc_0.4.0_amd64.deb) · [Пакет arm64](https://github.com/russkiylis/igcc/releases/download/v0.4.0/igcc_0.4.0_arm64.deb) · [Контрольные суммы](https://github.com/russkiylis/igcc/releases/download/v0.4.0/SHA256SUMS)
 
-Исходники драйвера и скриптов распространяются по GPL-3.0-or-later. Полный текст лицензии находится в [COPYING](COPYING). Пакет содержит отдельную информацию об исходниках и лицензиях GCC в `/usr/share/doc/igcc/copyright`.
+~~~sh
+(
+  set -eu
+  base=https://github.com/russkiylis/igcc/releases/download/v0.4.0
+  deb="igcc_0.4.0_$(dpkg --print-architecture).deb"
+  curl -fLO "$base/$deb"
+  curl -fLO "$base/$deb.sha256"
+  sha256sum -c "$deb.sha256"
+  sudo apt install "./$deb"
+)
+~~~
+
+Из корня проекта CMake создай новый каталог сборки. Оставь привычный тип сборки и число потоков.
+
+~~~sh
+CC=igcc CXX=ig++ cmake -S . -B build-igcc -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build build-igcc -j4
+ctest --test-dir build-igcc --output-on-failure
+~~~
+
+Проверь `ig++ -print-prog-name=cc1plus`. Ожидаемый путь — `/usr/libexec/igcc/14/cc1plus`. Версию пакета покажет `dpkg-query -W igcc`. Удалить его можно командой `sudo apt remove igcc`. В [подробном руководстве](GUIDE.ru.md) есть примеры для qmake, Autoconf и Make.
+
+### Сколько времени экономит igcc
+
+Сравниваем время ожидания сборки. Скорость выполнения готового приложения здесь не измеряется.
+
+| Задача | GCC 14.2 | igcc 0.4.0 | Экономия |
+|---|---:|---:|---:|
+| [Qt 6.8.2 с нуля](releases/0.4.0/github/) · первая пара, 8 691 компиляция | 36 мин 47,02 с | 32 мин 15,53 с | **12,3%** |
+| [Правки C++, QML и заголовка](releases/0.4.0/github/real-edits.json) | 8,006 с | 7,469 с | **6,7%** |
+| [Тяжёлые шаблоны Qt](releases/0.4.0/) · 65 файлов, Ryzen 5 3600 | 38,24 с | 30,36 с | **20,6%** |
+| [Qt на Core i3 M 380](releases/0.4.0/intel/qt-direct040.json) · 17 файлов | 91,93 с | 77,16 с | **16,1%** |
+| [Qt на ARM64](releases/0.4.0/arm64/qt-direct040.json) · 17 файлов | 35,76 с | 31,50 с | **11,9%** |
+
+В первых двух строках семь модулей Qt с тестами и примерами на Ryzen, Ninja `-j10`. Из 8 691 компиляции 4 184 приходятся на сгенерированные файлы. Для правок взяли медиану четырёх замеров каждого вида и сложили три медианы. Обе сборки прошли 24 выбранных теста CTest. [Методика и журналы](releases/0.4.0/github/) · [Как повторить](bench/github/)
+
+**Где медленнее.** На [9 000 маленьких файлах](releases/0.4.0/scale/) первое заполнение кэша заняло 30,36 с. У GCC без кэша ушло 22,79 с, у GCC с ccache — 30,62 с. При восстановлении готовых объектов у igcc получилось 6,30 с, у GCC с ccache — 5,82 с. Восстановление объектов, сборку после правки и пустой запуск Ninja считаем отдельно.
+
+### Что изменено и где границы
+
+Внутри пакета собственные `cc1` и `cc1plus` на базе GCC 14.2 из Debian. Для их сборки используем Clang 19, профилирование, ThinLTO и BOLT. Меняем [обход объявлений C++](review/scopes/), [сканирование текста](review/simd/REVIEW.md) и [управление памятью](review/gc/LIMITS.md). В сравнительных замерах Clang также выступает самостоятельным компилятором.
+
+- `IGCC_TRACE=1` показывает выбор компилятора, кэша, канала и линковщика.
+- `IGCC_CACHE=0` выключает внутреннее использование ccache. `IGCC_LD=system` оставляет системный выбор линковщика.
+- `IGCC_DISABLE=1` передаёт вызов штатному GCC 14. OpenMP, OpenACC, плагины, собственные specs и файлы ответов автоматически идут через системный компилятор.
+
+В тяжёлом Debug-тесте на Ryzen пик памяти одного процесса вырос с 595 до 702 МиБ. При внутреннем сбое в пилоте могут пропадать имена функций в стеке. В HarfBuzz нашли [одно расхождение в три байта](review/qt-codegen/hb-blob.md). Опытное исправление в 0.4.0 не входит.
+
+**Цель 1.0** — ускорение вдвое с нуля и впятеро после свежих правок без PCH. До неё ещё есть работа.
+
+[Сборка amd64](docs/AMD64-BUILD.md) · [Сборка ARM64](docs/BUILD.md) · [Дорожная карта](ROADMAP.md) · [Ревью GCC](review/STATUS.md) · [Локальный дашборд](tools/dashboard/README.md) · [Как помочь](CONTRIBUTING.md) · [Лицензии](NOTICE.md)

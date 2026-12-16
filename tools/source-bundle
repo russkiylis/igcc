@@ -17,7 +17,8 @@ stage=$(mktemp -d "$PWD/build/src.XXXXXXXX")
 trap 'rm -rf -- "$stage"' EXIT
 src=$stage/$base
 mkdir -p "$src"/{debian-source,corpus}
-cp -R COPYING Makefile VERSION README.md CONTEXT.md ROADMAP.md bench docs packaging patches pilot src \
+cp -R COPYING LICENSE NOTICE.md Makefile VERSION README.md GUIDE.ru.md CONTRIBUTING.md CONTEXT.md ROADMAP.md \
+    bench docs packaging patches pilot src \
     tests tools review releases experimental feedback "$src/"
 printf '%s\n' "$version" >"$src/VERSION"
 printf '%s\n' "$target" >"$src/target"
@@ -38,11 +39,11 @@ for tool in mold ccache; do
     fi
 done
 # Keep build profiles for inspection. Their names encode the original WORK path.
-tar -czf "$src/profile-data.tar.gz" -C "$work" profiles
+tar --owner=0 --group=0 --numeric-owner -czf "$src/profile-data.tar.gz" -C "$work" profiles
 if [[ -f "$work/host" ]]; then cp "$work/host" "$src/host"; else echo gcc >"$src/host"; fi
 if [[ -x "$work/bolt/final/cc1" && -x "$work/bolt/final/cc1plus" &&
       -s "$work/bolt/cc1.fdata" && -s "$work/bolt/cc1plus.fdata" ]]; then
-    tar -czf "$src/bolt-data.tar.gz" -C "$work/bolt" cc1.fdata cc1plus.fdata
+    tar --owner=0 --group=0 --numeric-owner -czf "$src/bolt-data.tar.gz" -C "$work/bolt" cc1.fdata cc1plus.fdata
     dpkg-query -W bolt-19 >>"$src/versions.txt"
 fi
 if [[ $(cat "$src/host") == clang ]]; then

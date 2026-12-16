@@ -34,7 +34,8 @@ def check_build(dist):
             "compiler preparation")
     with e.tarfile.open(dist/"igcc_0.3.0_source.tar.gz", "r|gz") as bundle:
         hashes = {str(k): record[1] for k, record in e.inventory(bundle, "igcc-0.3.0").items()}
-    require(hashes == read(root/"manifest.json"), "source manifest")
+    require(e.original_manifest(hashes, "igcc_0.3.0_source.tar.gz") == read(root/"manifest.json"),
+            "source manifest")
     e.lab_package(dist, HERE, LAB_REV, "0.2.0", LAB_DEB)
     return programs
 

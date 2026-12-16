@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="268" viewBox="0 0 1000 268" role="img" aria-labelledby="title desc">
+  <title id="title">igcc 0.4.0 · Qt 6.8.2 · Ryzen 5 3600</title>
+  <desc id="desc">Clean build of 8691 translation units, one pair. GCC 14.2 took 2207.02 seconds and igcc took 1935.53 seconds. Both used mold, without PCH, unity or an object cache.</desc>
+  <defs>
+    <linearGradient id="bg" x2="1" y2=".6"><stop stop-color="#0c1c26"/><stop offset="1" stop-color="#0b2528"/></linearGradient>
+    <linearGradient id="mint"><stop stop-color="#58cdb0"/><stop offset="1" stop-color="#85f2c5"/></linearGradient>
+    <pattern id="stripes" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(36)"><path d="M0 0V8" stroke="#76ebbd" stroke-width="2" opacity=".44"/></pattern>
+  </defs>
+  <rect width="1000" height="268" rx="19" fill="url(#bg)"/>
+  <g font-family="system-ui, sans-serif">
+    <g transform="translate(36 25)">
+      <rect width="40" height="40" rx="10" fill="#74ebbf"/>
+      <path fill="none" stroke="#0a1817" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" d="m10 12 8 8-8 8m13 0h8M21 12h9"/>
+    </g>
+    <text x="92" y="56" font-size="32" font-weight="700" fill="#f1fff8">igcc</text>
+    <text x="181" y="54" font-size="20" fill="#abc6cd">0.4.0</text>
+    <text x="963" y="53" font-size="24" fill="#eef9fa" text-anchor="end" font-weight="600">Qt 6.8.2 <tspan fill="#6ca5ac"> / </tspan> 8 691 TU</text>
+    <path stroke="#335155" d="M36 83H964M36 203H964"/>
+    <g font-size="20" font-weight="600" fill="#e4f0f4">
+      <text x="36" y="126">GCC 14.2</text>
+      <text x="36" y="178">igcc</text>
+    </g>
+    <rect x="163" y="106" width="663" height="24" rx="5" fill="#91adc9"/>
+    <rect x="163" y="158" width="581.45" height="24" rx="5" fill="url(#mint)"/>
+    <rect x="749" y="158" width="77" height="24" rx="5" fill="url(#stripes)"/>
+    <g font-size="24" text-anchor="end" font-family="ui-monospace, monospace" font-weight="700">
+      <text x="962" y="127" fill="#daeaf8">36:47.02</text>
+      <text x="962" y="179" fill="#8cfbd2">32:15.53</text>
+    </g>
+    <text x="36" y="243" fill="#b5cfd3" font-size="19">Ryzen 5 3600  ·  Ninja -j10  ·  mold  ·  PCH off  ·  ccache off</text>
+    <text x="962" y="244" font-size="25" fill="#85f2c5" text-anchor="end" font-weight="700">−271.49 s</text>
+  </g>
+</svg>

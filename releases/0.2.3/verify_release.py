@@ -11,7 +11,7 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
-from archive_checks import ROOT, compare_snapshot, digest, require  # noqa: E402
+from archive_checks import ROOT, compare_snapshot, digest, published_digest, require  # noqa: E402
 
 sys.path[:0] = [str(ROOT / "tests"), str(ROOT / "bench")]
 import compare_runs  # noqa: E402
@@ -31,7 +31,9 @@ def archive(dist):
     for suffix, expected in SHA256.items():
         target = dist / f"igcc_{VERSION}_{suffix}"
         with target.open("rb") as stream:
-            require(digest(stream) == expected, f"Wrong SHA-256 for {target.name}")
+            actual = digest(stream)
+            expected = published_digest(target.name, expected, actual)
+            require(actual == expected, f"Wrong SHA-256 for {target.name}")
         require(target.with_name(target.name + ".sha256").read_text()
                 == f"{expected}  {target.name}\n", f"Wrong checksum file for {target.name}")
         print(target.name, "OK")

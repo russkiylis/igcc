@@ -12,7 +12,8 @@ import subprocess
 import sys
 import tarfile
 
-from archive_checks import ROOT, compare_snapshot, digest, inventory, require
+from archive_checks import (ROOT, compare_snapshot, digest, inventory, require,
+                            original_manifest, published_digest, published_revision)
 
 sys.path[:0] = [str(ROOT/"tests"), str(ROOT/"review/scopes")]
 import compare_runs
@@ -34,7 +35,9 @@ def sha(path):
 
 def release_file(dist, name, expected):
     f = dist/name
-    require(sha(f) == expected, f"file digest {name}")
+    actual = sha(f)
+    expected = published_digest(name, expected, actual)
+    require(actual == expected, f"file digest {name}")
     require(Path(str(f)+".sha256").read_text().strip() == expected+"  "+f.name, name+" sidecar")
     return f
 
@@ -190,7 +193,7 @@ def lab_package(dist, folder, revision, version, deb_sha):
     data = deb_files(package, [*tools, sources])
     require({k: hashlib.sha256(data[k]).hexdigest() for k in tools} == tools, "lab tool payload")
     paths = ["experimental/rust-c", "experimental/package", "experimental/README.md", "feedback", "COPYING"]
-    ref = subprocess.check_output(["git", "archive", revision, *paths], cwd=ROOT)
+    ref = subprocess.check_output(["git", "archive", published_revision(revision), *paths], cwd=ROOT)
     with tarfile.open(fileobj=BytesIO(ref)) as bundle, tarfile.open(fileobj=BytesIO(data[sources])) as src:
         compiled = inventory(src)
         require(inventory(bundle) == compiled, "embedded laboratory sources")

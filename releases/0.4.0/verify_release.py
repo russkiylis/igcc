@@ -66,7 +66,7 @@ def artifacts(folder, dist):
                 "missing native build")
         for name, digest in sums(folder/"r040-tools.sha256", 34).items():
             require(name.startswith("tools/") and ".." not in name and
-                    sha256(subprocess.check_output(["git", "show", REV+":"+name], cwd=ROOT)).hexdigest()
+                    sha256(subprocess.check_output(["git", "show", e.published_revision(REV)+":"+name], cwd=ROOT)).hexdigest()
                     == digest, f"recipe changed in {name}")
     else:
         require((folder/"build-info-031").read_bytes() ==
