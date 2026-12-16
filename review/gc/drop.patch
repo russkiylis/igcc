@@ -1,0 +1,19 @@
+--- a/gcc/ggc-page.cc
++++ b/gcc/ggc-page.cc
+@@ -1654,0 +1655,16 @@
++#if defined (USING_MADVISE) && defined (HAVE_MMAP_ANON) && defined (__linux__) \
++    && !defined (ENABLE_GC_CHECKING) && !defined (ENABLE_VALGRIND_CHECKING)
++    /* A large, explicitly freed vector can sit in its size class for
++       the rest of the compilation.  Drop only the data of an entire
++       private allocation.  Keep the virtual address and accounting:
++       existing allocation, sweep and release code still owns the page.
++       Skip restored and nested contexts, checking and finalization.  */
++    if (size >= 1024 * 1024 && !G.context_depth && !pe->context_depth
++        && pe->bytes == size && pe->page == p)
++      {
++        int saved_errno = errno;
++        (void) madvise (p, size, MADV_DONTNEED);
++        errno = saved_errno;
++      }
++#endif
++

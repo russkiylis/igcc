@@ -1,0 +1,11 @@
+--- a/gcc/tree.cc
++++ b/gcc/tree.cc
+@@ -11979,0 +11980,8 @@
++  /* Repeated optimize attributes usually restore the default state.
++     Keep GCC's field, string and explicit-mask comparison, and take
++     the normal interning path for every other state.  */
++  if (optimization_default_node
++      && cl_optimization_option_eq (TREE_OPTIMIZATION (cl_optimization_node),
++                                    TREE_OPTIMIZATION (optimization_default_node)))
++    return optimization_default_node;
++

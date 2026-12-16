@@ -1,0 +1,47 @@
+{
+  "lex": "59a97e1755b73314b2fd987e80f563eab0c341eb24b960f82ddde20dc146acf0",
+  "code": "4936d9e01e7d3cd4d11496f9688f5920b10ae64a3acbf63200f2e9efe9bf7518",
+  "shared": "cbf7180974910a4a2ce40cb4d447c4457af159bd8aa28ea1cd606891d4cbc5ff",
+  "patches": {
+    "dispatch.patch": {
+      "patch": "9c5ae26636b546f950b7e62385b16fa3a4ff41746bfac0c12a336a73a44899df",
+      "clang_sha256": "6678f81d5268de5ccb4888deb579959c4000e0c9361d94f3f8f226201ca113f2",
+      "gcc_sha256": "c543930d3af581f1db2b8f3a95d6fa03c202d1128190012447fa2d640e2a81df",
+      "clang": [
+        "guard 584430",
+        "dispatch avx2, exhaustive 524288"
+      ],
+      "gcc": [
+        "guard 584430",
+        "dispatch avx2, exhaustive 524288"
+      ]
+    },
+    "dispatch-lut.patch": {
+      "patch": "edf34ad80904600486cbea87d038e63089c83815254f2995641fbcb291e44f8a",
+      "clang_sha256": "09540e26d0d590bc9e56ea3a1786f2077f57e54db0f6375071c3cf02584ee179",
+      "gcc_sha256": "849d9e23952deb5a84ab95ce36d1d3ec314b676b7641ff7eb740af655aaab240",
+      "clang": [
+        "guard 584430",
+        "dispatch avx2, exhaustive 524288"
+      ],
+      "gcc": [
+        "guard 584430",
+        "dispatch avx2, exhaustive 524288"
+      ]
+    },
+    "dispatch-v2.patch": {
+      "patch": "b7edda20aedf3caee68fe2c197010f03eaf1b3d5388662403414d0855cf6e75b",
+      "clang_sha256": "60433a95c8796edab45b07aa0342aabdbfbd950ced1046033f206c06a3bac3f7",
+      "gcc_sha256": "c543930d3af581f1db2b8f3a95d6fa03c202d1128190012447fa2d640e2a81df",
+      "clang": [
+        "guard 584430",
+        "dispatch avx2, exhaustive 524288"
+      ],
+      "gcc": [
+        "guard 584430",
+        "dispatch avx2, exhaustive 524288"
+      ]
+    }
+  },
+  "avx2": true
+}

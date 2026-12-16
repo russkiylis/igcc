@@ -13,8 +13,11 @@ import time
 
 LOOKUP = "cp/name-lookup"
 BASE = "015765a0a3816df162644394697bb3799e2a4156a6ca80fc88be0e53369ee9b3"
+RELEASE_031 = "f644f413d4d7a85b3050b1ced8e1adead603c6a970cfc314f894db778acd9325"
 ARCHIVES = {"input": "libcommon.a", "tree": "libbackend.a", "bitmap": "libbackend.a",
-            "ggc-page": "libbackend.a", "ggc-common": "libbackend.a"}
+            "ggc-page": "libbackend.a", "ggc-common": "libbackend.a",
+            "aarch64": "libbackend.a", "attribs": "libbackend.a"}
+SOURCES = {"aarch64": "gcc/config/aarch64/aarch64.cc"}
 LIBCPP = "../libcpp/libcpp.a"
 for member in ("pch", "lex", "files", "macro", "identifiers"):
     ARCHIVES["libcpp/" + member] = LIBCPP
@@ -32,13 +35,25 @@ def only(lines, match):
     return result[0]
 
 
-def relink(work, out, files, patches, exe="cc1plus", *, review=False):
+def relink(work, out, files, patches, exe="cc1plus", *, review=False, release031=False):
     # Source and log must be from a trusted local tools/build-gcc run.
     gcc = work / "build/gcc"
     src = work / "src/gcc"
-    if sha(src / (LOOKUP + ".cc")) != BASE:
-        raise ValueError("Expected Debian gcc-14-source 14.2.0-19 before the scope patch")
+    if release031 and review:
+        raise ValueError("Use a profile build to compare against 0.3.1")
+    if sha(src / (LOOKUP + ".cc")) != (RELEASE_031 if release031 else BASE):
+        raise ValueError("Unexpected Debian GCC 14.2.0-19 name lookup source")
+    if release031:
+        targets = Path(__file__).resolve().parents[2] / "patches/gcc14.sha256"
+        for line in targets.read_text().splitlines():
+            expected, filename = line.split()
+            if sha(work / "src" / filename) != expected:
+                raise ValueError("0.3.1 patch set mismatch: " + filename)
     lines = (work / "optimize.log").read_text(errors="replace").replace("\\\n", " ").splitlines()
+    # Parallel make can interleave a Clang diagnostic's line-number gutter
+    # with the beginning of an otherwise complete compile command. Remove
+    # only this exact prefix. The command and source checks still apply.
+    lines = [re.sub(r"^\s*\d+ \| (?=clang\+\+-19 )", "", s) for s in lines]
     language = {"cc1": "c/c-lang.o", "cc1plus": "cp/cp-lang.o"}[exe]
     link = only(lines, lambda s: s.startswith("/usr/bin/time -v clang++-19 ") and
                 " -o "+exe+" " in s)
@@ -64,7 +79,7 @@ def relink(work, out, files, patches, exe="cc1plus", *, review=False):
     for stem in files:
         if not re.fullmatch(r"(?:cp|c|c-family)/[a-z][a-z0-9_-]*", stem) and stem not in ARCHIVES:
             raise ValueError(f"Missing object recipe for {stem}")
-        name = (stem if stem.startswith("libcpp/") else "gcc/"+stem) + ".cc"
+        name = SOURCES.get(stem, (stem if stem.startswith("libcpp/") else "gcc/"+stem) + ".cc")
         alt = out / name
         alt.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(work / "src" / name, alt)
@@ -92,7 +107,7 @@ def relink(work, out, files, patches, exe="cc1plus", *, review=False):
         cpp = ARCHIVES.get(stem) == LIBCPP
         directory = gcc.parent/"libcpp" if cpp else gcc
         target = Path(name).name if cpp else name
-        source_name = (stem if cpp else "gcc/"+stem) + ".cc"
+        source_name = SOURCES.get(stem, (stem if cpp else "gcc/"+stem) + ".cc")
         line = only(lines, lambda s: s.startswith("clang++-19 ") and " -o "+target+" " in s
                     and (not cpp or s.endswith(" ../../src/"+source_name)))
         cmd = shlex.split(line.replace(old+"/", str(work)+"/"))
@@ -105,7 +120,8 @@ def relink(work, out, files, patches, exe="cc1plus", *, review=False):
                 raise ValueError(cmd[-1])
             cmd[-1] = str(out / cmd[-1])
         else:
-            if cmd[-1] != "../../src/"+source_name:
+            if (cmd[-1] != "../../src/"+source_name or
+                    not (directory/cmd[-1]).samefile(work/"src"/source_name)):
                 raise ValueError(cmd[-1])
             cmd += ["-ivfsoverlay", str(vfs)]
         run(cmd, cwd=directory)
@@ -181,7 +197,8 @@ if __name__ == "__main__":
     p.add_argument("--stem", action="append", help="e.g. cp/pt, input, tree or libcpp/pch (without .cc)")
     p.add_argument("--exe", choices=("cc1", "cc1plus"), default="cc1plus")
     p.add_argument("--review", action="store_true", help="use an unprofiled tools/build-gcc review build")
+    p.add_argument("--release031", action="store_true", help="verify the already patched 0.3.1 base")
     args = p.parse_args()
     files = args.stem or (["input"] if args.exe == "cc1" else [LOOKUP])
     relink(args.work.resolve(), args.out.resolve(), files,
-           [f.resolve() for f in args.patch], args.exe, review=args.review)
+           [f.resolve() for f in args.patch], args.exe, review=args.review, release031=args.release031)

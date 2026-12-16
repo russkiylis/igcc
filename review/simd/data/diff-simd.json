@@ -1,0 +1,30 @@
+{
+  "seed": 14020,
+  "cases_sha256": "315a051b61ada3e64104c7928676c841dfd8160b9f27ad167249f6ad466135ae",
+  "groups": [
+    [
+      "gcc",
+      "gnu89",
+      "gcc.c-torture/execute/*.c"
+    ],
+    [
+      "g++",
+      "gnu++20",
+      "g++.dg/**/*.C"
+    ]
+  ],
+  "candidate": "/work/dispatch02/combined",
+  "results": {
+    "gcc": {
+      "same_object": 1470,
+      "same_rejection": 30
+    },
+    "g++": {
+      "same_object": 1033,
+      "same_rejection": 467
+    }
+  },
+  "upstream_crashes": [],
+  "assembler_temp_names": [],
+  "differences": []
+}

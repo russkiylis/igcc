@@ -1,0 +1,27 @@
+--- a/gcc/config/aarch64/aarch64.cc
++++ b/gcc/config/aarch64/aarch64.cc
+@@ -19593,0 +19594,14 @@
++static bool
++igcc_pragma_clone (tree args)
++{
++  tree origin = current_target_pragma;
++  if (!origin || !args)
++    return false;
++  for (; origin && args; origin = TREE_CHAIN (origin), args = TREE_CHAIN (args))
++    if (TREE_CODE (origin) != TREE_LIST || TREE_CODE (args) != TREE_LIST
++        || TREE_VALUE (origin) != TREE_VALUE (args)
++        || TREE_PURPOSE (origin) != TREE_PURPOSE (args))
++      return false;
++  return !origin && !args;
++}
++
+@@ -19617,0 +19632,9 @@
++
++  /* decl_attributes can already have saved this pragma's node.
++     Handle both the original list and its shallow copy.  */
++  if (existing_target && existing_target == target_option_current_node
++      && func_optimize == optimization_default_node
++      && optimization_current_node == optimization_default_node
++      && igcc_pragma_clone (args)
++      && !lookup_attribute ("target_version", DECL_ATTRIBUTES (fndecl)))
++    return true;

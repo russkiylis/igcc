@@ -1,0 +1,29 @@
+--- a/gcc/tree.cc
++++ b/gcc/tree.cc
+@@ -11928,0 +11929,13 @@
++/* Profile the existing interning decision without changing the lookup.  */
++static struct igcc_option_counts
++{
++  unsigned long long calls, hashes, new_nodes, match_default, match_current;
++  ~igcc_option_counts ()
++  {
++    if (getenv ("IGCC_OPTION_COUNTS"))
++      fprintf (stderr, "igcc-options-v1 calls=%llu hashes=%llu new=%llu"
++               " default=%llu current=%llu\n",
++               calls, hashes, new_nodes, match_default, match_current);
++  }
++} igcc_oc;
++
+@@ -11937 +11950,4 @@
+-    return cl_optimization_hash (TREE_OPTIMIZATION (t));
++    {
++      ++igcc_oc.hashes;
++      return cl_optimization_hash (TREE_OPTIMIZATION (t));
++    }
+@@ -11979,0 +11996 @@
++  ++igcc_oc.calls;
+@@ -11984,0 +12002 @@
++      ++igcc_oc.new_nodes;
+@@ -11991,0 +12010,2 @@
++  igcc_oc.match_default += (t == optimization_default_node);
++  igcc_oc.match_current += (t == optimization_current_node);

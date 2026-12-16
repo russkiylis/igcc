@@ -1,0 +1,682 @@
+{
+  "time": "2026-12-16T15:21:48.085492+00:00",
+  "seed": 84154,
+  "driver_sha256": "6b3696e4dcb85e1c949c732a02befa50e3983ecf94ce7e8e58d9d503b954b79d",
+  "machine": "x86_64",
+  "kernel": "6.12.121+deb13-amd64",
+  "env": {
+    "PATH": "/usr/bin:/bin",
+    "LC_ALL": "C",
+    "SOURCE_DATE_EPOCH": "1760000000",
+    "CCACHE_DISABLE": "1",
+    "IGCC_CACHE": "0",
+    "IGCC_PIPE": "0",
+    "IGCC_LD": "system"
+  },
+  "rounds": 6,
+  "warmup": 1,
+  "variants": {
+    "base": {
+      "frontend": "5f44e3ea38f7a5da140266465d9a30c15c6d8263075261c1d31f8d50169432e2",
+      "heap_kib": 262144,
+      "expand": 100,
+      "params": []
+    },
+    "budget": {
+      "frontend": "594c449b1bb5398db11f2248bb728fdd49b3e088444b7ebb2083719ebb03325e",
+      "heap_kib": 327680,
+      "expand": 100,
+      "params": []
+    }
+  },
+  "units": [
+    {
+      "name": "eigen",
+      "flags": [
+        "-std=c++20",
+        "-I/usr/include/eigen3",
+        "-frandom-seed=igcc",
+        "-fdiagnostics-color=never",
+        "-O0",
+        "-g",
+        "-c",
+        "-o",
+        "unit.o",
+        "-MD",
+        "-MT",
+        "unit.o",
+        "-MF",
+        "unit.d"
+      ],
+      "source": "eigen.cpp",
+      "sha256": "d4f6e80d725dc95480f36574ee80d7962a330cc2f2ee5b4a46d5d950e44a2cb1",
+      "bytes": 247,
+      "role": "project",
+      "mode": "debug",
+      "samples": [
+        {
+          "budget": {
+            "wall_ms": 1529.139908,
+            "cpu_ms": 1522.109,
+            "peak_kib": 367824,
+            "involuntary_switches": 17
+          },
+          "base": {
+            "wall_ms": 1533.313755,
+            "cpu_ms": 1527.764,
+            "peak_kib": 396288,
+            "involuntary_switches": 9
+          }
+        },
+        {
+          "base": {
+            "wall_ms": 1569.420168,
+            "cpu_ms": 1536.275,
+            "peak_kib": 396244,
+            "involuntary_switches": 13
+          },
+          "budget": {
+            "wall_ms": 1524.001085,
+            "cpu_ms": 1517.905,
+            "peak_kib": 367640,
+            "involuntary_switches": 7
+          }
+        },
+        {
+          "budget": {
+            "wall_ms": 1529.146707,
+            "cpu_ms": 1518.582,
+            "peak_kib": 367632,
+            "involuntary_switches": 10
+          },
+          "base": {
+            "wall_ms": 1532.262584,
+            "cpu_ms": 1527.072,
+            "peak_kib": 396332,
+            "involuntary_switches": 11
+          }
+        },
+        {
+          "base": {
+            "wall_ms": 1536.066578,
+            "cpu_ms": 1528.375,
+            "peak_kib": 396248,
+            "involuntary_switches": 8
+          },
+          "budget": {
+            "wall_ms": 1526.584763,
+            "cpu_ms": 1521.047,
+            "peak_kib": 367548,
+            "involuntary_switches": 11
+          }
+        },
+        {
+          "base": {
+            "wall_ms": 1535.370745,
+            "cpu_ms": 1530.022,
+            "peak_kib": 396344,
+            "involuntary_switches": 13
+          },
+          "budget": {
+            "wall_ms": 1530.244646,
+            "cpu_ms": 1517.976,
+            "peak_kib": 367764,
+            "involuntary_switches": 9
+          }
+        },
+        {
+          "budget": {
+            "wall_ms": 1524.595225,
+            "cpu_ms": 1519.071,
+            "peak_kib": 367576,
+            "involuntary_switches": 10
+          },
+          "base": {
+            "wall_ms": 1534.326503,
+            "cpu_ms": 1528.998,
+            "peak_kib": 396248,
+            "involuntary_switches": 11
+          }
+        }
+      ],
+      "outputs": {
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "unit.o": "c575bb076d66af95eac1a08244d05023c02d361f382dd737687e32e18ec4a15f",
+        "unit.d": "585a9de255b7d6c9935ea80d8fcf9145660e92084f165b78db34b8a8e64d9397"
+      },
+      "gc": {
+        "base": {
+          "events": [],
+          "internal_report": [
+            "phase setup                        :   0.00 (  0%)   0.00 (  0%)   0.00 (  0%)  1783k (  0%)",
+            "phase parsing                      :   0.93 ( 52%)   1.51 ( 72%)   2.44 ( 62%)   233M ( 56%)",
+            "phase lang. deferred               :   0.35 ( 20%)   0.35 ( 17%)   0.70 ( 18%)    90M ( 22%)",
+            "phase opt and generate             :   0.45 ( 25%)   0.23 ( 11%)   0.69 ( 18%)    85M ( 21%)",
+            "phase last asm                     :   0.06 (  3%)   0.02 (  1%)   0.07 (  2%)  3964k (  1%)",
+            "phase finalize                     :   0.00 (  0%)   0.00 (  0%)   0.01 (  0%)     0  (  0%)",
+            "preprocessing                      :   0.16 (  9%)   0.31 ( 15%)   0.53 ( 14%)    24M (  6%)",
+            "parser (global)                    :   0.21 ( 12%)   0.40 ( 19%)   0.55 ( 14%)    55M ( 13%)",
+            "parser struct body                 :   0.15 (  8%)   0.12 (  6%)   0.25 (  6%)    48M ( 12%)",
+            "parser enumerator list             :   0.00 (  0%)   0.00 (  0%)   0.01 (  0%)  1574k (  0%)",
+            "parser function body               :   0.06 (  3%)   0.10 (  5%)   0.13 (  3%)  6880k (  2%)",
+            "parser inl. func. body             :   0.05 (  3%)   0.07 (  3%)   0.18 (  5%)  9426k (  2%)",
+            "parser inl. meth. body             :   0.14 (  8%)   0.22 ( 10%)   0.36 (  9%)    21M (  5%)",
+            "template instantiation             :   0.46 ( 26%)   0.54 ( 26%)   1.02 ( 26%)   117M ( 28%)",
+            "TOTAL                              :   1.79          2.11          3.91          415M"
+          ]
+        },
+        "budget": {
+          "events": [],
+          "internal_report": [
+            "phase setup                        :   0.00 (  0%)   0.00 (  0%)   0.01 (  0%)  1783k (  0%)",
+            "phase parsing                      :   1.00 ( 52%)   1.44 ( 73%)   2.44 ( 62%)   233M ( 56%)",
+            "phase lang. deferred               :   0.38 ( 20%)   0.31 ( 16%)   0.70 ( 18%)    90M ( 22%)",
+            "phase opt and generate             :   0.47 ( 25%)   0.22 ( 11%)   0.68 ( 17%)    85M ( 21%)",
+            "phase last asm                     :   0.06 (  3%)   0.01 (  1%)   0.07 (  2%)  3964k (  1%)",
+            "phase finalize                     :   0.00 (  0%)   0.00 (  0%)   0.01 (  0%)     0  (  0%)",
+            "preprocessing                      :   0.12 (  6%)   0.42 ( 21%)   0.43 ( 11%)    24M (  6%)",
+            "parser (global)                    :   0.15 (  8%)   0.31 ( 16%)   0.65 ( 17%)    55M ( 13%)",
+            "parser struct body                 :   0.11 (  6%)   0.09 (  5%)   0.28 (  7%)    48M ( 12%)",
+            "parser enumerator list             :   0.01 (  1%)   0.02 (  1%)   0.05 (  1%)  1574k (  0%)",
+            "parser function body               :   0.08 (  4%)   0.14 (  7%)   0.14 (  4%)  6880k (  2%)",
+            "parser inl. func. body             :   0.10 (  5%)   0.10 (  5%)   0.20 (  5%)  9426k (  2%)",
+            "parser inl. meth. body             :   0.21 ( 11%)   0.12 (  6%)   0.29 (  7%)    21M (  5%)",
+            "template instantiation             :   0.53 ( 28%)   0.47 ( 24%)   0.97 ( 25%)   117M ( 28%)",
+            "TOTAL                              :   1.91          1.98          3.91          415M"
+          ]
+        }
+      }
+    },
+    {
+      "name": "eigen",
+      "flags": [
+        "-std=c++20",
+        "-I/usr/include/eigen3",
+        "-frandom-seed=igcc",
+        "-fdiagnostics-color=never",
+        "-O2",
+        "-c",
+        "-o",
+        "unit.o",
+        "-MD",
+        "-MT",
+        "unit.o",
+        "-MF",
+        "unit.d"
+      ],
+      "source": "eigen.cpp",
+      "sha256": "d4f6e80d725dc95480f36574ee80d7962a330cc2f2ee5b4a46d5d950e44a2cb1",
+      "bytes": 247,
+      "role": "project",
+      "mode": "opt",
+      "samples": [
+        {
+          "base": {
+            "wall_ms": 1441.051822,
+            "cpu_ms": 1440.718,
+            "peak_kib": 342020,
+            "involuntary_switches": 11
+          },
+          "budget": {
+            "wall_ms": 1428.009299,
+            "cpu_ms": 1427.457,
+            "peak_kib": 313068,
+            "involuntary_switches": 8
+          }
+        },
+        {
+          "budget": {
+            "wall_ms": 1430.239373,
+            "cpu_ms": 1429.887,
+            "peak_kib": 313124,
+            "involuntary_switches": 12
+          },
+          "base": {
+            "wall_ms": 1448.348252,
+            "cpu_ms": 1445.775,
+            "peak_kib": 342092,
+            "involuntary_switches": 7
+          }
+        },
+        {
+          "budget": {
+            "wall_ms": 1437.630961,
+            "cpu_ms": 1437.376,
+            "peak_kib": 313120,
+            "involuntary_switches": 10
+          },
+          "base": {
+            "wall_ms": 1441.48505,
+            "cpu_ms": 1440.954,
+            "peak_kib": 341848,
+            "involuntary_switches": 15
+          }
+        },
+        {
+          "base": {
+            "wall_ms": 1437.528047,
+            "cpu_ms": 1437.271,
+            "peak_kib": 341948,
+            "involuntary_switches": 9
+          },
+          "budget": {
+            "wall_ms": 1436.876503,
+            "cpu_ms": 1436.276,
+            "peak_kib": 313192,
+            "involuntary_switches": 9
+          }
+        },
+        {
+          "base": {
+            "wall_ms": 1448.622861,
+            "cpu_ms": 1448.27,
+            "peak_kib": 342000,
+            "involuntary_switches": 7
+          },
+          "budget": {
+            "wall_ms": 1436.841868,
+            "cpu_ms": 1436.491,
+            "peak_kib": 313248,
+            "involuntary_switches": 12
+          }
+        },
+        {
+          "budget": {
+            "wall_ms": 1436.304503,
+            "cpu_ms": 1435.957,
+            "peak_kib": 313048,
+            "involuntary_switches": 11
+          },
+          "base": {
+            "wall_ms": 1440.859655,
+            "cpu_ms": 1440.612,
+            "peak_kib": 341696,
+            "involuntary_switches": 12
+          }
+        }
+      ],
+      "outputs": {
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "unit.o": "946789a1d6126cadec64084b188cd4bcdcd0ee4d170d915de06822740c57ca66",
+        "unit.d": "86b00e2145b1c27436e28168059d825296cd17e49071df8bff60a938ba0e4440"
+      },
+      "gc": {
+        "base": {
+          "events": [],
+          "internal_report": [
+            "phase setup                        :   0.00 (  0%)   0.00 (  0%)   0.01 (  0%)  1775k (  1%)",
+            "phase parsing                      :   0.96 ( 49%)   1.43 ( 72%)   2.39 ( 61%)   212M ( 64%)",
+            "phase lang. deferred               :   0.34 ( 17%)   0.33 ( 17%)   0.67 ( 17%)    71M ( 22%)",
+            "phase opt and generate             :   0.65 ( 33%)   0.22 ( 11%)   0.87 ( 22%)    44M ( 14%)",
+            "preprocessing                      :   0.16 (  8%)   0.31 ( 16%)   0.50 ( 13%)    24M (  7%)",
+            "parser (global)                    :   0.11 (  6%)   0.43 ( 22%)   0.56 ( 14%)    54M ( 17%)",
+            "parser struct body                 :   0.13 (  7%)   0.15 (  8%)   0.28 (  7%)    47M ( 14%)",
+            "parser enumerator list             :   0.00 (  0%)   0.00 (  0%)   0.04 (  1%)  1559k (  0%)",
+            "parser function body               :   0.09 (  5%)   0.06 (  3%)   0.16 (  4%)  6819k (  2%)",
+            "parser inl. func. body             :   0.06 (  3%)   0.04 (  2%)   0.14 (  4%)  9658k (  3%)",
+            "parser inl. meth. body             :   0.21 ( 11%)   0.22 ( 11%)   0.26 (  7%)    21M (  6%)",
+            "template instantiation             :   0.50 ( 26%)   0.51 ( 26%)   1.04 ( 26%)   116M ( 35%)",
+            "TOTAL                              :   1.95          1.98          3.94          329M"
+          ]
+        },
+        "budget": {
+          "events": [],
+          "internal_report": [
+            "phase setup                        :   0.00 (  0%)   0.00 (  0%)   0.00 (  0%)  1775k (  1%)",
+            "phase parsing                      :   0.90 ( 48%)   1.50 ( 73%)   2.40 ( 61%)   212M ( 64%)",
+            "phase lang. deferred               :   0.33 ( 18%)   0.34 ( 17%)   0.66 ( 17%)    71M ( 22%)",
+            "phase opt and generate             :   0.63 ( 34%)   0.22 ( 11%)   0.86 ( 22%)    44M ( 14%)",
+            "preprocessing                      :   0.12 (  6%)   0.38 ( 18%)   0.47 ( 12%)    24M (  7%)",
+            "parser (global)                    :   0.15 (  8%)   0.41 ( 20%)   0.57 ( 15%)    54M ( 17%)",
+            "parser struct body                 :   0.14 (  8%)   0.13 (  6%)   0.27 (  7%)    47M ( 14%)",
+            "parser enumerator list             :   0.01 (  1%)   0.03 (  1%)   0.02 (  1%)  1559k (  0%)",
+            "parser function body               :   0.06 (  3%)   0.05 (  2%)   0.18 (  5%)  6819k (  2%)",
+            "parser inl. func. body             :   0.07 (  4%)   0.08 (  4%)   0.15 (  4%)  9658k (  3%)",
+            "parser inl. meth. body             :   0.12 (  6%)   0.21 ( 10%)   0.34 (  9%)    21M (  6%)",
+            "template instantiation             :   0.53 ( 28%)   0.49 ( 24%)   0.99 ( 25%)   116M ( 35%)",
+            "TOTAL                              :   1.86          2.06          3.92          329M"
+          ]
+        }
+      }
+    },
+    {
+      "name": "channel",
+      "flags": [
+        "-std=c++20",
+        "-fPIC",
+        "-DHAVE_QCUSTOMPLOT",
+        "-I$TOP/upstream/qcustomplot-2.1.0+dfsg1",
+        "-I/usr/include/x86_64-linux-gnu/qt5/QtWidgets",
+        "-I/usr/include/x86_64-linux-gnu/qt5",
+        "-I/usr/include/x86_64-linux-gnu/qt5/QtCore",
+        "-I/usr/include/x86_64-linux-gnu/qt5/QtGui",
+        "-DQT_PRINTSUPPORT_LIB",
+        "-I/usr/include/x86_64-linux-gnu/qt5/QtPrintSupport",
+        "-DQT_WIDGETS_LIB",
+        "-DQT_GUI_LIB",
+        "-DQT_CORE_LIB",
+        "-I/usr/include/eigen3",
+        "-frandom-seed=igcc",
+        "-fdiagnostics-color=never",
+        "-O0",
+        "-g",
+        "-c",
+        "-o",
+        "unit.o",
+        "-MD",
+        "-MT",
+        "unit.o",
+        "-MF",
+        "unit.d"
+      ],
+      "source": "channel00007.cpp",
+      "sha256": "98f5fa8726c04644abcb931ce098fa3d940bc186cba16219052589af8213f5e7",
+      "bytes": 1196,
+      "role": "fixture",
+      "mode": "debug",
+      "samples": [
+        {
+          "base": {
+            "wall_ms": 2809.542523,
+            "cpu_ms": 2805.789,
+            "peak_kib": 724000,
+            "involuntary_switches": 23
+          },
+          "budget": {
+            "wall_ms": 2579.0828,
+            "cpu_ms": 2577.172,
+            "peak_kib": 715332,
+            "involuntary_switches": 13
+          }
+        },
+        {
+          "budget": {
+            "wall_ms": 2561.852433,
+            "cpu_ms": 2558.08,
+            "peak_kib": 717112,
+            "involuntary_switches": 18
+          },
+          "base": {
+            "wall_ms": 2811.457465,
+            "cpu_ms": 2808.451,
+            "peak_kib": 724156,
+            "involuntary_switches": 22
+          }
+        },
+        {
+          "budget": {
+            "wall_ms": 2567.692852,
+            "cpu_ms": 2564.829,
+            "peak_kib": 715292,
+            "involuntary_switches": 19
+          },
+          "base": {
+            "wall_ms": 2823.578005,
+            "cpu_ms": 2818.228,
+            "peak_kib": 724204,
+            "involuntary_switches": 17
+          }
+        },
+        {
+          "base": {
+            "wall_ms": 2817.820537,
+            "cpu_ms": 2815.845,
+            "peak_kib": 724312,
+            "involuntary_switches": 19
+          },
+          "budget": {
+            "wall_ms": 2564.061368,
+            "cpu_ms": 2561.196,
+            "peak_kib": 715480,
+            "involuntary_switches": 20
+          }
+        },
+        {
+          "budget": {
+            "wall_ms": 2586.333487,
+            "cpu_ms": 2583.48,
+            "peak_kib": 715252,
+            "involuntary_switches": 23
+          },
+          "base": {
+            "wall_ms": 2814.313538,
+            "cpu_ms": 2809.025,
+            "peak_kib": 723864,
+            "involuntary_switches": 35
+          }
+        },
+        {
+          "base": {
+            "wall_ms": 2833.561567,
+            "cpu_ms": 2825.386,
+            "peak_kib": 724464,
+            "involuntary_switches": 18
+          },
+          "budget": {
+            "wall_ms": 2585.086765,
+            "cpu_ms": 2581.351,
+            "peak_kib": 715200,
+            "involuntary_switches": 19
+          }
+        }
+      ],
+      "outputs": {
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "unit.o": "5541d83948770a2ec303fbf3b27e3a1f07ed18028bb127f8933b8d5c0e588e81",
+        "unit.d": "e0e31674ddda8c96786ce0bbb194408ca764621799246b87ce127e429dc61175"
+      },
+      "gc": {
+        "base": {
+          "events": [
+            "{GC 512M -> 399M}"
+          ],
+          "internal_report": [
+            "phase setup                        :   0.00 (  0%)   0.00 (  0%)   0.01 (  0%)  1783k (  0%)",
+            "phase parsing                      :   2.87 ( 79%)   3.17 ( 89%)   6.05 ( 84%)   675M ( 81%)",
+            "phase lang. deferred               :   0.53 ( 15%)   0.34 (  9%)   0.86 ( 12%)   101M ( 12%)",
+            "phase opt and generate             :   0.19 (  5%)   0.07 (  2%)   0.26 (  4%)    51M (  6%)",
+            "phase last asm                     :   0.04 (  1%)   0.00 (  0%)   0.05 (  1%)  3322k (  0%)",
+            "garbage collection                 :   0.21 (  6%)   0.00 (  0%)   0.21 (  3%)     0  (  0%)",
+            "preprocessing                      :   0.37 ( 10%)   0.66 ( 18%)   1.02 ( 14%)    89M ( 11%)",
+            "parser (global)                    :   0.46 ( 13%)   0.81 ( 23%)   1.36 ( 19%)   113M ( 14%)",
+            "parser struct body                 :   0.33 (  9%)   0.40 ( 11%)   0.77 ( 11%)   108M ( 13%)",
+            "parser enumerator list             :   0.05 (  1%)   0.03 (  1%)   0.11 (  2%)  6183k (  1%)",
+            "parser function body               :   0.10 (  3%)   0.09 (  3%)   0.15 (  2%)  9904k (  1%)",
+            "parser inl. func. body             :   0.24 (  7%)   0.23 (  6%)   0.32 (  4%)   102M ( 12%)",
+            "parser inl. meth. body             :   0.46 ( 13%)   0.32 (  9%)   0.80 ( 11%)    65M (  8%)",
+            "template instantiation             :   1.00 ( 28%)   0.80 ( 22%)   1.77 ( 24%)   192M ( 23%)",
+            "TOTAL                              :   3.63          3.58          7.23          833M"
+          ]
+        },
+        "budget": {
+          "events": [],
+          "internal_report": [
+            "phase setup                        :   0.00 (  0%)   0.00 (  0%)   0.00 (  0%)  1783k (  0%)",
+            "phase parsing                      :   2.61 ( 78%)   3.19 ( 89%)   5.81 ( 83%)   675M ( 81%)",
+            "phase lang. deferred               :   0.53 ( 16%)   0.33 (  9%)   0.85 ( 12%)   103M ( 12%)",
+            "phase opt and generate             :   0.18 (  5%)   0.07 (  2%)   0.26 (  4%)    51M (  6%)",
+            "phase last asm                     :   0.04 (  1%)   0.01 (  0%)   0.04 (  1%)  3322k (  0%)",
+            "phase finalize                     :   0.00 (  0%)   0.00 (  0%)   0.01 (  0%)     0  (  0%)",
+            "preprocessing                      :   0.41 ( 12%)   0.76 ( 21%)   1.20 ( 17%)    89M ( 11%)",
+            "parser (global)                    :   0.37 ( 11%)   0.77 ( 21%)   1.16 ( 17%)   114M ( 14%)",
+            "parser struct body                 :   0.37 ( 11%)   0.35 ( 10%)   0.74 ( 11%)   108M ( 13%)",
+            "parser enumerator list             :   0.06 (  2%)   0.04 (  1%)   0.13 (  2%)  6183k (  1%)",
+            "parser function body               :   0.07 (  2%)   0.17 (  5%)   0.24 (  3%)  9903k (  1%)",
+            "parser inl. func. body             :   0.19 (  6%)   0.19 (  5%)   0.40 (  6%)   102M ( 12%)",
+            "parser inl. meth. body             :   0.35 ( 10%)   0.29 (  8%)   0.72 ( 10%)    64M (  8%)",
+            "template instantiation             :   1.09 ( 32%)   0.82 ( 23%)   1.78 ( 26%)   194M ( 23%)",
+            "TOTAL                              :   3.36          3.60          6.97          835M"
+          ]
+        }
+      }
+    },
+    {
+      "name": "channel",
+      "flags": [
+        "-std=c++20",
+        "-fPIC",
+        "-DHAVE_QCUSTOMPLOT",
+        "-I$TOP/upstream/qcustomplot-2.1.0+dfsg1",
+        "-I/usr/include/x86_64-linux-gnu/qt5/QtWidgets",
+        "-I/usr/include/x86_64-linux-gnu/qt5",
+        "-I/usr/include/x86_64-linux-gnu/qt5/QtCore",
+        "-I/usr/include/x86_64-linux-gnu/qt5/QtGui",
+        "-DQT_PRINTSUPPORT_LIB",
+        "-I/usr/include/x86_64-linux-gnu/qt5/QtPrintSupport",
+        "-DQT_WIDGETS_LIB",
+        "-DQT_GUI_LIB",
+        "-DQT_CORE_LIB",
+        "-I/usr/include/eigen3",
+        "-frandom-seed=igcc",
+        "-fdiagnostics-color=never",
+        "-O2",
+        "-c",
+        "-o",
+        "unit.o",
+        "-MD",
+        "-MT",
+        "unit.o",
+        "-MF",
+        "unit.d"
+      ],
+      "source": "channel00007.cpp",
+      "sha256": "98f5fa8726c04644abcb931ce098fa3d940bc186cba16219052589af8213f5e7",
+      "bytes": 1196,
+      "role": "fixture",
+      "mode": "opt",
+      "samples": [
+        {
+          "budget": {
+            "wall_ms": 2263.798749,
+            "cpu_ms": 2263.333,
+            "peak_kib": 598372,
+            "involuntary_switches": 17
+          },
+          "base": {
+            "wall_ms": 2278.717779,
+            "cpu_ms": 2278.261,
+            "peak_kib": 698816,
+            "involuntary_switches": 14
+          }
+        },
+        {
+          "base": {
+            "wall_ms": 2279.889455,
+            "cpu_ms": 2277.122,
+            "peak_kib": 699260,
+            "involuntary_switches": 18
+          },
+          "budget": {
+            "wall_ms": 2263.428695,
+            "cpu_ms": 2263.01,
+            "peak_kib": 598400,
+            "involuntary_switches": 14
+          }
+        },
+        {
+          "budget": {
+            "wall_ms": 2251.950786,
+            "cpu_ms": 2251.57,
+            "peak_kib": 598128,
+            "involuntary_switches": 14
+          },
+          "base": {
+            "wall_ms": 2278.285798,
+            "cpu_ms": 2277.766,
+            "peak_kib": 698812,
+            "involuntary_switches": 19
+          }
+        },
+        {
+          "base": {
+            "wall_ms": 2276.29216,
+            "cpu_ms": 2275.927,
+            "peak_kib": 699620,
+            "involuntary_switches": 10
+          },
+          "budget": {
+            "wall_ms": 2261.377961,
+            "cpu_ms": 2260.965,
+            "peak_kib": 598472,
+            "involuntary_switches": 15
+          }
+        },
+        {
+          "budget": {
+            "wall_ms": 2262.06714,
+            "cpu_ms": 2261.421,
+            "peak_kib": 598300,
+            "involuntary_switches": 16
+          },
+          "base": {
+            "wall_ms": 2277.375209,
+            "cpu_ms": 2276.907,
+            "peak_kib": 698796,
+            "involuntary_switches": 19
+          }
+        },
+        {
+          "base": {
+            "wall_ms": 2281.050954,
+            "cpu_ms": 2280.624,
+            "peak_kib": 698516,
+            "involuntary_switches": 14
+          },
+          "budget": {
+            "wall_ms": 2262.986107,
+            "cpu_ms": 2260.567,
+            "peak_kib": 599496,
+            "involuntary_switches": 13
+          }
+        }
+      ],
+      "outputs": {
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "unit.o": "49ca5faa6678d0131410fd2fe450fbb6fcb4f726a7d1257d119ae8ddd1e0f769",
+        "unit.d": "86ba34912952f0692bf25da5d43ed4116d09715650ab7f36e672625d40c5583e"
+      },
+      "gc": {
+        "base": {
+          "events": [],
+          "internal_report": [
+            "phase setup                        :   0.00 (  0%)   0.00 (  0%)   0.00 (  0%)  1775k (  0%)",
+            "phase parsing                      :   2.59 ( 82%)   3.16 ( 89%)   5.76 ( 85%)   603M ( 86%)",
+            "phase lang. deferred               :   0.47 ( 15%)   0.36 ( 10%)   0.83 ( 12%)    88M ( 13%)",
+            "phase opt and generate             :   0.11 (  3%)   0.05 (  1%)   0.15 (  2%)  9938k (  1%)",
+            "preprocessing                      :   0.29 (  9%)   0.88 ( 25%)   1.17 ( 17%)    89M ( 13%)",
+            "parser (global)                    :   0.52 ( 16%)   0.74 ( 21%)   1.15 ( 17%)   111M ( 16%)",
+            "parser struct body                 :   0.38 ( 12%)   0.29 (  8%)   0.81 ( 12%)   107M ( 15%)",
+            "parser enumerator list             :   0.04 (  1%)   0.04 (  1%)   0.12 (  2%)  6188k (  1%)",
+            "parser function body               :   0.16 (  5%)   0.11 (  3%)   0.17 (  3%)    10M (  1%)",
+            "parser inl. func. body             :   0.20 (  6%)   0.16 (  4%)   0.40 (  6%)   101M ( 14%)",
+            "parser inl. meth. body             :   0.35 ( 11%)   0.43 ( 12%)   0.90 ( 13%)    64M (  9%)",
+            "template instantiation             :   0.97 ( 31%)   0.68 ( 19%)   1.65 ( 24%)   192M ( 27%)",
+            "TOTAL                              :   3.17          3.57          6.74          703M"
+          ]
+        },
+        "budget": {
+          "events": [],
+          "internal_report": [
+            "phase setup                        :   0.00 (  0%)   0.00 (  0%)   0.01 (  0%)  1775k (  0%)",
+            "phase parsing                      :   2.56 ( 81%)   3.21 ( 89%)   5.77 ( 85%)   603M ( 86%)",
+            "phase lang. deferred               :   0.48 ( 15%)   0.35 ( 10%)   0.83 ( 12%)    88M ( 13%)",
+            "phase opt and generate             :   0.11 (  3%)   0.05 (  1%)   0.15 (  2%)  9938k (  1%)",
+            "preprocessing                      :   0.35 ( 11%)   0.79 ( 22%)   1.20 ( 18%)    89M ( 13%)",
+            "parser (global)                    :   0.47 ( 15%)   0.80 ( 22%)   1.13 ( 17%)   111M ( 16%)",
+            "parser struct body                 :   0.42 ( 13%)   0.44 ( 12%)   0.78 ( 12%)   107M ( 15%)",
+            "parser enumerator list             :   0.06 (  2%)   0.02 (  1%)   0.11 (  2%)  6188k (  1%)",
+            "parser function body               :   0.12 (  4%)   0.13 (  4%)   0.22 (  3%)    10M (  1%)",
+            "parser inl. func. body             :   0.17 (  5%)   0.18 (  5%)   0.48 (  7%)   101M ( 14%)",
+            "parser inl. meth. body             :   0.24 (  8%)   0.28 (  8%)   0.71 ( 11%)    64M (  9%)",
+            "template instantiation             :   1.09 ( 35%)   0.75 ( 21%)   1.75 ( 26%)   192M ( 27%)",
+            "TOTAL                              :   3.15          3.61          6.76          703M"
+          ]
+        }
+      }
+    }
+  ]
+}

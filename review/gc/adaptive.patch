@@ -1,0 +1,76 @@
+--- a/gcc/ggc-page.cc
++++ b/gcc/ggc-page.cc
+@@ -496,0 +497,55 @@
++
++/* A single explicitly freed allocation can otherwise remain backed until
++   (or even beyond) the next sweep.  Track at most one returned page per
++   size class, and only until the first collection.  These are pointers
++   to page metadata, not roots.  */
++#if defined (USING_MADVISE) && defined (HAVE_MMAP_ANON) && defined (__linux__) \
++    && defined (__x86_64__) && !defined (ENABLE_GC_CHECKING) \
++    && !defined (ENABLE_VALGRIND_CHECKING) && !defined (ENABLE_GC_ALWAYS_COLLECT)
++#define IGCC_EARLY_RETURN 1
++static page_entry *igcc_returned[NUM_ORDERS];
++static bool igcc_first_collection = true;
++
++static void
++igcc_return_large (page_entry *pe, void *p, size_t size)
++{
++  if (G.context_depth || pe->context_depth || pe->bytes != size
++      || pe->page != p || pe->num_free_objects)
++    return;
++
++  /* A registered finalizer may still inspect its data.  */
++  for (unsigned i = 0; i < G.finalizers[0].length (); ++i)
++    if (G.finalizers[0][i].addr () == p)
++      return;
++  for (unsigned i = 0; i < G.vec_finalizers[0].length (); ++i)
++    if (G.vec_finalizers[0][i].addr () == p)
++      return;
++
++  int saved_errno = errno;
++  if (madvise (p, size, MADV_DONTNEED) == 0 && igcc_first_collection)
++    igcc_returned[pe->order] = pe;
++  errno = saved_errno;
++}
++
++/* Increase the first threshold by at most the sizes of the entire
++   allocations returned to Linux and still free.  Never change --param
++   values or adjust a forced collection, a small heap or a PCH context.  */
++static size_t
++igcc_returned_space ()
++{
++  if (!igcc_first_collection || G.context_depth
++      || param_ggc_min_heapsize != 256 * ONE_K || param_ggc_min_expand != 100
++      || global_options_set.x_param_ggc_min_heapsize
++      || global_options_set.x_param_ggc_min_expand)
++    return 0;
++  size_t bytes = 0;
++  const size_t cap = (size_t)128 * 1024 * 1024;
++  for (unsigned order = 20; order < HOST_BITS_PER_PTR; ++order)
++    {
++      page_entry *pe = G.pages[order];
++      if (pe && pe == igcc_returned[order] && pe->num_free_objects)
++        bytes += MIN (pe->bytes, cap - bytes);
++    }
++  return bytes;
++}
++#endif
+@@ -1654,0 +1710,5 @@
++#ifdef IGCC_EARLY_RETURN
++    if (size >= 1024 * 1024)
++      igcc_return_large (pe, p, size);
++#endif
++
+@@ -2205,0 +2266,11 @@
++
++#ifdef IGCC_EARLY_RETURN
++  if (mode == GGC_COLLECT_HEURISTIC
++      && G.allocated < allocated_last_gc + min_expand + igcc_returned_space ())
++    return;
++  if (igcc_first_collection)
++    {
++      memset (igcc_returned, 0, sizeof (igcc_returned));
++      igcc_first_collection = false;
++    }
++#endif

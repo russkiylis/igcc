@@ -1,0 +1,54 @@
+--- a/gcc/ggc-page.cc
++++ b/gcc/ggc-page.cc
+@@ -496,0 +497,30 @@
++
++/* A single explicitly freed allocation can otherwise remain backed until
++   (or even beyond) the next sweep.  Drop only the physical contents of a
++   whole, private anonymous mapping.  Do not move the page or change the
++   GC's ownership, marks or mapped size.  */
++#if defined (USING_MADVISE) && defined (HAVE_MMAP_ANON) && defined (__linux__) \
++    && defined (__x86_64__) && !defined (ENABLE_GC_CHECKING) \
++    && !defined (ENABLE_VALGRIND_CHECKING) && !defined (ENABLE_GC_ALWAYS_COLLECT)
++#define IGCC_EARLY_RETURN 1
++
++static void
++igcc_return_large (page_entry *pe, void *p, size_t size)
++{
++  if (G.context_depth || pe->context_depth || pe->bytes != size
++      || pe->page != p || pe->num_free_objects)
++    return;
++
++  /* A registered finalizer may still inspect its data.  */
++  for (unsigned i = 0; i < G.finalizers[0].length (); ++i)
++    if (G.finalizers[0][i].addr () == p)
++      return;
++  for (unsigned i = 0; i < G.vec_finalizers[0].length (); ++i)
++    if (G.vec_finalizers[0][i].addr () == p)
++      return;
++
++  int saved_errno = errno;
++  (void) madvise (p, size, MADV_DONTNEED);
++  errno = saved_errno;
++}
++#endif
+@@ -1654,0 +1685,5 @@
++#ifdef IGCC_EARLY_RETURN
++    if (size >= 1024 * 1024)
++      igcc_return_large (pe, p, size);
++#endif
++
+--- a/gcc/ggc-common.cc
++++ b/gcc/ggc-common.cc
+@@ -1094,0 +1095,12 @@
++#if defined (__linux__) && defined (__x86_64__) && defined (_SC_NPROCESSORS_ONLN)
++  /* Only widen the window on large-memory hosts.  phys_kbytes is already
++     RAM/8, reduced by the resource limits above.  Keep the existing cap
++     below a 16 GiB host budget or 2 GiB per online logical processor.
++     Both GGC parameters remain overridable by the user.  */
++  if (phys_kbytes >= 2048 * ONE_K)
++    {
++      long cpus = sysconf (_SC_NPROCESSORS_ONLN);
++      if (cpus > 0 && phys_kbytes / cpus >= 256 * ONE_K)
++        cap = 320 * ONE_K;
++    }
++#endif

@@ -1,0 +1,56 @@
+--- a/gcc/config/aarch64/aarch64.cc
++++ b/gcc/config/aarch64/aarch64.cc
+@@ -19596,0 +19597,30 @@
++/* Gather only counts.  Do not retain any pointers across GGC passes.  */
++static struct igcc_target_counts
++{
++  unsigned long long calls, cached, exact, clone, candidate, changed;
++  unsigned long long new_opt, new_target, invalid, old_other;
++  ~igcc_target_counts ()
++  {
++    if (getenv ("IGCC_TARGET_COUNTS"))
++      fprintf (stderr, "igcc-targets-v1 calls=%llu cached=%llu exact=%llu"
++               " clone=%llu candidate=%llu changed=%llu new_opt=%llu"
++               " new_target=%llu invalid=%llu old_other=%llu\n",
++               calls, cached, exact, clone, candidate, changed,
++               new_opt, new_target, invalid, old_other);
++  }
++} igcc_tc;
++
++static bool
++igcc_pragma_clone (tree args)
++{
++  tree origin = current_target_pragma;
++  if (!origin || !args)
++    return false;
++  for (; origin && args; origin = TREE_CHAIN (origin), args = TREE_CHAIN (args))
++    if (TREE_CODE (origin) != TREE_LIST || TREE_CODE (args) != TREE_LIST
++        || TREE_VALUE (origin) != TREE_VALUE (args)
++        || TREE_PURPOSE (origin) != TREE_PURPOSE (args))
++      return false;
++  return !origin && !args;
++}
++
+@@ -19611,0 +19642,4 @@
++  ++igcc_tc.calls;
++  igcc_tc.cached += !existing_target && args == current_target_pragma;
++  igcc_tc.exact += args == current_target_pragma;
++  igcc_tc.clone += igcc_pragma_clone (args);
+@@ -19617,0 +19652,5 @@
++  bool candidate = (existing_target && existing_target == target_option_current_node
++      && func_optimize == optimization_default_node
++      && optimization_current_node == optimization_default_node
++      && igcc_pragma_clone (args)
++      && !lookup_attribute ("target_version", DECL_ATTRIBUTES (fndecl)));
+@@ -19681,0 +19721,11 @@
++    }
++
++  if (candidate)
++    {
++      ++igcc_tc.candidate;
++      igcc_tc.changed += (!ret || new_target != existing_target
++                          || old_optimize != new_optimize);
++      igcc_tc.new_opt += old_optimize != new_optimize;
++      igcc_tc.new_target += new_target != existing_target;
++      igcc_tc.invalid += !ret;
++      igcc_tc.old_other += old_optimize != optimization_default_node;

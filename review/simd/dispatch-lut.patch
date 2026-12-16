@@ -1,0 +1,75 @@
+--- a/libcpp/lex.cc
++++ b/libcpp/lex.cc
+@@ -267,0 +268,51 @@
++
++/* Only specialize this one host-side operation.  Do not change the
++   target options used for compiling the user's program.  The input has
++   a sentinel at END, but not necessarily another 31 readable bytes.  */
++#if defined(__linux__) && defined(__x86_64__) \
++    && ((defined(__clang__) && __clang_major__ >= 12) || __GNUC__ >= 6)
++#define IGCC_LINE_DISPATCH 1
++
++static const uchar * ATTRIBUTE_UNUSED
++igcc_line_sse2 (const uchar *s, const uchar *end)
++{
++  typedef char v16 __attribute__ ((__vector_size__ (16)));
++  while (end - s >= 16)
++    {
++      v16 v;
++      __builtin_memcpy (&v, s, sizeof (v));
++      v16 matches = (v16) ((v == '\n') | (v == '\r') | (v == '\\') | (v == '?'));
++      unsigned int mask = __builtin_ia32_pmovmskb128 (matches);
++      if (mask)
++        return s + __builtin_ctz (mask);
++      s += 16;
++    }
++  while (s < end && *s != '\n' && *s != '\r' && *s != '\\' && *s != '?')
++    ++s;
++  return s;
++}
++
++static const uchar *
++__attribute__ ((__target__ ("avx2")))
++igcc_line_avx2 (const uchar *s, const uchar *end)
++{
++  typedef char v32 __attribute__ ((__vector_size__ (32)));
++  /* The low four bits select one possible match.  Slot zero must be
++     nonzero to reject NUL.  High-bit bytes select zero and can never
++     match it.  The two lanes of VPSHUFB need identical tables.  */
++  const v32 map = {1, 0, 0, 0, 0, 0, 0, 0, 0, 0, '\n', 0, '\\', '\r', 0, '?',
++                   1, 0, 0, 0, 0, 0, 0, 0, 0, 0, '\n', 0, '\\', '\r', 0, '?'};
++  while (end - s >= 32)
++    {
++      v32 v;
++      __builtin_memcpy (&v, s, sizeof (v));
++      v32 wanted = __builtin_ia32_pshufb256 (map, v);
++      v32 matches = (v32) (wanted == v);
++      unsigned int mask = __builtin_ia32_pmovmskb256 (matches);
++      if (mask)
++        return s + __builtin_ctz (mask);
++      s += 32;
++    }
++  return igcc_line_sse2 (s, end);
++}
++#endif
+@@ -533,0 +585,4 @@
++#ifdef IGCC_LINE_DISPATCH
++  if (__builtin_cpu_supports ("avx2"))
++    impl = igcc_line_avx2;
++#endif
+@@ -534,0 +590,15 @@
++}
++
++#elif defined(IGCC_LINE_DISPATCH)
++
++/* Clang 19 advertises GNU C 4.2, below the threshold for the legacy
++   builtins above.  Every x86-64 host already implements SSE2.  */
++static const uchar *(*search_line_fast) (const uchar *, const uchar *)
++  = igcc_line_sse2;
++
++#define HAVE_init_vectorized_lexer 1
++static inline void
++init_vectorized_lexer (void)
++{
++  search_line_fast = (__builtin_cpu_supports ("avx2")
++                      ? igcc_line_avx2 : igcc_line_sse2);

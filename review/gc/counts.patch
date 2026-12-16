@@ -1,0 +1,88 @@
+--- a/gcc/ggc-page.cc
++++ b/gcc/ggc-page.cc
+@@ -756,0 +757,32 @@
++/* Counters only for a private cc1plus. No pointers kept alive.  */
++namespace {
++struct igcc_page_stats
++{
++  typedef unsigned long long count;
++  count allocs, requested, rounded, pages, multi, steps, max_steps, big_steps;
++  count reused, same, map_fresh, fallbacks, rescans, skipped, collections;
++  count discarded_again, returns, misses, largest, size_count[4097];
++  count asked[4097], got[4097];
++
++  ~igcc_page_stats ()
++  {
++    if (!getenv ("IGCC_PAGE_AUDIT"))
++      return;
++    fprintf (stderr, "igcc-ggc-v1 allocs=%llu requested=%llu rounded=%llu"
++             " pages=%llu multi=%llu steps=%llu max_steps=%llu big_steps=%llu"
++             " reused=%llu same=%llu fresh=%llu fallbacks=%llu"
++             " rescans=%llu skipped=%llu collections=%llu"
++             " discarded_again=%llu returns=%llu misses=%llu largest=%llu"
++             " pagesize=%llu\n",
++             allocs, requested, rounded, pages, multi, steps, max_steps, big_steps,
++             reused, same, map_fresh, fallbacks, rescans, skipped, collections,
++             discarded_again, returns, misses, largest, (count) G.pagesize);
++    for (unsigned i = 0; i <= 4096; ++i)
++      if (size_count[i])
++        fprintf (stderr, "igcc-ggc-bin %u %llu %llu %llu\n", i,
++                 size_count[i], asked[i], got[i]);
++  }
++};
++static igcc_page_stats igcc_pages;
++}
++
+@@ -785,0 +818,3 @@
++  ++igcc_pages.pages;
++  igcc_pages.multi += entry_size > G.pagesize;
++  unsigned long long scanned = 0;
+@@ -787,2 +822,17 @@
+-    if (p->bytes == entry_size)
+-      break;
++    {
++      ++scanned;
++      if (p->bytes == entry_size)
++        break;
++    }
++  igcc_pages.steps += scanned;
++  if (scanned > igcc_pages.max_steps)
++    igcc_pages.max_steps = scanned;
++  if (entry_size > G.pagesize)
++    igcc_pages.big_steps += scanned;
++  if (p)
++    {
++      ++igcc_pages.reused;
++      igcc_pages.same += p->order == order;
++    }
++  else
++    ++igcc_pages.misses;
+@@ -821,0 +872 @@
++      ++igcc_pages.map_fresh;
+@@ -825,0 +877 @@
++          ++igcc_pages.fallbacks;
+@@ -1092,0 +1145 @@
++      igcc_pages.returns += len;
+@@ -1099,0 +1153,2 @@
++          if (start_p->discarded)
++            igcc_pages.discarded_again += start_p->bytes;
+@@ -1284,0 +1340,9 @@
++  ++igcc_pages.allocs;
++  igcc_pages.requested += size;
++  igcc_pages.rounded += object_size;
++  if (size > igcc_pages.largest)
++    igcc_pages.largest = size;
++  unsigned igcc_bin = size < 4096 ? size : 4096;
++  ++igcc_pages.size_count[igcc_bin];
++  igcc_pages.asked[igcc_bin] += size;
++  igcc_pages.got[igcc_bin] += object_size;
+@@ -1340 +1404,2 @@
+-	  word = bit = 0;
++          ++igcc_pages.rescans;
++          word = bit = 0;
+@@ -1351 +1416,2 @@
+-	  hint = word * HOST_BITS_PER_LONG + bit;
++          igcc_pages.skipped += word;
++          hint = word * HOST_BITS_PER_LONG + bit;
+@@ -2212,0 +2279 @@
++  ++igcc_pages.collections;
