@@ -1,0 +1,51 @@
+#!/bin/bash
+# Build the optional, architecture-independent CMake comparator as an ordinary user.
+set -euo pipefail
+export LC_ALL=C
+export SOURCE_DATE_EPOCH=${SOURCE_DATE_EPOCH:-1797414000}
+umask 022
+cd "$(dirname "$(realpath "$0")")/.."
+version=0.1.0
+pkg=igcc-pilot
+mkdir -p build dist
+stage=$(mktemp -d "$PWD/build/pilot.XXXXXXXX")
+trap 'rm -rf -- "$stage"' EXIT
+root="$stage/$pkg"
+doc="$root/usr/share/doc/$pkg"
+install -d "$doc" "$root/DEBIAN" "$root/usr/bin" "$root/usr/share/man/man1"
+install -m755 pilot/igcc-pilot "$root/usr/bin/"
+install -m644 pilot/README.md "$doc/"
+gzip -n -9c pilot/igcc-pilot.1 > "$root/usr/share/man/man1/igcc-pilot.1.gz"
+tar --owner=0 --group=0 --numeric-owner --sort=name --mtime="@$SOURCE_DATE_EPOCH" \
+    --mode='u+rwX,go+rX,go-w' -cf - COPYING pilot/{README.md,igcc-pilot,igcc-pilot.1,package,test_pilot.py} \
+    | gzip -n -9 > "$doc/source.tar.gz"
+printf '%s\n' 'igcc-pilot, GPL-3.0-or-later. See /usr/share/common-licenses/GPL-3.' > "$doc/copyright"
+cat > "$root/DEBIAN/control" <<META
+Package: $pkg
+Version: $version
+Architecture: all
+Section: devel
+Priority: optional
+Maintainer: igcc local builds <igcc@localhost.invalid>
+Depends: igcc (>= 0.3.0), python3 (>= 3.9), cmake (>= 3.20), ninja-build, binutils, gcc, g++
+Description: paired offline GCC and igcc builds of a local CMake project
+ Measures clean builds and new edits without precompiled headers.
+ Builds use independent directories and caches. Raw logs stay local.
+META
+(cd "$root"; find usr -type f -print0 | sort -z | xargs -0 md5sum > DEBIAN/md5sums)
+# Set even old mtimes to the same value, independent of the checkout.
+find "$root" -exec touch --no-dereference --date="@$SOURCE_DATE_EPOCH" {} +
+deb="${pkg}_${version}_all.deb"
+dpkg-deb --root-owner-group -Zxz -z4 --build "$root" "$stage/$deb"
+dpkg-deb --raw-extract "$stage/$deb" "$stage/check"
+(cd "$stage/check"
+ md5sum --quiet -c DEBIAN/md5sums
+ gzip -t usr/share/man/man1/igcc-pilot.1.gz
+ tar -tzf usr/share/doc/igcc-pilot/source.tar.gz >/dev/null
+ test "$(find usr/bin -type f -print)" = usr/bin/igcc-pilot
+ test "$(find DEBIAN -type f | wc -l)" -eq 2
+)
+cmp pilot/igcc-pilot "$stage/check/usr/bin/igcc-pilot"
+"$stage/check/usr/bin/igcc-pilot" --help >/dev/null
+install -m644 "$stage/$deb" "dist/$deb"
+(cd dist && sha256sum "$deb" > "$deb.sha256" && sha256sum -c "$deb.sha256")

@@ -1,0 +1,696 @@
+#!/usr/bin/python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Сравнение GCC и igcc в двух внешних каталогах одного проекта CMake."""
+import argparse
+from contextlib import nullcontext
+import fcntl
+import hashlib
+import json
+import os
+from pathlib import Path
+import platform
+import re
+import shlex
+import stat
+import statistics
+import subprocess
+import sys
+import tempfile
+import time
+
+SCHEMA = 2
+SIDES = ("gcc", "igcc")
+KINDS = ("auto", "local", "spread", "header", "private", "public", "other")
+CONFIGS = ("Debug", "Release", "RelWithDebInfo", "MinSizeRel")
+MACHINES = ("aarch64", "armv7l", "x86_64", "i386", "i686", "riscv64")
+LINKERS = ("mold", "system")
+DRIVERS = {"gcc": {"C": "gcc", "CXX": "g++"}, "igcc": {"C": "igcc", "CXX": "ig++"}}
+CACHE_KEYS = ("cache_miss", "direct_cache_hit", "preprocessed_cache_hit")
+BIN = Path("/usr/bin")
+BUILD_INFO = Path("/usr/share/doc/igcc/build-info")
+PCH_FILES = (".gch", ".pch", ".pchi")
+# Keep -Werror=invalid-pch and ordinary textual -include legal.
+PCH_OPTION = re.compile(r"(?:^|[\s,=])(?:-include-pch|-emit-pch|-fpch-preprocess|--precompile|"
+                        r"-x\s*(?:objective-)?c(?:\+\+)?-header)(?:$|[\s,=])")
+PCH_PATH = re.compile(r"\.(?:gch|pchi?)(?:$|[/\s,])|(?:^|/)cmake_pch\.", re.I)
+
+
+class PilotError(Exception):
+    pass
+
+
+def require(test, message):
+    if not test:
+        raise PilotError(message)
+
+
+def load(path):
+    return json.loads(path.read_bytes())
+
+
+def save(path, obj):
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as f:
+        f.write((json.dumps(obj, indent=2, allow_nan=False)+"\n").encode())
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(f.name, path)
+
+
+def save_state(root, data):
+    # Only CMake needs the values of -D arguments. Keep them out of both JSON files.
+    opts = data["setup"].copy()
+    opts.pop("define", None)
+    opts["igcc_define"] = bool(opts["igcc_define"])
+    save(root/"private.json", data | {"setup": opts})
+
+
+def digest(path):
+    h = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def snapshot(src, exclude):
+    """Private key per path and digest per file. Read bytes even if mtime is unchanged."""
+    files = {}
+
+    def walk(directory):
+        for p in sorted(directory.iterdir()):
+            name = str(p.relative_to(src))
+            if p.name == ".git" or name in exclude:
+                continue
+            require(not p.name.lower().endswith(PCH_FILES), f"В исходниках найден возможный PCH {p}")
+            mode = p.lstat().st_mode
+            if stat.S_ISDIR(mode):
+                walk(p)
+                continue
+            if stat.S_ISLNK(mode):
+                group = "symlink"
+                fingerprint = hashlib.sha256(os.fsencode(os.readlink(p))).hexdigest()
+            else:
+                require(stat.S_ISREG(mode), f"Исключи специальный файл через --exclude {name}")
+                suffix = p.suffix.lower()
+                group = "other"
+                if suffix in (".h", ".hh", ".hpp", ".hxx", ".inc", ".ipp", ".tpp", ".inl"):
+                    group = "header"
+                elif suffix in (".c", ".cc", ".cpp", ".cxx", ".m", ".mm", ".cppm"):
+                    group = "unit"
+                fingerprint = digest(p)
+            key = hashlib.sha256(os.fsencode(name)).hexdigest()
+            files[key] = [group, fingerprint, mode & 0o111]
+    walk(src)
+    return files
+
+
+def revision(files):
+    return hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest()
+
+
+def changes(old, new, hint):
+    keys = [k for k in old.keys() | new.keys() if old.get(k) != new.get(k)]
+    groups = {new.get(k, old.get(k))[0] for k in keys}
+    if hint == "auto":
+        hint = "other"
+        if groups == {"unit"}:
+            hint = "local" if len(keys) == 1 else "spread"
+        elif groups == {"header"}:
+            hint = "header"
+    return len(keys), hint if keys else "none"
+
+
+def environment(base, side, opts):
+    env = {k: v for k, v in os.environ.items()
+           if not k.startswith(("CCACHE_", "IGCC_", "CMAKE_", "NINJA_", "CTEST_", "XDG_"))
+           and k not in ("CC", "CXX", "CPP", "LD", "LD_PRELOAD", "GCC_EXEC_PREFIX",
+                         "COMPILER_PATH", "DEPENDENCIES_OUTPUT", "SUNPRO_DEPENDENCIES",
+                         "CFLAGS", "CXXFLAGS", "CPPFLAGS", "LDFLAGS", "MAKEFLAGS")}
+    env.update(PATH="/usr/bin:/bin", LC_ALL="C", CCACHE_CONFIGPATH="/dev/null",
+               HOME=str(base/(side+"-home")), TMPDIR=str(base/(side+"-tmp")),
+               CCACHE_DIR=str(base/(side+"-cache")), IGCC_LD="system")
+    if opts["no_cache"] or (side == "gcc" and not opts["gcc_cache"]):
+        env.update(CCACHE_DISABLE="1", IGCC_CACHE="0")
+    return env
+
+
+def command(argv, env, cwd):
+    proc = subprocess.run(argv, env=env, cwd=cwd, stdout=subprocess.PIPE,
+                          stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL)
+    require(proc.returncode == 0, f"Ошибка {argv[0]}\n"+proc.stdout[-1200:].decode(errors="replace"))
+    return proc.stdout.decode(errors="replace")
+
+
+def tools(root, opts):
+    env = environment(root, "igcc", opts)
+    versions, ids = {}, {}
+    names = ["gcc", "g++", "igcc", "ig++", "ninja", "cmake", "readelf"]
+    if opts["test"]:
+        names.append("ctest")
+    if opts["linker"] == "mold":
+        names += ["mold", "ld.mold"]
+    if not opts["no_cache"]:
+        names.append("ccache")
+    for name in names:
+        path = BIN/name
+        require(os.access(path, os.X_OK), f"Не найден {path}")
+        ids[name] = digest(path)
+        # Do not include arbitrary version strings, paths or build-host names.
+        raw = command([path, "--version"], env, root).splitlines()[0]
+        match = re.search(r"\b\d+(?:\.\d+){1,3}\b", raw)
+        if match:
+            versions[name] = match[0]
+    if BUILD_INFO.is_file():
+        ids["build"] = digest(BUILD_INFO)
+        match = re.match(r"igcc (\d+\.\d+\.\d+(?:-\d+)?)\s", BUILD_INFO.read_text())
+        if match:
+            versions["package"] = match[1]
+    for name, exe in (("gcc", "cc1"), ("g++", "cc1plus"), ("igcc", "cc1"), ("ig++", "cc1plus")):
+        path = Path(command([BIN/name, "-print-prog-name="+exe], env, root).strip())
+        require(path.is_absolute() and path.is_file(), f"{name} не нашёл {exe}")
+        ids[name+"/"+exe] = digest(path)
+    require(ids["ig++/cc1plus"] != ids["g++/cc1plus"] and ids["igcc/cc1"] != ids["gcc/cc1"],
+            "Вместо igcc используется системный компилятор")
+    minimum = (3, 29) if opts["linker"] == "mold" else (3, 20)
+    require(tuple(map(int, versions["cmake"].split(".")[:2])) >= minimum,
+            f"Нужен CMake {minimum[0]}.{minimum[1]} или новее для этого режима")
+    return versions, ids
+
+
+def execute(argv, cwd, env, log):
+    # Output can be large and confidential. Never put it in the exported record.
+    with log.open("xb") as stream:
+        started = time.monotonic_ns()
+        with subprocess.Popen(argv, cwd=cwd, env=env, stdin=subprocess.DEVNULL,
+                              stdout=stream, stderr=subprocess.STDOUT) as proc:
+            _, status, usage = os.wait4(proc.pid, 0)
+            proc.returncode = os.waitstatus_to_exitcode(status)
+        elapsed = time.monotonic_ns()-started
+    require(proc.returncode == 0, f"{argv[0]} завершился с кодом {proc.returncode}. Журнал {log}")
+    return dict(wall_ms=round(elapsed/1e6, 4),
+                cpu_ms=round((usage.ru_utime+usage.ru_stime)*1000, 3),
+                max_child_rss_kib=usage.ru_maxrss)
+
+
+def configure(src, out, side, opts, env, log):
+    query = out/".cmake/api/v1/query"
+    query.mkdir(parents=True)
+    (query/"codemodel-v2").touch()
+    argv = [BIN/"cmake", "-G", "Ninja", "-S", src, "-B", out,
+            "-DCMAKE_BUILD_TYPE="+opts["config"], "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON",
+            "-DCMAKE_DISABLE_PRECOMPILE_HEADERS:BOOL=ON", "-DCMAKE_UNITY_BUILD:BOOL=OFF",
+            "-DCMAKE_MAKE_PROGRAM="+str(BIN/"ninja")]
+    if opts["linker"] == "mold":
+        argv.append("-DCMAKE_LINKER_TYPE=MOLD")
+    for lang, driver in DRIVERS[side].items():
+        launcher = str(BIN/"ccache")+";depend_mode=true" if side == "gcc" and opts["gcc_cache"] else ""
+        argv.extend([f"-DCMAKE_{lang}_COMPILER={BIN/driver}", f"-DCMAKE_{lang}_COMPILER_LAUNCHER="+launcher])
+    args = opts["define"] + (opts["igcc_define"] if side == "igcc" else [])
+    argv.extend("-D"+pair for pair in args)
+    settings = env | {"CCACHE_DISABLE": "1", "IGCC_CACHE": "0"}
+    return execute(argv, out, settings, log)["wall_ms"]
+
+
+def check_command(row):
+    """Check generated commands. GCC can also load a PCH implicitly via a header search."""
+    cmd = row["command"]
+    lower = cmd.lower()
+    if any(marker in lower for marker in ("-include", "-header", ".gch", ".pch", "cmake_pch",
+                                        "-emit-pch", "-fpch-preprocess", "--precompile", "@")):
+        args = shlex.split(cmd)
+        flat = " ".join(args)
+        require(not PCH_OPTION.search(flat) and not PCH_PATH.search(flat),
+                "В командах компиляции обнаружен PCH")
+        for i, arg in enumerate(args):
+            require(not arg.startswith("@"), "Нельзя проверить PCH в файле аргументов компилятора")
+            if arg.startswith("-include") and not arg.startswith("-include-"):
+                require(arg != "-include" or i+1 < len(args), "У -include отсутствует имя файла")
+                include = arg[len("-include"):] or args[i+1]
+                sibling = Path(row["directory"])/(include+".gch")
+                require(not sibling.exists(), f"Рядом с принудительно включённым файлом найден {sibling}")
+
+
+def check_tree(out, allow_unity):
+    def fail(error):
+        raise error
+    for folder, dirs, files in os.walk(out, onerror=fail):
+        if not allow_unity and Path(folder).name == "Unity":
+            require(not any(f.startswith("unity_") for f in files),
+                    "Найдены файлы Unity. Для отдельного опыта укажи --allow-unity.")
+        for name in dirs+files:
+            if name.lower().endswith(PCH_FILES) or name.startswith("cmake_pch."):
+                raise PilotError(f"Найден PCH в каталоге сборки {Path(folder)/name}")
+
+
+def model(out, side, opts):
+    """Check configured drivers, compiler flags and declared products locally."""
+    cache = (out/"CMakeCache.txt").read_text(errors="replace")
+    for name, expected in (("CMAKE_BUILD_TYPE", opts["config"]), ("CMAKE_GENERATOR", "Ninja"),
+                           ("CMAKE_DISABLE_PRECOMPILE_HEADERS", "ON"),
+                           ("CMAKE_HOME_DIRECTORY", opts["source"]), ("CMAKE_CACHEFILE_DIR", str(out))):
+        require(re.search(r"^"+name+r":[^=]+="+re.escape(expected)+r"$", cache, re.M),
+                f"Изменилась настройка {name} в {out}")
+    languages = {}
+    for lang, driver in DRIVERS[side].items():
+        paths = list((out/"CMakeFiles").glob(f"*/CMake{lang}Compiler.cmake"))
+        if not paths:
+            continue
+        require(len(paths) == 1, f"Найдено несколько настроек компилятора в {out}")
+        contents = paths[0].read_text()
+        for prop, expected in (("", str(BIN/driver)), ("_ID", "GNU")):
+            require(f'set(CMAKE_{lang}_COMPILER{prop} "{expected}")' in contents,
+                    f"CMake не использует {driver} как GNU в {out}")
+        version = re.search(r'_COMPILER_VERSION "([\d.]+)"', contents)
+        require(version, f"CMake не распознал версию {driver} в {out}")
+        languages[lang] = version[1]
+    require(languages, "В проекте нет C или C++")
+    db = load(out/"compile_commands.json")
+    require(db, "Пустой compile_commands.json. Проверь EXPORT_COMPILE_COMMANDS у целей CMake.")
+    normalized = []
+    unity = 0
+    for row in db:
+        check_command(row)
+        unit = Path(row["file"])
+        if unit.parent.name == "Unity" and unit.name.startswith("unity_"):
+            unity += 1
+        cmd = row["command"].replace(str(out), "$BUILD")
+        for lang, name in DRIVERS[side].items():
+            cmd = cmd.replace(str(BIN/name)+" ", "$"+lang+" ")
+        normalized.append((row["file"].replace(str(out), "$BUILD"), cmd))
+    require(not unity or opts["allow_unity"],
+            "Включена группировка CMake Unity. Для отдельного опыта укажи --allow-unity.")
+    check_tree(out, opts["allow_unity"])
+    reply = out/".cmake/api/v1/reply"
+    index = load(max(reply.glob("index-*.json")))
+    config, = load(reply/index["reply"]["codemodel-v2"]["jsonFile"])["configurations"]
+    links = {}
+    for entry in config["targets"]:
+        spec = load(reply/entry["jsonFile"])
+        outputs = [out/x["path"] for x in spec.get("artifacts", [])]
+        require(all(p.resolve().is_relative_to(out) for p in outputs),
+                "Проект объявляет результаты вне каталога сборки. Настрой внешнюю сборку.")
+        if spec["type"] in ("EXECUTABLE", "SHARED_LIBRARY", "MODULE_LIBRARY") and \
+                spec.get("link", {}).get("language") in DRIVERS[side]:
+            links[spec["name"]] = outputs
+    return languages, revision(sorted(normalized)), links, unity
+
+
+def inspect_links(out, links, opts, env):
+    verified, built = 0, set()
+    for name, files in links.items():
+        path = next((p for p in files if p.is_file()), None)
+        if path is None:
+            continue
+        built.add(name)
+        text = command([BIN/"readelf", "-p", ".comment", path], env, out)
+        mold = bool(re.search(r"\]\s+mold\s+\d", text))
+        require(mold or opts["linker"] != "mold", f"Нет метки mold в {path}")
+        verified += int(mold)
+    return built, verified
+
+
+def cache_stats(out, env, opts):
+    if opts["no_cache"]:
+        return {k: 0 for k in CACHE_KEYS}
+    lines = command([BIN/"ccache", "--print-stats"], env, out).splitlines()
+    values = dict(line.split() for line in lines if line.strip())
+    require(all(k in values for k in CACHE_KEYS), "ccache не вернул нужные счётчики")
+    return {k: int(values[k]) for k in CACHE_KEYS}
+
+
+def counts(previous, current):
+    """Ninja logs are normally append-only. Handle recompact by comparing newest rows."""
+    def rows(blob):
+        outputs = {}
+        for line in blob.splitlines():
+            if not line or line.startswith(b"#"):
+                continue
+            fields = line.split(b"\t", 4)
+            require(len(fields) == 5, "Неизвестная запись .ninja_log")
+            outputs[fields[3]] = fields[2], fields[4]
+        return outputs
+    if current.startswith(previous):
+        changed = rows(current[len(previous):]).keys()
+    else:
+        old = rows(previous)
+        changed = [p for p, sig in rows(current).items() if old.get(p) != sig]
+    return (sum(p.endswith((b".o", b".obj")) for p in changed),
+            sum(p.lower().endswith((b".gch", b".pch", b".pchi")) for p in changed))
+
+
+def tree_id(root):
+    """Catch a swapped workspace or a manual reconfigure/build between two edits."""
+    ids = []
+    for side in SIDES:
+        out = root/side
+        for suffix in ("", "-home", "-cache", "-tmp"):
+            p = root/(side+suffix)
+            require(p.is_dir() and not p.is_symlink(), f"Неожиданный рабочий каталог {p}")
+            st = p.stat()
+            ids.append((st.st_dev, st.st_ino))
+        for name in ("CMakeCache.txt", "build.ninja", "compile_commands.json", ".ninja_log"):
+            ids.append(digest(out/name))
+    return revision(ids)
+
+
+def build(base, side, opts, env, log, clean):
+    out = base/side
+    logfile = out/".ninja_log"
+    previous = logfile.read_bytes() if logfile.exists() else b""
+    cache = cache_stats(out, env, opts)
+    if clean:
+        require(not any(cache.values()), "После настройки кеш не пуст")
+    cmd = [BIN/"ninja", "-j", str(opts["jobs"])]
+    if opts["target"]:
+        cmd.append(opts["target"])
+    result = execute(cmd, out, env, log/"ninja.log")
+    current = logfile.read_bytes()
+    objects, pch = counts(previous, current)
+    require(not pch, "Ninja зарегистрировал создание PCH")
+    require(not clean or objects, "Цель не собрала ни одного объекта C/C++")
+    counters = cache_stats(out, env, opts)
+    delta = {k: counters[k]-cache[k] for k in CACHE_KEYS}
+    require(all(v >= 0 for v in delta.values()), "Счётчики кеша изменены извне")
+    if objects and not any(delta.values()) and "CCACHE_DISABLE" not in env:
+        print(f"  {side} · кеш включён, но ccache не зафиксировал попаданий и промахов.")
+    with (log/"ninja.log").open("rb") as stream:
+        stream.seek(max(0, stream.seek(0, 2)-1024))
+        idle = b"ninja: no work to do." in stream.read()
+    languages, flags, links, unity = model(out, side, opts)
+    products, mold = inspect_links(out, links, opts, env)
+    if opts["test"]:
+        execute([BIN/"ctest", "--no-tests=error", "--output-on-failure"], out,
+                env | {"CCACHE_DISABLE": "1", "IGCC_CACHE": "0"}, log/"ctest.log")
+    result.update(objects=objects, pch=pch, unity_units=unity, cache=delta, idle=idle,
+                  elf_checked=len(products), elf_mold=mold)
+    return result, languages, flags, products
+
+
+def classify(case, unchanged, known, pair):
+    if case in ("clean", "sync"):
+        return case
+    if unchanged:
+        return "idle" if all(pair[s]["idle"] for s in SIDES) else "rebuild"
+    if known:
+        return "known"
+    if not all(pair[s]["objects"] for s in SIDES):
+        return "no_object"
+    if not pair["comparable"]:
+        return "different"
+    if any(pair[s]["cache"][k] for s in SIDES for k in CACHE_KEYS[1:]):
+        return "cache_hit"
+    return "new"
+
+
+def measure(root, base, data, case, files, hint):
+    opts = data["setup"]
+    src = Path(opts["source"])
+    verify = lambda: require(snapshot(src, opts["exclude"]) == files,
+                             "Во время сравнения менялись файлы проекта. Пара не засчитана.")
+    number = len(data["records"])+1
+    order = SIDES if number % 2 else SIDES[::-1]
+    require((root/"logs").is_dir() and not (root/"logs").is_symlink(), "Нужен каталог журналов пилота")
+    logs = Path(tempfile.mkdtemp(prefix=f"{number:03}-", dir=root/"logs"))
+    configured, signatures, pair = {}, {}, dict(first=order[0])
+    print(f"Пара {number} · журналы {logs}", flush=True)
+    for side in order:
+        (logs/side).mkdir()
+        if case == "clean":
+            for suffix in ("-home", "-tmp", "-cache"):
+                (base/(side+suffix)).mkdir()
+            env = environment(base, side, opts)
+            configured[side] = configure(src, base/side, side, opts, env, logs/side/"cmake.log")
+            require(not any(Path(env["CCACHE_DIR"]).iterdir()), "CMake записал данные в кеш")
+        model(base/side, side, opts)
+    if case == "clean":
+        verify()
+    for side in order:
+        print(f"  {side} · сборка", flush=True)
+        result, langs, flags, products = build(base, side, opts, environment(base, side, opts),
+                                               logs/side, case == "clean")
+        verify()
+        if configured:
+            result["configure_ms"] = configured[side]
+        pair[side] = result
+        signatures[side] = langs, flags, products
+        print(f"  {side} · {result['wall_ms']/1000:.3f} с · объектов {result['objects']} · "
+              f"ELF с mold {result['elf_mold']}/{result['elf_checked']}", flush=True)
+    langs, commands, products = signatures["gcc"]
+    others, candidate, built = signatures["igcc"]
+    require(langs == others, "Разные языки или версии GCC")
+    require(products == built, "Состав собранных программ и библиотек различается")
+    require(pair["gcc"]["elf_mold"] == pair["igcc"]["elf_mold"], "Линковщики различаются")
+    pair["same_commands"] = commands == candidate
+    pair["comparable"] = bool(opts["igcc_define"]) or (
+        commands == candidate and pair["gcc"]["objects"] == pair["igcc"]["objects"])
+    if not pair["comparable"]:
+        print("Команды компиляции или число объектов расходятся. Пара исключена из сводки.")
+    if not products:
+        print("Среди собранных целей нет проверяемого ELF. Выбор линковщика не подтверждён.")
+    rev = revision(files)
+    pair["scenario"] = classify(case, rev == data.get("last"), rev in data["seen"], pair)
+    pair["changed_files"], pair["kind"] = changes(data.get("files", files), files, hint)
+    pair["speedup"] = round(pair["gcc"]["wall_ms"]/pair["igcc"]["wall_ms"], 5)
+    data.update(last=rev, files=files, languages=sorted(langs))
+    if rev not in data["seen"]:
+        data["seen"].append(rev)
+    data["records"].append(pair)
+    print(f"  {pair['scenario']} · GCC / igcc = {pair['speedup']:.3f}×", flush=True)
+
+
+def summary(rows):
+    clean = [r for r in rows if r["scenario"] == "clean" and r["comparable"]]
+    fresh = [r for r in rows if r["scenario"] == "new"]
+
+    def aggregate(selected, field="total_ms", combine=sum):
+        values = {s: [r[s]["wall_ms"] for r in selected] for s in SIDES}
+        agg = {s: {field: round(combine(v), 4), "min_ms": min(v), "max_ms": max(v)}
+               for s, v in values.items()}
+        ratio = combine(values["gcc"])/combine(values["igcc"])
+        return dict(pairs=len(selected), speedup=round(ratio, 5), **agg)
+
+    out = {}
+    if clean:
+        out["clean"] = aggregate(clean, "median_ms", statistics.median)
+    if fresh:
+        out["new"] = aggregate(fresh)
+        groups = sorted({r["kind"] for r in fresh})
+        out["new"]["by_kind"] = {k: aggregate([r for r in fresh if r["kind"] == k]) for k in groups}
+    return out
+
+
+def check_export(output):
+    # Fail closed if the local record format grows new fields or free-form strings.
+    keys = set(CACHE_KEYS + KINDS) | set("""
+        schema config jobs linker gcc_cache igcc_cache pch unity_allowed ctest igcc_overrides
+        excluded_paths symlinks versions machine languages pairs summary
+        gcc g++ igcc ig++ ninja cmake readelf mold ld.mold ccache package
+        first same_commands comparable scenario changed_files kind speedup
+        wall_ms cpu_ms max_child_rss_kib objects unity_units cache idle elf_checked elf_mold
+        configure_ms clean new median_ms total_ms min_ms max_ms by_kind
+    """.split())
+    labels = set(CONFIGS + MACHINES + LINKERS + KINDS + SIDES) | set("""
+        none disabled C CXX clean new known cache_hit sync no_object different idle rebuild
+    """.split())
+    error = "В отчёте неожиданное поле или значение. Запись share.json остановлена."
+
+    def check(obj):
+        if isinstance(obj, dict):
+            require(obj.keys() <= keys, error)
+            for value in obj.values():
+                check(value)
+        elif isinstance(obj, list):
+            for value in obj:
+                check(value)
+        elif isinstance(obj, str):
+            require(obj in labels or re.fullmatch(r"[0-9]+(?:\.[0-9]+){1,3}(?:-[0-9]+)?", obj), error)
+        else:
+            require(type(obj) in (int, float, bool), error)
+    check(output)
+
+
+def sanitized(data):
+    # Only controlled enums, version numbers and counters are intended for export.
+    opts = data["setup"]
+    return dict(schema=SCHEMA, config=opts["config"], jobs=opts["jobs"], linker=opts["linker"],
+                gcc_cache=opts["gcc_cache"], igcc_cache=not opts["no_cache"],
+                pch="disabled", unity_allowed=opts["allow_unity"],
+                ctest=opts["test"], igcc_overrides=bool(opts["igcc_define"]),
+                excluded_paths=len(opts["exclude"]), symlinks=sum(
+                    x[0] == "symlink" for x in data.get("files", {}).values()),
+                versions=data["versions"], machine=data["machine"], languages=data["languages"],
+                pairs=data["records"], summary=summary(data["records"]))
+
+
+def publish(root, data):
+    output = sanitized(data)
+    check_export(output)
+    save(root/"share.json", output)
+    for name, row in output["summary"].items():
+        clean = name == "clean"
+        label, metric = ("С нуля, медиана", "median_ms") if clean else ("Новые правки, сумма", "total_ms")
+        print(f"{label} · пар {row['pairs']} · GCC {row['gcc'][metric]/1000:.3f} с · "
+              f"igcc {row['igcc'][metric]/1000:.3f} с · {row['speedup']:.3f}×")
+        for kind, group in row.get("by_kind", {}).items():
+            print(f"  {kind} · пар {group['pairs']} · {group['speedup']:.3f}×")
+    if output["igcc_overrides"]:
+        print("Включены отдельные настройки кандидата. Здесь измеряется их совместный эффект с igcc.")
+    if output["unity_allowed"]:
+        print("Группировка CMake Unity разрешена для отдельного сравнения.")
+    if output["symlinks"]:
+        print("Есть ссылки. Содержимое целей за границей проекта не отслеживается.")
+    if not output["ctest"]:
+        print("Запуск тестов выключен. Работоспособность программы нужно проверить отдельно.")
+    if data["dirty"]:
+        print("Последняя пара не завершена. В отчёте только ранее сохранённые результаты.")
+    print("Для передачи используй только", root/"share.json")
+
+
+def positive(value):
+    n = int(value)
+    if n < 1:
+        raise argparse.ArgumentTypeError("ожидается целое число больше нуля")
+    return n
+
+
+def define(value):
+    key, separator, _ = value.partition("=")
+    name = key.partition(":")[0]
+    if (not separator or not re.fullmatch(r"[\w.-]+(?::[A-Za-z_]+)?", key) or
+            re.fullmatch(r"CMAKE_(?:BUILD_TYPE|DISABLE_PRECOMPILE_HEADERS|GENERATOR.*|MAKE_PROGRAM|LINKER.*|"
+                         r"EXPORT_COMPILE_COMMANDS|(?:C|CXX)_COMPILER.*)", name)):
+        raise argparse.ArgumentTypeError("ожидается NAME=VALUE без переопределения параметров пилота")
+    return value
+
+
+def init(root, args):
+    src = args.source.resolve(strict=True)
+    require((src/"CMakeLists.txt").is_file(), "Не найден CMakeLists.txt")
+    require(not root.is_relative_to(src) and not src.is_relative_to(root),
+            "Каталог пилота должен быть за пределами исходников")
+    require(not root.exists(), "Для init выбери новый каталог. Существующий каталог сохранён.")
+    if not args.allow_unity:
+        require(not any(re.match(r"CMAKE_UNITY_BUILD[:=]", d) for d in args.define+args.igcc_define),
+                "Для отдельного опыта с Unity укажи --allow-unity")
+    if args.target:
+        require(re.fullmatch(r"[\w.][\w.+:/-]*", args.target) and
+                not any(p in (".", "..", "install", "uninstall", "clean", "package", "test",
+                              "edit_cache", "rebuild_cache") for p in args.target.split("/")),
+                "Передай имя собираемой цели")
+    excludes = []
+    for name in args.exclude:
+        p = Path(name)
+        require(not p.is_absolute() and ".." not in p.parts and p.parts and p != Path("CMakeLists.txt"),
+                "--exclude принимает путь относительно исходников")
+        excludes.append(str(p))
+    opts = dict(source=str(src), config=args.config, jobs=args.jobs, test=args.test, target=args.target,
+                linker=args.linker, define=args.define, igcc_define=args.igcc_define, no_cache=args.no_cache,
+                gcc_cache=args.gcc_cache, allow_unity=args.allow_unity, exclude=excludes)
+    # Do not create the output directory before all preflight checks pass.
+    with tempfile.TemporaryDirectory(dir=root.parent, prefix=".igcc-preflight-") as tmp:
+        for suffix in ("-home", "-tmp", "-cache"):
+            (Path(tmp)/("igcc"+suffix)).mkdir()
+        versions, ids = tools(Path(tmp), opts)
+    machine = platform.machine()
+    if machine not in MACHINES:
+        machine = "other"
+    root.mkdir(mode=0o700)
+    (root/"logs").mkdir()
+    return dict(schema=SCHEMA, directory=str(root), setup=opts, ids=ids, versions=versions,
+                machine=machine, records=[], seen=[], dirty=True)
+
+
+def operate(args):
+    require(not args.directory.is_symlink(), "Укажи каталог напрямую, без символической ссылки")
+    create = args.action == "init"
+    root = args.directory.resolve(strict=not create)
+    if create:
+        data = init(root, args)
+    require(root.is_dir() and root.stat().st_uid == os.getuid() and not root.stat().st_mode & 0o077,
+            "Нужен приватный каталог пилота текущего пользователя")
+    fd = os.open(root, os.O_DIRECTORY | os.O_RDONLY)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        if not create:
+            require((root/"private.json").is_file() and not (root/"private.json").is_symlink(),
+                    "Не найден локальный файл состояния пилота")
+            data = load(root/"private.json")
+            require(data["schema"] == SCHEMA and data["directory"] == str(root),
+                    "Неизвестный или перемещённый каталог пилота")
+            require(data.get("id"), "Начальная сборка не завершена. Повтори init в новом каталоге.")
+            if args.action == "report":
+                publish(root, data)
+                return
+            require(tools(root, data["setup"])[1] == data["ids"],
+                    "Сменились инструменты. Повтори init в новом каталоге.")
+            current = tree_id(root)
+            require(args.sync or (not data["dirty"] and current == data["id"]),
+                    "Предыдущая пара прервана или сборка изменена. Используй run DIR --sync.")
+        opts = data["setup"]
+        print("PCH отключены для обеих сборок. Проверяю команды, каталоги и журнал Ninja.", flush=True)
+        if opts["igcc_define"]:
+            print("Внимание, у igcc заданы отличающиеся настройки CMake.", flush=True)
+        files = snapshot(Path(opts["source"]), opts["exclude"])
+        data["dirty"] = True
+        save_state(root, data)
+        if create:
+            # Only disposable rounds created within this very invocation are removed.
+            # The last pair is retained for future edits. No ninja clean on user trees.
+            for i in range(args.rounds):
+                with (nullcontext(root) if i+1 == args.rounds else
+                      tempfile.TemporaryDirectory(prefix="round-", dir=root)) as base:
+                    measure(root, Path(base), data, "clean", files, "auto")
+        else:
+            measure(root, root, data, "sync" if args.sync else "run", files, args.kind)
+        data.update(id=tree_id(root), dirty=False)
+        save_state(root, data)
+        publish(root, data)
+    finally:
+        os.close(fd)
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    actions = parser.add_subparsers(dest="action", required=True)
+    start = actions.add_parser("init", help="измерить чистые сборки", allow_abbrev=False)
+    start.add_argument("source", type=Path, help="корень исходников CMake")
+    start.add_argument("directory", type=Path, help="новый каталог вне исходников")
+    start.add_argument("--config", choices=CONFIGS,
+                       default="RelWithDebInfo")
+    start.add_argument("--rounds", type=positive, default=1, help="пар чистых сборок, по умолчанию 1")
+    start.add_argument("-j", "--jobs", type=positive, default=4, help="заданий Ninja, по умолчанию 4")
+    start.add_argument("--target", help="цель Ninja вместо набора по умолчанию")
+    start.add_argument("--linker", choices=LINKERS, default="mold")
+    start.add_argument("--allow-unity", action="store_true",
+                       help="разрешить явно настроенную группировку CMake в отдельном опыте")
+    start.add_argument("--test", action="store_true", help="проверять CTest после каждой сборки")
+    cache = start.add_mutually_exclusive_group()
+    cache.add_argument("--gcc-cache", action="store_true", help="включить ccache и для GCC")
+    cache.add_argument("--no-cache", action="store_true", help="выключить ccache у обоих компиляторов")
+    start.add_argument("-D", "--define", type=define, action="append", default=[], metavar="NAME=VALUE",
+                       help="дополнительная настройка CMake для обоих")
+    start.add_argument("--igcc-define", type=define, action="append", default=[], metavar="NAME=VALUE",
+                       help="дополнительная настройка только для igcc")
+    start.add_argument("--exclude", action="append", default=[], metavar="PATH",
+                       help="не учитывать путь внутри исходников при сверке ревизий")
+    edit = actions.add_parser("run", help="сравнить сборки после правки", allow_abbrev=False)
+    edit.add_argument("directory", type=Path)
+    edit.add_argument("--kind", choices=KINDS, default="auto", help="тип правки для сводки")
+    edit.add_argument("--sync", action="store_true", help="восстановить обе сборки вне зачёта")
+    report = actions.add_parser("report", help="повторить сводку без сборки", allow_abbrev=False)
+    report.add_argument("directory", type=Path)
+    args = parser.parse_args(argv)
+    try:
+        operate(args)
+    except KeyboardInterrupt:
+        print("Сравнение прервано.", file=sys.stderr)
+        return 130
+    except (PilotError, OSError, ValueError, TypeError, KeyError, IndexError, subprocess.SubprocessError) as exc:
+        print(f"igcc-pilot · {exc}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    os.umask(0o077)
+    sys.exit(main())

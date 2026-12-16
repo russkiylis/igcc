@@ -1,0 +1,58 @@
+.TH IGCC-PILOT 1 "December 2026" "igcc-pilot 0.1.0" "Development tools"
+.SH NAME
+igcc-pilot \- compare GCC and igcc on a trusted CMake project without PCH
+.SH SYNOPSIS
+.B igcc-pilot init
+.I source new-directory
+.RI [ options ]
+.br
+.B igcc-pilot run
+.I directory
+.RB [ \-\-kind
+.IR kind ]
+.RB [ \-\-sync ]
+.br
+.B igcc-pilot report
+.I directory
+.SH DESCRIPTION
+Run paired builds with Ninja and separate output directories, home directories
+and caches. Both sides disable precompiled headers. The default linker is mold.
+By default Unity builds are rejected. Run as a regular user.
+Use only trusted sources, generators and tests. They run with your permissions.
+.SH EXAMPLE
+.EX
+igcc-pilot init . "$HOME/igcc-trial" \-\-rounds 2 \-\-test
+# Make a real edit, then leave the files untouched until both builds finish.
+igcc-pilot run "$HOME/igcc-trial"
+igcc-pilot report "$HOME/igcc-trial"
+.EE
+.SH OPTIONS
+.TP
+.B \-\-help
+Use after each subcommand to see its options.
+.TP
+.B \-\-test
+Run CTest after each build. Test time is excluded.
+.TP
+.B \-\-gcc-cache
+Use ccache on the GCC side as well.
+.TP
+.B \-\-no-cache
+Disable ccache for both sides.
+.TP
+.B \-\-linker system
+Keep the system linker instead of requesting mold. Needed with CMake before 3.29.
+.TP
+.B \-\-sync
+Reconcile build trees after a failed run. This pair is excluded from new edits.
+.SH FILES
+The new directory must be outside the source tree. Logs and private.json can
+contain code, paths, options and sensitive details. Review share.json before
+sharing it. No data is transmitted by the comparison tool.
+.PP
+See /usr/share/doc/igcc-pilot/README.md for details.
+.SH SEE ALSO
+.BR igcc (1),
+.BR cmake (1),
+.BR ctest (1),
+.BR ninja (1)
