@@ -127,11 +127,11 @@ case "$action" in
     run)
         [[ $# -gt 0 ]]
         ;;
-    install|configure)
-        if [[ $action == configure ]]; then
+    install|configure|purge-log)
+        if [[ $action != install ]]; then
             [[ $# == 0 ]]
-            set -- configure
-            mkdir -p "$box/incoming/configure"
+            set -- "$action"
+            mkdir -p "$box/incoming/$action"
         fi
         [[ $# = 1 && $1 =~ ^[a-zA-Z0-9][a-zA-Z0-9_-]*$ ]]
         selection="$box/incoming/$1"
@@ -154,12 +154,17 @@ case "$action" in
             test ! -e /home
             /sbin/ldconfig
             if [[ $1 == install ]]; then dpkg --install /incoming/*.deb; fi
+            # A fixed target only, for the dedicated installation check.
+            if [[ $1 == purge-log ]]; then
+                dpkg-query -W igcc-log | grep -Fxq "$(printf "igcc-log\t0.3.0")"
+                dpkg --purge igcc-log
+            fi
             dpkg --configure --pending
             audit=$(dpkg --audit)
             if [[ -n $audit ]]; then printf "%s\n" "$audit" >&2; exit 1; fi
         ' stand-box "$action"
         ;;
-    *) echo 'Usage: stand-box init | install SET | configure | run PROGRAM [ARGS...] | run-memory actual PROGRAM [ARGS...] | run-memory fixture MAX HIGH PROGRAM [ARGS...]' >&2; exit 2;;
+    *) echo 'Usage: stand-box init | install SET | configure | purge-log | run PROGRAM [ARGS...] | run-memory actual PROGRAM [ARGS...] | run-memory fixture MAX HIGH PROGRAM [ARGS...]' >&2; exit 2;;
 esac
 
 opts=(--unshare-all --die-with-parent --new-session --uid "$uid" --gid "$gid" --hostname igcc-test

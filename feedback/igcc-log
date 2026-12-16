@@ -17,6 +17,13 @@ import uuid
 
 LIMIT = 65536
 STREAM = 1
+COLOR = re.compile(rb"\x1b\[[0-9;]*[a-zA-Z]")
+# GCC prints its own backtrace as "0xADDRESS function(...)" followed
+# by an indented source location. Keep only simple C/C++ symbol names.
+FRAME = re.compile(rb"0x[0-9a-fA-F]{1,16}[ \t]+"
+                   rb"([A-Za-z_][A-Za-z0-9_]*(?:::[~A-Za-z_][A-Za-z0-9_]*)*)"
+                   rb"(?:[ \t]*\(.*\))?(?: \[clone [A-Za-z0-9_.]+\])?[ \t]*")
+WRAPPERS = {b"internal_error", b"internal_error_no_backtrace", b"fancy_abort", b"crash_signal"}
 TOOLS = {"gcc", "g++", "gcc-14", "g++-14", "cc", "c++", "igcc", "ig++", "igcc-rs",
          "clang", "clang++", "clang-19", "clang++-19"}
 STAGES = {"-c": "object", "-S": "assembly", "-E": "preprocess", "-fsyntax-only": "syntax"}
@@ -88,6 +95,28 @@ def failure_kind(cmd, code, raw, overflow):
     return "failed"
 
 
+def internal_bucket(data, overflow):
+    # Never join lines across a missing middle section or hash a fragment.
+    if overflow:
+        data = data[:LIMIT // 2].rpartition(b"\n")[0]
+    started = False
+    frames = []
+    for line in COLOR.sub(b"", data).splitlines():
+        if not started:
+            started = b"internal compiler error:" in line.lower()
+            continue
+        if line.lower().startswith(b"please submit a full bug report"):
+            break
+        match = FRAME.fullmatch(line)
+        if match and match[1] not in WRAPPERS and len(match[1]) <= 200:
+            frames.append(match[1])
+            if len(frames) == 4:
+                break
+    if len(frames) < 2:
+        return None
+    return hashlib.sha256(b"internal/frames-v1/" + b"\0".join(frames)).hexdigest()[:20]
+
+
 def record(cmd, code, elapsed, data, count, overflow):
     if code == 0 and (not count or os.getenv("IGCC_LOG_WARNINGS") != "1"):
         return
@@ -95,7 +124,7 @@ def record(cmd, code, elapsed, data, count, overflow):
     # Preserve old incidents. Never delete files owned by a developer.
     if sum(1 for _ in path.glob("*.json")) >= 5000:
         raise OSError("event limit reached, archive old files")
-    parsed = re.sub(rb"\x1b\[[0-9;]*[a-zA-Z]", b"", data)
+    parsed = COLOR.sub(b"", data)
     raw = parsed.lower()
     kind = failure_kind(cmd, code, raw, overflow)
     lines = raw.splitlines()
@@ -109,7 +138,9 @@ def record(cmd, code, elapsed, data, count, overflow):
     if kind in {"diagnostic-abort", "silent-failure", "diagnostic-file"}:
         # The remaining text often only identifies a source file, not a cause.
         first = b""
-    bucket = hashlib.sha256(kind.encode() + b"/" + first).hexdigest()[:20]
+    bucket = internal_bucket(data, overflow) if kind == "internal" else None
+    if not bucket:
+        bucket = hashlib.sha256(kind.encode() + b"/" + first).hexdigest()[:20]
     when = datetime.datetime.now(datetime.timezone.utc)
     item = dict(schema=STREAM, time_utc=when.isoformat(), arch=os.uname().machine,
                 tool=tool if tool in TOOLS else "other", stage=stage, kind=kind, bucket=bucket,

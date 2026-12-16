@@ -1,0 +1,44 @@
+make: Entering directory '/var/tmp/igcc-review.OavvYVnw/log030/feedback'
+mkdir -p "../build/igcc-log.p9kxexfo/native"
+/usr/bin/gcc-14 -std=c17 -Wall -Wextra -Werror -Wshadow -Wformat=2 -Wconversion -Wpedantic -O2 -D_FORTIFY_SOURCE=3 -fstack-protector-strong -fPIE -pie -Wl,-z,relro,-z,now  -DIGCC_LOG_STANDALONE launcher.c -o "../build/igcc-log.p9kxexfo/native/igcc-log"
+make: Leaving directory '/var/tmp/igcc-review.OavvYVnw/log030/feedback'
+dpkg-shlibdeps: warning: diversions involved - output may be incorrect
+ diversion by libc6 from: /lib/ld-linux-aarch64.so.1
+dpkg-shlibdeps: warning: diversions involved - output may be incorrect
+ diversion by libc6 to: /lib/ld-linux-aarch64.so.1.usr-is-merged
+dpkg-deb: building package 'igcc-log' in 'build/igcc-log.p9kxexfo/igcc-log_0.3.0_arm64.deb'.
+test_foreign_paths_and_own_upgrade (__main__.InstallationGuard.test_foreign_paths_and_own_upgrade) ... ok
+test_lab_not_removed (__main__.InstallationGuard.test_lab_not_removed) ... ok
+test_bad_dir (__main__.Logging.test_bad_dir) ... ok
+test_by_build (__main__.Logging.test_by_build) ... ok
+test_forwarded_signal (__main__.Logging.test_forwarded_signal) ... ok
+test_internal_fallback_and_legacy (__main__.Logging.test_internal_fallback_and_legacy) ... ok
+test_internal_groups_private (__main__.Logging.test_internal_groups_private) ... ok
+test_long_binary (__main__.Logging.test_long_binary) ... ok
+test_lost_diagnostics (__main__.Logging.test_lost_diagnostics) ... ok
+test_metadata (__main__.Logging.test_metadata) ... ok
+test_parallel (__main__.Logging.test_parallel) ... ok
+test_real_compilers (__main__.Logging.test_real_compilers) ... ok
+test_real_diagnostic_file (__main__.Logging.test_real_diagnostic_file) ... ok
+test_ring_edges (__main__.Logging.test_ring_edges) ... ok
+test_signal (__main__.Logging.test_signal) ... ok
+test_stdin_and_stdout (__main__.Logging.test_stdin_and_stdout) ... ok
+test_success (__main__.Logging.test_success) ... ok
+test_system_compiler (__main__.Logging.test_system_compiler) ... ok
+test_unavailable_compiler (__main__.Logging.test_unavailable_compiler) ... ok
+test_unrelated_tool (__main__.Logging.test_unrelated_tool) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 9.117s
+
+OK
+-- The C compiler identification is GNU 14.2.0
+-- The CXX compiler identification is GNU 14.2.0
+count tool stage kind bucket
+1 g++ driver linker 42e57ee0a2f371c30270
+1 g++ object failed 9ef926745a5bcfbfd8f2
+events=2 groups=2 ignored=0
+Build ID None verified for both failure stages
+PASS CMake compile failure, link failure, repaired build, no secrets in metadata, opt-in detail
+PASS igcc-log 0.3.0 arm64 native package and relocated launcher
+igcc-log_0.3.0_arm64.deb: OK

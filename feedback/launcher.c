@@ -4,6 +4,7 @@
 #include <errno.h>
 #include <fcntl.h>
 #include <inttypes.h>
+#include <limits.h>
 #include <signal.h>
 #include <spawn.h>
 #include <stdbool.h>
@@ -20,6 +21,28 @@
 #endif
 #define PYTHON "/usr/bin/python3"
 enum { HALF = 32 * 1024 };
+
+// Keep the old igcc-lab and Makefile test paths. Only the standalone
+// package has a relocatable layout, for testing a plain dpkg-deb -x.
+static char *recorder(void) {
+#ifdef IGCC_LOG_STANDALONE
+    static const char suffix[] = "/../libexec/igcc-log/igcc-log.py";
+    static char path[PATH_MAX + sizeof suffix];
+    ssize_t n = readlink("/proc/self/exe", path, PATH_MAX);
+    if (n > 0 && n < PATH_MAX) {
+        path[n] = '\0';
+        char *base = strrchr(path, '/');
+        if (base) {
+            memcpy(base, suffix, sizeof suffix);
+            return path;
+        }
+    }
+    fputs("igcc-log: cannot locate the event writer via /proc/self/exe\n", stderr);
+    return NULL;
+#else
+    return RECORDER;
+#endif
+}
 
 struct capture {
     uint64_t count;
@@ -143,6 +166,9 @@ static uint64_t now_ns(void) {
 }
 
 static void record(char **args, int code, uint64_t duration, const struct capture *c) {
+    args[2] = recorder();
+    if (!args[2])
+        return;
     char exit_text[32], time_text[32], count_text[32];
     snprintf(exit_text, sizeof exit_text, "%d", code);
     snprintf(time_text, sizeof time_text, "%" PRIu64, duration);
@@ -192,11 +218,13 @@ int main(int argc, char **argv) {
     }
     args[0] = PYTHON;
     args[1] = "-I";
-    args[2] = RECORDER;
     bool query = argc == 1 || !strcmp(argv[1], "--summary")
                  || (argc == 2 && !strcmp(argv[1], "--help"));
     memcpy(args + (query ? 3 : 7), argv + 1, (size_t)argc * sizeof *args);
     if (query) {
+        args[2] = recorder();
+        if (!args[2])
+            return 125;
         execv(args[0], args);
         perror("igcc-log: could not run summary");
         return 125;

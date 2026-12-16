@@ -1,0 +1,38 @@
+#!/bin/sh
+# Read-only guard. A Conflicts/Replaces relationship can make APT propose
+# removing igcc-lab, which also provides the user's separate Rust tool.
+set -eu
+case "$1" in
+    install|upgrade) ;;
+    *) exit 0 ;;
+esac
+if state=$(dpkg-query -W -f='${db:Status-Status}' igcc-lab 2>/dev/null); then
+    case "$state" in
+        not-installed|config-files) ;;
+        *)
+            echo 'igcc-log: igcc-lab already provides /usr/bin/igcc-log. Keep it or explicitly choose a migration first.' >&2
+            exit 1 ;;
+    esac
+elif [ "$?" -ne 1 ]; then
+    echo 'igcc-log: cannot check the installed igcc-lab package.' >&2
+    exit 1
+fi
+
+# Also protect unowned local copies, including broken symlinks. On upgrades
+# only our own previously installed payload may be replaced.
+for file in /usr/bin/igcc-log /usr/libexec/igcc-log/igcc-log.py \
+            /usr/share/man/man1/igcc-log.1.gz /usr/share/doc/igcc-log/README.md \
+            /usr/share/doc/igcc-log/source.tar.gz /usr/share/doc/igcc-log/copyright
+do
+    path=${DPKG_ROOT:-}$file
+    if [ -e "$path" ] || [ -L "$path" ]; then
+        if [ "$1" = upgrade ] && owner=$(dpkg-query -S "$file" 2>/dev/null); then
+            case "$owner" in
+                "igcc-log: $file"|"igcc-log:amd64: $file"|"igcc-log:arm64: $file") continue ;;
+            esac
+        fi
+        echo "igcc-log: refusing to overwrite $file. Check its owner first." >&2
+        exit 1
+    fi
+done
+exit 0

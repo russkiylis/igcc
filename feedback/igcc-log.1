@@ -1,0 +1,57 @@
+.TH IGCC-LOG 1 "2026-12-16" "igcc-log 0.3.0" "User Commands"
+.SH NAME
+igcc-log \- run a compiler and record local failure groups
+.SH SYNOPSIS
+.B igcc-log
+.I compiler
+.RI [ arguments ...]
+.br
+.B igcc-log \-\-summary
+.RB [ \-\-by\-build ]
+.RB [ \-\-json ]
+.SH DESCRIPTION
+Runs the specified command, inheriting its standard input and output.
+Forwards standard error through a pipe. A compiler that detects a terminal
+may change its color settings. By default only failed commands are recorded.
+The launcher makes no network requests.
+.PP
+For CMake with Ninja, set CMAKE_C_COMPILER_LAUNCHER and
+CMAKE_CXX_COMPILER_LAUNCHER to the absolute path of this program.
+Use the corresponding LINKER_LAUNCHER variables for link steps.
+.SH OPTIONS
+.TP
+.B \-\-summary
+Group local events by tool, stage, kind and a short hash.
+For recognized GCC internal errors with at least two usable backtrace frames
+the hash uses up to four function names. No frame names are stored by default.
+.TP
+.B \-\-by\-build
+Split each group by the installed igcc build fingerprint, when known.
+.TP
+.B \-\-json
+Write the summary as JSON without individual event text or command lines.
+.SH ENVIRONMENT
+.TP
+.B IGCC_LOG_DIR
+Absolute path of a private directory owned by the caller, mode 0700.
+By default events are written under XDG_STATE_HOME/igcc/events or
+~/.local/state/igcc/events. Choose the same path for collection and summary.
+.TP
+.B IGCC_LOG_DETAIL
+Set to 1 to save up to 64 KiB of standard error per event.
+This may contain private paths, source text and credentials.
+Review any data before sharing. Hashes can allow correlation across runs.
+.TP
+.B IGCC_LOG_WARNINGS
+Set to 1 to record successful commands with nonempty standard error.
+.SH EXIT STATUS
+Preserves the child exit status or termination signal, including if writing
+the log fails. Returns 127 for a missing command, 126 for other launch
+failures and 125 for a launcher setup error.
+.SH FILES
+.TP
+.I /usr/share/doc/igcc-log/README.md
+Installation, removal, privacy and CMake examples.
+.SH SEE ALSO
+.BR gcc (1),
+.BR cmake (1)

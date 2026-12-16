@@ -1,0 +1,73 @@
+#!/bin/bash
+# Build and check a standalone native launcher, without installing anything.
+set -euo pipefail
+export LC_ALL=C
+export SOURCE_DATE_EPOCH=${SOURCE_DATE_EPOCH:-1797414000}
+umask 022
+cd "$(dirname "$(realpath "$0")")/.."
+if (( $# > 1 )) || [[ $# == 1 && $1 != --cmake ]]; then
+    echo "usage: bash feedback/package [--cmake]" >&2
+    exit 2
+fi
+[[ $SOURCE_DATE_EPOCH =~ ^[0-9]+$ ]]
+pkg=igcc-log
+version=0.3.0
+arch=$(dpkg --print-architecture)
+cc=/usr/bin/gcc-14
+case "$arch:$("$cc" -dumpmachine)" in
+    amd64:x86_64-linux-gnu|arm64:aarch64-linux-gnu) ;;
+    *) echo "igcc-log requires a native Debian amd64 or arm64 GCC 14" >&2; exit 1 ;;
+esac
+
+mkdir -p build dist
+stage=$(mktemp -d build/igcc-log.XXXXXXXX)
+trap 'rm -rf -- "$stage"' EXIT
+root="$stage/$pkg"
+doc="$root/usr/share/doc/$pkg"
+install -d "$root/DEBIAN" "$root/usr/bin" "$root/usr/libexec/$pkg" "$doc" \
+    "$root/usr/share/man/man1" "$stage/debian"
+# Do not reuse the launcher built for igcc-lab or another architecture.
+make -C feedback BUILD="../$stage/native" CC="$cc" CFLAGS= LDFLAGS= \
+    CPPFLAGS=-DIGCC_LOG_STANDALONE all
+install -m755 "$stage/native/igcc-log" "$root/usr/bin/"
+install -m644 feedback/igcc-log "$root/usr/libexec/$pkg/igcc-log.py"
+install -m644 feedback/README.md "$doc/"
+install -m755 feedback/preinst "$root/DEBIAN/preinst"
+gzip -n -9c feedback/igcc-log.1 > "$root/usr/share/man/man1/igcc-log.1.gz"
+tar --owner=0 --group=0 --numeric-owner --sort=name --mtime="@$SOURCE_DATE_EPOCH" \
+    --mode='u+rwX,go+rX,go-w' -cf - COPYING \
+    feedback/{Makefile,README.md,benchmark.py,check_package.py,cmake-check,igcc-log,igcc-log.1,launcher.c,package,preinst,test.py} \
+    | gzip -n -9 > "$doc/source.tar.gz"
+printf '%s\n' 'igcc-log, GPL-3.0-or-later. See /usr/share/common-licenses/GPL-3.' > "$doc/copyright"
+cat > "$stage/debian/control" <<META
+Source: $pkg
+Section: devel
+Priority: optional
+Maintainer: igcc local builds <igcc@localhost.invalid>
+
+Package: $pkg
+Architecture: $arch
+Description: local compiler failure logger
+META
+libs=$(cd "$stage" && dpkg-shlibdeps -O "$pkg/usr/bin/igcc-log")
+[[ $libs = shlibs:Depends=*libc6* ]]
+# No Replaces, Breaks or Conflicts. The read-only preinst rejects collisions.
+cat > "$root/DEBIAN/control" <<META
+Package: $pkg
+Version: $version
+Architecture: $arch
+Section: devel
+Priority: optional
+Maintainer: igcc local builds <igcc@localhost.invalid>
+Depends: python3 (>= 3.9), ${libs#shlibs:Depends=}
+Description: opt-in local failure log for compilers and CMake launchers
+ Forwards compiler diagnostics, records failures and groups local events.
+ The normal success path does not need a Python interpreter process.
+META
+(cd "$root"; find usr -type f -print0 | sort -z | xargs -0 md5sum > DEBIAN/md5sums)
+find "$root" -exec touch --no-dereference --date="@$SOURCE_DATE_EPOCH" {} +
+deb="${pkg}_${version}_${arch}.deb"
+dpkg-deb --root-owner-group -Zxz -z4 --build "$root" "$stage/$deb"
+TMPDIR="$PWD/$stage" python3 -B feedback/check_package.py "$stage/$deb" "$@"
+install -m644 "$stage/$deb" "dist/$deb"
+(cd dist && sha256sum "$deb" > "$deb.sha256" && sha256sum -c "$deb.sha256")

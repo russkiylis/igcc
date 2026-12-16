@@ -1,11 +1,21 @@
 #!/bin/bash
-# Exercise real CMake compiler and linker launchers with temporary broken projects.
-set -eu
+# Exercise both CMake launcher kinds, installed or in a temporary extraction.
+set -euo pipefail
 export LC_ALL=C
-tmp=$(mktemp -d)
+case "$*" in
+    "") export CC=igcc CXX=ig++ ;;
+    --system) export CC=gcc CXX=g++ ;;
+    *) echo "usage: bash feedback/cmake-check [--system]" >&2; exit 2 ;;
+esac
+launcher=${IGCC_LOG_BIN:-/usr/bin/igcc-log}
+if [[ $launcher != /* || ! -x $launcher ]]; then
+    echo "IGCC_LOG_BIN must be an absolute executable path" >&2
+    exit 2
+fi
+tmp=$(mktemp -d "${TMPDIR:-/tmp}/igcc-cmake.XXXXXXXX")
 trap 'rm -rf -- "$tmp"' EXIT
 cd "$tmp"
-export CC=igcc CXX=ig++ IGCC_CACHE=0 IGCC_LOG_DIR="$tmp/events"
+export IGCC_CACHE=0 CCACHE_DISABLE=1 IGCC_LOG_DIR="$tmp/events"
 unset IGCC_LOG_WARNINGS IGCC_LOG_DETAIL
 cat > CMakeLists.txt <<'CMAKE'
 cmake_minimum_required(VERSION 3.25)
@@ -17,8 +27,8 @@ echo 'int value(void){return 42;}' >value.c
 echo 'int main(){return missing_name;}' >main.cc
 opts=()
 for lang in C CXX; do
-    opts+=("-DCMAKE_${lang}_COMPILER_LAUNCHER=/usr/bin/igcc-log"
-           "-DCMAKE_${lang}_LINKER_LAUNCHER=/usr/bin/igcc-log")
+    opts+=("-DCMAKE_${lang}_COMPILER_LAUNCHER=$launcher"
+           "-DCMAKE_${lang}_LINKER_LAUNCHER=$launcher")
 done
 cmake -S . -B out -G Ninja "${opts[@]}" >configure.log
 grep 'compiler identification' configure.log
@@ -30,24 +40,27 @@ grep -q absent_symbol link.log
 echo 'extern "C" int value(); int main(){return value()!=42;}' >main.cc
 cmake --build out -j2 >fixed.log
 out/probe
-igcc-log --summary | tee counts
+"$launcher" --summary | tee counts
 grep -q 'events=2 groups=2 ignored=0' counts
 grep -q 'object failed' counts
 grep -q 'driver linker' counts
-igcc-log --summary --by-build --json >summary.json
+"$launcher" --summary --by-build --json >summary.json
 python3 - <<'PY'
 from hashlib import sha256
 import json
+import os
 from pathlib import Path
 r = json.loads(Path("summary.json").read_text())
-build = sha256(Path("/usr/share/doc/igcc/build-info").read_bytes()).hexdigest()[:16]
+build = None
+if os.environ["CXX"] == "ig++":
+    build = sha256(Path("/usr/share/doc/igcc/build-info").read_bytes()).hexdigest()[:16]
 if (r["events"] != 2 or r["ignored"] or not r["by_build"]
         or {g["build"] for g in r["groups"]} != {build}
         or {g["kind"] for g in r["groups"]} != {"failed", "linker"}):
     raise SystemExit("CMake event grouping mismatch")
 print("Build ID", build, "verified for both failure stages")
 PY
-if grep -Eq 'missing_name|absent_symbol|do_not_store|main.cc|PRIVATE_VALUE' events/*.json; then exit 1; fi
+if grep -Eq 'missing_name|absent_symbol|do_not_store|main.cc|PRIVATE_VALUE' events/*.json summary.json; then exit 1; fi
 export IGCC_LOG_DETAIL=1
 echo 'int main(){return intended_error;}' >main.cc
 if cmake --build out >detail.log 2>&1; then exit 1; fi
