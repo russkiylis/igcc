@@ -12,8 +12,7 @@ from components import workloads
 
 
 def isolate(root, candidates):
-    # GCC also searches COMPILER_PATH/include. Only expose the two binaries,
-    # never headers or auxiliary programs from the GCC build tree.
+    # Never expose headers or auxiliary programs from the GCC build tree.
     isolated = {}
     for i, (label, path) in enumerate(candidates):
         if label == "Debian" or label in isolated:
@@ -22,6 +21,8 @@ def isolate(root, candidates):
         directory.mkdir()
         for frontend in ("cc1", "cc1plus"):
             (directory / frontend).symlink_to((Path(path) / frontend).resolve(strict=True))
+        server = run("g++", "-print-prog-name=g++-mapper-server", read=True)
+        (directory / "g++-mapper-server").symlink_to(Path(server).resolve(strict=True))
         isolated[label] = str(directory)
     return isolated
 

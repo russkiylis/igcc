@@ -1,0 +1,58 @@
+Package derived from the same compiler build as 0.2.0
+Verified by extracting each deb separately
+igcc_0.2.0_arm64.deb: OK
+9c91b81a730a33f9da7bc03349e5db1949b39370e69744928a4320f0b144df89  igcc_0.2.0_arm64.deb
+igcc_0.2.1_arm64.deb: OK
+e412fe4786a5fe9d9d36606ec49e77bcb95628e5fbd7ec0c6408bfd358ed850e  igcc_0.2.1_arm64.deb
+identical in both packages and installation: usr/bin/igcc
+4b89f15aadb0c59bcd9f8005191062b387b772f98a1979e19d33a378acc3df96  /usr/bin/igcc
+identical in both packages and installation: usr/libexec/igcc/14/cc1
+9c6df306cb323059923e68d13bc8d64adb62dcd1678d7093774dd0843f349d28  /usr/libexec/igcc/14/cc1
+identical in both packages and installation: usr/libexec/igcc/14/cc1plus
+939274d6d0d8038d46d75bbe3aaf0d2997345335673c59aa7196fc81464ce0de  /usr/libexec/igcc/14/cc1plus
+lrwxrwxrwx 1 root root 48 Dec 16 03:16 /usr/libexec/igcc/14/g++-mapper-server -> ../../gcc/aarch64-linux-gnu/14/g++-mapper-server
+g++-14-aarch64-linux-gnu: /usr/libexec/gcc/aarch64-linux-gnu/14/g++-mapper-server
+/usr/libexec/gcc/aarch64-linux-gnu/14/g++-mapper-server: OK
+g++-14-aarch64-linux-gnu	14.2.0-19
+igcc_0.2.1_arm64.deb 46185732 bytes
+Version: 0.2.1
+Section: devel
+Priority: optional
+Maintainer: igcc local builds <igcc@localhost.invalid>
+Installed-Size: 167068
+Package: igcc
+Architecture: arm64
+Depends: gcc-14 (= 14.2.0-19), g++-14 (= 14.2.0-19), ccache (>= 4.8), mold, libc6 (>= 2.38), libgcc-s1 (>= 4.2), libgmp10 (>= 2:6.3.0+dfsg), libisl23 (>= 0.15), libmpc3 (>= 1.1.0), libmpfr6 (>= 3.1.3), libstdc++6 (>= 11), libzstd1 (>= 1.5.5), zlib1g (>= 1:1.2.2)
+Built-Using: gcc-14 (= 14.2.0-19)
+Description: profile-optimized GCC 14 C and C++ compilers for Debian
+ Provides igcc and ig++ with private cc1 and cc1plus executables.
+ Uses the Debian GCC driver, libraries and specs. System compilers
+ are left in place. Optional drop-in names live in /usr/lib/igcc/bin.
+drwxr-xr-x root/root         0 2026-12-16 03:16 ./
+drwxr-xr-x root/root         0 2026-12-16 03:16 ./usr/
+drwxr-xr-x root/root         0 2026-12-16 03:16 ./usr/bin/
+-rwxr-xr-x root/root     67560 2026-12-16 03:16 ./usr/bin/igcc
+drwxr-xr-x root/root         0 2026-12-16 03:16 ./usr/lib/
+drwxr-xr-x root/root         0 2026-12-16 03:16 ./usr/lib/igcc/
+drwxr-xr-x root/root         0 2026-12-16 03:16 ./usr/lib/igcc/bin/
+drwxr-xr-x root/root         0 2026-12-16 03:16 ./usr/libexec/
+drwxr-xr-x root/root         0 2026-12-16 03:16 ./usr/libexec/igcc/
+drwxr-xr-x root/root         0 2026-12-16 03:16 ./usr/libexec/igcc/14/
+-rwxr-xr-x root/root  81112856 2026-12-16 03:16 ./usr/libexec/igcc/14/cc1
+-rwxr-xr-x root/root  89753632 2026-12-16 03:16 ./usr/libexec/igcc/14/cc1plus
+drwxr-xr-x root/root         0 2026-12-16 03:16 ./usr/share/
+drwxr-xr-x root/root         0 2026-12-16 03:16 ./usr/share/doc/
+drwxr-xr-x root/root         0 2026-12-16 03:16 ./usr/share/doc/igcc/
+-rw-r--r-- root/root      4422 2026-12-16 03:16 ./usr/share/doc/igcc/README.md.gz
+-rw-r--r-- root/root       333 2026-12-16 03:16 ./usr/share/doc/igcc/build-info
+-rw-r--r-- root/root     69165 2026-12-16 03:16 ./usr/share/doc/igcc/copyright
+drwxr-xr-x root/root         0 2026-12-16 03:16 ./usr/share/man/
+drwxr-xr-x root/root         0 2026-12-16 03:16 ./usr/share/man/man1/
+-rw-r--r-- root/root       996 2026-12-16 03:16 ./usr/share/man/man1/igcc.1.gz
+lrwxrwxrwx root/root         0 2026-12-16 03:16 ./usr/bin/ig++ -> igcc
+lrwxrwxrwx root/root         0 2026-12-16 03:16 ./usr/lib/igcc/bin/c++ -> ../../../bin/igcc
+lrwxrwxrwx root/root         0 2026-12-16 03:16 ./usr/lib/igcc/bin/cc -> ../../../bin/igcc
+lrwxrwxrwx root/root         0 2026-12-16 03:16 ./usr/lib/igcc/bin/g++ -> ../../../bin/igcc
+lrwxrwxrwx root/root         0 2026-12-16 03:16 ./usr/lib/igcc/bin/gcc -> ../../../bin/igcc
+lrwxrwxrwx root/root         0 2026-12-16 03:16 ./usr/libexec/igcc/14/g++-mapper-server -> ../../gcc/aarch64-linux-gnu/14/g++-mapper-server
+lrwxrwxrwx root/root         0 2026-12-16 03:16 ./usr/share/man/man1/ig++.1.gz -> igcc.1.gz

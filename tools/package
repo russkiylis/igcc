@@ -39,6 +39,11 @@ for tool in cc1 cc1plus; do
     "$front/$tool" -quiet -version -fsyntax-only /dev/null >"$stage/$tool.log" 2>&1
     grep -Fq "(Debian $gcc) version 14.2.0 (aarch64-linux-gnu)" "$stage/$tool.log"
 done
+# An '@' mapper name is resolved relative to cc1plus by GCC itself.
+# Keep the server supplied and updated by the matching Debian G++ package.
+mapper=/usr/libexec/gcc/aarch64-linux-gnu/14/g++-mapper-server
+[[ -x $mapper && $(/usr/bin/g++-14 -print-prog-name=g++-mapper-server) -ef "$mapper" ]]
+ln -s ../../gcc/aarch64-linux-gnu/14/g++-mapper-server "$front/g++-mapper-server"
 key=$(cd "$front" && sha256sum cc1 cc1plus | sha256sum | cut -c1-32)
 make BUILD="$stage/driver" CACHE_KEY="$key" all
 install -s -m755 "$stage/driver/igcc" "$pkg/usr/bin/igcc"

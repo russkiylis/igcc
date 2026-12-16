@@ -17,15 +17,15 @@ tools/build-gcc prepare
 make compiler
 make bolt
 make release
-(cd dist && sha256sum -c igcc_0.2.0_arm64.deb.sha256)
-sudo apt install ./dist/igcc_0.2.0_arm64.deb
+(cd dist && sha256sum -c igcc_0.2.1_arm64.deb.sha256)
+sudo apt install ./dist/igcc_0.2.1_arm64.deb
 make test
 make source
 ```
 
 `make compiler` последовательно выполняет три вызова `tools/build-gcc` с аргументами `instrument`, `train` и `optimize`. В начале сборки применяются патчи Debian, затем [изменение порога сборщика мусора GCC](../patches/ggc-headroom.patch). Результат первого прохода устанавливать нельзя. Он пишет служебные счётчики на диск.
 
-`make bolt` отдельно профилирует программы компиляции после PGO и ThinLTO, применяет BOLT к обеим. В этой VM процессу потребовалось около 6,8 ГиБ физической памяти на пике. Для выпуска `make release` упаковывает именно эти файлы и проверяет содержимое через `tools/check-package`. Цель `make deb VERSION=0.2.0~pgo` позволяет собрать базовый вариант без BOLT с отдельным номером версии.
+`make bolt` отдельно профилирует программы компиляции после PGO и ThinLTO, применяет BOLT к обеим. В этой VM процессу потребовалось около 6,8 ГиБ физической памяти на пике. Для выпуска `make release` упаковывает именно эти файлы и проверяет содержимое через `tools/check-package`. Цель `make deb VERSION=0.2.1~pgo` позволяет собрать базовый вариант без BOLT с отдельным номером версии.
 
 Начиная с 0.2.0, по умолчанию сам GCC собирается с помощью Clang 19. Скрипт установки зависимостей включает `clang-19`, `llvm-19`, `lld-19` и `libclang-rt-19-dev`. Опция `-mtune=apple-m1` выбирает расписание команд при компиляции исходников самого GCC. При установке готового deb инструменты сборки LLVM не нужны.
 
@@ -61,10 +61,10 @@ make source
 Проверка выполняется под обычной учётной записью. Нужен доверенный архив с файлом `.sha256` рядом, уже установленные зависимости и новый каталог на диске Linux. Команда без последнего аргумента останавливается после проверки архива, сборки драйвера и подготовки кода GCC и учебных исходников. Для повторной проверки выбери другой каталог.
 
 ```bash
-tools/check-source dist/igcc_0.2.0_source.tar.gz /var/tmp/igcc-second-build --rebuild
+tools/check-source dist/igcc_0.2.1_source.tar.gz /var/tmp/igcc-second-build --rebuild
 ```
 
-Полный вариант заново собирает и обучает GCC, повторяет BOLT, создаёт deb и извлекает из него обе программы компиляции. Для их проверки собирается временный драйвер с путём к распакованным файлам. Интеграционные тесты запускаются без установки второй копии. Глобальные имена в PATH проверяются отдельно при установке. Архивные профили служат для анализа, повторная сборка получает свои профили. Для второй сборки в выбранном каталоге остаются `compiler/`, `training/`, `unpacked/`, `driver/` и `igcc-0.2.0/dist/` с новым deb.
+Полный вариант заново собирает и обучает GCC, повторяет BOLT, создаёт deb и извлекает из него обе программы компиляции. Для их проверки собирается временный драйвер с путём к распакованным файлам. Интеграционные тесты запускаются без установки второй копии. Глобальные имена в PATH проверяются отдельно при установке. Архивные профили служат для анализа, повторная сборка получает свои профили. Для второй сборки в выбранном каталоге остаются `compiler/`, `training/`, `unpacked/`, `driver/` и `igcc-0.2.1/dist/` с новым deb.
 
 ## Проверки и замеры
 
@@ -81,6 +81,13 @@ tests/dejagnu "$WORK/src" build/results/extra-g++ g++ pch.exp lto.exp
 tests/dejagnu "$WORK/src" build/results/torture-gcc gcc execute.exp
 tests/dejagnu "$WORK/src" build/results/torture-g++ g++ dg-torture.exp
 tests/dejagnu "$WORK/src" build/results/coroutines g++ coroutines.exp coro-torture.exp
+tests/dejagnu "$WORK/src" build/results/abi g++ 'dg.exp=abi/*.C'
+tests/dejagnu "$WORK/src" build/results/exceptions g++ 'dg.exp=eh/*.C'
+tests/dejagnu "$WORK/src" build/results/cpp20 g++ 'dg.exp=cpp2a/*.C'
+tests/dejagnu "$WORK/src" build/results/cpp23 g++ 'dg.exp=cpp23/*.C'
+tests/dejagnu "$WORK/src" build/results/modules g++ modules.exp
+BASELINE=1 tests/dejagnu "$WORK/src" build/results/modules-gcc g++ modules.exp
+python3 tests/compare_sums.py build/results/modules-gcc/g++.sum build/results/modules/g++.sum
 python3 tests/differential.py build/results/diff-800.json --suite "$WORK/src/gcc/testsuite"
 python3 tests/differential.py build/results/diff-3000.json --suite "$WORK/src/gcc/testsuite" --count 1500
 python3 bench/phases.py build/results/debian-phases.json
@@ -103,6 +110,8 @@ python3 bench/iteration.py build/results/iteration.json --rounds 5
 
 `tests/dejagnu` запускает [наборы GCC через DejaGNU](https://gcc.gnu.org/install/test.html) из установленного пакета исходников. Для [проверки совместимости](https://gcc.gnu.org/onlinedocs/gccint/compat-Testing.html) исполняемые программы собираются из отдельных файлов штатным и изменённым GCC в разных сочетаниях. Файлы для запуска `runtest` формируются по образцу `contrib/test_installed` из GCC 14.2. Каждому запуску нужен отдельный новый каталог логов. Чтобы проверить исходное поведение двух одинаковых системных компиляторов, добавь к вызову переменную окружения `BASELINE=1`. Для выполнения тестов с запуском полученных программ используй обычную учётную запись.
 
+При любом FAIL команда `tests/dejagnu` возвращает ненулевой код. В частности, этот исход возможен у обоих компиляторов на `modules.exp`. Запускай проверку каждого варианта отдельно и сохрани оба полных `.sum`. Скрипт `tests/compare_sums.py` сопоставляет строки с результатами вместе с их кратностью, порядок строк не важен. Его нулевой код означает совпадение записей. Наличие FAIL и XFAIL следует смотреть отдельно. В репозиторий попадают сокращённые сводки, для скрипта нужны полные результаты запусков DejaGNU.
+
 ## Дополнительные эксперименты
 
 ```bash
@@ -116,7 +125,7 @@ BOLT требует неочищенные бинарники, таблицу с
 
 ## Как сравнивать разные сборки самого GCC
 
-Тесты с `--candidate` запускают один и тот же драйвер Debian. Для каждого варианта создаются две ссылки на cc1 и cc1plus в отдельном временном каталоге. Остальные программы нового дерева GCC в путь поиска не добавляются. В режиме проектов сохраняются один каталог сборки, один комплект флагов и штатный линковщик. Скрипт сверяет SHA-256 объектных файлов проекта после каждого прогона. Подготовка, проверка и подсчёт хешей выполняются вне таймера.
+Тесты с `--candidate` запускают один и тот же драйвер Debian. Для каждого варианта создаются ссылки на cc1, cc1plus и системный g++-mapper-server в отдельном временном каталоге. Остальные программы нового дерева GCC в путь поиска не добавляются. В режиме проектов сохраняются один каталог сборки, один комплект флагов и штатный линковщик. Скрипт сверяет SHA-256 объектных файлов проекта после каждого прогона. Подготовка, проверка и подсчёт хешей выполняются вне таймера.
 
 ```bash
 python3 bench/suite.py build/results/compare.json --frontends --eigen \
@@ -148,7 +157,7 @@ python3 bench/suite.py build/results/host-projects.json --projects zlib fmtlib n
 python3 bench/cmake_project.py ~/my-project build/comparison.json \
     --config RelWithDebInfo -j4 --rounds 5 --test
 python3 bench/report.py build/comparison.html build/comparison.json
-python3 bench/report.py dist/igcc_0.2.0_report.html
+python3 bench/report.py dist/igcc_0.2.1_report.html
 ```
 
 Без списка JSON скрипт берёт семь серий релиза из `docs/results/<VERSION>/`. Скрипт заново вычисляет медианы по сырым значениям и проверяет их соответствие таблицам. Файл HTML работает локально без сервера, внешних ресурсов и JavaScript. Ссылки ведут к отдельным разделам, флажок над первой диаграммой открывает все времена в миллисекундах. Сгенерировать отчёт по готовым данным можно и на macOS.

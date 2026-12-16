@@ -25,6 +25,8 @@ if args.candidate:
     isolated = tempfile.TemporaryDirectory()
     for program in ("cc1", "cc1plus"):
         (Path(isolated.name)/program).symlink_to((args.candidate/program).resolve(strict=True))
+    mapper = sp.check_output(["g++", "-print-prog-name=g++-mapper-server"], env=env, text=True)
+    (Path(isolated.name)/"g++-mapper-server").symlink_to(Path(mapper.strip()).resolve(strict=True))
 groups = [("gcc", "gnu89", "gcc.c-torture/execute/*.c"),
           ("g++", "gnu++20", "g++.dg/**/*.C")]
 cases = []

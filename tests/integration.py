@@ -354,6 +354,44 @@ class Contracts(unittest.TestCase):
         self.cmd(CXX, *flags, "import.cpp", "api.o", "-o", "import")
         self.cmd("./import")
 
+    def test_cpp_module_mapper(self):
+        # GCC interprets @ after the pipe relative to cc1plus, not via PATH.
+        flags = ["-std=c++20", "-fmodules-ts", "-fmodule-mapper=|@g++-mapper-server"]
+        self.write("mapper.cpp", "export module value;\nexport int answer(){return 42;}\n")
+        self.write("client.cpp", "import value;\nint main(){return answer()!=42;}\n")
+        if TUNED:
+            server = self.cmd(CPP, "-print-prog-name=g++-mapper-server").stdout.strip()
+            self.assertTrue((FRONTENDS / "g++-mapper-server").samefile(server))
+        self.cmd(CXX, *flags, "-c", "mapper.cpp")
+        self.assertTrue((self.work / "gcm.cache/value.gcm").is_file())
+        self.cmd(CXX, *flags, "client.cpp", "mapper.o", "-o", "importer")
+        self.cmd("./importer")
+
+    def test_cmake_module_dependencies(self):
+        self.write("CMakeLists.txt", """cmake_minimum_required(VERSION 3.28)
+project(module_probe LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+add_library(port STATIC)
+target_sources(port PUBLIC FILE_SET CXX_MODULES FILES api.cppm)
+add_executable(probe main.cpp)
+target_link_libraries(probe PRIVATE port)
+""")
+        self.write("main.cpp", "import api;\n#include <cstdio>\n"
+                               "int main(){std::printf(\"%d\", answer);}\n")
+        def interface(n):
+            self.write("api.cppm", f"export module api;\nexport constexpr int answer = {n};\n")
+        interface(42)
+        config = self.cmd("cmake", "-G", "Ninja", "-S", ".", "-B", "out",
+                          "-DCMAKE_BUILD_TYPE=Debug")
+        self.assertIn("CXX compiler identification is GNU 14.", config.stdout)
+        for value in (42, 28):
+            if value != 42:
+                interface(value)
+            self.cmd("cmake", "--build", "out", "-j2")
+            self.assertEqual(self.cmd("./out/probe").stdout, str(value))
+            self.assertIn("no work to do", self.cmd("ninja", "-C", "out", "-n").stdout)
+
     def test_language_dialects(self):
         self.write("language.c", "typedef int vec __attribute__((vector_size(16)));\n"
                                  "int main(void){vec v={1,2,3,4}; typeof(v) x=v+v;"

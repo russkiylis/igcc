@@ -12,9 +12,10 @@ cd "$tmp"
 md5sum --quiet -c DEBIAN/md5sums
 for file in DEBIAN/{preinst,postinst,prerm,postrm}; do [[ ! -e "$file" ]]; done
 expected=$(printf '%s\n' usr/bin/{igcc,ig++} usr/lib/igcc/bin/{cc,c++,gcc,g++} \
-    usr/libexec/igcc/14/{cc1,cc1plus} | sort)
+    usr/libexec/igcc/14/{cc1,cc1plus,g++-mapper-server} | sort)
 actual=$(find usr -not -path 'usr/share/*' ! -type d | sort)
 [[ "$actual" = "$expected" ]]
+[[ $(readlink usr/libexec/igcc/14/g++-mapper-server) == ../../gcc/aarch64-linux-gnu/14/g++-mapper-server ]]
 for alias in usr/bin/ig++ usr/lib/igcc/bin/*; do
     [[ -L $alias && "$alias" -ef usr/bin/igcc ]]
 done

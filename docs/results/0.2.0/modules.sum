@@ -1,0 +1,86 @@
+DejaGNU g++ modules.exp
+PASS outcomes: 8367
+PASS execution lines: 0
+XFAIL: g++.dg/modules/internal-1.C -std=c++17  (test for bogus messages, line 9)
+XFAIL: g++.dg/modules/internal-1.C -std=c++17  (test for bogus messages, line 10)
+XFAIL: g++.dg/modules/internal-1.C -std=c++2a  (test for bogus messages, line 9)
+XFAIL: g++.dg/modules/internal-1.C -std=c++2a  (test for bogus messages, line 10)
+XFAIL: g++.dg/modules/internal-1.C -std=c++2b  (test for bogus messages, line 9)
+XFAIL: g++.dg/modules/internal-1.C -std=c++2b  (test for bogus messages, line 10)
+XFAIL: g++.dg/modules/linkage-2.C -std=c++17  (test for errors, line 30)
+XFAIL: g++.dg/modules/linkage-2.C -std=c++2a  (test for errors, line 30)
+XFAIL: g++.dg/modules/linkage-2.C -std=c++2b  (test for errors, line 30)
+XFAIL: g++.dg/modules/pr101582-1.C -std=c++17  (test for errors, line 5)
+XFAIL: g++.dg/modules/pr101582-1.C -std=c++17  (test for errors, line 6)
+XFAIL: g++.dg/modules/pr101582-1.C -std=c++17  (test for errors, line 7)
+XFAIL: g++.dg/modules/pr101582-1.C -std=c++2a  (test for errors, line 5)
+XFAIL: g++.dg/modules/pr101582-1.C -std=c++2a  (test for errors, line 6)
+XFAIL: g++.dg/modules/pr101582-1.C -std=c++2a  (test for errors, line 7)
+XFAIL: g++.dg/modules/pr101582-1.C -std=c++2b  (test for errors, line 5)
+XFAIL: g++.dg/modules/pr101582-1.C -std=c++2b  (test for errors, line 6)
+XFAIL: g++.dg/modules/pr101582-1.C -std=c++2b  (test for errors, line 7)
+UNSUPPORTED: g++.dg/modules/concept-10_a.H -std=c++17
+UNSUPPORTED: g++.dg/modules/concept-8_a.H -std=c++17
+UNSUPPORTED: g++.dg/modules/concept-9_a.C -std=c++17
+UNSUPPORTED: g++.dg/modules/explicit-bool-1_a.H -std=c++17
+FAIL: g++.dg/modules/extern-tpl-1_b.C -std=c++17 (test for excess errors)
+UNRESOLVED: g++.dg/modules/extern-tpl-1 -std=c++17 link
+FAIL: g++.dg/modules/extern-tpl-1_b.C -std=c++2a (test for excess errors)
+UNRESOLVED: g++.dg/modules/extern-tpl-1 -std=c++2a link
+FAIL: g++.dg/modules/extern-tpl-1_b.C -std=c++2b (test for excess errors)
+UNRESOLVED: g++.dg/modules/extern-tpl-1 -std=c++2b link
+FAIL: g++.dg/modules/inc-xlate-1_e.C -std=c++17 (test for excess errors)
+FAIL: g++.dg/modules/inc-xlate-1_e.C -std=c++2a (test for excess errors)
+FAIL: g++.dg/modules/inc-xlate-1_e.C -std=c++2b (test for excess errors)
+FAIL: g++.dg/modules/legacy-2_b.H -std=c++17 (test for excess errors)
+FAIL: g++.dg/modules/legacy-2_b.H module-cmi  (gcm.cache/$srcdir/g++.dg/modules/legacy-2_b.H.gcm)
+FAIL: g++.dg/modules/legacy-2_d.C -std=c++17 (test for excess errors)
+UNRESOLVED: g++.dg/modules/legacy-2 -std=c++17 link
+UNRESOLVED: g++.dg/modules/legacy-2 -std=c++17 execute
+FAIL: g++.dg/modules/legacy-2_b.H -std=c++2a (test for excess errors)
+FAIL: g++.dg/modules/legacy-2_b.H module-cmi  (gcm.cache/$srcdir/g++.dg/modules/legacy-2_b.H.gcm)
+FAIL: g++.dg/modules/legacy-2_d.C -std=c++2a (test for excess errors)
+UNRESOLVED: g++.dg/modules/legacy-2 -std=c++2a link
+UNRESOLVED: g++.dg/modules/legacy-2 -std=c++2a execute
+FAIL: g++.dg/modules/legacy-2_b.H -std=c++2b (test for excess errors)
+FAIL: g++.dg/modules/legacy-2_b.H module-cmi  (gcm.cache/$srcdir/g++.dg/modules/legacy-2_b.H.gcm)
+FAIL: g++.dg/modules/legacy-2_d.C -std=c++2b (test for excess errors)
+UNRESOLVED: g++.dg/modules/legacy-2 -std=c++2b link
+UNRESOLVED: g++.dg/modules/legacy-2 -std=c++2b execute
+UNSUPPORTED: g++.dg/modules/legacy-6
+UNSUPPORTED: g++.dg/modules/pr99023_a.X -std=c++17
+UNSUPPORTED: g++.dg/modules/pr99023_a.X -std=c++2b
+UNSUPPORTED: g++.dg/modules/target-powerpc-1_a.C -std=c++17
+UNSUPPORTED: g++.dg/modules/target-powerpc-1_a.C -std=c++2a
+UNSUPPORTED: g++.dg/modules/target-powerpc-1_a.C -std=c++2b
+UNSUPPORTED: g++.dg/modules/target-powerpc-2_a.C -std=c++17
+UNSUPPORTED: g++.dg/modules/target-powerpc-2_a.C -std=c++2a
+UNSUPPORTED: g++.dg/modules/target-powerpc-2_a.C -std=c++2b
+XFAIL: g++.dg/modules/tpl-friend-13_e.C -std=c++17  (test for warnings, line 4)
+XFAIL: g++.dg/modules/tpl-friend-13_e.C -std=c++17  at line 14 (test for errors, line )
+XFAIL: g++.dg/modules/tpl-friend-13_e.C -std=c++2a  (test for warnings, line 4)
+XFAIL: g++.dg/modules/tpl-friend-13_e.C -std=c++2a  at line 14 (test for errors, line )
+XFAIL: g++.dg/modules/tpl-friend-13_e.C -std=c++2b  (test for warnings, line 4)
+XFAIL: g++.dg/modules/tpl-friend-13_e.C -std=c++2b  at line 14 (test for errors, line )
+UNSUPPORTED: g++.dg/modules/using-enum-3_a.C -std=c++17
+FAIL: g++.dg/modules/xtreme-header-1_b.C -std=c++17 (test for excess errors)
+FAIL: g++.dg/modules/xtreme-header-1_b.C -std=c++2a (test for excess errors)
+FAIL: g++.dg/modules/xtreme-header-1_b.C -std=c++2b (test for excess errors)
+FAIL: g++.dg/modules/xtreme-header-2_b.C -std=c++17 (test for excess errors)
+FAIL: g++.dg/modules/xtreme-header-2_b.C -std=c++2a (test for excess errors)
+FAIL: g++.dg/modules/xtreme-header-2_b.C -std=c++2b (test for excess errors)
+FAIL: g++.dg/modules/xtreme-header-5_b.C -std=c++17 (test for excess errors)
+FAIL: g++.dg/modules/xtreme-header-5_b.C -std=c++2a (test for excess errors)
+FAIL: g++.dg/modules/xtreme-header-5_b.C -std=c++2b (test for excess errors)
+FAIL: g++.dg/modules/xtreme-header_b.C -std=c++17 (test for excess errors)
+FAIL: g++.dg/modules/xtreme-header_b.C -std=c++2a (test for excess errors)
+FAIL: g++.dg/modules/xtreme-header_b.C -std=c++2b (test for excess errors)
+FAIL: g++.dg/modules/xtreme-tr1_b.C -std=c++17 (test for excess errors)
+FAIL: g++.dg/modules/xtreme-tr1_b.C -std=c++2a (test for excess errors)
+FAIL: g++.dg/modules/xtreme-tr1_b.C -std=c++2b (test for excess errors)
+# of expected passes		8367
+# of unexpected failures	30
+# of expected failures		24
+# of unresolved testcases	9
+# of unsupported tests		14
+/usr/bin/ig++  version 14.2.0 (Debian 14.2.0-19)

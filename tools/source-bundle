@@ -15,6 +15,7 @@ trap 'rm -rf -- "$stage"' EXIT
 src=$stage/$base
 mkdir -p "$src"/{debian-source,corpus}
 cp -R COPYING Makefile VERSION README.md bench docs packaging patches src tests tools "$src/"
+printf '%s\n' "$version" >"$src/VERSION"
 find "$src" -type d -name __pycache__ -prune -exec rm -rf -- {} +
 origin=/usr/src/gcc-14
 if [[ -f debian-source/debian/changelog ]]; then origin=$PWD/debian-source; fi

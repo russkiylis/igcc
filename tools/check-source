@@ -52,6 +52,9 @@ make release
 deb="dist/igcc_${version}_arm64.deb"
 dpkg-deb -x "$deb" "$output/unpacked"
 front="$output/unpacked/usr/libexec/igcc/14"
+# Model the installed Debian G++ dependency behind the relative mapper link.
+ln -s /usr/libexec/gcc "$output/unpacked/usr/libexec/gcc"
+test -x "$front/g++-mapper-server"
 # The package launcher points to /usr, so compile a disposable launcher
 # which uses only the new payload, without touching an installed release.
 key=$(awk '/^cache key / {print $3}' "$output/unpacked/usr/share/doc/igcc/build-info")
