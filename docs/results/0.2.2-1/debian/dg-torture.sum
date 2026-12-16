@@ -1,0 +1,350 @@
+DejaGNU g++ dg-torture.exp
+PASS outcomes: 9893
+PASS execution lines: 1452
+XFAIL: c-c++-common/torture/aarch64-vect-lane-2.c   -O2 -flto -fuse-linker-plugin -fno-fat-lto-objects   (test for errors, line 6)
+UNSUPPORTED: c-c++-common/torture/asm-inline.c   -O0
+UNSUPPORTED: c-c++-common/torture/asm-inline.c   -O3 -g
+UNSUPPORTED: c-c++-common/torture/attr-noinit-1.c   -O0
+UNSUPPORTED: c-c++-common/torture/attr-noinit-1.c   -O1
+UNSUPPORTED: c-c++-common/torture/attr-noinit-1.c   -O2
+UNSUPPORTED: c-c++-common/torture/attr-noinit-1.c   -O3 -g
+UNSUPPORTED: c-c++-common/torture/attr-noinit-1.c   -Os
+UNSUPPORTED: c-c++-common/torture/attr-noinit-1.c   -O2 -flto -fno-use-linker-plugin -flto-partition=none
+UNSUPPORTED: c-c++-common/torture/attr-noinit-1.c   -O2 -flto -fuse-linker-plugin -fno-fat-lto-objects
+UNSUPPORTED: c-c++-common/torture/attr-noinit-2.c   -O0
+UNSUPPORTED: c-c++-common/torture/attr-noinit-2.c   -O1
+UNSUPPORTED: c-c++-common/torture/attr-noinit-2.c   -O2
+UNSUPPORTED: c-c++-common/torture/attr-noinit-2.c   -O3 -g
+UNSUPPORTED: c-c++-common/torture/attr-noinit-2.c   -Os
+UNSUPPORTED: c-c++-common/torture/attr-noinit-2.c   -O2 -flto -fno-use-linker-plugin -flto-partition=none
+UNSUPPORTED: c-c++-common/torture/attr-noinit-2.c   -O2 -flto -fuse-linker-plugin -fno-fat-lto-objects
+UNSUPPORTED: c-c++-common/torture/attr-noinit-3.c   -O0
+UNSUPPORTED: c-c++-common/torture/attr-noinit-3.c   -O1
+UNSUPPORTED: c-c++-common/torture/attr-noinit-3.c   -O2
+UNSUPPORTED: c-c++-common/torture/attr-noinit-3.c   -O3 -g
+UNSUPPORTED: c-c++-common/torture/attr-noinit-3.c   -Os
+UNSUPPORTED: c-c++-common/torture/attr-noinit-3.c   -O2 -flto -fno-use-linker-plugin -flto-partition=none
+UNSUPPORTED: c-c++-common/torture/attr-noinit-3.c   -O2 -flto -fuse-linker-plugin -fno-fat-lto-objects
+UNSUPPORTED: c-c++-common/torture/attr-noinit-invalid.c   -O0
+UNSUPPORTED: c-c++-common/torture/attr-noinit-invalid.c   -O1
+UNSUPPORTED: c-c++-common/torture/attr-noinit-invalid.c   -O2
+UNSUPPORTED: c-c++-common/torture/attr-noinit-invalid.c   -O3 -g
+UNSUPPORTED: c-c++-common/torture/attr-noinit-invalid.c   -Os
+UNSUPPORTED: c-c++-common/torture/attr-noinit-invalid.c   -O2 -flto -fno-use-linker-plugin -flto-partition=none
+UNSUPPORTED: c-c++-common/torture/attr-noinit-invalid.c   -O2 -flto -fuse-linker-plugin -fno-fat-lto-objects
+UNSUPPORTED: c-c++-common/torture/attr-persistent-1.c   -O0
+UNSUPPORTED: c-c++-common/torture/attr-persistent-1.c   -O1
+UNSUPPORTED: c-c++-common/torture/attr-persistent-1.c   -O2
+UNSUPPORTED: c-c++-common/torture/attr-persistent-1.c   -O3 -g
+UNSUPPORTED: c-c++-common/torture/attr-persistent-1.c   -Os
+UNSUPPORTED: c-c++-common/torture/attr-persistent-1.c   -O2 -flto -fno-use-linker-plugin -flto-partition=none
+UNSUPPORTED: c-c++-common/torture/attr-persistent-1.c   -O2 -flto -fuse-linker-plugin -fno-fat-lto-objects
+UNSUPPORTED: c-c++-common/torture/attr-persistent-2.c   -O0
+UNSUPPORTED: c-c++-common/torture/attr-persistent-2.c   -O1
+UNSUPPORTED: c-c++-common/torture/attr-persistent-2.c   -O2
+UNSUPPORTED: c-c++-common/torture/attr-persistent-2.c   -O3 -g
+UNSUPPORTED: c-c++-common/torture/attr-persistent-2.c   -Os
+UNSUPPORTED: c-c++-common/torture/attr-persistent-2.c   -O2 -flto -fno-use-linker-plugin -flto-partition=none
+UNSUPPORTED: c-c++-common/torture/attr-persistent-2.c   -O2 -flto -fuse-linker-plugin -fno-fat-lto-objects
+UNSUPPORTED: c-c++-common/torture/attr-persistent-3.c   -O0
+UNSUPPORTED: c-c++-common/torture/attr-persistent-3.c   -O1
+UNSUPPORTED: c-c++-common/torture/attr-persistent-3.c   -O2
+UNSUPPORTED: c-c++-common/torture/attr-persistent-3.c   -O3 -g
+UNSUPPORTED: c-c++-common/torture/attr-persistent-3.c   -Os
+UNSUPPORTED: c-c++-common/torture/attr-persistent-3.c   -O2 -flto -fno-use-linker-plugin -flto-partition=none
+UNSUPPORTED: c-c++-common/torture/attr-persistent-3.c   -O2 -flto -fuse-linker-plugin -fno-fat-lto-objects
+UNSUPPORTED: c-c++-common/torture/attr-persistent-invalid.c   -O0
+UNSUPPORTED: c-c++-common/torture/attr-persistent-invalid.c   -O1
+UNSUPPORTED: c-c++-common/torture/attr-persistent-invalid.c   -O2
+UNSUPPORTED: c-c++-common/torture/attr-persistent-invalid.c   -O3 -g
+UNSUPPORTED: c-c++-common/torture/attr-persistent-invalid.c   -Os
+UNSUPPORTED: c-c++-common/torture/attr-persistent-invalid.c   -O2 -flto -fno-use-linker-plugin -flto-partition=none
+UNSUPPORTED: c-c++-common/torture/attr-persistent-invalid.c   -O2 -flto -fuse-linker-plugin -fno-fat-lto-objects
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-1.c   -O1
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-1.c   -O3 -g
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-1.c   -Os
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-10.c   -O1
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-10.c   -O3 -g
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-10.c   -Os
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-11.c   -O1
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-11.c   -O3 -g
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-11.c   -Os
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-12.c   -O1
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-12.c   -O3 -g
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-12.c   -Os
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-13.c   -O1
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-13.c   -O3 -g
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-13.c   -Os
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-14.c   -O1
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-14.c   -O3 -g
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-14.c   -Os
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-15.c   -O1
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-15.c   -O3 -g
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-15.c   -Os
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-16.c   -O1
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-16.c   -O3 -g
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-16.c   -Os
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-17.c   -O1
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-17.c   -O3 -g
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-17.c   -Os
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-18.c   -O1
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-18.c   -O3 -g
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-18.c   -Os
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-2.c   -O1
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-2.c   -O3 -g
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-2.c   -Os
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-3.c   -O1
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-3.c   -O3 -g
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-3.c   -Os
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-4.c   -O1
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-4.c   -O3 -g
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-4.c   -Os
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-5.c   -O1
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-5.c   -O3 -g
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-5.c   -Os
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-6.c   -O1
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-6.c   -O3 -g
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-6.c   -Os
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-7.c   -O1
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-7.c   -O3 -fomit-frame-pointer -funroll-loops -fpeel-loops -ftracer -finline-functions
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-7.c   -O3 -g
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-7.c   -Os
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-8.c   -O1
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-8.c   -O3 -g
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-8.c   -Os
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-9.c   -O1
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-9.c   -O3 -g
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-9.c   -Os
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-p-1.c   -O1
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-p-1.c   -O3 -g
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-p-1.c   -Os
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-p-10.c   -O1
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-p-10.c   -O3 -g
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-p-10.c   -Os
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-p-11.c   -O1
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-p-11.c   -O3 -g
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-p-11.c   -Os
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-p-12.c   -O1
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-p-12.c   -O3 -g
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-p-12.c   -Os
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-p-13.c   -O1
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-p-13.c   -O3 -g
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-p-13.c   -Os
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-p-14.c   -O1
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-p-14.c   -O3 -g
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-p-14.c   -Os
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-p-15.c   -O1
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-p-15.c   -O3 -g
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-p-15.c   -Os
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-p-16.c   -O1
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-p-16.c   -O3 -g
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-p-16.c   -Os
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-p-17.c   -O1
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-p-17.c   -O3 -g
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-p-17.c   -Os
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-p-18.c   -O1
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-p-18.c   -O3 -g
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-p-18.c   -Os
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-p-19.c   -O1
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-p-19.c   -O3 -g
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-p-19.c   -Os
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-p-2.c   -O1
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-p-2.c   -O3 -g
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-p-2.c   -Os
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-p-3.c   -O1
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-p-3.c   -O3 -g
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-p-3.c   -Os
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-p-4.c   -O1
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-p-4.c   -O3 -g
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-p-4.c   -Os
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-p-5.c   -O1
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-p-5.c   -O3 -g
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-p-5.c   -Os
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-p-6.c   -O1
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-p-6.c   -O3 -g
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-p-6.c   -Os
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-p-7.c   -O1
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-p-7.c   -O3 -fomit-frame-pointer -funroll-loops -fpeel-loops -ftracer -finline-functions
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-p-7.c   -O3 -g
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-p-7.c   -Os
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-p-8.c   -O1
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-p-8.c   -O3 -g
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-p-8.c   -Os
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-p-9.c   -O1
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-p-9.c   -O3 -g
+UNSUPPORTED: c-c++-common/torture/builtin-arith-overflow-p-9.c   -Os
+XFAIL: c-c++-common/torture/strub-ptrfn2.c   -O0   (test for warnings, line 25)
+XFAIL: c-c++-common/torture/strub-ptrfn2.c   -O0   (test for warnings, line 26)
+XFAIL: c-c++-common/torture/strub-ptrfn2.c   -O0   (test for warnings, line 27)
+XFAIL: c-c++-common/torture/strub-ptrfn2.c   -O0   (test for errors, line 31)
+XFAIL: c-c++-common/torture/strub-ptrfn2.c   -O0   (test for warnings, line 47)
+XFAIL: c-c++-common/torture/strub-ptrfn2.c   -O0   (test for warnings, line 48)
+XFAIL: c-c++-common/torture/strub-ptrfn2.c   -O0   (test for warnings, line 49)
+XFAIL: c-c++-common/torture/strub-ptrfn2.c   -O0   (test for errors, line 53)
+XFAIL: c-c++-common/torture/strub-ptrfn2.c   -O1   (test for warnings, line 25)
+XFAIL: c-c++-common/torture/strub-ptrfn2.c   -O1   (test for warnings, line 26)
+XFAIL: c-c++-common/torture/strub-ptrfn2.c   -O1   (test for warnings, line 27)
+XFAIL: c-c++-common/torture/strub-ptrfn2.c   -O1   (test for errors, line 31)
+XFAIL: c-c++-common/torture/strub-ptrfn2.c   -O1   (test for warnings, line 47)
+XFAIL: c-c++-common/torture/strub-ptrfn2.c   -O1   (test for warnings, line 48)
+XFAIL: c-c++-common/torture/strub-ptrfn2.c   -O1   (test for warnings, line 49)
+XFAIL: c-c++-common/torture/strub-ptrfn2.c   -O1   (test for errors, line 53)
+XFAIL: c-c++-common/torture/strub-ptrfn2.c   -O2   (test for warnings, line 25)
+XFAIL: c-c++-common/torture/strub-ptrfn2.c   -O2   (test for warnings, line 26)
+XFAIL: c-c++-common/torture/strub-ptrfn2.c   -O2   (test for warnings, line 27)
+XFAIL: c-c++-common/torture/strub-ptrfn2.c   -O2   (test for errors, line 31)
+XFAIL: c-c++-common/torture/strub-ptrfn2.c   -O2   (test for warnings, line 47)
+XFAIL: c-c++-common/torture/strub-ptrfn2.c   -O2   (test for warnings, line 48)
+XFAIL: c-c++-common/torture/strub-ptrfn2.c   -O2   (test for warnings, line 49)
+XFAIL: c-c++-common/torture/strub-ptrfn2.c   -O2   (test for errors, line 53)
+XFAIL: c-c++-common/torture/strub-ptrfn2.c   -O3 -g   (test for warnings, line 25)
+XFAIL: c-c++-common/torture/strub-ptrfn2.c   -O3 -g   (test for warnings, line 26)
+XFAIL: c-c++-common/torture/strub-ptrfn2.c   -O3 -g   (test for warnings, line 27)
+XFAIL: c-c++-common/torture/strub-ptrfn2.c   -O3 -g   (test for errors, line 31)
+XFAIL: c-c++-common/torture/strub-ptrfn2.c   -O3 -g   (test for warnings, line 47)
+XFAIL: c-c++-common/torture/strub-ptrfn2.c   -O3 -g   (test for warnings, line 48)
+XFAIL: c-c++-common/torture/strub-ptrfn2.c   -O3 -g   (test for warnings, line 49)
+XFAIL: c-c++-common/torture/strub-ptrfn2.c   -O3 -g   (test for errors, line 53)
+XFAIL: c-c++-common/torture/strub-ptrfn2.c   -Os   (test for warnings, line 25)
+XFAIL: c-c++-common/torture/strub-ptrfn2.c   -Os   (test for warnings, line 26)
+XFAIL: c-c++-common/torture/strub-ptrfn2.c   -Os   (test for warnings, line 27)
+XFAIL: c-c++-common/torture/strub-ptrfn2.c   -Os   (test for errors, line 31)
+XFAIL: c-c++-common/torture/strub-ptrfn2.c   -Os   (test for warnings, line 47)
+XFAIL: c-c++-common/torture/strub-ptrfn2.c   -Os   (test for warnings, line 48)
+XFAIL: c-c++-common/torture/strub-ptrfn2.c   -Os   (test for warnings, line 49)
+XFAIL: c-c++-common/torture/strub-ptrfn2.c   -Os   (test for errors, line 53)
+XFAIL: c-c++-common/torture/strub-ptrfn2.c   -O2 -flto -fno-use-linker-plugin -flto-partition=none   (test for warnings, line 25)
+XFAIL: c-c++-common/torture/strub-ptrfn2.c   -O2 -flto -fno-use-linker-plugin -flto-partition=none   (test for warnings, line 26)
+XFAIL: c-c++-common/torture/strub-ptrfn2.c   -O2 -flto -fno-use-linker-plugin -flto-partition=none   (test for warnings, line 27)
+XFAIL: c-c++-common/torture/strub-ptrfn2.c   -O2 -flto -fno-use-linker-plugin -flto-partition=none   (test for errors, line 31)
+XFAIL: c-c++-common/torture/strub-ptrfn2.c   -O2 -flto -fno-use-linker-plugin -flto-partition=none   (test for warnings, line 47)
+XFAIL: c-c++-common/torture/strub-ptrfn2.c   -O2 -flto -fno-use-linker-plugin -flto-partition=none   (test for warnings, line 48)
+XFAIL: c-c++-common/torture/strub-ptrfn2.c   -O2 -flto -fno-use-linker-plugin -flto-partition=none   (test for warnings, line 49)
+XFAIL: c-c++-common/torture/strub-ptrfn2.c   -O2 -flto -fno-use-linker-plugin -flto-partition=none   (test for errors, line 53)
+XFAIL: c-c++-common/torture/strub-ptrfn2.c   -O2 -flto -fuse-linker-plugin -fno-fat-lto-objects   (test for warnings, line 25)
+XFAIL: c-c++-common/torture/strub-ptrfn2.c   -O2 -flto -fuse-linker-plugin -fno-fat-lto-objects   (test for warnings, line 26)
+XFAIL: c-c++-common/torture/strub-ptrfn2.c   -O2 -flto -fuse-linker-plugin -fno-fat-lto-objects   (test for warnings, line 27)
+XFAIL: c-c++-common/torture/strub-ptrfn2.c   -O2 -flto -fuse-linker-plugin -fno-fat-lto-objects   (test for errors, line 31)
+XFAIL: c-c++-common/torture/strub-ptrfn2.c   -O2 -flto -fuse-linker-plugin -fno-fat-lto-objects   (test for warnings, line 47)
+XFAIL: c-c++-common/torture/strub-ptrfn2.c   -O2 -flto -fuse-linker-plugin -fno-fat-lto-objects   (test for warnings, line 48)
+XFAIL: c-c++-common/torture/strub-ptrfn2.c   -O2 -flto -fuse-linker-plugin -fno-fat-lto-objects   (test for warnings, line 49)
+XFAIL: c-c++-common/torture/strub-ptrfn2.c   -O2 -flto -fuse-linker-plugin -fno-fat-lto-objects   (test for errors, line 53)
+XFAIL: c-c++-common/torture/strub-ptrfn3.c   -O0   (test for warnings, line 20)
+XFAIL: c-c++-common/torture/strub-ptrfn3.c   -O0   (test for warnings, line 21)
+XFAIL: c-c++-common/torture/strub-ptrfn3.c   -O0   (test for warnings, line 22)
+XFAIL: c-c++-common/torture/strub-ptrfn3.c   -O0   (test for warnings, line 42)
+XFAIL: c-c++-common/torture/strub-ptrfn3.c   -O0   (test for warnings, line 43)
+XFAIL: c-c++-common/torture/strub-ptrfn3.c   -O0   (test for warnings, line 44)
+XFAIL: c-c++-common/torture/strub-ptrfn3.c   -O1   (test for warnings, line 20)
+XFAIL: c-c++-common/torture/strub-ptrfn3.c   -O1   (test for warnings, line 21)
+XFAIL: c-c++-common/torture/strub-ptrfn3.c   -O1   (test for warnings, line 22)
+XFAIL: c-c++-common/torture/strub-ptrfn3.c   -O1   (test for warnings, line 42)
+XFAIL: c-c++-common/torture/strub-ptrfn3.c   -O1   (test for warnings, line 43)
+XFAIL: c-c++-common/torture/strub-ptrfn3.c   -O1   (test for warnings, line 44)
+XFAIL: c-c++-common/torture/strub-ptrfn3.c   -O2   (test for warnings, line 20)
+XFAIL: c-c++-common/torture/strub-ptrfn3.c   -O2   (test for warnings, line 21)
+XFAIL: c-c++-common/torture/strub-ptrfn3.c   -O2   (test for warnings, line 22)
+XFAIL: c-c++-common/torture/strub-ptrfn3.c   -O2   (test for warnings, line 42)
+XFAIL: c-c++-common/torture/strub-ptrfn3.c   -O2   (test for warnings, line 43)
+XFAIL: c-c++-common/torture/strub-ptrfn3.c   -O2   (test for warnings, line 44)
+XFAIL: c-c++-common/torture/strub-ptrfn3.c   -O3 -g   (test for warnings, line 20)
+XFAIL: c-c++-common/torture/strub-ptrfn3.c   -O3 -g   (test for warnings, line 21)
+XFAIL: c-c++-common/torture/strub-ptrfn3.c   -O3 -g   (test for warnings, line 22)
+XFAIL: c-c++-common/torture/strub-ptrfn3.c   -O3 -g   (test for warnings, line 42)
+XFAIL: c-c++-common/torture/strub-ptrfn3.c   -O3 -g   (test for warnings, line 43)
+XFAIL: c-c++-common/torture/strub-ptrfn3.c   -O3 -g   (test for warnings, line 44)
+XFAIL: c-c++-common/torture/strub-ptrfn3.c   -Os   (test for warnings, line 20)
+XFAIL: c-c++-common/torture/strub-ptrfn3.c   -Os   (test for warnings, line 21)
+XFAIL: c-c++-common/torture/strub-ptrfn3.c   -Os   (test for warnings, line 22)
+XFAIL: c-c++-common/torture/strub-ptrfn3.c   -Os   (test for warnings, line 42)
+XFAIL: c-c++-common/torture/strub-ptrfn3.c   -Os   (test for warnings, line 43)
+XFAIL: c-c++-common/torture/strub-ptrfn3.c   -Os   (test for warnings, line 44)
+XFAIL: c-c++-common/torture/strub-ptrfn3.c   -O2 -flto -fno-use-linker-plugin -flto-partition=none   (test for warnings, line 20)
+XFAIL: c-c++-common/torture/strub-ptrfn3.c   -O2 -flto -fno-use-linker-plugin -flto-partition=none   (test for warnings, line 21)
+XFAIL: c-c++-common/torture/strub-ptrfn3.c   -O2 -flto -fno-use-linker-plugin -flto-partition=none   (test for warnings, line 22)
+XFAIL: c-c++-common/torture/strub-ptrfn3.c   -O2 -flto -fno-use-linker-plugin -flto-partition=none   (test for warnings, line 42)
+XFAIL: c-c++-common/torture/strub-ptrfn3.c   -O2 -flto -fno-use-linker-plugin -flto-partition=none   (test for warnings, line 43)
+XFAIL: c-c++-common/torture/strub-ptrfn3.c   -O2 -flto -fno-use-linker-plugin -flto-partition=none   (test for warnings, line 44)
+XFAIL: c-c++-common/torture/strub-ptrfn3.c   -O2 -flto -fuse-linker-plugin -fno-fat-lto-objects   (test for warnings, line 20)
+XFAIL: c-c++-common/torture/strub-ptrfn3.c   -O2 -flto -fuse-linker-plugin -fno-fat-lto-objects   (test for warnings, line 21)
+XFAIL: c-c++-common/torture/strub-ptrfn3.c   -O2 -flto -fuse-linker-plugin -fno-fat-lto-objects   (test for warnings, line 22)
+XFAIL: c-c++-common/torture/strub-ptrfn3.c   -O2 -flto -fuse-linker-plugin -fno-fat-lto-objects   (test for warnings, line 42)
+XFAIL: c-c++-common/torture/strub-ptrfn3.c   -O2 -flto -fuse-linker-plugin -fno-fat-lto-objects   (test for warnings, line 43)
+XFAIL: c-c++-common/torture/strub-ptrfn3.c   -O2 -flto -fuse-linker-plugin -fno-fat-lto-objects   (test for warnings, line 44)
+UNSUPPORTED: g++.dg/torture/Wsizeof-pointer-memaccess1.C   -O1
+UNSUPPORTED: g++.dg/torture/Wsizeof-pointer-memaccess1.C   -O3 -g
+UNSUPPORTED: g++.dg/torture/Wsizeof-pointer-memaccess1.C   -Os
+UNSUPPORTED: g++.dg/torture/Wsizeof-pointer-memaccess1.C   -O2 -flto -fno-use-linker-plugin -flto-partition=none
+UNSUPPORTED: g++.dg/torture/Wsizeof-pointer-memaccess1.C   -O2 -flto -fuse-linker-plugin -fno-fat-lto-objects
+UNSUPPORTED: g++.dg/torture/Wsizeof-pointer-memaccess2.C   -O1
+UNSUPPORTED: g++.dg/torture/Wsizeof-pointer-memaccess2.C   -O3 -g
+UNSUPPORTED: g++.dg/torture/Wsizeof-pointer-memaccess2.C   -Os
+UNSUPPORTED: g++.dg/torture/Wsizeof-pointer-memaccess2.C   -O2 -flto -fno-use-linker-plugin -flto-partition=none
+UNSUPPORTED: g++.dg/torture/Wsizeof-pointer-memaccess2.C   -O2 -flto -fuse-linker-plugin -fno-fat-lto-objects
+UNSUPPORTED: g++.dg/torture/darwin-cfstring-3.C   -O0
+UNSUPPORTED: g++.dg/torture/darwin-cfstring-3.C   -O1
+UNSUPPORTED: g++.dg/torture/darwin-cfstring-3.C   -O2
+UNSUPPORTED: g++.dg/torture/darwin-cfstring-3.C   -O3 -g
+UNSUPPORTED: g++.dg/torture/darwin-cfstring-3.C   -Os
+UNSUPPORTED: g++.dg/torture/darwin-cfstring-3.C   -O2 -flto -fno-use-linker-plugin -flto-partition=none
+UNSUPPORTED: g++.dg/torture/darwin-cfstring-3.C   -O2 -flto -fuse-linker-plugin -fno-fat-lto-objects
+UNSUPPORTED: g++.dg/torture/except-1.C   -O0
+UNSUPPORTED: g++.dg/torture/except-1.C   -O1
+UNSUPPORTED: g++.dg/torture/except-1.C   -O2
+UNSUPPORTED: g++.dg/torture/except-1.C   -O3 -g
+UNSUPPORTED: g++.dg/torture/except-1.C   -Os
+UNSUPPORTED: g++.dg/torture/except-1.C   -O2 -flto -fno-use-linker-plugin -flto-partition=none
+UNSUPPORTED: g++.dg/torture/except-1.C   -O2 -flto -fuse-linker-plugin -fno-fat-lto-objects
+UNSUPPORTED: g++.dg/torture/ppc-ldst-array.C   -O0
+UNSUPPORTED: g++.dg/torture/ppc-ldst-array.C   -O1
+UNSUPPORTED: g++.dg/torture/ppc-ldst-array.C   -O2
+UNSUPPORTED: g++.dg/torture/ppc-ldst-array.C   -O3 -g
+UNSUPPORTED: g++.dg/torture/ppc-ldst-array.C   -Os
+UNSUPPORTED: g++.dg/torture/ppc-ldst-array.C   -O2 -flto -fno-use-linker-plugin -flto-partition=none
+UNSUPPORTED: g++.dg/torture/ppc-ldst-array.C   -O2 -flto -fuse-linker-plugin -fno-fat-lto-objects
+XFAIL: g++.dg/torture/pr101373.C   -O0  execution test
+XFAIL: g++.dg/torture/pr101373.C   -O1  execution test
+XFAIL: g++.dg/torture/pr101373.C   -O2  execution test
+XFAIL: g++.dg/torture/pr101373.C   -O3 -g  execution test
+XFAIL: g++.dg/torture/pr101373.C   -Os  execution test
+XFAIL: g++.dg/torture/pr101373.C   -O2 -flto -fno-use-linker-plugin -flto-partition=none  execution test
+XFAIL: g++.dg/torture/pr101373.C   -O2 -flto -fuse-linker-plugin -fno-fat-lto-objects  execution test
+UNSUPPORTED: g++.dg/torture/pr106922.C   -O1
+UNSUPPORTED: g++.dg/torture/pr34850.C   -O0
+UNSUPPORTED: g++.dg/torture/pr44900.C   -O0
+UNSUPPORTED: g++.dg/torture/pr44900.C   -O1
+UNSUPPORTED: g++.dg/torture/pr44900.C   -O2
+UNSUPPORTED: g++.dg/torture/pr44900.C   -O3 -g
+UNSUPPORTED: g++.dg/torture/pr44900.C   -Os
+UNSUPPORTED: g++.dg/torture/pr44900.C   -O2 -flto -fno-use-linker-plugin -flto-partition=none
+UNSUPPORTED: g++.dg/torture/pr44900.C   -O2 -flto -fuse-linker-plugin -fno-fat-lto-objects
+UNSUPPORTED: g++.dg/torture/pr51344.C   -O0
+UNSUPPORTED: g++.dg/torture/pr51344.C   -O1
+UNSUPPORTED: g++.dg/torture/pr51344.C   -O2
+UNSUPPORTED: g++.dg/torture/pr51344.C   -O3 -g
+UNSUPPORTED: g++.dg/torture/pr51344.C   -Os
+UNSUPPORTED: g++.dg/torture/pr51344.C   -O2 -flto -fno-use-linker-plugin -flto-partition=none
+UNSUPPORTED: g++.dg/torture/pr51344.C   -O2 -flto -fuse-linker-plugin -fno-fat-lto-objects
+UNSUPPORTED: g++.dg/torture/pr53085.C   -O2 -flto -fuse-linker-plugin -fno-fat-lto-objects
+UNSUPPORTED: g++.dg/torture/pr79905.C   -O0
+UNSUPPORTED: g++.dg/torture/pr79905.C   -O1
+UNSUPPORTED: g++.dg/torture/pr79905.C   -O2
+UNSUPPORTED: g++.dg/torture/pr79905.C   -O3 -g
+UNSUPPORTED: g++.dg/torture/pr79905.C   -Os
+UNSUPPORTED: g++.dg/torture/pr79905.C   -O2 -flto -fno-use-linker-plugin -flto-partition=none
+UNSUPPORTED: g++.dg/torture/pr79905.C   -O2 -flto -fuse-linker-plugin -fno-fat-lto-objects
+UNSUPPORTED: g++.dg/torture/pr84190.C   -O2 -flto -fno-use-linker-plugin -flto-partition=none
+UNSUPPORTED: g++.dg/torture/pr84190.C   -O2 -flto -fuse-linker-plugin -fno-fat-lto-objects
+UNSUPPORTED: g++.dg/torture/pr85334.C   -O0
+UNSUPPORTED: g++.dg/torture/pr85334.C   -O1
+UNSUPPORTED: g++.dg/torture/pr85334.C   -O2
+UNSUPPORTED: g++.dg/torture/pr85334.C   -O3 -g
+UNSUPPORTED: g++.dg/torture/pr85334.C   -Os
+UNSUPPORTED: g++.dg/torture/pr85334.C   -O2 -flto -fno-use-linker-plugin -flto-partition=none
+UNSUPPORTED: g++.dg/torture/pr85334.C   -O2 -flto -fuse-linker-plugin -fno-fat-lto-objects
+UNSUPPORTED: g++.dg/torture/pr85627.C   -O2 -flto -fno-use-linker-plugin -flto-partition=none
+UNSUPPORTED: g++.dg/torture/pr85627.C   -O2 -flto -fuse-linker-plugin -fno-fat-lto-objects
+# of expected passes		9893
+# of expected failures		106
+# of unsupported tests		237
+/usr/bin/g++  version 14.2.0 (Debian 14.2.0-19)

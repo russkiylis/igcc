@@ -1,0 +1,12 @@
+DejaGNU gcc compat.exp
+PASS outcomes: 780
+PASS execution lines: 240
+UNSUPPORTED: gcc.dg/compat/pr38736_main.c
+UNSUPPORTED: gcc.dg/compat/union-m128-1_main.c
+UNSUPPORTED: gcc.dg/compat/vector-1a_main.c
+UNSUPPORTED: gcc.dg/compat/vector-1b_main.c
+UNSUPPORTED: gcc.dg/compat/vector-2a_main.c
+UNSUPPORTED: gcc.dg/compat/vector-2b_main.c
+# of expected passes		780
+# of unsupported tests		6
+/usr/bin/igcc  version 14.2.0 (Debian 14.2.0-19)
