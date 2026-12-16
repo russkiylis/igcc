@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1083" viewBox="0 0 1000 1083" role="img" aria-labelledby="t d">
 <!-- igcc-bars 1 -->
 <title id="t">igcc   /   Core i3 M 380</title>
-<desc id="d">Clean builds   ·   4 jobs   ·   PCH off   ·   unity off   ·   ccache off. oneTBB 1 run per compiler. GCC 30.952 s. igcc 27.398 s. Clang 41.088 s. Protobuf 1 run per compiler. GCC 2:23.695. igcc 2:03.339. Clang 3:35.735. OpenSSL 1 run per compiler. GCC 4:19.269. igcc 4:04.782. Clang 5:38.036. FFmpeg 1 run per compiler. GCC 4:12.540. igcc 4:00.361. Clang 5:27.729. OpenCV 1 run per compiler. GCC 5:58.323. igcc 4:59.463. Clang 8:25.134. Shorter is faster. Each project has its own scale. Setup and checks are timed separately.</desc>
+<desc id="d">Clean builds   ·   4 jobs   ·   PCH off   ·   unity off   ·   ccache off. oneTBB 1 run per compiler   ·   igcc vs GCC  −11.5%. GCC 30.952 s. igcc 27.398 s. Clang 41.088 s. Protobuf 1 run per compiler   ·   igcc vs GCC  −14.2%. GCC 2:23.695. igcc 2:03.339. Clang 3:35.735. OpenSSL 1 run per compiler   ·   igcc vs GCC  −5.6%. GCC 4:19.269. igcc 4:04.782. Clang 5:38.036. FFmpeg 1 run per compiler   ·   igcc vs GCC  −4.8%. GCC 4:12.540. igcc 4:00.361. Clang 5:27.729. OpenCV 1 run per compiler   ·   igcc vs GCC  −16.4%. GCC 5:58.323. igcc 4:59.463. Clang 8:25.134. Shorter is faster. Each project has its own scale. Setup and checks are timed separately.</desc>
 <defs><linearGradient id="bg" x2="1" y2=".6"><stop stop-color="#0c1c26"/><stop offset="1" stop-color="#0b2528"/></linearGradient></defs>
 <rect width="1000" height="1083" fill="url(#bg)" rx="18"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
@@ -9,7 +9,7 @@
 <text x="34" y="79" font-size="18" fill="#b5cfd3">Clean builds   ·   4 jobs   ·   PCH off   ·   unity off   ·   ccache off</text>
 <path stroke="#335155" d="M34 103h932"/>
 <text x="34" y="138" font-size="22" fill="#ecf4f9" font-weight="700">oneTBB</text>
-<text x="966" y="138" font-size="18" fill="#b5cfd3" text-anchor="end">1 run per compiler</text>
+<text x="966" y="138" font-size="18" fill="#b5cfd3" text-anchor="end">1 run per compiler   ·   igcc vs GCC  −11.5%</text>
 <text x="34" y="181" font-size="20" fill="#94b8db" font-weight="700">GCC</text>
 <rect x="146" y="164" width="648" height="20" rx="4" fill="#24414a"/>
 <rect x="146" y="164" width="488.1483" height="20" rx="4" fill="#94b8db"/>
@@ -24,7 +24,7 @@
 <text x="966" y="257" font-size="21" fill="#f6c379" font-weight="700" text-anchor="end">41.088 s</text>
 <path stroke="#335155" d="M34 290h932"/>
 <text x="34" y="325" font-size="22" fill="#ecf4f9" font-weight="700">Protobuf</text>
-<text x="966" y="325" font-size="18" fill="#b5cfd3" text-anchor="end">1 run per compiler</text>
+<text x="966" y="325" font-size="18" fill="#b5cfd3" text-anchor="end">1 run per compiler   ·   igcc vs GCC  −14.2%</text>
 <text x="34" y="368" font-size="20" fill="#94b8db" font-weight="700">GCC</text>
 <rect x="146" y="351" width="648" height="20" rx="4" fill="#24414a"/>
 <rect x="146" y="351" width="431.6130" height="20" rx="4" fill="#94b8db"/>
@@ -39,7 +39,7 @@
 <text x="966" y="444" font-size="21" fill="#f6c379" font-weight="700" text-anchor="end">3:35.735</text>
 <path stroke="#335155" d="M34 477h932"/>
 <text x="34" y="512" font-size="22" fill="#ecf4f9" font-weight="700">OpenSSL</text>
-<text x="966" y="512" font-size="18" fill="#b5cfd3" text-anchor="end">1 run per compiler</text>
+<text x="966" y="512" font-size="18" fill="#b5cfd3" text-anchor="end">1 run per compiler   ·   igcc vs GCC  −5.6%</text>
 <text x="34" y="555" font-size="20" fill="#94b8db" font-weight="700">GCC</text>
 <rect x="146" y="538" width="648" height="20" rx="4" fill="#24414a"/>
 <rect x="146" y="538" width="497.0084" height="20" rx="4" fill="#94b8db"/>
@@ -54,7 +54,7 @@
 <text x="966" y="631" font-size="21" fill="#f6c379" font-weight="700" text-anchor="end">5:38.036</text>
 <path stroke="#335155" d="M34 664h932"/>
 <text x="34" y="699" font-size="22" fill="#ecf4f9" font-weight="700">FFmpeg</text>
-<text x="966" y="699" font-size="18" fill="#b5cfd3" text-anchor="end">1 run per compiler</text>
+<text x="966" y="699" font-size="18" fill="#b5cfd3" text-anchor="end">1 run per compiler   ·   igcc vs GCC  −4.8%</text>
 <text x="34" y="742" font-size="20" fill="#94b8db" font-weight="700">GCC</text>
 <rect x="146" y="725" width="648" height="20" rx="4" fill="#24414a"/>
 <rect x="146" y="725" width="499.3341" height="20" rx="4" fill="#94b8db"/>
@@ -69,7 +69,7 @@
 <text x="966" y="818" font-size="21" fill="#f6c379" font-weight="700" text-anchor="end">5:27.729</text>
 <path stroke="#335155" d="M34 851h932"/>
 <text x="34" y="886" font-size="22" fill="#ecf4f9" font-weight="700">OpenCV</text>
-<text x="966" y="886" font-size="18" fill="#b5cfd3" text-anchor="end">1 run per compiler</text>
+<text x="966" y="886" font-size="18" fill="#b5cfd3" text-anchor="end">1 run per compiler   ·   igcc vs GCC  −16.4%</text>
 <text x="34" y="929" font-size="20" fill="#94b8db" font-weight="700">GCC</text>
 <rect x="146" y="912" width="648" height="20" rx="4" fill="#24414a"/>
 <rect x="146" y="912" width="459.6669" height="20" rx="4" fill="#94b8db"/>

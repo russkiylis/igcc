@@ -36,6 +36,16 @@ def duration(s, ru=False):
     return value.replace(".", ",") if ru else value
 
 
+def difference(values, ru=False):
+    """Compare elapsed time, even when a third compiler sets the length of the scale."""
+    percent = round(100 * (values[1] / values[0] - 1), 1)
+    amount = f"{abs(percent):.1f}"
+    if ru:
+        amount = amount.replace(".", ",")
+    sign = "−" if percent < 0 else "+" if percent > 0 else ""
+    return ("igcc к GCC  " if ru else "igcc vs GCC  ") + sign + amount + "%"
+
+
 def chart(title, subtitle, groups, note, ru=False, *, common_scale=False):
     """Zero-based linear scales. Share one scale across groups only for comparable quantities."""
     require(0 < len(groups) <= 12, "Expected 1 to 12 groups")
@@ -55,6 +65,7 @@ def chart(title, subtitle, groups, note, ru=False, *, common_scale=False):
     for heading, detail, values in groups:
         elements.append(f'<path stroke="#335155" d="M34 {y}h932"/>')
         label(34, y+35, heading, 22, bold=True)
+        detail = (detail + "   ·   " if detail else "") + difference(values, ru)
         label(966, y+35, detail, 18, "#b5cfd3", end=True)
         description.append(heading + " " + detail)
         y += 71

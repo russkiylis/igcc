@@ -5,6 +5,7 @@ import unittest
 from unittest.mock import patch
 import check
 import edits
+import occupancy
 import report as evidence
 
 
@@ -24,6 +25,26 @@ class GitHubBuild(unittest.TestCase):
 
     def run_check(self):
         return check.timing(self.root, "real-gcc", self.commands)
+
+    def test_overlapping_compile_commands_count_each_wall_millisecond_once(self):
+        spans = {"a": (10, 40), "b": (20, 30), "c": (40, 65), "d": (50, 50)}
+        row = occupancy.measure(spans, 2, 80)
+        self.assertEqual(row["concurrent_ms"], [25, 45, 10])
+        self.assertEqual(row["total_object_ms"], 65)
+        self.assertEqual(sum(row["concurrent_ms"]), row["wall_ms"])
+
+    def test_equal_boundaries_and_invalid_compilation_windows(self):
+        self.assertEqual(occupancy.measure({"a": (0, 5), "b": (5, 9)}, 1, 10)["concurrent_ms"], [1, 9])
+        for intervals in ({}, {"a": (-1, 5)}, {"a": (9, 3)}, {"a": (0, 15)},
+                          {"a": (1, 5), "b": (4, 6)}, {"a": (90, 95)}):
+            with self.assertRaises(ValueError):
+                occupancy.measure(intervals, 1, 10)
+
+    def test_gnu_time_whole_seconds_for_long_builds(self):
+        times = occupancy.measure({"a": (1_000, 3_600_350)}, 1, 3_600_000)
+        self.assertEqual(times["concurrent_ms"], [650, 3_599_350])
+        with self.assertRaises(ValueError):
+            occupancy.measure({"a": (3_600_000, 3_601_000)}, 1, 3_600_000)
 
     def test_elapsed_and_objects(self):
         result = self.run_check()

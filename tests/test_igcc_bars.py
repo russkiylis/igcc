@@ -54,6 +54,16 @@ class BuildCharts(unittest.TestCase):
         fg = [float(r.get("width")) for r in root.findall(".//{*}rect") if r.get("fill") in colors]
         self.assertEqual(fg, [324, 648, 162, 324])
 
+    def test_time_delta_uses_gcc_even_with_a_slower_third_compiler(self):
+        groups = [("all", "", [10, 8, 20]), ("target", "", [4, 5])]
+        text = bars.chart("Build", "", groups, "", common_scale=True)
+        desc = ElementTree.fromstring(text).find("{*}desc").text
+        self.assertIn("igcc vs GCC  −20.0%", desc)
+        self.assertIn("igcc vs GCC  +25.0%", desc)
+        self.assertEqual(bars.difference([10, 8.25], True), "igcc к GCC  −17,5%")
+        self.assertEqual(bars.difference([10, 9.9999]), "igcc vs GCC  0.0%")
+        self.assertEqual(bars.difference([1, 1]), "igcc vs GCC  0.0%")
+
     def test_never_replace_unrelated_output(self):
         with tempfile.TemporaryDirectory() as folder:
             target = Path(folder) / "existing.svg"

@@ -1,0 +1,39 @@
+{
+  "compilers": {
+    "gcc": {
+      "by_input_ms": {
+        "moc": 9060,
+        "source": 1744814
+      },
+      "concurrent_ms": [
+        36733,
+        10745,
+        1375,
+        7329,
+        429598
+      ],
+      "gcc_top_100_ms": 838723,
+      "total_object_ms": 1753874,
+      "wall_ms": 485780
+    },
+    "igcc": {
+      "by_input_ms": {
+        "moc": 8083,
+        "source": 1528079
+      },
+      "concurrent_ms": [
+        36950,
+        9915,
+        835,
+        7223,
+        375727
+      ],
+      "gcc_top_100_ms": 737812,
+      "total_object_ms": 1536162,
+      "wall_ms": 430650
+    }
+  },
+  "jobs": 4,
+  "objects": 358,
+  "target": "Core"
+}

@@ -4,8 +4,12 @@ import argparse
 from collections import Counter
 import json
 from pathlib import Path
+import sys
 
 import check
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
+from igcc_bars import chart
 
 ROOT = Path(__file__).resolve().parents[2] / "releases/0.4.0/github"
 # Never extrapolate a Core-only measurement to the full Qt project.
@@ -56,6 +60,17 @@ def generate(machine):
     return result
 
 
+def figure(machine, data):
+    values = [data["compilers"][driver]["seconds"] for driver in ("gcc", "igcc", "clang")
+              if driver in data["compilers"]]
+    label = {"x86": "Core i3 M 380", "arm": "ARM64 VM"}[machine]
+    scope = {"Core": "Qt Core and dependencies only", "all": "Full configured Qt build"}[data["target"]]
+    return chart(f"Qt 6.8.2   /   {label}",
+                 f"Clean build   ·   Ninja -j{data['jobs']}   ·   mold   ·   Debug   ·   PCH, unity and ccache off",
+                 [(scope, f"{data['objects']:,} objects", values)],
+                 "One run per compiler. Times cover the selected Ninja target, including code generation and linking.")
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("machine", choices=STANDS)
@@ -63,8 +78,12 @@ if __name__ == "__main__":
     opts = ap.parse_args()
     result = generate(opts.machine)
     path = ROOT / opts.machine / "summary.json"
+    svg = path.with_name("qt.svg")
+    image = figure(opts.machine, result)
     if opts.write:
         path.write_text(json.dumps(result, sort_keys=True, indent=2) + "\n")
+        svg.write_text(image)
+    check.require(svg.read_text() == image, "stale build chart")
     check.require(json.loads(path.read_text()) == result, "stale measurement")
     print(opts.machine, result["target"], result["objects"],
           {k: v["seconds"] for k, v in result["compilers"].items()})

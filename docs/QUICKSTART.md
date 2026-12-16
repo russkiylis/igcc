@@ -228,7 +228,7 @@ igcc-pilot report "$trial"
 python3 "$IGCC_REPO/tools/igcc_bars.py" "$trial/share.json" "$trial/times.svg" --lang en
 ~~~
 
-Open `times.svg` in a browser. Shorter is faster. Each group has its own scale. [Data for this small example](results/first-build/share.json) show how the report works. Timings at this scale are noisy.
+Open `times.svg` in a browser. Shorter is faster. Each group has its own scale. The percentage compares waiting time to GCC. For example, going from 10 s to 8 s gives −20%. A plus sign means the build took longer. [Data for this small example](results/first-build/share.json) show how the report works. Timings at this scale are noisy.
 
 ![GCC and igcc elapsed times for two clean pairs and a single source edit](results/first-build/times-en.svg)
 
@@ -490,7 +490,7 @@ igcc-pilot report "$trial"
 python3 "$IGCC_REPO/tools/igcc_bars.py" "$trial/share.json" "$trial/times.svg" --lang ru
 ~~~
 
-Открой `times.svg` браузером. Чем короче полоска, тем быстрее. У каждой группы своя шкала. На [данных маленького примера](results/first-build/share.json) видно, как выглядит отчёт. На таком масштабе случайные колебания времени велики.
+Открой `times.svg` браузером. Чем короче полоска, тем быстрее. У каждой группы своя шкала. Процент показывает изменение времени относительно GCC. Если вместо 10 с ты ждал 8 с, увидишь −20%. Плюс означает, что сборка заняла больше времени. На [данных маленького примера](results/first-build/share.json) видно, как выглядит отчёт. На таком масштабе случайные колебания времени велики.
 
 ![Полоски времени GCC и igcc для двух пар чистых сборок и одной правки](results/first-build/times-ru.svg)
 
