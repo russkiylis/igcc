@@ -1,0 +1,9 @@
+DejaGNU g++ coroutines.exp coro-torture.exp
+PASS outcomes: 2137
+PASS execution lines: 952
+XFAIL: g++.dg/coroutines/pr105287.C (test for excess errors)
+UNSUPPORTED: g++.dg/coroutines/symmetric-transfer-00-basic.C
+# of expected passes		2137
+# of expected failures		1
+# of unsupported tests		1
+/usr/bin/g++  version 14.2.0 (Debian 14.2.0-19)
