@@ -66,8 +66,14 @@ function variation(r){
  const ends=arr=>arr.map(n=>fmt(n/1000,1)).join("–")+" с";
  return '<p class="spread '+(r.noisy?"warn":"subtle")+'">'+(r.noisy?"Большой разброс. Предварительная серия. ":"")+"С нуля · GCC "+ends(r.base_range_ms)+" · igcc "+ends(r.igcc_range_ms)+"</p>";
 }
+function showParallel(tasks){
+ const labels={review:"Разбор",test:"Проверка",result:"Результат",blocked:"Приостановлено"};
+ $("parallel").hidden=!tasks.length;
+ $("streams").innerHTML=tasks.map(t=>'<article class="stream"><div class="bar"><span class="state '+esc(t.status)+'">'+esc(labels[t.status])+'</span><time>'+esc(stamp(t.ts))+'</time></div><h3>'+esc(t.title)+'</h3><p>'+esc(t.detail)+'</p></article>').join("");
+}
 function showOverview(){
  const f=data.focus;
+ showParallel(data.parallel||[]);
  $("focus").textContent=f.title||"Наблюдение за стендами";
  for(const [id,k] of [["desc","description"],["next","next"],["mac","mac"]]) $(id).textContent=f[k]||"Нет записи";
  $("sync").textContent=offline?"Показания сохранены":"Показания каждые 6–7 с";

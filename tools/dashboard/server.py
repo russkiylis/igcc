@@ -289,6 +289,24 @@ def reuse_result(path, machine):
     return out
 
 
+def parallel_tasks(base, now):
+    """Manually reported milestones only, without agent messages or process arguments."""
+    items = datafile(base/"parallel.json", {}).get("tasks")
+    if not isinstance(items, list):
+        return []
+    rows = []
+    for item in items[:3]:
+        if not isinstance(item, dict):
+            continue
+        status = item.get("status")
+        stamp = number(item.get("ts"), 1, now+60)
+        title = clean(item.get("title"), 60)
+        detail = clean(item.get("detail"), 220)
+        if status in ("review", "test", "result", "blocked") and stamp and title and detail:
+            rows.append(dict(title=title, detail=detail, status=status, ts=stamp))
+    return rows
+
+
 def state(base=DATA):
     now = time.time()
     events = []
@@ -332,7 +350,7 @@ def state(base=DATA):
                                paths=[item], detail="Последний исходник, замеченный при чтении журнала сборки. "
                                "Это выборка с интервалом в несколько секунд. Она может пропускать короткие команды."))
     inputs.sort(key=lambda x: x["ts"], reverse=True)
-    return dict(now=now, machines=machines,
+    return dict(now=now, machines=machines, parallel=parallel_tasks(base, now),
                 inputs=inputs[:400], events=events[:1800], focus=focus, reports=reports, reuse=reuse)
 
 

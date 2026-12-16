@@ -157,6 +157,20 @@ class DashboardTest(unittest.TestCase):
         self.assertEqual(row["jobs"], ["clang++-19", "cc1plus"])
         self.assertNotIn("hidden", json.dumps(row))
 
+    def test_manual_parallel_updates(self):
+        self.assertEqual(server.state()["parallel"], [])
+        item = dict(title="Кеш", status="test", ts=NOW, detail="Проверка объектов", private="hidden")
+        self.log("parallel.json", {"tasks": [item, item | {"status": []},
+                                             item | {"ts": NOW+140}, item]})
+        rows = server.state()["parallel"]
+        self.assertEqual(rows, [dict(title="Кеш", status="test", ts=NOW, detail="Проверка объектов")])
+        self.log("parallel.json", {"tasks": [item | {"detail": "/home/testuser/src"}]*7})
+        rows = server.state()["parallel"]
+        self.assertEqual(len(rows), 3)
+        self.assertNotIn("testuser", json.dumps(rows))
+        self.log("parallel.json", {"tasks": "not a list"})
+        self.assertEqual(server.state()["parallel"], [])
+
     def test_event_fields_origin_order_and_limits(self):
         self.log("history.jsonl", activity(ts=NOW-1, paths=["a.cc"]*100, detail="x"*3000))
         self.log("activity.jsonl", activity(origin="history", ts=NOW, title="Проверка",

@@ -197,6 +197,19 @@ def progress(root, machine, jobs, now):
         # The ARM build reuses the verified 0.3.1 kernels.
         results = work/"results/v040"
         dist = work/"package040/dist"
+    # The diagnostic candidate has a separate build on both architectures.
+    # Skip staged, incomplete or wrong-architecture transfers.
+    marker = work/"native041/target"
+    version = work/"package041/VERSION"
+    expected = "x86_64-linux-gnu" if desktop_or_laptop else "aarch64-linux-gnu"
+    if (inside(root, marker) and inside(root, version)
+            and tail(marker, 64).strip() == expected
+            and tail(version, 64).strip() == "0.4.1~exp1"):
+        native = work/"native041"
+        dist = work/"package041/dist"
+        build_log = root/"diagnose-01.log"
+        if not desktop_or_laptop:
+            results = work/"results/v041"
     events = []
     safe = {}
 
@@ -268,6 +281,9 @@ def progress(root, machine, jobs, now):
             priority = 5 if name == "qt-direct031.log" else 6
         else:
             continue
+        if name in ("r040-bolt.log", "r041-bolt.log"):
+            # BOLT also writes one wrapper log under results/.
+            continue
         phase = "benchmark" if re.search("qt|bench|tim(e|ing)|speed|edit|cache|screen|memory", name) else "test"
         add(results/name, phase, priority=priority)
     objects = object_count(root, native/"build/gcc")
@@ -276,8 +292,8 @@ def progress(root, machine, jobs, now):
         phase = stages[-1]
     text = tail(path) if path and path.suffix == ".log" else ""
     qt = path is not None and bool(re.fullmatch(
-        r"qt-(?:direct|confirm|release|large|relwithdeb|nocache|nopl|warm)(?:031|032|040)", path.stem))
-    dg = re.fullmatch(r"dg(?:031|032|040)?-(gcc|igcc)-(core|scopes)", path.stem) if path else None
+        r"qt-(?:direct|confirm|release|large|relwithdeb|nocache|nopl|warm)(?:031|032|040|041)", path.stem))
+    dg = re.fullmatch(r"dg(?:031|032|040|041)?-(gcc|igcc)-(core|scopes)", path.stem) if path else None
     if qt:
         limit = 60 if path.name.startswith('qt-warm') else 32
         completed = qt_count(path, text, stamp)

@@ -194,6 +194,25 @@ class ProbeTest(unittest.TestCase):
         self.put("results/v040/qt-direct040.log", "".join(self.qt_lines()[:17]))
         self.assertIn("17/32", self.progress("arm")["details"])
 
+    def test_private_diagnostic_candidate(self):
+        for machine, base, target in (("arm", "", "aarch64-linux-gnu"),
+                                       ("pc", "box/build/", "x86_64-linux-gnu")):
+            with self.subTest(machine=machine):
+                self.put(base+"package041/VERSION", "0.4.1~exp1\n")
+                self.put(base+"native041/target", "unknown\n")
+                self.put(base+"native041/build/gcc/test.o")
+                self.put(base+"native041/instrument.log", "")
+                self.assertIsNone(self.progress(machine)["objects"])
+                self.put(base+"native041/target", target+"\n")
+                self.assertEqual(self.progress(machine)["objects"], 1)
+                self.assertEqual(self.progress(machine)["phase"], "instrument")
+                self.put(base+"native041/bolt/cc1.instrument.log")
+                prefix = "results/v041/" if machine == "arm" else "box/build/results/"
+                self.put(prefix+"r041-bolt.log", "Optimizing cc1")
+                self.assertEqual(self.progress(machine)["phase"], "bolt")
+                self.put(prefix+"qt-direct041.log", "".join(self.qt_lines()[:4]))
+                self.assertIn("4/32", self.progress(machine)["details"])
+
     def test_rc_and_pilot_counts(self):
         for n, stem in enumerate(("direct032", "large032", "release032", "direct040", "nopl040"), 1):
             self.put("box/build/results/qt-"+stem+".log", "".join(self.qt_lines()[:n]))

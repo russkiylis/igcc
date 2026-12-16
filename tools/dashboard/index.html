@@ -18,10 +18,14 @@
 <main class="wrap">
 <div id="alert" hidden></div>
 <section class="view" id="overview">
-<div class="heading"><div><div class="overline"><i></i> СЕЙЧАС В РАБОТЕ <span class="tag">0.3.2~rc1</span></div>
+<div class="heading"><div><div class="overline"><i></i> СЕЙЧАС В РАБОТЕ <span class="tag">0.4.0 · пилот</span></div>
 <h1 id="focus">Состояние стендов</h1><p id="desc"></p></div>
 <div class="subtle" id="sync"></div></div>
 <div class="grid" id="machines"></div>
+<section id="parallel" hidden aria-labelledby="parallel-title">
+<div class="bar"><h2 id="parallel-title">Параллельные задачи</h2><span class="subtle">Сводки агентов · время по Москве</span></div>
+<div class="grid" id="streams"></div>
+</section>
 <div class="lower">
 <section class="panel recent"><div class="bar"><h2>Последние действия</h2><a class="link" href="#activity">Весь журнал ↗</a></div>
 <div id="recent"></div></section>
@@ -32,7 +36,7 @@
 </aside>
 </div></section>
 <section class="view" id="changes" hidden>
-<div class="heading"><div><div class="overline">ИСТОРИЯ КОМПИЛЯТОРА <span class="tag">0.3.2~rc1</span></div>
+<div class="heading"><div><div class="overline">ИСТОРИЯ КОМПИЛЯТОРА <span class="tag">0.4.0</span></div>
 <h1>Что изменилось в igcc</h1>
 <p>Основная платформа — x86-64. На Ryzen измеряю скорость, на старом Intel проверяю тот же файл без AVX. На ARM отдельно проверяю переносимость.</p>
 </div><a class="link" href="#results">Замеры сборки ↗</a></div>
