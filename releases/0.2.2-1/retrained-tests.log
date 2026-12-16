@@ -1,0 +1,73 @@
+uid=65534(nobody) gid=65534(nogroup) groups=65534(nogroup)
+igcc	0.2.2-1
+Version: 0.2.2-1
+Architecture: arm64
+7fefdfa51ee45f80b0badec196ba1d7990cceb9f93cc1b6835238d5913728a64  dist/igcc_0.2.2-1_arm64.deb
+igcc 0.2.2-1
+Debian gcc-14-source 14.2.0-19
+cache key c5c9fb5992558b27e399aeeebca4068c
+cc1: PGO + ThinLTO + BOLT
+cc1plus: PGO + ThinLTO + BOLT
+Compiler built with: Debian Clang 19.1.7 (3+b1)
+97c4afd956eb11744c22639bd8f777fbed27f76c38125ab58126e15b5f8897e8  cc1
+3d0a8a90f480c1e16ed933842cfa508ab67596d7df8360834897fe1c18ecbb34  cc1plus
+/usr/libexec/igcc/14/cc1plus
+IGCC_BINDIR=/usr/bin python3 tests/integration.py --installed
+test_assembly_and_openmp (__main__.Contracts.test_assembly_and_openmp) ... ok
+test_auto_link (__main__.Contracts.test_auto_link) ... ok
+test_autoconf (__main__.Contracts.test_autoconf) ... ok
+test_auxiliary_outputs_and_specs (__main__.Contracts.test_auxiliary_outputs_and_specs) ... ok
+test_cache_hits_dependencies_and_invalidation (__main__.Contracts.test_cache_hits_dependencies_and_invalidation) ... ok
+test_cache_policy (__main__.Contracts.test_cache_policy) ... ok
+test_cmake (__main__.Contracts.test_cmake) ... ok
+test_cmake_module_dependencies (__main__.Contracts.test_cmake_module_dependencies) ... ok
+test_cpp_module_mapper (__main__.Contracts.test_cpp_module_mapper) ... ok
+test_cpp_modules (__main__.Contracts.test_cpp_modules) ... ok
+test_cross_toolchain_abi (__main__.Contracts.test_cross_toolchain_abi) ... ok
+test_diagnostics_exit_and_stdin (__main__.Contracts.test_diagnostics_exit_and_stdin) ... ok
+test_driver_prefix_with_shadowed_path (__main__.Contracts.test_driver_prefix_with_shadowed_path) ... ok
+test_frontends (__main__.Contracts.test_frontends) ... ok
+test_gc_limits_and_user_choice (__main__.Contracts.test_gc_limits_and_user_choice) ... ok
+test_identity_and_specs (__main__.Contracts.test_identity_and_specs) ... ok
+test_inaccessible_cache (__main__.Contracts.test_inaccessible_cache) ... ok
+test_include_search_environment (__main__.Contracts.test_include_search_environment) ... ok
+test_language_dialects (__main__.Contracts.test_language_dialects) ... ok
+test_linker_precedence (__main__.Contracts.test_linker_precedence) ... ok
+test_macros_includes (__main__.Contracts.test_macros_includes) ... ok
+test_objects_match (__main__.Contracts.test_objects_match) ... ok
+test_one_step_debug (__main__.Contracts.test_one_step_debug) ... ok
+test_parallel_cache_and_non_ascii_paths (__main__.Contracts.test_parallel_cache_and_non_ascii_paths) ... ok
+test_path_shims (__main__.Contracts.test_path_shims) ... ok
+test_pch_and_sanitizers (__main__.Contracts.test_pch_and_sanitizers) ... ok
+test_pipeline (__main__.Contracts.test_pipeline) ... ok
+test_qmake (__main__.Contracts.test_qmake) ... ok
+test_qt (__main__.Contracts.test_qt) ... ok
+test_relocatable_and_static (__main__.Contracts.test_relocatable_and_static) ... ok
+test_spaces_response_files_and_side_effects (__main__.Contracts.test_spaces_response_files_and_side_effects) ... ok
+test_split_dwarf (__main__.Contracts.test_split_dwarf) ... ok
+
+----------------------------------------------------------------------
+Ran 32 tests in 6.212s
+
+OK
+test_clean_install (__main__.Evidence.test_clean_install) ... ok
+test_compile_and_link_evidence (__main__.Evidence.test_compile_and_link_evidence) ... ok
+test_dejagnu_records (__main__.Evidence.test_dejagnu_records) ... ok
+test_dejagnu_totals (__main__.Evidence.test_dejagnu_totals) ... ok
+test_differential (__main__.Evidence.test_differential) ... ok
+test_iteration (__main__.Evidence.test_iteration) ... ok
+test_lto (__main__.Evidence.test_lto) ... ok
+test_markdown (__main__.Evidence.test_markdown) ... ok
+test_projects (__main__.Evidence.test_projects) ... ok
+test_reject_inconsistent_samples (__main__.Evidence.test_reject_inconsistent_samples) ... ok
+test_reports (__main__.Evidence.test_reports) ... ok
+test_research_reference (__main__.Evidence.test_research_reference) ... ok
+test_same_linker (__main__.Evidence.test_same_linker) ... ok
+test_single_build_and_balanced_schedule (__main__.Evidence.test_single_build_and_balanced_schedule) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.146s
+
+OK
+DejaGNU outcomes: 68048 {'PASS': 63872, 'XFAIL': 265, 'UNSUPPORTED': 3896, 'FAIL': 15}
+build/recreated.html

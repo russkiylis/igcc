@@ -1,0 +1,604 @@
+{
+  "time": "2026-12-16 08:08:08 +0300",
+  "kernel": "6.12.95+deb13-arm64",
+  "machine": "aarch64",
+  "cpus": 4,
+  "versions": {
+    "gcc": "gcc (Debian 14.2.0-19) 14.2.0",
+    "g++": "g++ (Debian 14.2.0-19) 14.2.0",
+    "ccache": "ccache version 4.11.2",
+    "mold": "mold 2.37.1 (compatible with GNU ld)",
+    "ld.bfd": "GNU ld (GNU Binutils for Debian) 2.44",
+    "ld.lld": "Debian LLD 19.1.7 (compatible with GNU linkers)",
+    "ld.gold": "GNU gold (GNU Binutils for Debian 2.44) 1.16",
+    "cmake": "cmake version 3.31.6",
+    "ninja": "1.12.1",
+    "installed_igcc": [
+      "igcc 0.2.3",
+      "Debian gcc-14-source 14.2.0-19",
+      "cache key 89c2152e8d9a72029e8c545e7a1bf285",
+      "cc1: PGO + ThinLTO + BOLT",
+      "cc1plus: PGO + ThinLTO + BOLT",
+      "Compiler built with: Debian Clang 19.1.7 (3+b1)",
+      "9c6df306cb323059923e68d13bc8d64adb62dcd1678d7093774dd0843f349d28  cc1",
+      "939274d6d0d8038d46d75bbe3aaf0d2997345335673c59aa7196fc81464ce0de  cc1plus"
+    ]
+  },
+  "trials": [
+    {
+      "name": "exec true",
+      "rounds": 7,
+      "warmup": true,
+      "order": [
+        [
+          "Rust no_std",
+          "C",
+          "Rust std",
+          "AArch64 asm",
+          "direct"
+        ],
+        [
+          "direct",
+          "AArch64 asm",
+          "Rust std",
+          "C",
+          "Rust no_std"
+        ],
+        [
+          "C",
+          "Rust std",
+          "direct",
+          "Rust no_std",
+          "AArch64 asm"
+        ],
+        [
+          "AArch64 asm",
+          "Rust no_std",
+          "direct",
+          "Rust std",
+          "C"
+        ],
+        [
+          "Rust std",
+          "Rust no_std",
+          "direct",
+          "AArch64 asm",
+          "C"
+        ],
+        [
+          "C",
+          "AArch64 asm",
+          "direct",
+          "Rust no_std",
+          "Rust std"
+        ],
+        [
+          "AArch64 asm",
+          "direct",
+          "Rust no_std",
+          "Rust std",
+          "C"
+        ]
+      ],
+      "ms": {
+        "direct": [
+          6.53624,
+          6.3765,
+          4.15327,
+          4.39868,
+          8.44566,
+          1.69778,
+          1.54691
+        ],
+        "C": [
+          22.51297,
+          10.78546,
+          5.83633,
+          5.414,
+          2.70824,
+          3.19443,
+          3.33996
+        ],
+        "Rust std": [
+          8.22671,
+          11.15351,
+          7.81288,
+          4.89676,
+          5.99296,
+          3.68056,
+          4.10957
+        ],
+        "Rust no_std": [
+          6.66543,
+          6.99131,
+          4.55331,
+          3.69739,
+          5.34854,
+          3.42017,
+          3.10327
+        ],
+        "AArch64 asm": [
+          4.32708,
+          36.1541,
+          2.72308,
+          3.64512,
+          2.8968,
+          2.06313,
+          2.14333
+        ]
+      },
+      "median_ms": {
+        "direct": 4.3987,
+        "C": 5.414,
+        "Rust std": 5.993,
+        "Rust no_std": 4.5533,
+        "AArch64 asm": 2.8968
+      },
+      "speedup": {
+        "direct": 1.0,
+        "C": 0.8125,
+        "Rust std": 0.734,
+        "Rust no_std": 0.966,
+        "AArch64 asm": 1.5185
+      },
+      "calls_per_sample": 25,
+      "sizes": {
+        "direct": 0,
+        "C": 67600,
+        "Rust std": 395616,
+        "Rust no_std": 67480,
+        "AArch64 asm": 608
+      }
+    },
+    {
+      "name": "launch gcc -c",
+      "rounds": 7,
+      "warmup": true,
+      "order": [
+        [
+          "Rust no_std",
+          "C",
+          "Rust std",
+          "AArch64 asm",
+          "direct"
+        ],
+        [
+          "direct",
+          "AArch64 asm",
+          "Rust std",
+          "C",
+          "Rust no_std"
+        ],
+        [
+          "C",
+          "Rust std",
+          "direct",
+          "Rust no_std",
+          "AArch64 asm"
+        ],
+        [
+          "AArch64 asm",
+          "Rust no_std",
+          "direct",
+          "Rust std",
+          "C"
+        ],
+        [
+          "Rust std",
+          "Rust no_std",
+          "direct",
+          "AArch64 asm",
+          "C"
+        ],
+        [
+          "C",
+          "AArch64 asm",
+          "direct",
+          "Rust no_std",
+          "Rust std"
+        ],
+        [
+          "AArch64 asm",
+          "direct",
+          "Rust no_std",
+          "Rust std",
+          "C"
+        ]
+      ],
+      "ms": {
+        "direct": [
+          59.07083,
+          94.38487,
+          145.73294,
+          123.02894,
+          78.54817,
+          96.23192,
+          76.43106
+        ],
+        "C": [
+          68.34175,
+          64.1061,
+          103.55442,
+          198.85308,
+          82.88935,
+          89.40721,
+          105.54829
+        ],
+        "Rust std": [
+          81.40677,
+          82.07956,
+          404.42283,
+          339.67431,
+          253.09527,
+          78.88804,
+          77.2526
+        ],
+        "Rust no_std": [
+          102.85244,
+          65.05404,
+          325.53998,
+          357.10935,
+          192.04492,
+          75.07381,
+          85.57969
+        ],
+        "AArch64 asm": [
+          72.88487,
+          108.25006,
+          356.3875,
+          166.22619,
+          82.20788,
+          93.55933,
+          100.06308
+        ]
+      },
+      "median_ms": {
+        "direct": 94.3849,
+        "C": 89.4072,
+        "Rust std": 82.0796,
+        "Rust no_std": 102.8524,
+        "AArch64 asm": 100.0631
+      },
+      "speedup": {
+        "direct": 1.0,
+        "C": 1.0557,
+        "Rust std": 1.1499,
+        "Rust no_std": 0.9177,
+        "AArch64 asm": 0.9433
+      },
+      "calls_per_sample": 2,
+      "sizes": {
+        "direct": 0,
+        "C": 67600,
+        "Rust std": 395616,
+        "Rust no_std": 67480,
+        "AArch64 asm": 608
+      },
+      "object_sha256": {
+        "direct": [
+          "2e1729c208c355fc9f33e408053ddb01f75bc3c38d6426f1b66d1661a2cf229c"
+        ],
+        "C": [
+          "2e1729c208c355fc9f33e408053ddb01f75bc3c38d6426f1b66d1661a2cf229c"
+        ],
+        "Rust std": [
+          "2e1729c208c355fc9f33e408053ddb01f75bc3c38d6426f1b66d1661a2cf229c"
+        ],
+        "Rust no_std": [
+          "2e1729c208c355fc9f33e408053ddb01f75bc3c38d6426f1b66d1661a2cf229c"
+        ],
+        "AArch64 asm": [
+          "2e1729c208c355fc9f33e408053ddb01f75bc3c38d6426f1b66d1661a2cf229c"
+        ]
+      }
+    },
+    {
+      "name": "1 C functions",
+      "rounds": 7,
+      "warmup": true,
+      "order": [
+        [
+          "Clang -O2",
+          "GCC -O2",
+          "igcc -O2",
+          "igcc-rs plain",
+          "GCC -O0",
+          "igcc-rs"
+        ],
+        [
+          "igcc-rs",
+          "GCC -O0",
+          "igcc-rs plain",
+          "igcc -O2",
+          "GCC -O2",
+          "Clang -O2"
+        ],
+        [
+          "igcc -O2",
+          "igcc-rs",
+          "igcc-rs plain",
+          "GCC -O2",
+          "Clang -O2",
+          "GCC -O0"
+        ],
+        [
+          "GCC -O0",
+          "Clang -O2",
+          "GCC -O2",
+          "igcc-rs plain",
+          "igcc-rs",
+          "igcc -O2"
+        ],
+        [
+          "igcc-rs plain",
+          "Clang -O2",
+          "GCC -O2",
+          "GCC -O0",
+          "igcc-rs",
+          "igcc -O2"
+        ],
+        [
+          "igcc -O2",
+          "igcc-rs",
+          "GCC -O0",
+          "GCC -O2",
+          "Clang -O2",
+          "igcc-rs plain"
+        ],
+        [
+          "igcc-rs",
+          "GCC -O0",
+          "GCC -O2",
+          "Clang -O2",
+          "igcc-rs plain",
+          "igcc -O2"
+        ]
+      ],
+      "ms": {
+        "GCC -O0": [
+          122.95058,
+          71.71633,
+          88.09975,
+          136.28438,
+          69.17542,
+          76.11279,
+          195.85604
+        ],
+        "GCC -O2": [
+          142.02446,
+          244.73275,
+          71.64242,
+          121.18692,
+          117.72362,
+          230.10438,
+          413.98775
+        ],
+        "igcc -O2": [
+          91.67375,
+          982.39388,
+          83.15317,
+          97.55563,
+          69.45196,
+          79.63479,
+          307.72829
+        ],
+        "Clang -O2": [
+          183.89625,
+          164.02175,
+          129.77683,
+          145.61104,
+          111.73271,
+          549.1465,
+          263.38937
+        ],
+        "igcc-rs plain": [
+          6.33437,
+          4.42679,
+          3.41929,
+          6.70808,
+          22.53817,
+          6.82787,
+          3.32012
+        ],
+        "igcc-rs": [
+          4.54312,
+          3.75787,
+          4.25625,
+          3.17592,
+          7.753,
+          2.26271,
+          4.55279
+        ]
+      },
+      "median_ms": {
+        "GCC -O0": 88.0998,
+        "GCC -O2": 142.0245,
+        "igcc -O2": 91.6737,
+        "Clang -O2": 164.0217,
+        "igcc-rs plain": 6.3344,
+        "igcc-rs": 4.2562
+      },
+      "speedup": {
+        "GCC -O0": 1.0,
+        "GCC -O2": 0.6203,
+        "igcc -O2": 0.961,
+        "Clang -O2": 0.5371,
+        "igcc-rs plain": 13.9082,
+        "igcc-rs": 20.6992
+      },
+      "text_bytes": {
+        "GCC -O0": 68,
+        "GCC -O2": 24,
+        "igcc -O2": 24,
+        "Clang -O2": 24,
+        "igcc-rs plain": 36,
+        "igcc-rs": 24
+      },
+      "distinct_object_hashes": {
+        "GCC -O0": "e2f59bb5c87895e54409d58af515d5654b65046e386201746aa9da26f2f70567",
+        "GCC -O2": "7bab04be79b3b84404cbcd4fc5b6d97fc358f83d8072baf3558060b776baedba",
+        "igcc -O2": "7bab04be79b3b84404cbcd4fc5b6d97fc358f83d8072baf3558060b776baedba",
+        "Clang -O2": "abfbdf0c7ccaf970332a6c002631516b5eaee78e93fa81b3ef336b96a15cc0f0",
+        "igcc-rs plain": "66d0a8c61f40f515ead4781d3f28600bc5389a4dfdbda3bf926298aa46f2a963",
+        "igcc-rs": "d1021360612eff60dd41b182a70a4375808c4fc1af6ac27e9cc84f90d55270e1"
+      },
+      "checked_values_per_tool": 32,
+      "source_sha256": "a52cd3aeec45dff5f879b4d295b40ee12959ea219e385cc0e3cab88d97f6c952"
+    },
+    {
+      "name": "256 C functions",
+      "rounds": 7,
+      "warmup": true,
+      "order": [
+        [
+          "Clang -O2",
+          "GCC -O2",
+          "igcc -O2",
+          "igcc-rs plain",
+          "GCC -O0",
+          "igcc-rs"
+        ],
+        [
+          "igcc-rs",
+          "GCC -O0",
+          "igcc-rs plain",
+          "igcc -O2",
+          "GCC -O2",
+          "Clang -O2"
+        ],
+        [
+          "igcc -O2",
+          "igcc-rs",
+          "igcc-rs plain",
+          "GCC -O2",
+          "Clang -O2",
+          "GCC -O0"
+        ],
+        [
+          "GCC -O0",
+          "Clang -O2",
+          "GCC -O2",
+          "igcc-rs plain",
+          "igcc-rs",
+          "igcc -O2"
+        ],
+        [
+          "igcc-rs plain",
+          "Clang -O2",
+          "GCC -O2",
+          "GCC -O0",
+          "igcc-rs",
+          "igcc -O2"
+        ],
+        [
+          "igcc -O2",
+          "igcc-rs",
+          "GCC -O0",
+          "GCC -O2",
+          "Clang -O2",
+          "igcc-rs plain"
+        ],
+        [
+          "igcc-rs",
+          "GCC -O0",
+          "GCC -O2",
+          "Clang -O2",
+          "igcc-rs plain",
+          "igcc -O2"
+        ]
+      ],
+      "ms": {
+        "GCC -O0": [
+          3347.32921,
+          659.42,
+          774.57013,
+          269.03875,
+          773.94713,
+          310.81946,
+          871.88812
+        ],
+        "GCC -O2": [
+          1482.84263,
+          2498.07708,
+          1423.74063,
+          2122.15871,
+          8158.17113,
+          1071.07571,
+          22312.45514
+        ],
+        "igcc -O2": [
+          1670.46367,
+          1829.15088,
+          2677.60067,
+          2158.80954,
+          1860.90667,
+          2437.32463,
+          1355.91508
+        ],
+        "Clang -O2": [
+          1526.62033,
+          867.35771,
+          2786.33863,
+          435.35054,
+          774.84571,
+          533.041,
+          3323.51734
+        ],
+        "igcc-rs plain": [
+          5.62567,
+          4.99492,
+          2.842,
+          5.85037,
+          3.88233,
+          5.33913,
+          3.37625
+        ],
+        "igcc-rs": [
+          16.27171,
+          12.46846,
+          3.45258,
+          3.55204,
+          7.75329,
+          7.90304,
+          3.56992
+        ]
+      },
+      "median_ms": {
+        "GCC -O0": 773.9471,
+        "GCC -O2": 2122.1587,
+        "igcc -O2": 1860.9067,
+        "Clang -O2": 867.3577,
+        "igcc-rs plain": 4.9949,
+        "igcc-rs": 7.7533
+      },
+      "speedup": {
+        "GCC -O0": 1.0,
+        "GCC -O2": 0.3647,
+        "igcc -O2": 0.4159,
+        "Clang -O2": 0.8923,
+        "igcc-rs plain": 154.9475,
+        "igcc-rs": 99.8216
+      },
+      "text_bytes": {
+        "GCC -O0": 17408,
+        "GCC -O2": 8184,
+        "igcc -O2": 8184,
+        "Clang -O2": 6144,
+        "igcc-rs plain": 9216,
+        "igcc-rs": 6144
+      },
+      "distinct_object_hashes": {
+        "GCC -O0": "45e990fdeea93d883df2341d4609b8cd9f35158c199afc46cfcec46d60c86ea9",
+        "GCC -O2": "f804a2627642e1b4236522303a3c4f2c36c5ab9a8b7f06624ec94e1c30c7d9af",
+        "igcc -O2": "f804a2627642e1b4236522303a3c4f2c36c5ab9a8b7f06624ec94e1c30c7d9af",
+        "Clang -O2": "e6edd70afcfb6ab2be9301a80480a80a1af2b4fc9f1c8ce305f00ca3938aee2c",
+        "igcc-rs plain": "816f6d52bb337028a057aba1d5fc95bb2251c1984e142a13a6aaada6b186ca0e",
+        "igcc-rs": "bbf12e381021d8c40dcdb0c8462d52554cd64776d626331ce29c3fcc226430c4"
+      },
+      "checked_values_per_tool": 8192,
+      "source_sha256": "2a6a17b680e918249015ceb96f5d965ae2a46e9780aff953b92a3e3f00cad35e"
+    }
+  ],
+  "rust": "rustc 1.85.1 (4eb161250 2025-03-15) (built from a source tarball)",
+  "clang": "Debian clang version 19.1.7 (3+b1)"
+}

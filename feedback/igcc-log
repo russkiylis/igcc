@@ -1,0 +1,193 @@
+#!/usr/bin/python3
+"""Local opt-in compiler launcher. No network, no complete argv or source contents in default events."""
+import collections
+import datetime
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import signal
+import stat
+import subprocess
+import sys
+import time
+import uuid
+
+LIMIT = 65536
+STREAM = 1
+TOOLS = {"gcc", "g++", "gcc-14", "g++-14", "cc", "c++", "igcc", "ig++", "igcc-rs",
+         "clang", "clang++", "clang-19", "clang++-19"}
+STAGES = {"-c": "object", "-S": "assembly", "-E": "preprocess", "-fsyntax-only": "syntax"}
+OPTIONS = {"-O0", "-O1", "-O2", "-O3", "-Os", "-Ofast", "-Og", "-Oz", "-g", "-flto",
+           "-fopenmp", "-pthread", "-std=c11", "-std=c17", "-std=c23", "-std=c++11",
+           "-std=c++14", "-std=c++17", "-std=c++20", "-std=c++23", "-std=gnu++17",
+           "-std=gnu++20", "-std=gnu++23", "-Wall", "-Werror", "-Wextra", "-fPIC",
+           "-pipe", "-fuse-ld=mold", "-fuse-ld=bfd", "-fuse-ld=lld", "-MD", "-MMD"}
+
+
+def directory():
+    path = os.getenv("IGCC_LOG_DIR")
+    if path:
+        return Path(path)
+    base = os.getenv("XDG_STATE_HOME")
+    return (Path(base) if base else Path.home() / ".local/state") / "igcc/events"
+
+
+def protect(create=False):
+    path = directory()
+    if not path.is_absolute():
+        raise OSError("IGCC_LOG_DIR must be an absolute path")
+    if create:
+        path.mkdir(mode=0o700, parents=True, exist_ok=True)
+    mode = path.lstat()
+    if not stat.S_ISDIR(mode.st_mode) or mode.st_uid != os.geteuid() or mode.st_mode & 0o077:
+        raise OSError("use a private directory owned by the current account (0700)")
+    return path
+
+
+def record(cmd, code, elapsed, data, count, overflow):
+    if code == 0 and (not count or os.getenv("IGCC_LOG_WARNINGS") != "1"):
+        return
+    path = protect(create=True)
+    # Preserve old incidents. Never delete files owned by a developer.
+    if sum(1 for _ in path.glob("*.json")) >= 5000:
+        raise OSError("event limit reached, archive old files")
+    parsed = re.sub(rb"\x1b\[[0-9;]*[a-zA-Z]", b"", data)
+    raw = parsed.lower()
+    if code < 0:
+        kind = "signal"
+    elif b"internal compiler error" in raw or b"please submit a full bug report" in raw:
+        kind = "internal"
+    elif not code:
+        kind = "diagnostic"
+    elif b"undefined reference" in raw or b"ld returned" in raw or b"ld: " in raw:
+        kind = "linker"
+    elif b"no space left" in raw or b"out of memory" in raw or b"killed signal" in raw:
+        kind = "resource"
+    elif b"no such file" in raw:
+        kind = "missing-file"
+    elif b"unrecognized command-line option" in raw:
+        kind = "option"
+    else:
+        kind = "failed"
+    lines = raw.splitlines()
+    first = next((s for s in lines if b"error:" in s or b"internal compiler error" in s),
+                 lines[0] if lines else b"")
+    first = re.sub(rb"^.*?:[0-9]+(?::[0-9]+)?:\s*", b"", first)
+    first = re.sub(rb"(?:0x[0-9a-f]+|/[^ \t:]+|\d+)", b"?", first)
+    tool = Path(cmd[0]).name
+    stage = next((STAGES[f] for f in cmd[1:] if f in STAGES), "driver")
+    version = None
+    info = Path("/usr/share/doc/igcc/build-info")
+    if tool in {"igcc", "ig++"} and info.is_file():
+        version = hashlib.sha256(info.read_bytes()).hexdigest()[:16]
+    bucket = hashlib.sha256(kind.encode() + b"/" + first).hexdigest()[:20]
+    when = datetime.datetime.now(datetime.timezone.utc)
+    item = dict(schema=STREAM, time_utc=when.isoformat(), arch=os.uname().machine,
+                tool=tool if tool in TOOLS else "other", stage=stage, kind=kind, bucket=bucket,
+                code=code, duration_ms=round(elapsed/1e6, 2), stderr_bytes=count, build=version,
+                options=[s for s in cmd[1:] if s in OPTIONS][:32])
+    if os.getenv("IGCC_LOG_DETAIL") == "1":
+        item["diagnostics"] = data.decode("utf-8", errors="replace")
+        item["truncated"] = overflow
+    name = when.strftime("%Y%m%dT%H%M%S") + "-" + uuid.uuid4().hex
+    tmp = path / ("." + name + ".tmp")
+    final = path / (name + ".json")
+    payload = (json.dumps(item, ensure_ascii=True, sort_keys=True) + "\n").encode()
+    fd = os.open(tmp, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+    try:
+        with os.fdopen(fd, "wb") as output:
+            output.write(payload)
+        os.replace(tmp, final)
+    finally:
+        tmp.unlink(missing_ok=True)
+
+
+def summary():
+    counts = collections.Counter()
+    bad = 0
+    try:
+        root = protect()
+    except FileNotFoundError:
+        print("No events")
+        return 0
+    for path in root.glob("*.json"):
+        try:
+            meta = path.lstat()
+            if not stat.S_ISREG(meta.st_mode) or meta.st_size > 1024*1024:
+                raise ValueError("invalid event")
+            item = json.loads(path.read_bytes())
+            keys = tuple(item[k] for k in ("tool", "stage", "kind", "bucket"))
+            if item["schema"] != STREAM or any(not isinstance(k, str) or
+                    not re.fullmatch(r"[a-zA-Z0-9+_.-]{1,36}", k) for k in keys):
+                raise ValueError("invalid schema")
+            counts[keys] += 1
+        except (OSError, ValueError, KeyError, TypeError):
+            bad += 1
+    print("count tool stage kind bucket")
+    for group, n in counts.most_common():
+        print(n, *group)
+    print(f"events={sum(counts.values())} groups={len(counts)} ignored={bad}")
+    return 0
+
+
+def launch(cmd):
+    start = time.monotonic_ns()
+    try:
+        child = subprocess.Popen(cmd, stderr=subprocess.PIPE)
+    except OSError as exc:
+        print("igcc-log:", exc, file=sys.stderr)
+        return 127 if isinstance(exc, FileNotFoundError) else 126
+    # Keep stdout and stdin inherited. Drain stderr while teeing exact bytes.
+    # Retain the first and last 32 KiB at most, including multi-megabyte template diagnostics.
+    head = bytearray()
+    tail = bytearray()
+    total = 0
+    half = LIMIT // 2
+    for signum in (signal.SIGTERM, signal.SIGHUP, signal.SIGINT):
+        signal.signal(signum, lambda sig, frame: child.send_signal(sig))
+    writable = True
+    with child.stderr as stream:
+        while True:
+            block = stream.read1(32768)
+            if not block:
+                break
+            if writable:
+                try:
+                    sys.stderr.buffer.write(block)
+                    sys.stderr.buffer.flush()
+                except OSError:
+                    writable = False
+            total += len(block)
+            n = min(half - len(head), len(block))
+            head.extend(block[:n])
+            tail.extend(block[n:])
+            del tail[:-half]
+    code = child.wait()
+    elapsed = time.monotonic_ns() - start
+    try:
+        record(cmd, code, elapsed, bytes(head + tail), total, total > LIMIT)
+    except Exception as exc:
+        print("igcc-log: could not save the event:", exc, file=sys.stderr)
+    if code < 0:
+        sig = -code
+        if sig not in (signal.SIGKILL, signal.SIGSTOP):
+            signal.signal(sig, signal.SIG_DFL)
+        os.kill(os.getpid(), sig)
+        return 128 + sig
+    return code
+
+
+if __name__ == "__main__":
+    args = sys.argv[1:]
+    if args == ["--summary"]:
+        try:
+            sys.exit(summary())
+        except OSError as exc:
+            print("igcc-log:", exc, file=sys.stderr)
+            sys.exit(1)
+    if not args or args == ["--help"]:
+        print("usage: igcc-log COMPILER [ARG ...] | igcc-log --summary")
+        sys.exit(0 if args else 2)
+    sys.exit(launch(args))

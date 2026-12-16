@@ -1,0 +1,426 @@
+{
+  "time": "2026-12-16 08:15:08 +0300",
+  "kernel": "6.12.95+deb13-arm64",
+  "machine": "aarch64",
+  "cpus": 4,
+  "versions": {
+    "gcc": "gcc (Debian 14.2.0-19) 14.2.0",
+    "g++": "g++ (Debian 14.2.0-19) 14.2.0",
+    "ccache": "ccache version 4.11.2",
+    "mold": "mold 2.37.1 (compatible with GNU ld)",
+    "ld.bfd": "GNU ld (GNU Binutils for Debian) 2.44",
+    "ld.lld": "Debian LLD 19.1.7 (compatible with GNU linkers)",
+    "ld.gold": "GNU gold (GNU Binutils for Debian 2.44) 1.16",
+    "cmake": "cmake version 3.31.6",
+    "ninja": "1.12.1",
+    "installed_igcc": [
+      "igcc 0.2.3",
+      "Debian gcc-14-source 14.2.0-19",
+      "cache key 89c2152e8d9a72029e8c545e7a1bf285",
+      "cc1: PGO + ThinLTO + BOLT",
+      "cc1plus: PGO + ThinLTO + BOLT",
+      "Compiler built with: Debian Clang 19.1.7 (3+b1)",
+      "9c6df306cb323059923e68d13bc8d64adb62dcd1678d7093774dd0843f349d28  cc1",
+      "939274d6d0d8038d46d75bbe3aaf0d2997345335673c59aa7196fc81464ce0de  cc1plus"
+    ]
+  },
+  "trials": [
+    {
+      "name": "gcc/cp/pt.cc",
+      "rounds": 11,
+      "warmup": true,
+      "order": [
+        [
+          "g++-14 resume",
+          "clang++-19 original",
+          "rustc original",
+          "clang++-19 resume",
+          "g++-14 original",
+          "rustc resume"
+        ],
+        [
+          "rustc resume",
+          "g++-14 original",
+          "clang++-19 resume",
+          "rustc original",
+          "clang++-19 original",
+          "g++-14 resume"
+        ],
+        [
+          "rustc original",
+          "rustc resume",
+          "clang++-19 resume",
+          "clang++-19 original",
+          "g++-14 resume",
+          "g++-14 original"
+        ],
+        [
+          "g++-14 original",
+          "g++-14 resume",
+          "clang++-19 original",
+          "clang++-19 resume",
+          "rustc resume",
+          "rustc original"
+        ],
+        [
+          "clang++-19 resume",
+          "g++-14 resume",
+          "clang++-19 original",
+          "g++-14 original",
+          "rustc resume",
+          "rustc original"
+        ],
+        [
+          "rustc original",
+          "rustc resume",
+          "g++-14 original",
+          "clang++-19 original",
+          "g++-14 resume",
+          "clang++-19 resume"
+        ],
+        [
+          "rustc resume",
+          "g++-14 original",
+          "clang++-19 original",
+          "g++-14 resume",
+          "clang++-19 resume",
+          "rustc original"
+        ],
+        [
+          "rustc original",
+          "clang++-19 resume",
+          "g++-14 resume",
+          "clang++-19 original",
+          "g++-14 original",
+          "rustc resume"
+        ],
+        [
+          "clang++-19 resume",
+          "clang++-19 original",
+          "g++-14 resume",
+          "rustc original",
+          "rustc resume",
+          "g++-14 original"
+        ],
+        [
+          "g++-14 original",
+          "rustc resume",
+          "rustc original",
+          "g++-14 resume",
+          "clang++-19 original",
+          "clang++-19 resume"
+        ],
+        [
+          "rustc original",
+          "rustc resume",
+          "g++-14 original",
+          "g++-14 resume",
+          "clang++-19 original",
+          "clang++-19 resume"
+        ]
+      ],
+      "ms": {
+        "g++-14 original": [
+          3.76649,
+          3.6626,
+          1.48765,
+          2.81728,
+          1.9484,
+          5.35735,
+          2.28815,
+          4.4849,
+          4.85114,
+          4.21451,
+          1.56479
+        ],
+        "clang++-19 original": [
+          3.65846,
+          4.55112,
+          2.96586,
+          4.34597,
+          4.21583,
+          2.43326,
+          2.23364,
+          3.2,
+          2.59267,
+          1.87489,
+          2.35818
+        ],
+        "rustc original": [
+          3.20547,
+          3.05442,
+          3.47479,
+          2.95728,
+          2.80699,
+          1.80193,
+          1.65135,
+          3.34043,
+          3.9946,
+          1.33508,
+          3.09293
+        ],
+        "g++-14 resume": [
+          1.98743,
+          3.72082,
+          3.18489,
+          1.79274,
+          3.46207,
+          2.63897,
+          3.62712,
+          2.5681,
+          5.41596,
+          2.26165,
+          2.12393
+        ],
+        "clang++-19 resume": [
+          4.20218,
+          1.52193,
+          3.51451,
+          1.73337,
+          1.98147,
+          1.81715,
+          1.54576,
+          1.68893,
+          3.41533,
+          2.03322,
+          1.4654
+        ],
+        "rustc resume": [
+          1.49679,
+          1.67047,
+          1.46772,
+          1.47274,
+          1.29483,
+          3.87047,
+          1.35787,
+          5.66362,
+          1.33943,
+          1.25053,
+          4.92454
+        ]
+      },
+      "median_ms": {
+        "g++-14 original": 3.6626,
+        "clang++-19 original": 2.9659,
+        "rustc original": 3.0544,
+        "g++-14 resume": 2.639,
+        "clang++-19 resume": 1.8172,
+        "rustc resume": 1.4727
+      },
+      "speedup": {
+        "g++-14 original": 1.0,
+        "clang++-19 original": 1.2349,
+        "rustc original": 1.1991,
+        "g++-14 resume": 1.3879,
+        "clang++-19 resume": 2.0155,
+        "rustc resume": 2.487
+      },
+      "bytes": 1004835,
+      "sha256_input": "a878c9669f6b4d2f9b29e240dfcb93925337c0a93ad97603ac97730640d4f770",
+      "hash64": "0xd0250ebd6d17b56a",
+      "per_sample": 3
+    },
+    {
+      "name": "long line CRLF",
+      "rounds": 11,
+      "warmup": true,
+      "order": [
+        [
+          "g++-14 resume",
+          "clang++-19 original",
+          "rustc original",
+          "clang++-19 resume",
+          "g++-14 original",
+          "rustc resume"
+        ],
+        [
+          "rustc resume",
+          "g++-14 original",
+          "clang++-19 resume",
+          "rustc original",
+          "clang++-19 original",
+          "g++-14 resume"
+        ],
+        [
+          "rustc original",
+          "rustc resume",
+          "clang++-19 resume",
+          "clang++-19 original",
+          "g++-14 resume",
+          "g++-14 original"
+        ],
+        [
+          "g++-14 original",
+          "g++-14 resume",
+          "clang++-19 original",
+          "clang++-19 resume",
+          "rustc resume",
+          "rustc original"
+        ],
+        [
+          "clang++-19 resume",
+          "g++-14 resume",
+          "clang++-19 original",
+          "g++-14 original",
+          "rustc resume",
+          "rustc original"
+        ],
+        [
+          "rustc original",
+          "rustc resume",
+          "g++-14 original",
+          "clang++-19 original",
+          "g++-14 resume",
+          "clang++-19 resume"
+        ],
+        [
+          "rustc resume",
+          "g++-14 original",
+          "clang++-19 original",
+          "g++-14 resume",
+          "clang++-19 resume",
+          "rustc original"
+        ],
+        [
+          "rustc original",
+          "clang++-19 resume",
+          "g++-14 resume",
+          "clang++-19 original",
+          "g++-14 original",
+          "rustc resume"
+        ],
+        [
+          "clang++-19 resume",
+          "clang++-19 original",
+          "g++-14 resume",
+          "rustc original",
+          "rustc resume",
+          "g++-14 original"
+        ],
+        [
+          "g++-14 original",
+          "rustc resume",
+          "rustc original",
+          "g++-14 resume",
+          "clang++-19 original",
+          "clang++-19 resume"
+        ],
+        [
+          "rustc original",
+          "rustc resume",
+          "g++-14 original",
+          "g++-14 resume",
+          "clang++-19 original",
+          "clang++-19 resume"
+        ]
+      ],
+      "ms": {
+        "g++-14 original": [
+          5.4015,
+          5.11353,
+          4.37621,
+          4.58913,
+          3.2306,
+          5.13832,
+          4.34801,
+          4.7634,
+          4.2761,
+          3.95322,
+          4.64132
+        ],
+        "clang++-19 original": [
+          4.44754,
+          4.73494,
+          4.96347,
+          4.09782,
+          3.71817,
+          4.56997,
+          5.30524,
+          3.38351,
+          4.97144,
+          4.2489,
+          4.70675
+        ],
+        "rustc original": [
+          4.037,
+          4.15814,
+          2.92951,
+          3.7714,
+          2.69744,
+          3.32279,
+          3.44363,
+          3.9906,
+          4.22979,
+          4.27808,
+          4.15658
+        ],
+        "g++-14 resume": [
+          1.46788,
+          1.22962,
+          1.12512,
+          1.29504,
+          1.06943,
+          1.14906,
+          1.16646,
+          2.23678,
+          1.41469,
+          1.13442,
+          1.21839
+        ],
+        "clang++-19 resume": [
+          1.57485,
+          1.27801,
+          1.66799,
+          1.32217,
+          1.12622,
+          1.11139,
+          2.47835,
+          1.06296,
+          1.07321,
+          2.08965,
+          1.14783
+        ],
+        "rustc resume": [
+          1.49157,
+          2.38743,
+          1.93119,
+          1.06494,
+          1.58376,
+          1.14121,
+          1.20139,
+          2.28878,
+          1.21286,
+          2.28128,
+          1.51253
+        ]
+      },
+      "median_ms": {
+        "g++-14 original": 4.5891,
+        "clang++-19 original": 4.57,
+        "rustc original": 3.9906,
+        "g++-14 resume": 1.2184,
+        "clang++-19 resume": 1.278,
+        "rustc resume": 1.5125
+      },
+      "speedup": {
+        "g++-14 original": 1.0,
+        "clang++-19 original": 1.0042,
+        "rustc original": 1.15,
+        "g++-14 resume": 3.7665,
+        "clang++-19 resume": 3.5908,
+        "rustc resume": 3.0341
+      },
+      "bytes": 1048584,
+      "sha256_input": "fb4e813c91303698ba219da5b5a702fa33bb44c0672e4917e8215e3640cd8b33",
+      "hash64": "0x1004010047",
+      "per_sample": 3
+    }
+  ],
+  "drivers": {
+    "g++-14": "g++-14 (Debian 14.2.0-19) 14.2.0",
+    "clang++-19": "Debian clang version 19.1.7 (3+b1)",
+    "rustc": "rustc 1.85.1 (4eb161250 2025-03-15) (built from a source tarball)"
+  },
+  "checks": 32790,
+  "helper_sha256": "0d12f766f118045a691e95ba5b4dcccb9213ee4937799138bac996df4474e2ea"
+}

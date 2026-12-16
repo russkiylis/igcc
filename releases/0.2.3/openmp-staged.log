@@ -1,0 +1,40 @@
+gcc IPO=OFF
+-- The C compiler identification is GNU 14.2.0
+-- The CXX compiler identification is GNU 14.2.0
+-- Found OpenMP_C: -fopenmp (found version "4.5")
+-- Found OpenMP_CXX: -fopenmp (found version "4.5")
+Offload LTO sections in transform.dir/transform.c.o
+Offload LTO sections in mixed.dir/main.cpp.o
+1: threads=2 sum=919307
+100% tests passed, 0 tests failed out of 1
+ninja: no work to do.
+gcc IPO=ON
+-- The C compiler identification is GNU 14.2.0
+-- The CXX compiler identification is GNU 14.2.0
+-- Found OpenMP_C: -fopenmp (found version "4.5")
+-- Found OpenMP_CXX: -fopenmp (found version "4.5")
+Offload LTO sections in transform.dir/transform.c.o
+Offload LTO sections in mixed.dir/main.cpp.o
+1: threads=2 sum=919307
+100% tests passed, 0 tests failed out of 1
+ninja: no work to do.
+igcc IPO=OFF
+-- The C compiler identification is GNU 14.2.0
+-- The CXX compiler identification is GNU 14.2.0
+-- Found OpenMP_C: -fopenmp (found version "4.5")
+-- Found OpenMP_CXX: -fopenmp (found version "4.5")
+Offload LTO sections in transform.dir/transform.c.o
+Offload LTO sections in mixed.dir/main.cpp.o
+1: threads=2 sum=919307
+100% tests passed, 0 tests failed out of 1
+ninja: no work to do.
+igcc IPO=ON
+-- The C compiler identification is GNU 14.2.0
+-- The CXX compiler identification is GNU 14.2.0
+-- Found OpenMP_C: -fopenmp (found version "4.5")
+-- Found OpenMP_CXX: -fopenmp (found version "4.5")
+Offload LTO sections in transform.dir/transform.c.o
+Offload LTO sections in mixed.dir/main.cpp.o
+1: threads=2 sum=919307
+100% tests passed, 0 tests failed out of 1
+ninja: no work to do.

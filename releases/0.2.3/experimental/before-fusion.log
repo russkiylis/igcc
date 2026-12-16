@@ -1,0 +1,67 @@
+rustc 1.85.1 (4eb161250 2025-03-15) (built from a source tarball)
+mkdir -p "../../build/rust-c"
+rustc --edition=2021 -D warnings -C opt-level=3 -C codegen-units=1 -C panic=abort -C strip=symbols src/main.rs -o "../../build/rust-c/igcc-rs"
+mkdir -p "../../build/rust-c"
+rustc --edition=2021 -D warnings --test src/main.rs -o "../../build/rust-c/unit"
+"../../build/rust-c/unit"
+
+running 4 tests
+test tests::stable_object ... ok
+test tests::invalid_inputs ... ok
+test tests::checked_opcodes ... ok
+test tests::depth_limit ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+ELF Header:
+  Magic:   7f 45 4c 46 02 01 01 00 00 00 00 00 00 00 00 00
+  Class:                             ELF64
+  Data:                              2's complement, little endian
+  Version:                           1 (current)
+  OS/ABI:                            UNIX - System V
+  ABI Version:                       0
+  Type:                              REL (Relocatable file)
+  Machine:                           AArch64
+  Version:                           0x1
+  Entry point address:               0x0
+  Start of program headers:          0 (bytes into file)
+  Start of section headers:          320 (bytes into file)
+  Flags:                             0x0
+  Size of this header:               64 (bytes)
+  Size of program headers:           0 (bytes)
+  Number of program headers:         0
+  Size of section headers:           64 (bytes)
+  Number of section headers:         6
+  Section header string table index: 5
+
+Symbol table '.symtab' contains 5 entries:
+   Num:    Value          Size Type    Bind   Vis      Ndx Name
+     0: 0000000000000000     0 NOTYPE  LOCAL  DEFAULT  UND
+     1: 0000000000000000     0 SECTION LOCAL  DEFAULT    1 .text
+     2: 0000000000000000     0 NOTYPE  LOCAL  DEFAULT    1 $x
+     3: 0000000000000000    36 FUNC    GLOBAL DEFAULT    1 mix
+     4: 0000000000000024    24 FUNC    GLOBAL DEFAULT    1 between
+
+../../build/rust-c/example.o:     file format elf64-littleaarch64
+
+
+Disassembly of section .text:
+
+0000000000000000 <mix>:
+   0:	53107c08 	lsr	w8, w0, #16
+   4:	4a080008 	eor	w8, w0, w8
+   8:	5286a5a9 	mov	w9, #0x352d                	// #13613
+   c:	72affd69 	movk	w9, #0x7feb, lsl #16
+  10:	1b097d08 	mul	w8, w8, w9
+  14:	0b010108 	add	w8, w8, w1
+  18:	53196009 	lsl	w9, w0, #7
+  1c:	4a090100 	eor	w0, w8, w9
+  20:	d65f03c0 	ret
+
+0000000000000024 <between>:
+  24:	6b01001f 	cmp	w0, w1
+  28:	1a9fc7e8 	cset	w8, le
+  2c:	6b02003f 	cmp	w1, w2
+  30:	1a9fc7e9 	cset	w9, le
+  34:	0a090100 	and	w0, w8, w9
+  38:	d65f03c0 	ret

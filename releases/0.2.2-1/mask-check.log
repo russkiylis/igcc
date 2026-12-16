@@ -1,0 +1,18 @@
+Source SHA-256
+aca1d56410e14b05ca9902497aff6c4409905692e5eef20ead8c24d1d2e88e84  vect-fncall-mask.c
+Flags -fdiagnostics-plain-output -ftree-vectorize -fno-tree-loop-distribute-patterns -fno-vect-cost-model -fno-common -O2 -fdump-tree-vect-details -march=armv8.2-a+sve -fdump-tree-ifcvt-raw -Ofast -S -o vect-fncall-mask.s
+/usr/bin/gcc
+85743c8c487a26e81a5230006e6c0ac3ddfe649f7cfacf63b26124deafb53ced  vect-fncall-mask.c.178t.ifcvt
+e33bed1f32a8116f7a9946d31749d7388076acc99e2b31d6a5ed11e9dbdb89d1  vect-fncall-mask.s
+  gimple_assign <gt_expr, _14, _1, 1.01e+2, NULL>
+  gimple_assign <bit_not_expr, _34, _14, NULL, NULL>
+  gimple_call <.MASK_CALL, _3, fn, _2, _34>
+  gimple_assign <cond_expr, cstore_16, _14, -1.0e+0, _4>
+/usr/bin/igcc
+85743c8c487a26e81a5230006e6c0ac3ddfe649f7cfacf63b26124deafb53ced  vect-fncall-mask.c.178t.ifcvt
+e33bed1f32a8116f7a9946d31749d7388076acc99e2b31d6a5ed11e9dbdb89d1  vect-fncall-mask.s
+  gimple_assign <gt_expr, _14, _1, 1.01e+2, NULL>
+  gimple_assign <bit_not_expr, _34, _14, NULL, NULL>
+  gimple_call <.MASK_CALL, _3, fn, _2, _34>
+  gimple_assign <cond_expr, cstore_16, _14, -1.0e+0, _4>
+Identical ifcvt and assembly output (cmp). Compile-only AArch64 SVE target.

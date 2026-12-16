@@ -1,0 +1,135 @@
+Архивный выпуск с известной проблемой OpenMP. Для установки используй 0.2.3.
+Проверка выпуска igcc 0.2.2-1 на Debian 13 arm64
+16 декабря 2026 года
+Исходное состояние Git cb26168f21594fe9f770e26a7dddfd3e8ac865fa
+
+Установочный пакет, полный архив исходников и HTML находятся на Mac в dist/archive/0.2.2-1.
+Контрольные суммы трёх файлов приведены ниже. Совпадение архива
+с исходным Git проверено для 289 файлов и их разрешений на запуск.
+
+Независимая сборка на Debian 13.8 с собственным обучением заняла
+24 мин 52 с. Вне установки пропущена одна проверка PATH. После установки
+пройдены все 32 интеграционных теста. Ещё 14 проверок отчёта
+используют сохранённые результаты. Сравнение 3 000 и 800 исходников
+повторено на заново обученной сборке, состав выборок и классификация
+совпали с основным выпуском. Эти выборки частично пересекаются.
+В выборке 800 есть общая внутренняя ошибка GCC на vt-88982.C.
+Хеш заново обученного пакета отличается. Он не включён в dist.
+
+Сборка из того же исходного архива с прежними профилями и путём WORK
+воспроизвела весь установленный deb побайтово. Проверены cmp и SHA-256.
+Время 19 мин 43 с относится к tools/replay-profile без упаковки.
+Совпадение подтверждено и для 732 объектных файлов GCC, и для программ
+компиляции до и после BOLT. Хеш файла releases/0.2.2-1/objects.sha256
+равен 78525d9ec8affa57b81e47f386dc6c2c5abf56e1a5281f889f60107ae5b4432d.
+
+В отдельной системе при установке двух сборок с одним номером версии
+кеш не перепутал результаты. При возврате к первой сборке сработали два
+прямых попадания. Объекты всех шести запусков совпали с контрольным.
+При удалении igcc системные gcc, g++, ld, cc1 и cc1plus не изменились.
+
+Системный GCC и установленный выпуск igcc проверены на одинаковых наборах.
+В 12 основных группах совпали 68 048 исходов, включая 15 FAIL в тестах
+модулей. Проверены 63 872 PASS, 265 XFAIL и 3 896 UNSUPPORTED.
+В 13 дополнительных группах совпали 76 102 исходов, PASS 74 730, XFAIL 451, UNSUPPORTED 893, FAIL 28.
+Все 28 FAIL проверены. Разбор OpenMP выявил потерю таблицы переменных в 0.2.2-1.
+Исправление есть в 0.2.3. Незавершённая группа atomic.exp в сводку не входит.
+Совпадение записей не означает отсутствие ошибок у самого GCC.
+Эти серии не охватывают все тесты и режимы компилятора.
+
+Для повторной проверки из корня локального Git
+  python3 tests/results.py
+  python3 releases/0.2.2-1/verify_release.py
+
+Методика, версии инструментов, команды и ограничения описаны
+в docs/BUILD.md, docs/VALIDATION.md и releases/0.2.2-1/README.md.
+Ниже приведена выборка из журналов с временем в UTC.
+
+
+Published files (SHA-256)
+4510a837ed3eb8f2175ee4fa82b47cd3c6fa327fbcbf03dd7fb106eeb3e708b0  igcc_0.2.2-1_arm64.deb
+252578179254e447816d63382427f7245adeabe041dde2313ce009281da58cc3  igcc_0.2.2-1_source.tar.gz
+a14a2ea5ea8f384cd96ca27a4207e701c3bcc5413b8d364217bc09575fb16ca9  igcc_0.2.2-1_report.html
+
+Independent Debian build root
+13.8
+No installed igcc or /usr/src/gcc-14 before either build
+After install and removal, Debian binaries verified against checksums from before installation
+fb051a6c58961fb6aec758acf50d7d0375eecff740d0706388092829e3fb7a41  /usr/bin/gcc
+ac4f48ec03aa3988b0c087fd8a0ae681c2922354b321065ff49911b8ab20db73  /usr/bin/g++
+5a284e435cdf41bc05d93f0683da12b8a42608b93c79e187e7d03fab6a22ddf4  /usr/bin/ld
+8b4cebfca2ac1ac9edbdac9b335830d8ad27372e930e3c816ea3018b4fdb9fbc  /usr/libexec/gcc/aarch64-linux-gnu/14/cc1
+83afb477da92b95eced28fc567f1f7f04edf367be37f99ddf32c4ea46cdaa2ed  /usr/libexec/gcc/aarch64-linux-gnu/14/cc1plus
+
+1. Retraining from the published source bundle, no archived profile applied
+uid=65534(nobody) gid=65534(nogroup) groups=65534(nogroup)
+2026-12-16T03:27:22+00:00
+bolt-19	1:19.1.7-3+b1
+ccache	4.11.2-2
+clang-19	1:19.1.7-3+b1
+g++-14	14.2.0-19
+gcc-14	14.2.0-19
+llvm-19	1:19.1.7-3+b1
+mold	2.37.1+dfsg-1
+Archive checksum OK: igcc_0.2.2-1_source.tar.gz
+Source preparation passed for 0.2.2-1 with clang
+Package contents OK
+Ran 32 tests in 8.131s
+OK (skipped=1)
+Rebuild passed for 0.2.2-1, clang, cache key c5c9fb5992558b27e399aeeebca4068c
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 24:52.12
+	Maximum resident set size (kbytes): 7073064
+	Exit status: 0
+2026-12-16T03:52:14+00:00
+Retrained package (not distributed)
+7fefdfa51ee45f80b0badec196ba1d7990cceb9f93cc1b6835238d5913728a64  igcc_0.2.2-1_arm64.deb
+uid=65534(nobody) gid=65534(nogroup) groups=65534(nogroup)
+igcc 0.2.2-1
+cache key c5c9fb5992558b27e399aeeebca4068c
+97c4afd956eb11744c22639bd8f777fbed27f76c38125ab58126e15b5f8897e8  cc1
+3d0a8a90f480c1e16ed933842cfa508ab67596d7df8360834897fe1c18ecbb34  cc1plus
+Ran 32 tests in 6.212s
+OK
+Ran 14 tests in 0.146s
+OK
+DejaGNU outcomes: 68048 {'PASS': 63872, 'XFAIL': 265, 'UNSUPPORTED': 3896, 'FAIL': 15}
+HTML rebuilt from the archive matches the published HTML (cmp)
+
+2. Replaying archived profiles, WORK=/var/tmp/igcc/llvm-pgo, SOURCE_DATE_EPOCH=1797387840
+uid=65534(nobody) gid=65534(nogroup) groups=65534(nogroup)
+2026-12-16T03:54:08+00:00
+252578179254e447816d63382427f7245adeabe041dde2313ce009281da58cc3  igcc_0.2.2-1_source.tar.gz
+Profile replay finished in /var/tmp/igcc/llvm-pgo
+Original and rebuilt compiler binaries match before stripping
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 19:42.57
+	Maximum resident set size (kbytes): 5807900
+	Exit status: 0
+Package contents OK
+4510a837ed3eb8f2175ee4fa82b47cd3c6fa327fbcbf03dd7fb106eeb3e708b0  igcc_0.2.2-1_arm64.deb
+2026-12-16T04:14:21+00:00
+Verified SHA-256 for unstripped binaries, before and after BOLT
+ec187c5b3edb884c899612f7ea2501a3cc782f28bf00e26e2dce1ce9302e9a6e  build/gcc/cc1
+fe56e57448b4bf275828bca853f7df96fded0d6e571659f8b3bf7bf8db66d27e  build/gcc/cc1plus
+9534b6eddcc700724d3acbf4d8343e8647d4f084306a687b15abfea0beba593f  bolt/final/cc1
+60ce3c9ee0d9bffc4173124b9b471ac76182f3c458f25d23719883940fd5d93f  bolt/final/cc1plus
+Debian package matches the published file byte for byte (cmp)
+
+3. Cache namespace check
+stable
+cache key 89c2152e8d9a72029e8c545e7a1bf285
+cache_miss	1
+direct_cache_hit	1
+preprocessed_cache_hit	0
+3070efae7b0a8987a971f58bb74619171ec27c35d1cd61e997942084723454c7  computed.o
+rebuilt
+cache key c5c9fb5992558b27e399aeeebca4068c
+cache_miss	1
+direct_cache_hit	1
+preprocessed_cache_hit	0
+3070efae7b0a8987a971f58bb74619171ec27c35d1cd61e997942084723454c7  computed.o
+stable
+cache key 89c2152e8d9a72029e8c545e7a1bf285
+cache_miss	0
+direct_cache_hit	2
+preprocessed_cache_hit	0
+3070efae7b0a8987a971f58bb74619171ec27c35d1cd61e997942084723454c7  computed.o

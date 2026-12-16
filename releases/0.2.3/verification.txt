@@ -1,0 +1,41 @@
+igcc 0.2.3 • Debian 13 arm64 • gcc-14 and g++-14 14.2.0-19
+
+Main package SHA-256
+781aeda65b2e9b8fa6bbaa595df195212056d436d447cb8ba86e3d554a717712  igcc_0.2.3_arm64.deb
+Source archive SHA-256 (project snapshot 2bf29535f1f891469fe93dcc9862cf4ea227c651)
+9ea1db62f9a8680b642659fba55bc975ad89dc5e1ed030a6536fb6170639cfe6  igcc_0.2.3_source.tar.gz
+Optional package SHA-256
+1bcae2cde8ff8d262dd8389de61883c804d6ea2fe20776fd9ae60bd7cb9bf37b  experimental/igcc-lab_0.1.0_arm64.deb
+
+Installed main package, upgrade from 0.2.2-1
+- System GCC, G++, GNU ld, cc1, cc1plus, mapper hashes preserved.
+- Installed integration tests passed twice, 33 as root and 33 as a regular user.
+- CMake GNU 14.2.0, mixed C and C++ OpenMP tests with and without IPO.
+- Both compilers retained the OpenMP offload table. With fixed seed, assembly
+  matched within each compiler pair. No accelerator hardware was exercised.
+- The staged driver and Debian agreed on 29,218 OpenMP DejaGNU outcomes
+  including 29,008 PASS, 67 XFAIL, 119 UNSUPPORTED and 24 FAIL.
+  All 24 FAIL remain visible. See docs/VALIDATION.md and releases/0.2.3/.
+- Staged builds passed CTest for zlib (2), Ninja (1) and fmtlib (20), and
+  a configure and GNU Make zlib test. Staged and installed checks are distinct.
+- A minimal Debian 13.8 arm64 environment passed install, compile, link,
+  CMake, PCH, IPO, cache, offload metadata and removal checks.
+- Three packaging runs matched byte for byte, including rebuilding the
+  driver from the archive with previously verified private compiler binaries.
+  The full build with saved profiles was checked for the previous release.
+
+Optional laboratory package 0.1.0
+- Seven logging tests and CMake compile failure, link failure and repair passed.
+- The integer C subset matched 227,328 GCC return values, negative tests,
+  BFD and mold linking, and a C++20 client. It is not a general C/C++ compiler.
+- The separate investigation of GCC input.cc is not part of either package.
+
+With the Git history and dist folder, verify from the top of the repository
+  (cd dist && sha256sum -c SHA256SUMS)
+  git bundle verify dist/igcc_0.2.3_git.bundle
+  python3 tests/results.py
+  python3 releases/0.2.3/verify_release.py
+
+The 0.2.2-1 study is historical. Do not install that version for OpenMP.
+The new 0.2.3 timing report is exploratory. Load on the host varied widely.
+Checksums provide integrity checks. They are not a publisher signature.

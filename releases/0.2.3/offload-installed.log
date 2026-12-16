@@ -1,0 +1,50 @@
+aca1d56410e14b05ca9902497aff6c4409905692e5eef20ead8c24d1d2e88e84 gcc.dg/vect/vect-fncall-mask.c
+2d68ba070f9d8cfd7e5260ecf6ae4c83e5067989c36bfe5f1a38e896ff11b440 g++.dg/gomp/declare-target-3.C
+gcc and igcc vect-fncall-mask.c -fdiagnostics-plain-output -ftree-vectorize -fno-tree-loop-distribute-patterns -fno-vect-cost-model -fno-common -O2 -fdump-tree-vect-details -march=armv8.2-a+sve -fdump-tree-ifcvt-raw -Ofast -S -o vect-fncall-mask.s
+.ifcvt identical 85743c8c487a26e81a5230006e6c0ac3ddfe649f7cfacf63b26124deafb53ced
+Compared SSA name _14 in both dumps, GCC test expects _12
+Assembly identical e33bed1f32a8116f7a9946d31749d7388076acc99e2b31d6a5ed11e9dbdb89d1
+gcc and igcc vect-fncall-mask.c -fdiagnostics-plain-output -ftree-vectorize -fno-tree-loop-distribute-patterns -fno-vect-cost-model -fno-common -O2 -fdump-tree-vect-details -march=armv8.2-a+sve -fdump-tree-ifcvt-raw -Ofast -frandom-seed=igcc -S -o vect-fncall-mask.s
+.ifcvt identical 85743c8c487a26e81a5230006e6c0ac3ddfe649f7cfacf63b26124deafb53ced
+Compared SSA name _14 in both dumps, GCC test expects _12
+Assembly identical e33bed1f32a8116f7a9946d31749d7388076acc99e2b31d6a5ed11e9dbdb89d1
+gcc and igcc vect-fncall-mask.c -fdiagnostics-plain-output -flto -ffat-lto-objects -ftree-vectorize -fno-tree-loop-distribute-patterns -fno-vect-cost-model -fno-common -O2 -fdump-tree-vect-details -march=armv8.2-a+sve -fdump-tree-ifcvt-raw -Ofast -S -o vect-fncall-mask.s
+.ifcvt identical 85743c8c487a26e81a5230006e6c0ac3ddfe649f7cfacf63b26124deafb53ced
+Compared SSA name _14 in both dumps, GCC test expects _12
+Unseeded assembly differs, comparing again with fixed random seed
+gcc and igcc vect-fncall-mask.c -fdiagnostics-plain-output -flto -ffat-lto-objects -ftree-vectorize -fno-tree-loop-distribute-patterns -fno-vect-cost-model -fno-common -O2 -fdump-tree-vect-details -march=armv8.2-a+sve -fdump-tree-ifcvt-raw -Ofast -frandom-seed=igcc -S -o vect-fncall-mask.s
+.ifcvt identical 85743c8c487a26e81a5230006e6c0ac3ddfe649f7cfacf63b26124deafb53ced
+Compared SSA name _14 in both dumps, GCC test expects _12
+Assembly identical 58fadcf1c12beef7334d269189ee77b98189939fddb245ac09988d80f4d3ba9c
+g++ and ig++ declare-target-3.C -fdiagnostics-plain-output -fmessage-length=0 -std=c++98 -fopenmp -fdump-tree-gimple -ffat-lto-objects -fno-ident -S -o declare-target-3.s
+.gimple identical aadec9b11d10475a90b12ee74cb6b69c3301f1209ccbef9cf6538a8230972b72
+Identical .offload_var_table with .xword: g d b c f e
+Unseeded assembly differs, comparing again with fixed random seed
+g++ and ig++ declare-target-3.C -fdiagnostics-plain-output -fmessage-length=0 -std=c++98 -fopenmp -fdump-tree-gimple -ffat-lto-objects -fno-ident -frandom-seed=igcc -S -o declare-target-3.s
+.gimple identical aadec9b11d10475a90b12ee74cb6b69c3301f1209ccbef9cf6538a8230972b72
+Identical .offload_var_table with .xword: g d b c f e
+Assembly identical de9061a687e6eb2d38c2e6dbcf562b683920967d0ff3274f597f21b2ddd0c41c
+g++ and ig++ declare-target-3.C -fdiagnostics-plain-output -fmessage-length=0 -std=c++14 -fopenmp -fdump-tree-gimple -ffat-lto-objects -fno-ident -S -o declare-target-3.s
+.gimple identical e6dc1b597e6aae73b75d5231b10598455132d3672ec0ea78379a7565ecfbc6a8
+Identical .offload_var_table with .xword: g d b c f e
+Unseeded assembly differs, comparing again with fixed random seed
+g++ and ig++ declare-target-3.C -fdiagnostics-plain-output -fmessage-length=0 -std=c++14 -fopenmp -fdump-tree-gimple -ffat-lto-objects -fno-ident -frandom-seed=igcc -S -o declare-target-3.s
+.gimple identical e6dc1b597e6aae73b75d5231b10598455132d3672ec0ea78379a7565ecfbc6a8
+Identical .offload_var_table with .xword: g d b c f e
+Assembly identical ce53e5c206d68b239eaf956f4ee102564db479214a062cc5753df2e9fb28bf20
+g++ and ig++ declare-target-3.C -fdiagnostics-plain-output -fmessage-length=0 -std=c++17 -fopenmp -fdump-tree-gimple -ffat-lto-objects -fno-ident -S -o declare-target-3.s
+.gimple identical d044bbaad2b112c91c883ae7b0a48e01d2b69e96ec10b98e3dec8c152a8c843c
+Identical .offload_var_table with .xword: g d b c f e
+Unseeded assembly differs, comparing again with fixed random seed
+g++ and ig++ declare-target-3.C -fdiagnostics-plain-output -fmessage-length=0 -std=c++17 -fopenmp -fdump-tree-gimple -ffat-lto-objects -fno-ident -frandom-seed=igcc -S -o declare-target-3.s
+.gimple identical d044bbaad2b112c91c883ae7b0a48e01d2b69e96ec10b98e3dec8c152a8c843c
+Identical .offload_var_table with .xword: g d b c f e
+Assembly identical f495ff494112ac28fefea975e66c79ddf84b3761098698a22cb7d5d6bf2441f0
+g++ and ig++ declare-target-3.C -fdiagnostics-plain-output -fmessage-length=0 -std=c++20 -fopenmp -fdump-tree-gimple -ffat-lto-objects -fno-ident -S -o declare-target-3.s
+.gimple identical ee5b8f6e9ac2b9b20e14965237664d084a14b70f596e9f39ebf1c2d374de17b4
+Identical .offload_var_table with .xword: g d b c f e
+Unseeded assembly differs, comparing again with fixed random seed
+g++ and ig++ declare-target-3.C -fdiagnostics-plain-output -fmessage-length=0 -std=c++20 -fopenmp -fdump-tree-gimple -ffat-lto-objects -fno-ident -frandom-seed=igcc -S -o declare-target-3.s
+.gimple identical ee5b8f6e9ac2b9b20e14965237664d084a14b70f596e9f39ebf1c2d374de17b4
+Identical .offload_var_table with .xword: g d b c f e
+Assembly identical 049038435d88a5ba8e99c09440d4fd05aca1b0601a6cc3f0569977e6c2d09f2c

@@ -1,0 +1,77 @@
+Reference profiles (the published source archive)
+85925d3cfecdee58f6ac8dcb1bbc94c0af92384d63865eb81757e71698f4f44e  compiler.profdata
+6e0f8ff4a4f7d9b52b970e1499727238ba8fa2fe47a66866e0372ad85d7e9d3a  bolt/cc1.fdata
+bee7513b71cce2fed1360b8208c714a417770e55f565284fbad0b91f15dcc88c  bolt/cc1plus.fdata
+New profiles (independent retraining from the archive)
+2a589deb6fdce46f2131802118152a2334358b61601b60d97369b57410d8864d  compiler.profdata
+a0319f2fae37c1ad5393dca3a42646d18c450063b3891c2913a970dc1f3c0076  bolt/cc1.fdata
+0c48a6fda12ab777ffaf2a911aa79b6e00ae7acbca5b0f8eef7b5fb6fdb52248  bolt/cc1plus.fdata
+Clang warning groups during instrument.log
+   4021 [-Wmismatched-tags]
+    870 [-Wunknown-warning-option]
+    165 [-Wconstant-logical-operand]
+    138 [-Wshift-count-overflow]
+    127 [-Wbitwise-instead-of-logical]
+    101 [-Wgnu-zero-variadic-macro-arguments]
+     80 [-Winconsistent-missing-override]
+     64 [-Wignored-attributes]
+     57 [-Wmissing-braces]
+     51 [-Wtautological-compare]
+     25 [-Wstring-plus-int]
+     23 [-Wformat-security]
+      4 [-Wvarargs]
+      3 [-Wpedantic]
+      3 [-Wdeprecated]
+      3 [-Wc23-extensions]
+      2 [-Wunused-const-variable]
+      2 [-Wsometimes-uninitialized]
+      2 [-Wreturn-type]
+      2 [-Wnested-anon-types]
+      2 [-Wc++20-attribute-extensions]
+      1 [-Wunused-private-field]
+      1 [-Wunused-but-set-variable]
+      1 [-Wundefined-internal]
+      1 [-Wcomment]
+Clang warning groups during optimize.log
+   4021 [-Wmismatched-tags]
+    870 [-Wunknown-warning-option]
+    165 [-Wconstant-logical-operand]
+    138 [-Wshift-count-overflow]
+    127 [-Wbitwise-instead-of-logical]
+    103 [-Wbackend-plugin]
+    101 [-Wgnu-zero-variadic-macro-arguments]
+     80 [-Winconsistent-missing-override]
+     64 [-Wignored-attributes]
+     57 [-Wmissing-braces]
+     51 [-Wtautological-compare]
+     25 [-Wstring-plus-int]
+     23 [-Wformat-security]
+      4 [-Wvarargs]
+      3 [-Wpedantic]
+      3 [-Wdeprecated]
+      3 [-Wc23-extensions]
+      2 [-Wunused-const-variable]
+      2 [-Wsometimes-uninitialized]
+      2 [-Wreturn-type]
+      2 [-Wnested-anon-types]
+      2 [-Wc++20-attribute-extensions]
+      1 [-Wunused-private-field]
+      1 [-Wunused-but-set-variable]
+      1 [-Wundefined-internal]
+      1 [-Wcomment]
+Selected diagnostics (first compilation, GCC files outside the local change)
+gcc/genattrtab.cc:590:16: warning: passing an object that undergoes default argument promotion to 'va_start' has undefined behavior [-Wvarargs]
+gcc/c-family/c-semantics.cc:146:16: warning: passing an object that undergoes default argument promotion to 'va_start' has undefined behavior [-Wvarargs]
+gcc/fold-const-call.cc:428:1: warning: non-void function does not return a value in all control paths [-Wreturn-type]
+gcc/fold-const-call.cc:461:1: warning: non-void function does not return a value in all control paths [-Wreturn-type]
+gcc/gimple-ssa-sprintf.cc:748:3: warning: function '(anonymous namespace)::format_result::format_result' has internal linkage but is not defined [-Wundefined-internal]
+gcc/omp-general.cc:3570:7: warning: variable 'am_expr' is used uninitialized whenever 'if' condition is false [-Wsometimes-uninitialized]
+gcc/tree-vect-stmts.cc:10284:11: warning: variable 'offvar' is used uninitialized whenever 'if' condition is false [-Wsometimes-uninitialized]
+gcc/tree.cc:5335:16: warning: passing an object that undergoes default argument promotion to 'va_start' has undefined behavior [-Wvarargs]
+gcc/cp/tree.cc:3573:16: warning: passing an object that undergoes default argument promotion to 'va_start' has undefined behavior [-Wvarargs]
+Source of shift-count diagnostics
+    138 insn-modes.cc
+#define MODE_MASK(m)                          \
+  ((m) >= HOST_BITS_PER_WIDE_INT)             \
+   ? HOST_WIDE_INT_M1U                        \
+   : (HOST_WIDE_INT_1U << (m)) - 1

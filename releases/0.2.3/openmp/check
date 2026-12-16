@@ -1,0 +1,30 @@
+#!/bin/bash
+# Compile both languages, inspect offload sections and run the fallback on the CPU.
+set -euo pipefail
+export LC_ALL=C PATH=/usr/bin:/bin CCACHE_CONFIGPATH=/dev/null
+unset IGCC_DISABLE IGCC_TRACE IGCC_LD IGCC_PIPE IGCC_CACHE COMPILER_PATH GCC_EXEC_PREFIX
+dir=$(dirname "$(realpath "$0")")
+temp=$(mktemp -d /var/tmp/igcc-omp.XXXXXXXX)
+trap 'rm -rf -- "$temp"' EXIT
+export CCACHE_DIR="$temp/cache"
+for kind in gcc igcc; do
+    bindir=/usr/bin
+    if [[ $kind == igcc ]]; then bindir=${IGCC_BINDIR:-/usr/bin}; fi
+    for ipo in OFF ON; do
+        echo "$kind IPO=$ipo"
+        out="$temp/$kind-$ipo"
+        CC="$bindir/$kind" CXX="$bindir/${kind%cc}++" cmake -S "$dir" -B "$out" -G Ninja \
+            -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_INTERPROCEDURAL_OPTIMIZATION="$ipo" \
+            >"$out.log" 2>&1 || { tail -24 "$out.log"; exit 1; }
+        grep -E 'compiler identification|Found OpenMP_(C|CXX):' "$out.log"
+        cmake --build "$out" --parallel 2 >"$out.build" 2>&1 || { tail -24 "$out.build"; exit 1; }
+        for obj in transform.dir/transform.c.o mixed.dir/main.cpp.o; do
+            readelf -WS "$out/CMakeFiles/$obj" >"$out.sections"
+            grep -Fq '.gnu.offload_lto_' "$out.sections"
+            echo "Offload LTO sections in $obj"
+        done
+        ctest --test-dir "$out" -V --no-tests=error > "$out.test" 2>&1 || { tail -24 "$out.test"; exit 1; }
+        grep -E 'threads=|tests passed' "$out.test"
+        cmake --build "$out" | grep 'no work to do'
+    done
+done

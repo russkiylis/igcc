@@ -1,0 +1,16 @@
+--- a/gcc/input.cc
++++ b/gcc/input.cc
+@@ -713,0 +714,3 @@
++      /* The last byte can still be the CR of a split CRLF pair.
++         Store an offset because a refill can relocate m_data.  */
++      size_t resume = remaining_size - 1;
+@@ -718 +721,3 @@
+-	  line_end = find_end_of_line (line_start, remaining_size);
++	  line_end = find_end_of_line (line_start + resume,
++                                     remaining_size - resume);
++          resume = remaining_size - 1;
+@@ -727 +732,3 @@
+-	  /* We've loaded all the file into the cache and still no
++	  /* read_data can grow the buffer even when fread returns 0.  */
++          line_start = m_data + m_line_start_idx;
++          /* We've loaded all the file into the cache and still no

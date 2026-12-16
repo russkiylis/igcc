@@ -1,0 +1,42 @@
+#!/bin/bash
+# Exercise real CMake compiler and linker launchers with temporary broken projects.
+set -eu
+export LC_ALL=C
+tmp=$(mktemp -d)
+trap 'rm -rf -- "$tmp"' EXIT
+cd "$tmp"
+export CC=igcc CXX=ig++ IGCC_CACHE=0 IGCC_LOG_DIR="$tmp/events"
+unset IGCC_LOG_WARNINGS IGCC_LOG_DETAIL
+cat > CMakeLists.txt <<'CMAKE'
+cmake_minimum_required(VERSION 3.25)
+project(example C CXX)
+add_executable(probe main.cc value.c)
+target_compile_definitions(probe PRIVATE PRIVATE_VALUE=do_not_store)
+CMAKE
+echo 'int value(void){return 42;}' >value.c
+echo 'int main(){return missing_name;}' >main.cc
+opts=()
+for lang in C CXX; do
+    opts+=("-DCMAKE_${lang}_COMPILER_LAUNCHER=/usr/bin/igcc-log"
+           "-DCMAKE_${lang}_LINKER_LAUNCHER=/usr/bin/igcc-log")
+done
+cmake -S . -B out -G Ninja "${opts[@]}" >configure.log
+grep 'compiler identification' configure.log
+if cmake --build out -j2 >bad.log 2>&1; then exit 1; fi
+grep -q missing_name bad.log
+echo 'extern "C" int absent_symbol(); int main(){return absent_symbol();}' >main.cc
+if cmake --build out -j2 >link.log 2>&1; then exit 1; fi
+grep -q absent_symbol link.log
+echo 'extern "C" int value(); int main(){return value()!=42;}' >main.cc
+cmake --build out -j2 >fixed.log
+out/probe
+igcc-log --summary | tee counts
+grep -q 'events=2 groups=2 ignored=0' counts
+grep -q 'object failed' counts
+grep -q 'driver linker' counts
+if grep -Eq 'missing_name|absent_symbol|do_not_store|main.cc|PRIVATE_VALUE' events/*.json; then exit 1; fi
+export IGCC_LOG_DETAIL=1
+echo 'int main(){return intended_error;}' >main.cc
+if cmake --build out >detail.log 2>&1; then exit 1; fi
+grep -q intended_error events/*.json
+echo "PASS CMake compile failure, link failure, repaired build, no secrets in metadata, opt-in detail"

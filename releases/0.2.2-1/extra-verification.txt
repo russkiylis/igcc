@@ -1,0 +1,57 @@
+c-vect gcc vect.exp complex.exp
+74311df0791517faa1071f307dc07221468ba58096a7dd40fa7c6d61779b325e FAIL=4 PASS=9980 UNSUPPORTED=57 XFAIL=269
+1x FAIL: gcc.dg/vect/vect-fncall-mask.c -flto -ffat-lto-objects  scan-tree-dump ifcvt "gimple_assign <bit_not_expr, _34, _12, NULL, NULL>"
+1x FAIL: gcc.dg/vect/vect-fncall-mask.c -flto -ffat-lto-objects  scan-tree-dump ifcvt "gimple_assign <gt_expr, _12, _1, 1.01e\\+2, NULL>"
+1x FAIL: gcc.dg/vect/vect-fncall-mask.c scan-tree-dump ifcvt "gimple_assign <bit_not_expr, _34, _12, NULL, NULL>"
+1x FAIL: gcc.dg/vect/vect-fncall-mask.c scan-tree-dump ifcvt "gimple_assign <gt_expr, _12, _1, 1.01e\\+2, NULL>"
+c-ubsan gcc ubsan.exp
+e5895ba1dcd6bb61d49a224efca6145979d29dc5e55d6df61049663e793d8815 PASS=4257 UNSUPPORTED=255 XFAIL=7
+cxx-ubsan g++ ubsan.exp
+410e960aa7ec36a40756a4c84658e8286a25ad90db8108262030979bb40ee7d3 PASS=2598 UNSUPPORTED=149
+aarch64-neon gcc advsimd-intrinsics.exp
+de549857fd8cf35a05015568d4cec701662ea036c3f13cc1b0a0b4789ac2ff99 PASS=10449 UNSUPPORTED=216
+aarch64 gcc aarch64.exp
+4b6096732de8a0618f9fa1227ff0317b01246d45cd74f8891a0818a227a6a09c PASS=5550 UNSUPPORTED=14 XFAIL=20
+c-tree-ssa gcc tree-ssa.exp
+b6b4d72f9df9d5868ea5ae94e3ee34bf981f395dd29d93fd5b4d5bc0c72b1dc8 PASS=8161 UNSUPPORTED=52 XFAIL=72
+cxx-gomp g++ gomp.exp
+bab8d1462518302ca5b842a165c2a5d4464f0ebe6f9fcf0a7f8615a538dde0da FAIL=24 PASS=23459 UNSUPPORTED=110 XFAIL=52
+1x FAIL: g++.dg/gomp/declare-target-3.C  -std=c++14  scan-assembler \\.offload_var_table:\\n.+\\.(quad|long)\\s+b
+1x FAIL: g++.dg/gomp/declare-target-3.C  -std=c++14  scan-assembler \\.offload_var_table:\\n.+\\.(quad|long)\\s+c
+1x FAIL: g++.dg/gomp/declare-target-3.C  -std=c++14  scan-assembler \\.offload_var_table:\\n.+\\.(quad|long)\\s+d
+1x FAIL: g++.dg/gomp/declare-target-3.C  -std=c++14  scan-assembler \\.offload_var_table:\\n.+\\.(quad|long)\\s+e
+1x FAIL: g++.dg/gomp/declare-target-3.C  -std=c++14  scan-assembler \\.offload_var_table:\\n.+\\.(quad|long)\\s+f
+1x FAIL: g++.dg/gomp/declare-target-3.C  -std=c++14  scan-assembler \\.offload_var_table:\\n.+\\.(quad|long)\\s+g
+1x FAIL: g++.dg/gomp/declare-target-3.C  -std=c++17  scan-assembler \\.offload_var_table:\\n.+\\.(quad|long)\\s+b
+1x FAIL: g++.dg/gomp/declare-target-3.C  -std=c++17  scan-assembler \\.offload_var_table:\\n.+\\.(quad|long)\\s+c
+1x FAIL: g++.dg/gomp/declare-target-3.C  -std=c++17  scan-assembler \\.offload_var_table:\\n.+\\.(quad|long)\\s+d
+1x FAIL: g++.dg/gomp/declare-target-3.C  -std=c++17  scan-assembler \\.offload_var_table:\\n.+\\.(quad|long)\\s+e
+1x FAIL: g++.dg/gomp/declare-target-3.C  -std=c++17  scan-assembler \\.offload_var_table:\\n.+\\.(quad|long)\\s+f
+1x FAIL: g++.dg/gomp/declare-target-3.C  -std=c++17  scan-assembler \\.offload_var_table:\\n.+\\.(quad|long)\\s+g
+1x FAIL: g++.dg/gomp/declare-target-3.C  -std=c++20  scan-assembler \\.offload_var_table:\\n.+\\.(quad|long)\\s+b
+1x FAIL: g++.dg/gomp/declare-target-3.C  -std=c++20  scan-assembler \\.offload_var_table:\\n.+\\.(quad|long)\\s+c
+1x FAIL: g++.dg/gomp/declare-target-3.C  -std=c++20  scan-assembler \\.offload_var_table:\\n.+\\.(quad|long)\\s+d
+1x FAIL: g++.dg/gomp/declare-target-3.C  -std=c++20  scan-assembler \\.offload_var_table:\\n.+\\.(quad|long)\\s+e
+1x FAIL: g++.dg/gomp/declare-target-3.C  -std=c++20  scan-assembler \\.offload_var_table:\\n.+\\.(quad|long)\\s+f
+1x FAIL: g++.dg/gomp/declare-target-3.C  -std=c++20  scan-assembler \\.offload_var_table:\\n.+\\.(quad|long)\\s+g
+1x FAIL: g++.dg/gomp/declare-target-3.C  -std=c++98  scan-assembler \\.offload_var_table:\\n.+\\.(quad|long)\\s+b
+1x FAIL: g++.dg/gomp/declare-target-3.C  -std=c++98  scan-assembler \\.offload_var_table:\\n.+\\.(quad|long)\\s+c
+1x FAIL: g++.dg/gomp/declare-target-3.C  -std=c++98  scan-assembler \\.offload_var_table:\\n.+\\.(quad|long)\\s+d
+1x FAIL: g++.dg/gomp/declare-target-3.C  -std=c++98  scan-assembler \\.offload_var_table:\\n.+\\.(quad|long)\\s+e
+1x FAIL: g++.dg/gomp/declare-target-3.C  -std=c++98  scan-assembler \\.offload_var_table:\\n.+\\.(quad|long)\\s+f
+1x FAIL: g++.dg/gomp/declare-target-3.C  -std=c++98  scan-assembler \\.offload_var_table:\\n.+\\.(quad|long)\\s+g
+c-gomp gcc gomp.exp
+388e504d5e4c01f7bbc2264373f8e690c7a2ae4405cff2869da6ce1adc539958 PASS=5549 UNSUPPORTED=9 XFAIL=15
+c-builtins gcc builtins.exp
+7419004b52432e2e7c1486fc669090c249beece2ab35f7e37ed99e4c207d51f5 PASS=908
+cxx-vect g++ vect.exp
+a7acc482969951e07c60406a27ff107e8b3079462e51256ec3d1d8952bc37343 PASS=622 UNSUPPORTED=27 XFAIL=12
+c-ipa gcc ipa.exp
+24b5ee0ac722b785c6942d1f5d572c52dac28e5dffd44175388805467c8a400b PASS=784 UNSUPPORTED=4 XFAIL=4
+aarch64-simd gcc simd.exp
+3edb5754c358dea85bf2e997f36abd7f9651040ebc628b705db9eb865fe29d36 PASS=1143
+aarch64-abi gcc aapcs64.exp
+bc068c570e7644a347f988f01e827f0b4e6d84c5e7be1f2361cc03a72049dc64 PASS=1270
+Combined counts within the supplementary run only
+76102 FAIL=28 PASS=74730 UNSUPPORTED=893 XFAIL=451
+Identical per-test outcomes including multiplicities in 13 groups
