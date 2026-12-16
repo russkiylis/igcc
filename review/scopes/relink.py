@@ -15,6 +15,9 @@ LOOKUP = "cp/name-lookup"
 BASE = "015765a0a3816df162644394697bb3799e2a4156a6ca80fc88be0e53369ee9b3"
 ARCHIVES = {"input": "libcommon.a", "tree": "libbackend.a", "bitmap": "libbackend.a",
             "ggc-page": "libbackend.a", "ggc-common": "libbackend.a"}
+LIBCPP = "../libcpp/libcpp.a"
+for member in ("pch", "lex", "files", "macro", "identifiers"):
+    ARCHIVES["libcpp/" + member] = LIBCPP
 
 
 def sha(path):
@@ -61,11 +64,11 @@ def relink(work, out, files, patches, exe="cc1plus", *, review=False):
     for stem in files:
         if not re.fullmatch(r"(?:cp|c|c-family)/[a-z][a-z0-9_-]*", stem) and stem not in ARCHIVES:
             raise ValueError(f"Missing object recipe for {stem}")
-        name = stem + ".cc"
-        alt = out / "gcc" / name
+        name = (stem if stem.startswith("libcpp/") else "gcc/"+stem) + ".cc"
+        alt = out / name
         alt.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(src / name, alt)
-        overlay["roots"].append({"type": "file", "name": str(src / name),
+        shutil.copyfile(work / "src" / name, alt)
+        overlay["roots"].append({"type": "file", "name": str(work / "src" / name),
                                  "external-contents": str(alt)})
     for path in patches:
         subprocess.run(["patch", "--batch", "--forward", "--fuzz=0", "-p1", "-i", path],
@@ -86,7 +89,12 @@ def relink(work, out, files, patches, exe="cc1plus", *, review=False):
 
     def compile_object(stem, generated=False):
         name = stem + ".o"
-        line = only(lines, lambda s: s.startswith("clang++-19 ") and " -o "+name+" " in s)
+        cpp = ARCHIVES.get(stem) == LIBCPP
+        directory = gcc.parent/"libcpp" if cpp else gcc
+        target = Path(name).name if cpp else name
+        source_name = (stem if cpp else "gcc/"+stem) + ".cc"
+        line = only(lines, lambda s: s.startswith("clang++-19 ") and " -o "+target+" " in s
+                    and (not cpp or s.endswith(" ../../src/"+source_name)))
         cmd = shlex.split(line.replace(old+"/", str(work)+"/"))
         obj = out / name
         obj.parent.mkdir(exist_ok=True, parents=True)
@@ -97,15 +105,15 @@ def relink(work, out, files, patches, exe="cc1plus", *, review=False):
                 raise ValueError(cmd[-1])
             cmd[-1] = str(out / cmd[-1])
         else:
-            if cmd[-1] != "../../src/gcc/"+stem+".cc":
+            if cmd[-1] != "../../src/"+source_name:
                 raise ValueError(cmd[-1])
             cmd += ["-ivfsoverlay", str(vfs)]
-        run(cmd)
+        run(cmd, cwd=directory)
         unique[name] = str(obj)
-        journal["changed"][name] = [sha(gcc/name), sha(obj)]
+        journal["changed"][name] = [sha(directory/target), sha(obj)]
         if not generated:
-            different = sha(src/(stem+".cc")) != sha(out/"gcc"/(stem+".cc"))
-            if different != (sha(gcc/name) != sha(obj)):
+            different = sha(work/"src"/source_name) != sha(out/source_name)
+            if different != (sha(directory/target) != sha(obj)):
                 raise ValueError("Source/object change inconsistent for "+name)
 
     for stem in files:
@@ -116,9 +124,9 @@ def relink(work, out, files, patches, exe="cc1plus", *, review=False):
         names = [s+".o" for s in files if ARCHIVES.get(s) == archive]
         members = subprocess.check_output(["llvm-ar-19", "t", archive], text=True,
                                           cwd=gcc, env=env).splitlines()
-        if any(members.count(n) != 1 for n in names):
+        if any(members.count(Path(n).name) != 1 for n in names):
             raise ValueError(f"unexpected members in {archive}")
-        target = out/archive
+        target = out/Path(archive).name
         shutil.copyfile(gcc/archive, target)
         run(["llvm-ar-19", "rcsD", str(target), *[unique.pop(n) for n in names]])
         digests = [sha(gcc/archive), sha(target)]
@@ -170,7 +178,7 @@ if __name__ == "__main__":
     p.add_argument("work", type=Path, help="trusted local copy of a complete Clang PGO build")
     p.add_argument("out", type=Path, help="fresh compiler directory")
     p.add_argument("patch", nargs="*", type=Path)
-    p.add_argument("--stem", action="append", help="path under gcc without .cc, e.g. cp/pt, input or tree")
+    p.add_argument("--stem", action="append", help="e.g. cp/pt, input, tree or libcpp/pch (without .cc)")
     p.add_argument("--exe", choices=("cc1", "cc1plus"), default="cc1plus")
     p.add_argument("--review", action="store_true", help="use an unprofiled tools/build-gcc review build")
     args = p.parse_args()

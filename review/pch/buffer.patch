@@ -1,0 +1,74 @@
+--- a/libcpp/pch.cc
++++ b/libcpp/pch.cc
+@@ -552 +552,55 @@
+-/* Return nonzero if FD is a precompiled header which is consistent
++/* Macros are short length-prefixed records.  Avoid a pair of read
++   syscalls per definition, then give the descriptor back at the exact
++   start of the undefined-name table.  This state is local to validation,
++   not part of the PCH format.  */
++class pch_macro_reader
++{
++  int fd;
++  size_t next, end;
++  unsigned char buffer[8192];
++
++public:
++  explicit pch_macro_reader (int input) : fd (input), next (0), end (0) {}
++
++  bool copy (void *destination, size_t length)
++  {
++    unsigned char *out = static_cast<unsigned char *> (destination);
++    while (length)
++      {
++        if (next == end)
++          {
++            ssize_t got = read (fd, buffer, sizeof (buffer));
++            if (got <= 0)
++              return false;
++            next = 0;
++            end = (size_t) got;
++          }
++        size_t n = length < end - next ? length : end - next;
++        memcpy (out, buffer + next, n);
++        next += n;
++        out += n;
++        length -= n;
++      }
++    return true;
++  }
++
++  bool skip (size_t length)
++  {
++    if (length <= end - next)
++      {
++        next += length;
++        return true;
++      }
++    length -= end - next;
++    next = end;
++    return lseek (fd, (off_t) length, SEEK_CUR) != (off_t) -1;
++  }
++
++  bool finish () const
++  {
++    return next == end
++           || lseek (fd, -(off_t) (end - next), SEEK_CUR) != (off_t) -1;
++  }
++};
++
++/* Return zero if FD is a precompiled header which is consistent
+@@ -567,0 +622 @@
++  pch_macro_reader reader (fd);
+@@ -584 +639 @@
+-      if (read (fd, &m, sizeof (m)) != sizeof (m))
++      if (!reader.copy (&m, sizeof (m)))
+@@ -594 +649 @@
+-	  if (lseek (fd, m.definition_length, SEEK_CUR) == -1)
++	  if (!reader.skip (m.definition_length))
+@@ -606,2 +661 @@
+-      if ((size_t)read (fd, namebuf, m.definition_length)
+-	  != m.definition_length)
++      if (!reader.copy (namebuf, m.definition_length))
+@@ -656,0 +711,2 @@
++  if (!reader.finish ())
++    goto error;

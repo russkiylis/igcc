@@ -1,0 +1,2380 @@
+{
+  "schema": 1,
+  "time": "2026-12-16 12:17:38 +0300",
+  "machine": "aarch64",
+  "kernel": "6.12.121+deb13-arm64",
+  "cpus": 4,
+  "tools": {
+    "gcc": "gcc (Debian 14.2.0-19) 14.2.0",
+    "g++": "g++ (Debian 14.2.0-19) 14.2.0",
+    "ig++": "g++ (Debian 14.2.0-19) 14.2.0",
+    "ccache": "ccache version 4.11.2",
+    "mold": "mold 2.37.1 (compatible with GNU ld)",
+    "cmake": "cmake version 3.31.6",
+    "ninja": "1.12.1",
+    "package": "igcc\t0.3.0",
+    "Qt5Core": "5.15.15",
+    "Eigen": "3.4.0",
+    "QCustomPlot": "qcustomplot-2.1.0+dfsg1",
+    "qcustomplot.h": "38bfa1ba6449abd3440c8fd8eec30c2cd4a0c2cbbedfa201407cd55a0734b29e"
+  },
+  "initial_sha256": "ef7707173ed05a036ab8caa82357d49dd0f34320f8bf9e5e88d34af7ccff2e60",
+  "jobs": 4,
+  "kind": "qt",
+  "units": 17,
+  "config": "Debug",
+  "modes": {
+    "gcc": {
+      "configure_ms": 109.776,
+      "options": [
+        "-G",
+        "Ninja",
+        "-DCMAKE_BUILD_TYPE=Debug",
+        "-DCMAKE_LINKER_TYPE=MOLD",
+        "-DCMAKE_CXX_COMPILER=/usr/bin/g++",
+        "-DEDIT_BATCH=0",
+        "-DPLOT_HEADERS=/var/tmp/igcc-review.OavvYVnw/upstream/qcustomplot-2.1.0+dfsg1",
+        "-DEDIT_PCH=OFF"
+      ],
+      "compiler": "14.2.0"
+    },
+    "igcc": {
+      "configure_ms": 95.868,
+      "options": [
+        "-G",
+        "Ninja",
+        "-DCMAKE_BUILD_TYPE=Debug",
+        "-DCMAKE_LINKER_TYPE=MOLD",
+        "-DCMAKE_CXX_COMPILER=/usr/bin/ig++",
+        "-DEDIT_BATCH=0",
+        "-DPLOT_HEADERS=/var/tmp/igcc-review.OavvYVnw/upstream/qcustomplot-2.1.0+dfsg1",
+        "-DEDIT_PCH=OFF"
+      ],
+      "compiler": "14.2.0"
+    },
+    "igcc-core": {
+      "configure_ms": 84.665,
+      "options": [
+        "-G",
+        "Ninja",
+        "-DCMAKE_BUILD_TYPE=Debug",
+        "-DCMAKE_LINKER_TYPE=MOLD",
+        "-DCMAKE_CXX_COMPILER=/usr/bin/ig++",
+        "-DEDIT_BATCH=0",
+        "-DPLOT_HEADERS=/var/tmp/igcc-review.OavvYVnw/upstream/qcustomplot-2.1.0+dfsg1",
+        "-DEDIT_PCH=OFF"
+      ],
+      "compiler": "14.2.0"
+    },
+    "gcc-pch": {
+      "configure_ms": 83.422,
+      "options": [
+        "-G",
+        "Ninja",
+        "-DCMAKE_BUILD_TYPE=Debug",
+        "-DCMAKE_LINKER_TYPE=MOLD",
+        "-DCMAKE_CXX_COMPILER=/usr/bin/g++",
+        "-DEDIT_BATCH=0",
+        "-DPLOT_HEADERS=/var/tmp/igcc-review.OavvYVnw/upstream/qcustomplot-2.1.0+dfsg1",
+        "-DEDIT_PCH=ON"
+      ],
+      "compiler": "14.2.0"
+    },
+    "igcc-pch": {
+      "configure_ms": 83.431,
+      "options": [
+        "-G",
+        "Ninja",
+        "-DCMAKE_BUILD_TYPE=Debug",
+        "-DCMAKE_LINKER_TYPE=MOLD",
+        "-DCMAKE_CXX_COMPILER=/usr/bin/ig++",
+        "-DEDIT_BATCH=0",
+        "-DPLOT_HEADERS=/var/tmp/igcc-review.OavvYVnw/upstream/qcustomplot-2.1.0+dfsg1",
+        "-DEDIT_PCH=ON"
+      ],
+      "compiler": "14.2.0"
+    },
+    "gcc-batch": {
+      "configure_ms": 82.427,
+      "options": [
+        "-G",
+        "Ninja",
+        "-DCMAKE_BUILD_TYPE=Debug",
+        "-DCMAKE_LINKER_TYPE=MOLD",
+        "-DCMAKE_CXX_COMPILER=/usr/bin/g++",
+        "-DEDIT_BATCH=4",
+        "-DPLOT_HEADERS=/var/tmp/igcc-review.OavvYVnw/upstream/qcustomplot-2.1.0+dfsg1",
+        "-DEDIT_PCH=OFF"
+      ],
+      "compiler": "14.2.0"
+    },
+    "igcc-batch": {
+      "configure_ms": 82.128,
+      "options": [
+        "-G",
+        "Ninja",
+        "-DCMAKE_BUILD_TYPE=Debug",
+        "-DCMAKE_LINKER_TYPE=MOLD",
+        "-DCMAKE_CXX_COMPILER=/usr/bin/ig++",
+        "-DEDIT_BATCH=4",
+        "-DPLOT_HEADERS=/var/tmp/igcc-review.OavvYVnw/upstream/qcustomplot-2.1.0+dfsg1",
+        "-DEDIT_PCH=OFF"
+      ],
+      "compiler": "14.2.0"
+    }
+  },
+  "batch": 4,
+  "steps": [
+    "clean",
+    "local",
+    "spread",
+    "private"
+  ],
+  "rounds": 4,
+  "trials": [
+    {
+      "step": "clean",
+      "round": 1,
+      "revision": 1,
+      "sources": [],
+      "expected": 30326,
+      "affected": 0,
+      "samples": [
+        {
+          "ms": 25000.7482,
+          "cpu_ms": 95196.071,
+          "max_child_rss_kib": 824336,
+          "mode": "igcc",
+          "round": 1,
+          "step": "clean",
+          "observed": 30326,
+          "objects": 18,
+          "link_ms": 48,
+          "cache_delta": {
+            "cache_miss": 18,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 9092,
+          "objects_sha256": "b380677bb5ef8aced8b7a7e600998652059d204a43094145105bb66ae6753e48"
+        },
+        {
+          "ms": 15016.824,
+          "cpu_ms": 31643.054,
+          "max_child_rss_kib": 1153472,
+          "pch_bytes": 475816304,
+          "mode": "gcc-pch",
+          "round": 1,
+          "step": "clean",
+          "observed": 30326,
+          "objects": 18,
+          "link_ms": 54,
+          "cache_delta": {
+            "cache_miss": 0,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 0,
+          "objects_sha256": "b380677bb5ef8aced8b7a7e600998652059d204a43094145105bb66ae6753e48"
+        },
+        {
+          "ms": 13667.5681,
+          "cpu_ms": 29156.65,
+          "max_child_rss_kib": 1260028,
+          "pch_bytes": 475656181,
+          "mode": "igcc-pch",
+          "round": 1,
+          "step": "clean",
+          "observed": 30326,
+          "objects": 18,
+          "link_ms": 54,
+          "cache_delta": {
+            "cache_miss": 2,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 440,
+          "objects_sha256": "b380677bb5ef8aced8b7a7e600998652059d204a43094145105bb66ae6753e48"
+        },
+        {
+          "ms": 26626.5951,
+          "cpu_ms": 100143.154,
+          "max_child_rss_kib": 824264,
+          "mode": "igcc-core",
+          "round": 1,
+          "step": "clean",
+          "observed": 30326,
+          "objects": 18,
+          "link_ms": 67,
+          "cache_delta": {
+            "cache_miss": 0,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 0,
+          "objects_sha256": "b380677bb5ef8aced8b7a7e600998652059d204a43094145105bb66ae6753e48"
+        },
+        {
+          "ms": 7033.1327,
+          "cpu_ms": 23946.581,
+          "max_child_rss_kib": 841552,
+          "mode": "igcc-batch",
+          "round": 1,
+          "step": "clean",
+          "observed": 30326,
+          "objects": 6,
+          "link_ms": 37,
+          "cache_delta": {
+            "cache_miss": 6,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 2808,
+          "objects_sha256": "5aadd04d36e07da613a5117fbbfc5ed9cdcd8edaa31bc84ae9d11d3f6234727b"
+        },
+        {
+          "ms": 25555.3644,
+          "cpu_ms": 96794.838,
+          "max_child_rss_kib": 726632,
+          "mode": "gcc",
+          "round": 1,
+          "step": "clean",
+          "observed": 30326,
+          "objects": 18,
+          "link_ms": 80,
+          "cache_delta": {
+            "cache_miss": 0,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 0,
+          "objects_sha256": "b380677bb5ef8aced8b7a7e600998652059d204a43094145105bb66ae6753e48"
+        },
+        {
+          "ms": 8591.2571,
+          "cpu_ms": 29134.757,
+          "max_child_rss_kib": 741308,
+          "mode": "gcc-batch",
+          "round": 1,
+          "step": "clean",
+          "observed": 30326,
+          "objects": 6,
+          "link_ms": 43,
+          "cache_delta": {
+            "cache_miss": 0,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 0,
+          "objects_sha256": "5aadd04d36e07da613a5117fbbfc5ed9cdcd8edaa31bc84ae9d11d3f6234727b"
+        }
+      ]
+    },
+    {
+      "step": "local",
+      "round": 1,
+      "revision": 2,
+      "sources": [
+        "channel00005.cpp"
+      ],
+      "expected": 30410,
+      "affected": 1,
+      "samples": [
+        {
+          "ms": 1900.9584,
+          "cpu_ms": 1853.381,
+          "max_child_rss_kib": 573208,
+          "pch_bytes": 475816304,
+          "mode": "gcc-pch",
+          "round": 1,
+          "step": "local",
+          "observed": 30410,
+          "objects": 1,
+          "link_ms": 64,
+          "cache_delta": {
+            "cache_miss": 0,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 0,
+          "objects_sha256": "a0b5921a8b9688838458482eb560113a0d18d53a4b4480ca16bc16914e060ec5"
+        },
+        {
+          "ms": 3207.9468,
+          "cpu_ms": 3245.728,
+          "max_child_rss_kib": 842332,
+          "mode": "igcc-batch",
+          "round": 1,
+          "step": "local",
+          "observed": 30410,
+          "objects": 1,
+          "link_ms": 32,
+          "cache_delta": {
+            "cache_miss": 1,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 3360,
+          "objects_sha256": "fee5dec349618ea43bc08bc52c33b3d321c642b7c033e8e733bcf1a35a117af2"
+        },
+        {
+          "ms": 2903.1363,
+          "cpu_ms": 2861.584,
+          "max_child_rss_kib": 825484,
+          "mode": "igcc-core",
+          "round": 1,
+          "step": "local",
+          "observed": 30410,
+          "objects": 1,
+          "link_ms": 52,
+          "cache_delta": {
+            "cache_miss": 0,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 0,
+          "objects_sha256": "a0b5921a8b9688838458482eb560113a0d18d53a4b4480ca16bc16914e060ec5"
+        },
+        {
+          "ms": 1167.1705,
+          "cpu_ms": 1138.524,
+          "max_child_rss_kib": 590428,
+          "pch_bytes": 475656181,
+          "mode": "igcc-pch",
+          "round": 1,
+          "step": "local",
+          "observed": 30410,
+          "objects": 1,
+          "link_ms": 41,
+          "cache_delta": {
+            "cache_miss": 0,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 440,
+          "objects_sha256": "a0b5921a8b9688838458482eb560113a0d18d53a4b4480ca16bc16914e060ec5"
+        },
+        {
+          "ms": 4127.252,
+          "cpu_ms": 4061.181,
+          "max_child_rss_kib": 726484,
+          "mode": "gcc",
+          "round": 1,
+          "step": "local",
+          "observed": 30410,
+          "objects": 1,
+          "link_ms": 90,
+          "cache_delta": {
+            "cache_miss": 0,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 0,
+          "objects_sha256": "a0b5921a8b9688838458482eb560113a0d18d53a4b4480ca16bc16914e060ec5"
+        },
+        {
+          "ms": 4216.3373,
+          "cpu_ms": 4186.608,
+          "max_child_rss_kib": 741612,
+          "mode": "gcc-batch",
+          "round": 1,
+          "step": "local",
+          "observed": 30410,
+          "objects": 1,
+          "link_ms": 37,
+          "cache_delta": {
+            "cache_miss": 0,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 0,
+          "objects_sha256": "fee5dec349618ea43bc08bc52c33b3d321c642b7c033e8e733bcf1a35a117af2"
+        },
+        {
+          "ms": 4032.7138,
+          "cpu_ms": 4046.345,
+          "max_child_rss_kib": 824996,
+          "mode": "igcc",
+          "round": 1,
+          "step": "local",
+          "observed": 30410,
+          "objects": 1,
+          "link_ms": 62,
+          "cache_delta": {
+            "cache_miss": 1,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 9636,
+          "objects_sha256": "a0b5921a8b9688838458482eb560113a0d18d53a4b4480ca16bc16914e060ec5"
+        }
+      ]
+    },
+    {
+      "step": "spread",
+      "round": 1,
+      "revision": 3,
+      "sources": [
+        "channel00000.cpp",
+        "channel00004.cpp",
+        "channel00008.cpp",
+        "channel00012.cpp"
+      ],
+      "expected": 31655,
+      "affected": 4,
+      "samples": [
+        {
+          "ms": 2889.1281,
+          "cpu_ms": 11025.535,
+          "max_child_rss_kib": 572776,
+          "pch_bytes": 475816304,
+          "mode": "gcc-pch",
+          "round": 1,
+          "step": "spread",
+          "observed": 31655,
+          "objects": 4,
+          "link_ms": 93,
+          "cache_delta": {
+            "cache_miss": 0,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 0,
+          "objects_sha256": "2645f47ff8a290f5ddc8bcb8a12ae7c94a0b56cd7f6de0706911b4d5aeb5e7b7"
+        },
+        {
+          "ms": 8815.9299,
+          "cpu_ms": 33511.468,
+          "max_child_rss_kib": 824148,
+          "mode": "igcc-core",
+          "round": 1,
+          "step": "spread",
+          "observed": 31655,
+          "objects": 4,
+          "link_ms": 113,
+          "cache_delta": {
+            "cache_miss": 0,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 0,
+          "objects_sha256": "2645f47ff8a290f5ddc8bcb8a12ae7c94a0b56cd7f6de0706911b4d5aeb5e7b7"
+        },
+        {
+          "ms": 3619.4968,
+          "cpu_ms": 13826.428,
+          "max_child_rss_kib": 589684,
+          "pch_bytes": 475656181,
+          "mode": "igcc-pch",
+          "round": 1,
+          "step": "spread",
+          "observed": 31655,
+          "objects": 4,
+          "link_ms": 87,
+          "cache_delta": {
+            "cache_miss": 0,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 440,
+          "objects_sha256": "2645f47ff8a290f5ddc8bcb8a12ae7c94a0b56cd7f6de0706911b4d5aeb5e7b7"
+        },
+        {
+          "ms": 8960.0226,
+          "cpu_ms": 34880.012,
+          "max_child_rss_kib": 823012,
+          "mode": "igcc",
+          "round": 1,
+          "step": "spread",
+          "observed": 31655,
+          "objects": 4,
+          "link_ms": 89,
+          "cache_delta": {
+            "cache_miss": 4,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 11796,
+          "objects_sha256": "2645f47ff8a290f5ddc8bcb8a12ae7c94a0b56cd7f6de0706911b4d5aeb5e7b7"
+        },
+        {
+          "ms": 7681.5728,
+          "cpu_ms": 30014.066,
+          "max_child_rss_kib": 740400,
+          "mode": "gcc-batch",
+          "round": 1,
+          "step": "spread",
+          "observed": 31655,
+          "objects": 4,
+          "link_ms": 58,
+          "cache_delta": {
+            "cache_miss": 0,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 0,
+          "objects_sha256": "9896aa123d4cee32be50c6e448982c1c5742c8c620d0954140e576d3dfedb005"
+        },
+        {
+          "ms": 6396.7757,
+          "cpu_ms": 25140.881,
+          "max_child_rss_kib": 838388,
+          "mode": "igcc-batch",
+          "round": 1,
+          "step": "spread",
+          "observed": 31655,
+          "objects": 4,
+          "link_ms": 50,
+          "cache_delta": {
+            "cache_miss": 4,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 5568,
+          "objects_sha256": "9896aa123d4cee32be50c6e448982c1c5742c8c620d0954140e576d3dfedb005"
+        },
+        {
+          "ms": 7388.9587,
+          "cpu_ms": 28405.986,
+          "max_child_rss_kib": 726324,
+          "mode": "gcc",
+          "round": 1,
+          "step": "spread",
+          "observed": 31655,
+          "objects": 4,
+          "link_ms": 107,
+          "cache_delta": {
+            "cache_miss": 0,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 0,
+          "objects_sha256": "2645f47ff8a290f5ddc8bcb8a12ae7c94a0b56cd7f6de0706911b4d5aeb5e7b7"
+        }
+      ]
+    },
+    {
+      "step": "private",
+      "round": 1,
+      "revision": 4,
+      "sources": [
+        "local1.hpp"
+      ],
+      "expected": 31759,
+      "affected": 4,
+      "samples": [
+        {
+          "ms": 5728.5197,
+          "cpu_ms": 22515.451,
+          "max_child_rss_kib": 823168,
+          "mode": "igcc-core",
+          "round": 1,
+          "step": "private",
+          "observed": 31759,
+          "objects": 4,
+          "link_ms": 76,
+          "cache_delta": {
+            "cache_miss": 0,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 0,
+          "objects_sha256": "446fbc643679c7c6ecafe355431a59f2f91ab24e3a956e2e4337ec297d0e2cd4"
+        },
+        {
+          "ms": 3059.2706,
+          "cpu_ms": 3041.144,
+          "max_child_rss_kib": 741544,
+          "mode": "gcc-batch",
+          "round": 1,
+          "step": "private",
+          "observed": 31759,
+          "objects": 1,
+          "link_ms": 26,
+          "cache_delta": {
+            "cache_miss": 0,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 0,
+          "objects_sha256": "fee5dec349618ea43bc08bc52c33b3d321c642b7c033e8e733bcf1a35a117af2"
+        },
+        {
+          "ms": 6207.3105,
+          "cpu_ms": 24381.265,
+          "max_child_rss_kib": 726312,
+          "mode": "gcc",
+          "round": 1,
+          "step": "private",
+          "observed": 31759,
+          "objects": 4,
+          "link_ms": 60,
+          "cache_delta": {
+            "cache_miss": 0,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 0,
+          "objects_sha256": "446fbc643679c7c6ecafe355431a59f2f91ab24e3a956e2e4337ec297d0e2cd4"
+        },
+        {
+          "ms": 2127.4773,
+          "cpu_ms": 8200.418,
+          "max_child_rss_kib": 571864,
+          "pch_bytes": 475816304,
+          "mode": "gcc-pch",
+          "round": 1,
+          "step": "private",
+          "observed": 31759,
+          "objects": 4,
+          "link_ms": 67,
+          "cache_delta": {
+            "cache_miss": 0,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 0,
+          "objects_sha256": "446fbc643679c7c6ecafe355431a59f2f91ab24e3a956e2e4337ec297d0e2cd4"
+        },
+        {
+          "ms": 2744.6083,
+          "cpu_ms": 2770.803,
+          "max_child_rss_kib": 842532,
+          "mode": "igcc-batch",
+          "round": 1,
+          "step": "private",
+          "observed": 31759,
+          "objects": 1,
+          "link_ms": 26,
+          "cache_delta": {
+            "cache_miss": 1,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 6120,
+          "objects_sha256": "fee5dec349618ea43bc08bc52c33b3d321c642b7c033e8e733bcf1a35a117af2"
+        },
+        {
+          "ms": 6838.0892,
+          "cpu_ms": 26720.253,
+          "max_child_rss_kib": 823200,
+          "mode": "igcc",
+          "round": 1,
+          "step": "private",
+          "observed": 31759,
+          "objects": 4,
+          "link_ms": 82,
+          "cache_delta": {
+            "cache_miss": 4,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 13800,
+          "objects_sha256": "446fbc643679c7c6ecafe355431a59f2f91ab24e3a956e2e4337ec297d0e2cd4"
+        },
+        {
+          "ms": 2290.3894,
+          "cpu_ms": 8809.582,
+          "max_child_rss_kib": 588860,
+          "pch_bytes": 475656181,
+          "mode": "igcc-pch",
+          "round": 1,
+          "step": "private",
+          "observed": 31759,
+          "objects": 4,
+          "link_ms": 75,
+          "cache_delta": {
+            "cache_miss": 0,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 440,
+          "objects_sha256": "446fbc643679c7c6ecafe355431a59f2f91ab24e3a956e2e4337ec297d0e2cd4"
+        }
+      ]
+    },
+    {
+      "step": "clean",
+      "round": 2,
+      "revision": 5,
+      "sources": [],
+      "expected": 31759,
+      "affected": 0,
+      "samples": [
+        {
+          "ms": 7918.5934,
+          "cpu_ms": 27416.574,
+          "max_child_rss_kib": 741056,
+          "mode": "gcc-batch",
+          "round": 2,
+          "step": "clean",
+          "observed": 31759,
+          "objects": 6,
+          "link_ms": 44,
+          "cache_delta": {
+            "cache_miss": 0,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 0,
+          "objects_sha256": "5aadd04d36e07da613a5117fbbfc5ed9cdcd8edaa31bc84ae9d11d3f6234727b"
+        },
+        {
+          "ms": 27414.9702,
+          "cpu_ms": 105370.887,
+          "max_child_rss_kib": 726624,
+          "mode": "gcc",
+          "round": 2,
+          "step": "clean",
+          "observed": 31759,
+          "objects": 18,
+          "link_ms": 47,
+          "cache_delta": {
+            "cache_miss": 0,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 0,
+          "objects_sha256": "b380677bb5ef8aced8b7a7e600998652059d204a43094145105bb66ae6753e48"
+        },
+        {
+          "ms": 8313.3962,
+          "cpu_ms": 29329.403,
+          "max_child_rss_kib": 840240,
+          "mode": "igcc-batch",
+          "round": 2,
+          "step": "clean",
+          "observed": 31759,
+          "objects": 6,
+          "link_ms": 35,
+          "cache_delta": {
+            "cache_miss": 6,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 2808,
+          "objects_sha256": "5aadd04d36e07da613a5117fbbfc5ed9cdcd8edaa31bc84ae9d11d3f6234727b"
+        },
+        {
+          "ms": 26593.0047,
+          "cpu_ms": 102200.67,
+          "max_child_rss_kib": 824348,
+          "mode": "igcc-core",
+          "round": 2,
+          "step": "clean",
+          "observed": 31759,
+          "objects": 18,
+          "link_ms": 66,
+          "cache_delta": {
+            "cache_miss": 0,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 0,
+          "objects_sha256": "b380677bb5ef8aced8b7a7e600998652059d204a43094145105bb66ae6753e48"
+        },
+        {
+          "ms": 16720.4295,
+          "cpu_ms": 40480.163,
+          "max_child_rss_kib": 1254988,
+          "pch_bytes": 475656584,
+          "mode": "igcc-pch",
+          "round": 2,
+          "step": "clean",
+          "observed": 31759,
+          "objects": 18,
+          "link_ms": 64,
+          "cache_delta": {
+            "cache_miss": 2,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 440,
+          "objects_sha256": "b380677bb5ef8aced8b7a7e600998652059d204a43094145105bb66ae6753e48"
+        },
+        {
+          "ms": 19071.6564,
+          "cpu_ms": 43303.996,
+          "max_child_rss_kib": 1148544,
+          "pch_bytes": 475816518,
+          "mode": "gcc-pch",
+          "round": 2,
+          "step": "clean",
+          "observed": 31759,
+          "objects": 18,
+          "link_ms": 45,
+          "cache_delta": {
+            "cache_miss": 0,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 0,
+          "objects_sha256": "b380677bb5ef8aced8b7a7e600998652059d204a43094145105bb66ae6753e48"
+        },
+        {
+          "ms": 38556.6828,
+          "cpu_ms": 148536.099,
+          "max_child_rss_kib": 824300,
+          "mode": "igcc",
+          "round": 2,
+          "step": "clean",
+          "observed": 31759,
+          "objects": 18,
+          "link_ms": 62,
+          "cache_delta": {
+            "cache_miss": 18,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 9092,
+          "objects_sha256": "b380677bb5ef8aced8b7a7e600998652059d204a43094145105bb66ae6753e48"
+        }
+      ]
+    },
+    {
+      "step": "local",
+      "round": 2,
+      "revision": 6,
+      "sources": [
+        "channel00005.cpp"
+      ],
+      "expected": 31927,
+      "affected": 1,
+      "samples": [
+        {
+          "ms": 2727.1918,
+          "cpu_ms": 2733.68,
+          "max_child_rss_kib": 827044,
+          "mode": "igcc",
+          "round": 2,
+          "step": "local",
+          "observed": 31927,
+          "objects": 1,
+          "link_ms": 42,
+          "cache_delta": {
+            "cache_miss": 1,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 9636,
+          "objects_sha256": "a0b5921a8b9688838458482eb560113a0d18d53a4b4480ca16bc16914e060ec5"
+        },
+        {
+          "ms": 3120.4138,
+          "cpu_ms": 3091.528,
+          "max_child_rss_kib": 741456,
+          "mode": "gcc-batch",
+          "round": 2,
+          "step": "local",
+          "observed": 31927,
+          "objects": 1,
+          "link_ms": 39,
+          "cache_delta": {
+            "cache_miss": 0,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 0,
+          "objects_sha256": "fee5dec349618ea43bc08bc52c33b3d321c642b7c033e8e733bcf1a35a117af2"
+        },
+        {
+          "ms": 3138.7485,
+          "cpu_ms": 3092.449,
+          "max_child_rss_kib": 726460,
+          "mode": "gcc",
+          "round": 2,
+          "step": "local",
+          "observed": 31927,
+          "objects": 1,
+          "link_ms": 59,
+          "cache_delta": {
+            "cache_miss": 0,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 0,
+          "objects_sha256": "a0b5921a8b9688838458482eb560113a0d18d53a4b4480ca16bc16914e060ec5"
+        },
+        {
+          "ms": 1173.1083,
+          "cpu_ms": 1138.676,
+          "max_child_rss_kib": 590816,
+          "pch_bytes": 475656584,
+          "mode": "igcc-pch",
+          "round": 2,
+          "step": "local",
+          "observed": 31927,
+          "objects": 1,
+          "link_ms": 47,
+          "cache_delta": {
+            "cache_miss": 0,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 440,
+          "objects_sha256": "a0b5921a8b9688838458482eb560113a0d18d53a4b4480ca16bc16914e060ec5"
+        },
+        {
+          "ms": 2672.4535,
+          "cpu_ms": 2631.336,
+          "max_child_rss_kib": 824888,
+          "mode": "igcc-core",
+          "round": 2,
+          "step": "local",
+          "observed": 31927,
+          "objects": 1,
+          "link_ms": 52,
+          "cache_delta": {
+            "cache_miss": 0,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 0,
+          "objects_sha256": "a0b5921a8b9688838458482eb560113a0d18d53a4b4480ca16bc16914e060ec5"
+        },
+        {
+          "ms": 2786.8488,
+          "cpu_ms": 2814.527,
+          "max_child_rss_kib": 844180,
+          "mode": "igcc-batch",
+          "round": 2,
+          "step": "local",
+          "observed": 31927,
+          "objects": 1,
+          "link_ms": 29,
+          "cache_delta": {
+            "cache_miss": 1,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 3360,
+          "objects_sha256": "fee5dec349618ea43bc08bc52c33b3d321c642b7c033e8e733bcf1a35a117af2"
+        },
+        {
+          "ms": 1407.2962,
+          "cpu_ms": 1373.137,
+          "max_child_rss_kib": 572860,
+          "pch_bytes": 475816518,
+          "mode": "gcc-pch",
+          "round": 2,
+          "step": "local",
+          "observed": 31927,
+          "objects": 1,
+          "link_ms": 47,
+          "cache_delta": {
+            "cache_miss": 0,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 0,
+          "objects_sha256": "a0b5921a8b9688838458482eb560113a0d18d53a4b4480ca16bc16914e060ec5"
+        }
+      ]
+    },
+    {
+      "step": "spread",
+      "round": 2,
+      "revision": 7,
+      "sources": [
+        "channel00000.cpp",
+        "channel00004.cpp",
+        "channel00008.cpp",
+        "channel00012.cpp"
+      ],
+      "expected": 33587,
+      "affected": 4,
+      "samples": [
+        {
+          "ms": 7278.9882,
+          "cpu_ms": 28342.423,
+          "max_child_rss_kib": 726500,
+          "mode": "gcc",
+          "round": 2,
+          "step": "spread",
+          "observed": 33587,
+          "objects": 4,
+          "link_ms": 63,
+          "cache_delta": {
+            "cache_miss": 0,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 0,
+          "objects_sha256": "2645f47ff8a290f5ddc8bcb8a12ae7c94a0b56cd7f6de0706911b4d5aeb5e7b7"
+        },
+        {
+          "ms": 6228.7073,
+          "cpu_ms": 24550.817,
+          "max_child_rss_kib": 838384,
+          "mode": "igcc-batch",
+          "round": 2,
+          "step": "spread",
+          "observed": 33587,
+          "objects": 4,
+          "link_ms": 38,
+          "cache_delta": {
+            "cache_miss": 4,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 5568,
+          "objects_sha256": "9896aa123d4cee32be50c6e448982c1c5742c8c620d0954140e576d3dfedb005"
+        },
+        {
+          "ms": 6492.1904,
+          "cpu_ms": 25401.523,
+          "max_child_rss_kib": 741212,
+          "mode": "gcc-batch",
+          "round": 2,
+          "step": "spread",
+          "observed": 33587,
+          "objects": 4,
+          "link_ms": 38,
+          "cache_delta": {
+            "cache_miss": 0,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 0,
+          "objects_sha256": "9896aa123d4cee32be50c6e448982c1c5742c8c620d0954140e576d3dfedb005"
+        },
+        {
+          "ms": 5854.809,
+          "cpu_ms": 22894.382,
+          "max_child_rss_kib": 823016,
+          "mode": "igcc",
+          "round": 2,
+          "step": "spread",
+          "observed": 33587,
+          "objects": 4,
+          "link_ms": 59,
+          "cache_delta": {
+            "cache_miss": 4,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 11796,
+          "objects_sha256": "2645f47ff8a290f5ddc8bcb8a12ae7c94a0b56cd7f6de0706911b4d5aeb5e7b7"
+        },
+        {
+          "ms": 2096.3024,
+          "cpu_ms": 7961.393,
+          "max_child_rss_kib": 590148,
+          "pch_bytes": 475656584,
+          "mode": "igcc-pch",
+          "round": 2,
+          "step": "spread",
+          "observed": 33587,
+          "objects": 4,
+          "link_ms": 70,
+          "cache_delta": {
+            "cache_miss": 0,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 440,
+          "objects_sha256": "2645f47ff8a290f5ddc8bcb8a12ae7c94a0b56cd7f6de0706911b4d5aeb5e7b7"
+        },
+        {
+          "ms": 6257.3233,
+          "cpu_ms": 24657.367,
+          "max_child_rss_kib": 824196,
+          "mode": "igcc-core",
+          "round": 2,
+          "step": "spread",
+          "observed": 33587,
+          "objects": 4,
+          "link_ms": 65,
+          "cache_delta": {
+            "cache_miss": 0,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 0,
+          "objects_sha256": "2645f47ff8a290f5ddc8bcb8a12ae7c94a0b56cd7f6de0706911b4d5aeb5e7b7"
+        },
+        {
+          "ms": 2086.9364,
+          "cpu_ms": 8039.284,
+          "max_child_rss_kib": 571128,
+          "pch_bytes": 475816518,
+          "mode": "gcc-pch",
+          "round": 2,
+          "step": "spread",
+          "observed": 33587,
+          "objects": 4,
+          "link_ms": 74,
+          "cache_delta": {
+            "cache_miss": 0,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 0,
+          "objects_sha256": "2645f47ff8a290f5ddc8bcb8a12ae7c94a0b56cd7f6de0706911b4d5aeb5e7b7"
+        }
+      ]
+    },
+    {
+      "step": "private",
+      "round": 2,
+      "revision": 8,
+      "sources": [
+        "local1.hpp"
+      ],
+      "expected": 33691,
+      "affected": 4,
+      "samples": [
+        {
+          "ms": 1669.1181,
+          "cpu_ms": 6336.633,
+          "max_child_rss_kib": 590692,
+          "pch_bytes": 475656584,
+          "mode": "igcc-pch",
+          "round": 2,
+          "step": "private",
+          "observed": 33691,
+          "objects": 4,
+          "link_ms": 64,
+          "cache_delta": {
+            "cache_miss": 0,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 440,
+          "objects_sha256": "446fbc643679c7c6ecafe355431a59f2f91ab24e3a956e2e4337ec297d0e2cd4"
+        },
+        {
+          "ms": 6000.8219,
+          "cpu_ms": 23551.491,
+          "max_child_rss_kib": 823184,
+          "mode": "igcc",
+          "round": 2,
+          "step": "private",
+          "observed": 33691,
+          "objects": 4,
+          "link_ms": 75,
+          "cache_delta": {
+            "cache_miss": 4,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 13800,
+          "objects_sha256": "446fbc643679c7c6ecafe355431a59f2f91ab24e3a956e2e4337ec297d0e2cd4"
+        },
+        {
+          "ms": 3649.292,
+          "cpu_ms": 3681.141,
+          "max_child_rss_kib": 842352,
+          "mode": "igcc-batch",
+          "round": 2,
+          "step": "private",
+          "observed": 33691,
+          "objects": 1,
+          "link_ms": 34,
+          "cache_delta": {
+            "cache_miss": 1,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 6120,
+          "objects_sha256": "fee5dec349618ea43bc08bc52c33b3d321c642b7c033e8e733bcf1a35a117af2"
+        },
+        {
+          "ms": 1580.501,
+          "cpu_ms": 6066.658,
+          "max_child_rss_kib": 571564,
+          "pch_bytes": 475816518,
+          "mode": "gcc-pch",
+          "round": 2,
+          "step": "private",
+          "observed": 33691,
+          "objects": 4,
+          "link_ms": 60,
+          "cache_delta": {
+            "cache_miss": 0,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 0,
+          "objects_sha256": "446fbc643679c7c6ecafe355431a59f2f91ab24e3a956e2e4337ec297d0e2cd4"
+        },
+        {
+          "ms": 6658.382,
+          "cpu_ms": 26072.21,
+          "max_child_rss_kib": 726056,
+          "mode": "gcc",
+          "round": 2,
+          "step": "private",
+          "observed": 33691,
+          "objects": 4,
+          "link_ms": 67,
+          "cache_delta": {
+            "cache_miss": 0,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 0,
+          "objects_sha256": "446fbc643679c7c6ecafe355431a59f2f91ab24e3a956e2e4337ec297d0e2cd4"
+        },
+        {
+          "ms": 3155.7006,
+          "cpu_ms": 3134.739,
+          "max_child_rss_kib": 741656,
+          "mode": "gcc-batch",
+          "round": 2,
+          "step": "private",
+          "observed": 33691,
+          "objects": 1,
+          "link_ms": 31,
+          "cache_delta": {
+            "cache_miss": 0,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 0,
+          "objects_sha256": "fee5dec349618ea43bc08bc52c33b3d321c642b7c033e8e733bcf1a35a117af2"
+        },
+        {
+          "ms": 6381.0166,
+          "cpu_ms": 24020.549,
+          "max_child_rss_kib": 824124,
+          "mode": "igcc-core",
+          "round": 2,
+          "step": "private",
+          "observed": 33691,
+          "objects": 4,
+          "link_ms": 74,
+          "cache_delta": {
+            "cache_miss": 0,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 0,
+          "objects_sha256": "446fbc643679c7c6ecafe355431a59f2f91ab24e3a956e2e4337ec297d0e2cd4"
+        }
+      ]
+    },
+    {
+      "step": "clean",
+      "round": 3,
+      "revision": 9,
+      "sources": [],
+      "expected": 33691,
+      "affected": 0,
+      "samples": [
+        {
+          "ms": 6723.2313,
+          "cpu_ms": 24349.45,
+          "max_child_rss_kib": 840356,
+          "mode": "igcc-batch",
+          "round": 3,
+          "step": "clean",
+          "observed": 33691,
+          "objects": 6,
+          "link_ms": 30,
+          "cache_delta": {
+            "cache_miss": 6,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 2808,
+          "objects_sha256": "5aadd04d36e07da613a5117fbbfc5ed9cdcd8edaa31bc84ae9d11d3f6234727b"
+        },
+        {
+          "ms": 15218.7737,
+          "cpu_ms": 36188.723,
+          "max_child_rss_kib": 1135400,
+          "pch_bytes": 475816158,
+          "mode": "gcc-pch",
+          "round": 3,
+          "step": "clean",
+          "observed": 33691,
+          "objects": 18,
+          "link_ms": 42,
+          "cache_delta": {
+            "cache_miss": 0,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 0,
+          "objects_sha256": "b380677bb5ef8aced8b7a7e600998652059d204a43094145105bb66ae6753e48"
+        },
+        {
+          "ms": 8880.1631,
+          "cpu_ms": 31342.03,
+          "max_child_rss_kib": 741312,
+          "mode": "gcc-batch",
+          "round": 3,
+          "step": "clean",
+          "observed": 33691,
+          "objects": 6,
+          "link_ms": 31,
+          "cache_delta": {
+            "cache_miss": 0,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 0,
+          "objects_sha256": "5aadd04d36e07da613a5117fbbfc5ed9cdcd8edaa31bc84ae9d11d3f6234727b"
+        },
+        {
+          "ms": 25482.4338,
+          "cpu_ms": 99124.629,
+          "max_child_rss_kib": 823776,
+          "mode": "igcc",
+          "round": 3,
+          "step": "clean",
+          "observed": 33691,
+          "objects": 18,
+          "link_ms": 48,
+          "cache_delta": {
+            "cache_miss": 18,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 9092,
+          "objects_sha256": "b380677bb5ef8aced8b7a7e600998652059d204a43094145105bb66ae6753e48"
+        },
+        {
+          "ms": 27901.6371,
+          "cpu_ms": 106328.008,
+          "max_child_rss_kib": 726624,
+          "mode": "gcc",
+          "round": 3,
+          "step": "clean",
+          "observed": 33691,
+          "objects": 18,
+          "link_ms": 52,
+          "cache_delta": {
+            "cache_miss": 0,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 0,
+          "objects_sha256": "b380677bb5ef8aced8b7a7e600998652059d204a43094145105bb66ae6753e48"
+        },
+        {
+          "ms": 25152.0548,
+          "cpu_ms": 97302.193,
+          "max_child_rss_kib": 824272,
+          "mode": "igcc-core",
+          "round": 3,
+          "step": "clean",
+          "observed": 33691,
+          "objects": 18,
+          "link_ms": 56,
+          "cache_delta": {
+            "cache_miss": 0,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 0,
+          "objects_sha256": "b380677bb5ef8aced8b7a7e600998652059d204a43094145105bb66ae6753e48"
+        },
+        {
+          "ms": 15836.182,
+          "cpu_ms": 37772.538,
+          "max_child_rss_kib": 1269640,
+          "pch_bytes": 475657046,
+          "mode": "igcc-pch",
+          "round": 3,
+          "step": "clean",
+          "observed": 33691,
+          "objects": 18,
+          "link_ms": 62,
+          "cache_delta": {
+            "cache_miss": 2,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 440,
+          "objects_sha256": "b380677bb5ef8aced8b7a7e600998652059d204a43094145105bb66ae6753e48"
+        }
+      ]
+    },
+    {
+      "step": "local",
+      "round": 3,
+      "revision": 10,
+      "sources": [
+        "channel00005.cpp"
+      ],
+      "expected": 33859,
+      "affected": 1,
+      "samples": [
+        {
+          "ms": 3259.4525,
+          "cpu_ms": 3239.945,
+          "max_child_rss_kib": 741528,
+          "mode": "gcc-batch",
+          "round": 3,
+          "step": "local",
+          "observed": 33859,
+          "objects": 1,
+          "link_ms": 30,
+          "cache_delta": {
+            "cache_miss": 0,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 0,
+          "objects_sha256": "fee5dec349618ea43bc08bc52c33b3d321c642b7c033e8e733bcf1a35a117af2"
+        },
+        {
+          "ms": 2910.4722,
+          "cpu_ms": 2876.329,
+          "max_child_rss_kib": 726360,
+          "mode": "gcc",
+          "round": 3,
+          "step": "local",
+          "observed": 33859,
+          "objects": 1,
+          "link_ms": 46,
+          "cache_delta": {
+            "cache_miss": 0,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 0,
+          "objects_sha256": "a0b5921a8b9688838458482eb560113a0d18d53a4b4480ca16bc16914e060ec5"
+        },
+        {
+          "ms": 1218.1916,
+          "cpu_ms": 1183.693,
+          "max_child_rss_kib": 573500,
+          "pch_bytes": 475816158,
+          "mode": "gcc-pch",
+          "round": 3,
+          "step": "local",
+          "observed": 33859,
+          "objects": 1,
+          "link_ms": 47,
+          "cache_delta": {
+            "cache_miss": 0,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 0,
+          "objects_sha256": "a0b5921a8b9688838458482eb560113a0d18d53a4b4480ca16bc16914e060ec5"
+        },
+        {
+          "ms": 1002.7085,
+          "cpu_ms": 973.925,
+          "max_child_rss_kib": 590592,
+          "pch_bytes": 475657046,
+          "mode": "igcc-pch",
+          "round": 3,
+          "step": "local",
+          "observed": 33859,
+          "objects": 1,
+          "link_ms": 41,
+          "cache_delta": {
+            "cache_miss": 0,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 440,
+          "objects_sha256": "a0b5921a8b9688838458482eb560113a0d18d53a4b4480ca16bc16914e060ec5"
+        },
+        {
+          "ms": 2836.586,
+          "cpu_ms": 2838.478,
+          "max_child_rss_kib": 825008,
+          "mode": "igcc",
+          "round": 3,
+          "step": "local",
+          "observed": 33859,
+          "objects": 1,
+          "link_ms": 48,
+          "cache_delta": {
+            "cache_miss": 1,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 9636,
+          "objects_sha256": "a0b5921a8b9688838458482eb560113a0d18d53a4b4480ca16bc16914e060ec5"
+        },
+        {
+          "ms": 2685.3098,
+          "cpu_ms": 2712.49,
+          "max_child_rss_kib": 842312,
+          "mode": "igcc-batch",
+          "round": 3,
+          "step": "local",
+          "observed": 33859,
+          "objects": 1,
+          "link_ms": 25,
+          "cache_delta": {
+            "cache_miss": 1,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 3360,
+          "objects_sha256": "fee5dec349618ea43bc08bc52c33b3d321c642b7c033e8e733bcf1a35a117af2"
+        },
+        {
+          "ms": 2570.0672,
+          "cpu_ms": 2538.853,
+          "max_child_rss_kib": 824848,
+          "mode": "igcc-core",
+          "round": 3,
+          "step": "local",
+          "observed": 33859,
+          "objects": 1,
+          "link_ms": 44,
+          "cache_delta": {
+            "cache_miss": 0,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 0,
+          "objects_sha256": "a0b5921a8b9688838458482eb560113a0d18d53a4b4480ca16bc16914e060ec5"
+        }
+      ]
+    },
+    {
+      "step": "spread",
+      "round": 3,
+      "revision": 11,
+      "sources": [
+        "channel00000.cpp",
+        "channel00004.cpp",
+        "channel00008.cpp",
+        "channel00012.cpp"
+      ],
+      "expected": 35519,
+      "affected": 4,
+      "samples": [
+        {
+          "ms": 1765.0881,
+          "cpu_ms": 6700.596,
+          "max_child_rss_kib": 589376,
+          "pch_bytes": 475657046,
+          "mode": "igcc-pch",
+          "round": 3,
+          "step": "spread",
+          "observed": 35519,
+          "objects": 4,
+          "link_ms": 81,
+          "cache_delta": {
+            "cache_miss": 0,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 440,
+          "objects_sha256": "2645f47ff8a290f5ddc8bcb8a12ae7c94a0b56cd7f6de0706911b4d5aeb5e7b7"
+        },
+        {
+          "ms": 7724.987,
+          "cpu_ms": 29981.752,
+          "max_child_rss_kib": 741336,
+          "mode": "gcc-batch",
+          "round": 3,
+          "step": "spread",
+          "observed": 35519,
+          "objects": 4,
+          "link_ms": 49,
+          "cache_delta": {
+            "cache_miss": 0,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 0,
+          "objects_sha256": "9896aa123d4cee32be50c6e448982c1c5742c8c620d0954140e576d3dfedb005"
+        },
+        {
+          "ms": 5627.2105,
+          "cpu_ms": 22010.481,
+          "max_child_rss_kib": 823032,
+          "mode": "igcc",
+          "round": 3,
+          "step": "spread",
+          "observed": 35519,
+          "objects": 4,
+          "link_ms": 68,
+          "cache_delta": {
+            "cache_miss": 4,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 11796,
+          "objects_sha256": "2645f47ff8a290f5ddc8bcb8a12ae7c94a0b56cd7f6de0706911b4d5aeb5e7b7"
+        },
+        {
+          "ms": 5635.9611,
+          "cpu_ms": 22039.757,
+          "max_child_rss_kib": 824160,
+          "mode": "igcc-core",
+          "round": 3,
+          "step": "spread",
+          "observed": 35519,
+          "objects": 4,
+          "link_ms": 69,
+          "cache_delta": {
+            "cache_miss": 0,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 0,
+          "objects_sha256": "2645f47ff8a290f5ddc8bcb8a12ae7c94a0b56cd7f6de0706911b4d5aeb5e7b7"
+        },
+        {
+          "ms": 5759.3759,
+          "cpu_ms": 22745.42,
+          "max_child_rss_kib": 840272,
+          "mode": "igcc-batch",
+          "round": 3,
+          "step": "spread",
+          "observed": 35519,
+          "objects": 4,
+          "link_ms": 39,
+          "cache_delta": {
+            "cache_miss": 4,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 5568,
+          "objects_sha256": "9896aa123d4cee32be50c6e448982c1c5742c8c620d0954140e576d3dfedb005"
+        },
+        {
+          "ms": 2188.4383,
+          "cpu_ms": 8446.432,
+          "max_child_rss_kib": 572016,
+          "pch_bytes": 475816158,
+          "mode": "gcc-pch",
+          "round": 3,
+          "step": "spread",
+          "observed": 35519,
+          "objects": 4,
+          "link_ms": 72,
+          "cache_delta": {
+            "cache_miss": 0,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 0,
+          "objects_sha256": "2645f47ff8a290f5ddc8bcb8a12ae7c94a0b56cd7f6de0706911b4d5aeb5e7b7"
+        },
+        {
+          "ms": 7092.3956,
+          "cpu_ms": 27694.173,
+          "max_child_rss_kib": 726404,
+          "mode": "gcc",
+          "round": 3,
+          "step": "spread",
+          "observed": 35519,
+          "objects": 4,
+          "link_ms": 80,
+          "cache_delta": {
+            "cache_miss": 0,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 0,
+          "objects_sha256": "2645f47ff8a290f5ddc8bcb8a12ae7c94a0b56cd7f6de0706911b4d5aeb5e7b7"
+        }
+      ]
+    },
+    {
+      "step": "private",
+      "round": 3,
+      "revision": 12,
+      "sources": [
+        "local1.hpp"
+      ],
+      "expected": 35623,
+      "affected": 4,
+      "samples": [
+        {
+          "ms": 8843.0558,
+          "cpu_ms": 34469.999,
+          "max_child_rss_kib": 824136,
+          "mode": "igcc-core",
+          "round": 3,
+          "step": "private",
+          "observed": 35623,
+          "objects": 4,
+          "link_ms": 97,
+          "cache_delta": {
+            "cache_miss": 0,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 0,
+          "objects_sha256": "446fbc643679c7c6ecafe355431a59f2f91ab24e3a956e2e4337ec297d0e2cd4"
+        },
+        {
+          "ms": 2989.1966,
+          "cpu_ms": 11403.858,
+          "max_child_rss_kib": 590212,
+          "pch_bytes": 475657046,
+          "mode": "igcc-pch",
+          "round": 3,
+          "step": "private",
+          "observed": 35623,
+          "objects": 4,
+          "link_ms": 94,
+          "cache_delta": {
+            "cache_miss": 0,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 440,
+          "objects_sha256": "446fbc643679c7c6ecafe355431a59f2f91ab24e3a956e2e4337ec297d0e2cd4"
+        },
+        {
+          "ms": 7571.1803,
+          "cpu_ms": 29640.463,
+          "max_child_rss_kib": 823352,
+          "mode": "igcc",
+          "round": 3,
+          "step": "private",
+          "observed": 35623,
+          "objects": 4,
+          "link_ms": 82,
+          "cache_delta": {
+            "cache_miss": 4,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 13800,
+          "objects_sha256": "446fbc643679c7c6ecafe355431a59f2f91ab24e3a956e2e4337ec297d0e2cd4"
+        },
+        {
+          "ms": 3166.1752,
+          "cpu_ms": 3147.252,
+          "max_child_rss_kib": 741688,
+          "mode": "gcc-batch",
+          "round": 3,
+          "step": "private",
+          "observed": 35623,
+          "objects": 1,
+          "link_ms": 29,
+          "cache_delta": {
+            "cache_miss": 0,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 0,
+          "objects_sha256": "fee5dec349618ea43bc08bc52c33b3d321c642b7c033e8e733bcf1a35a117af2"
+        },
+        {
+          "ms": 2049.939,
+          "cpu_ms": 7784.955,
+          "max_child_rss_kib": 571964,
+          "pch_bytes": 475816158,
+          "mode": "gcc-pch",
+          "round": 3,
+          "step": "private",
+          "observed": 35623,
+          "objects": 4,
+          "link_ms": 81,
+          "cache_delta": {
+            "cache_miss": 0,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 0,
+          "objects_sha256": "446fbc643679c7c6ecafe355431a59f2f91ab24e3a956e2e4337ec297d0e2cd4"
+        },
+        {
+          "ms": 6970.7244,
+          "cpu_ms": 27400.684,
+          "max_child_rss_kib": 726464,
+          "mode": "gcc",
+          "round": 3,
+          "step": "private",
+          "observed": 35623,
+          "objects": 4,
+          "link_ms": 60,
+          "cache_delta": {
+            "cache_miss": 0,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 0,
+          "objects_sha256": "446fbc643679c7c6ecafe355431a59f2f91ab24e3a956e2e4337ec297d0e2cd4"
+        },
+        {
+          "ms": 3428.3077,
+          "cpu_ms": 3456.215,
+          "max_child_rss_kib": 842528,
+          "mode": "igcc-batch",
+          "round": 3,
+          "step": "private",
+          "observed": 35623,
+          "objects": 1,
+          "link_ms": 41,
+          "cache_delta": {
+            "cache_miss": 1,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 6120,
+          "objects_sha256": "fee5dec349618ea43bc08bc52c33b3d321c642b7c033e8e733bcf1a35a117af2"
+        }
+      ]
+    },
+    {
+      "step": "clean",
+      "round": 4,
+      "revision": 13,
+      "sources": [],
+      "expected": 35623,
+      "affected": 0,
+      "samples": [
+        {
+          "ms": 16369.0518,
+          "cpu_ms": 39128.296,
+          "max_child_rss_kib": 1255596,
+          "pch_bytes": 475656588,
+          "mode": "igcc-pch",
+          "round": 4,
+          "step": "clean",
+          "observed": 35623,
+          "objects": 18,
+          "link_ms": 45,
+          "cache_delta": {
+            "cache_miss": 2,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 440,
+          "objects_sha256": "b380677bb5ef8aced8b7a7e600998652059d204a43094145105bb66ae6753e48"
+        },
+        {
+          "ms": 23956.1765,
+          "cpu_ms": 92309.867,
+          "max_child_rss_kib": 826360,
+          "mode": "igcc-core",
+          "round": 4,
+          "step": "clean",
+          "observed": 35623,
+          "objects": 18,
+          "link_ms": 48,
+          "cache_delta": {
+            "cache_miss": 0,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 0,
+          "objects_sha256": "b380677bb5ef8aced8b7a7e600998652059d204a43094145105bb66ae6753e48"
+        },
+        {
+          "ms": 26306.252,
+          "cpu_ms": 101192.403,
+          "max_child_rss_kib": 726616,
+          "mode": "gcc",
+          "round": 4,
+          "step": "clean",
+          "observed": 35623,
+          "objects": 18,
+          "link_ms": 45,
+          "cache_delta": {
+            "cache_miss": 0,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 0,
+          "objects_sha256": "b380677bb5ef8aced8b7a7e600998652059d204a43094145105bb66ae6753e48"
+        },
+        {
+          "ms": 28406.5398,
+          "cpu_ms": 109458.249,
+          "max_child_rss_kib": 824316,
+          "mode": "igcc",
+          "round": 4,
+          "step": "clean",
+          "observed": 35623,
+          "objects": 18,
+          "link_ms": 59,
+          "cache_delta": {
+            "cache_miss": 18,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 9092,
+          "objects_sha256": "b380677bb5ef8aced8b7a7e600998652059d204a43094145105bb66ae6753e48"
+        },
+        {
+          "ms": 7722.2093,
+          "cpu_ms": 27059.418,
+          "max_child_rss_kib": 741244,
+          "mode": "gcc-batch",
+          "round": 4,
+          "step": "clean",
+          "observed": 35623,
+          "objects": 6,
+          "link_ms": 29,
+          "cache_delta": {
+            "cache_miss": 0,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 0,
+          "objects_sha256": "5aadd04d36e07da613a5117fbbfc5ed9cdcd8edaa31bc84ae9d11d3f6234727b"
+        },
+        {
+          "ms": 16867.4664,
+          "cpu_ms": 41291.712,
+          "max_child_rss_kib": 1139944,
+          "pch_bytes": 475816365,
+          "mode": "gcc-pch",
+          "round": 4,
+          "step": "clean",
+          "observed": 35623,
+          "objects": 18,
+          "link_ms": 46,
+          "cache_delta": {
+            "cache_miss": 0,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 0,
+          "objects_sha256": "b380677bb5ef8aced8b7a7e600998652059d204a43094145105bb66ae6753e48"
+        },
+        {
+          "ms": 8709.8773,
+          "cpu_ms": 30965.672,
+          "max_child_rss_kib": 840144,
+          "mode": "igcc-batch",
+          "round": 4,
+          "step": "clean",
+          "observed": 35623,
+          "objects": 6,
+          "link_ms": 45,
+          "cache_delta": {
+            "cache_miss": 6,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 2808,
+          "objects_sha256": "5aadd04d36e07da613a5117fbbfc5ed9cdcd8edaa31bc84ae9d11d3f6234727b"
+        }
+      ]
+    },
+    {
+      "step": "local",
+      "round": 4,
+      "revision": 14,
+      "sources": [
+        "channel00005.cpp"
+      ],
+      "expected": 35791,
+      "affected": 1,
+      "samples": [
+        {
+          "ms": 2891.5234,
+          "cpu_ms": 2850.724,
+          "max_child_rss_kib": 826912,
+          "mode": "igcc-core",
+          "round": 4,
+          "step": "local",
+          "observed": 35791,
+          "objects": 1,
+          "link_ms": 52,
+          "cache_delta": {
+            "cache_miss": 0,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 0,
+          "objects_sha256": "a0b5921a8b9688838458482eb560113a0d18d53a4b4480ca16bc16914e060ec5"
+        },
+        {
+          "ms": 2601.6648,
+          "cpu_ms": 2631.34,
+          "max_child_rss_kib": 842516,
+          "mode": "igcc-batch",
+          "round": 4,
+          "step": "local",
+          "observed": 35791,
+          "objects": 1,
+          "link_ms": 25,
+          "cache_delta": {
+            "cache_miss": 1,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 3360,
+          "objects_sha256": "fee5dec349618ea43bc08bc52c33b3d321c642b7c033e8e733bcf1a35a117af2"
+        },
+        {
+          "ms": 2554.033,
+          "cpu_ms": 2543.754,
+          "max_child_rss_kib": 824988,
+          "mode": "igcc",
+          "round": 4,
+          "step": "local",
+          "observed": 35791,
+          "objects": 1,
+          "link_ms": 59,
+          "cache_delta": {
+            "cache_miss": 1,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 9636,
+          "objects_sha256": "a0b5921a8b9688838458482eb560113a0d18d53a4b4480ca16bc16914e060ec5"
+        },
+        {
+          "ms": 1320.1898,
+          "cpu_ms": 1285.48,
+          "max_child_rss_kib": 590012,
+          "pch_bytes": 475656588,
+          "mode": "igcc-pch",
+          "round": 4,
+          "step": "local",
+          "observed": 35791,
+          "objects": 1,
+          "link_ms": 48,
+          "cache_delta": {
+            "cache_miss": 0,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 440,
+          "objects_sha256": "a0b5921a8b9688838458482eb560113a0d18d53a4b4480ca16bc16914e060ec5"
+        },
+        {
+          "ms": 1181.4838,
+          "cpu_ms": 1151.293,
+          "max_child_rss_kib": 573268,
+          "pch_bytes": 475816365,
+          "mode": "gcc-pch",
+          "round": 4,
+          "step": "local",
+          "observed": 35791,
+          "objects": 1,
+          "link_ms": 42,
+          "cache_delta": {
+            "cache_miss": 0,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 0,
+          "objects_sha256": "a0b5921a8b9688838458482eb560113a0d18d53a4b4480ca16bc16914e060ec5"
+        },
+        {
+          "ms": 3068.6356,
+          "cpu_ms": 3034.612,
+          "max_child_rss_kib": 726492,
+          "mode": "gcc",
+          "round": 4,
+          "step": "local",
+          "observed": 35791,
+          "objects": 1,
+          "link_ms": 46,
+          "cache_delta": {
+            "cache_miss": 0,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 0,
+          "objects_sha256": "a0b5921a8b9688838458482eb560113a0d18d53a4b4480ca16bc16914e060ec5"
+        },
+        {
+          "ms": 2813.5075,
+          "cpu_ms": 2792.177,
+          "max_child_rss_kib": 741856,
+          "mode": "gcc-batch",
+          "round": 4,
+          "step": "local",
+          "observed": 35791,
+          "objects": 1,
+          "link_ms": 25,
+          "cache_delta": {
+            "cache_miss": 0,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 0,
+          "objects_sha256": "fee5dec349618ea43bc08bc52c33b3d321c642b7c033e8e733bcf1a35a117af2"
+        }
+      ]
+    },
+    {
+      "step": "spread",
+      "round": 4,
+      "revision": 15,
+      "sources": [
+        "channel00000.cpp",
+        "channel00004.cpp",
+        "channel00008.cpp",
+        "channel00012.cpp"
+      ],
+      "expected": 37451,
+      "affected": 4,
+      "samples": [
+        {
+          "ms": 7354.2186,
+          "cpu_ms": 28947.306,
+          "max_child_rss_kib": 726260,
+          "mode": "gcc",
+          "round": 4,
+          "step": "spread",
+          "observed": 37451,
+          "objects": 4,
+          "link_ms": 61,
+          "cache_delta": {
+            "cache_miss": 0,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 0,
+          "objects_sha256": "2645f47ff8a290f5ddc8bcb8a12ae7c94a0b56cd7f6de0706911b4d5aeb5e7b7"
+        },
+        {
+          "ms": 1860.2629,
+          "cpu_ms": 7093.598,
+          "max_child_rss_kib": 571968,
+          "pch_bytes": 475816365,
+          "mode": "gcc-pch",
+          "round": 4,
+          "step": "spread",
+          "observed": 37451,
+          "objects": 4,
+          "link_ms": 72,
+          "cache_delta": {
+            "cache_miss": 0,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 0,
+          "objects_sha256": "2645f47ff8a290f5ddc8bcb8a12ae7c94a0b56cd7f6de0706911b4d5aeb5e7b7"
+        },
+        {
+          "ms": 6504.8017,
+          "cpu_ms": 25199.529,
+          "max_child_rss_kib": 838680,
+          "mode": "igcc-batch",
+          "round": 4,
+          "step": "spread",
+          "observed": 37451,
+          "objects": 4,
+          "link_ms": 37,
+          "cache_delta": {
+            "cache_miss": 4,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 5568,
+          "objects_sha256": "9896aa123d4cee32be50c6e448982c1c5742c8c620d0954140e576d3dfedb005"
+        },
+        {
+          "ms": 5965.5088,
+          "cpu_ms": 23494.351,
+          "max_child_rss_kib": 823396,
+          "mode": "igcc-core",
+          "round": 4,
+          "step": "spread",
+          "observed": 37451,
+          "objects": 4,
+          "link_ms": 73,
+          "cache_delta": {
+            "cache_miss": 0,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 0,
+          "objects_sha256": "2645f47ff8a290f5ddc8bcb8a12ae7c94a0b56cd7f6de0706911b4d5aeb5e7b7"
+        },
+        {
+          "ms": 6716.3943,
+          "cpu_ms": 26392.882,
+          "max_child_rss_kib": 823108,
+          "mode": "igcc",
+          "round": 4,
+          "step": "spread",
+          "observed": 37451,
+          "objects": 4,
+          "link_ms": 78,
+          "cache_delta": {
+            "cache_miss": 4,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 11796,
+          "objects_sha256": "2645f47ff8a290f5ddc8bcb8a12ae7c94a0b56cd7f6de0706911b4d5aeb5e7b7"
+        },
+        {
+          "ms": 6738.113,
+          "cpu_ms": 26561.781,
+          "max_child_rss_kib": 741580,
+          "mode": "gcc-batch",
+          "round": 4,
+          "step": "spread",
+          "observed": 37451,
+          "objects": 4,
+          "link_ms": 37,
+          "cache_delta": {
+            "cache_miss": 0,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 0,
+          "objects_sha256": "9896aa123d4cee32be50c6e448982c1c5742c8c620d0954140e576d3dfedb005"
+        },
+        {
+          "ms": 1901.2242,
+          "cpu_ms": 7286.979,
+          "max_child_rss_kib": 588356,
+          "pch_bytes": 475656588,
+          "mode": "igcc-pch",
+          "round": 4,
+          "step": "spread",
+          "observed": 37451,
+          "objects": 4,
+          "link_ms": 69,
+          "cache_delta": {
+            "cache_miss": 0,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 440,
+          "objects_sha256": "2645f47ff8a290f5ddc8bcb8a12ae7c94a0b56cd7f6de0706911b4d5aeb5e7b7"
+        }
+      ]
+    },
+    {
+      "step": "private",
+      "round": 4,
+      "revision": 16,
+      "sources": [
+        "local1.hpp"
+      ],
+      "expected": 37555,
+      "affected": 4,
+      "samples": [
+        {
+          "ms": 2716.1881,
+          "cpu_ms": 2738.459,
+          "max_child_rss_kib": 842536,
+          "mode": "igcc-batch",
+          "round": 4,
+          "step": "private",
+          "observed": 37555,
+          "objects": 1,
+          "link_ms": 25,
+          "cache_delta": {
+            "cache_miss": 1,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 6120,
+          "objects_sha256": "fee5dec349618ea43bc08bc52c33b3d321c642b7c033e8e733bcf1a35a117af2"
+        },
+        {
+          "ms": 6500.2378,
+          "cpu_ms": 25418.156,
+          "max_child_rss_kib": 726152,
+          "mode": "gcc",
+          "round": 4,
+          "step": "private",
+          "observed": 37555,
+          "objects": 4,
+          "link_ms": 65,
+          "cache_delta": {
+            "cache_miss": 0,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 0,
+          "objects_sha256": "446fbc643679c7c6ecafe355431a59f2f91ab24e3a956e2e4337ec297d0e2cd4"
+        },
+        {
+          "ms": 2157.5798,
+          "cpu_ms": 8304.638,
+          "max_child_rss_kib": 572140,
+          "pch_bytes": 475816365,
+          "mode": "gcc-pch",
+          "round": 4,
+          "step": "private",
+          "observed": 37555,
+          "objects": 4,
+          "link_ms": 70,
+          "cache_delta": {
+            "cache_miss": 0,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 0,
+          "objects_sha256": "446fbc643679c7c6ecafe355431a59f2f91ab24e3a956e2e4337ec297d0e2cd4"
+        },
+        {
+          "ms": 3003.0468,
+          "cpu_ms": 2981.316,
+          "max_child_rss_kib": 741512,
+          "mode": "gcc-batch",
+          "round": 4,
+          "step": "private",
+          "observed": 37555,
+          "objects": 1,
+          "link_ms": 27,
+          "cache_delta": {
+            "cache_miss": 0,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 0,
+          "objects_sha256": "fee5dec349618ea43bc08bc52c33b3d321c642b7c033e8e733bcf1a35a117af2"
+        },
+        {
+          "ms": 6198.7448,
+          "cpu_ms": 23933.299,
+          "max_child_rss_kib": 823092,
+          "mode": "igcc",
+          "round": 4,
+          "step": "private",
+          "observed": 37555,
+          "objects": 4,
+          "link_ms": 74,
+          "cache_delta": {
+            "cache_miss": 4,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 13800,
+          "objects_sha256": "446fbc643679c7c6ecafe355431a59f2f91ab24e3a956e2e4337ec297d0e2cd4"
+        },
+        {
+          "ms": 1954.5543,
+          "cpu_ms": 7493.491,
+          "max_child_rss_kib": 589372,
+          "pch_bytes": 475656588,
+          "mode": "igcc-pch",
+          "round": 4,
+          "step": "private",
+          "observed": 37555,
+          "objects": 4,
+          "link_ms": 67,
+          "cache_delta": {
+            "cache_miss": 0,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 440,
+          "objects_sha256": "446fbc643679c7c6ecafe355431a59f2f91ab24e3a956e2e4337ec297d0e2cd4"
+        },
+        {
+          "ms": 7247.9857,
+          "cpu_ms": 28413.914,
+          "max_child_rss_kib": 823364,
+          "mode": "igcc-core",
+          "round": 4,
+          "step": "private",
+          "observed": 37555,
+          "objects": 4,
+          "link_ms": 113,
+          "cache_delta": {
+            "cache_miss": 0,
+            "direct_cache_hit": 0,
+            "preprocessed_cache_hit": 0
+          },
+          "cache_kib": 0,
+          "objects_sha256": "446fbc643679c7c6ecafe355431a59f2f91ab24e3a956e2e4337ec297d0e2cd4"
+        }
+      ]
+    }
+  ]
+}

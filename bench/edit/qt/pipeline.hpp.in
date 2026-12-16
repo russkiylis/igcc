@@ -1,0 +1,21 @@
+#pragma once
+#include <tuple>
+#include <optional>
+
+template<int Value> struct Gain {
+    constexpr int operator()(int value) const { return value * Value; }
+};
+struct Shift {
+    int offset;
+    constexpr int operator()(int value) const { return value + offset; }
+};
+template<class... Stages> class Pipeline {
+    std::tuple<Stages...> stages;
+public:
+    explicit Pipeline(Stages... args) : stages(args...) {}
+    std::optional<int> operator()(int x) const {
+        if (x < 0) return std::nullopt;
+        std::apply([&](auto const&... fn){ ((x = fn(x)), ...); }, stages);
+        return x + @GLOBAL@;
+    }
+};

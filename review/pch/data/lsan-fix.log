@@ -1,0 +1,112 @@
+
+=================================================================
+==pid==ERROR: LeakSanitizer: detected memory leaks
+
+Direct leak of 112 byte(s) in 1 object(s) allocated from:
+    #0 0xffff7bdf5a60 in calloc ../../../../src/libsanitizer/lsan/lsan_interceptors.cpp:90
+    #1 0x23ae424 in xcalloc (frontends/pch-fix-cxx/cc1plus+0x23ae424) (BuildId: 2b84c8053fd023520bfa76bbfceba25b563c6d05)
+    #2 0x23a79a4 in htab_create (frontends/pch-fix-cxx/cc1plus+0x23a79a4) (BuildId: 2b84c8053fd023520bfa76bbfceba25b563c6d05)
+    #3 0x235d6d8 in linemap_init(line_maps*, unsigned int) (frontends/pch-fix-cxx/cc1plus+0x235d6d8) (BuildId: 2b84c8053fd023520bfa76bbfceba25b563c6d05)
+    #4 0x1e79fac in toplev::main(int, char**) (frontends/pch-fix-cxx/cc1plus+0x1e79fac) (BuildId: 2b84c8053fd023520bfa76bbfceba25b563c6d05)
+    #5 0x23014d4 in main (frontends/pch-fix-cxx/cc1plus+0x23014d4) (BuildId: 2b84c8053fd023520bfa76bbfceba25b563c6d05)
+    #6 0xffff7b3c2258  (/lib/aarch64-linux-gnu/libc.so.6+0x22258) (BuildId: de434b6abb901313cb1b989f26ef77a4e48eb2a6)
+    #7 0xffff7b3c2338 in __libc_start_main (/lib/aarch64-linux-gnu/libc.so.6+0x22338) (BuildId: de434b6abb901313cb1b989f26ef77a4e48eb2a6)
+    #8 0xe555ac in _start (frontends/pch-fix-cxx/cc1plus+0xe555ac) (BuildId: 2b84c8053fd023520bfa76bbfceba25b563c6d05)
+
+Objects leaked above:
+0x507000000000 (112 bytes)
+
+Direct leak of 112 byte(s) in 1 object(s) allocated from:
+    #0 0xffff7bdf5a60 in calloc ../../../../src/libsanitizer/lsan/lsan_interceptors.cpp:90
+    #1 0x23ae424 in xcalloc (frontends/pch-fix-cxx/cc1plus+0x23ae424) (BuildId: 2b84c8053fd023520bfa76bbfceba25b563c6d05)
+    #2 0x23a79a4 in htab_create (frontends/pch-fix-cxx/cc1plus+0x23a79a4) (BuildId: 2b84c8053fd023520bfa76bbfceba25b563c6d05)
+    #3 0x235cc6c in rebuild_location_adhoc_htab(line_maps*) (frontends/pch-fix-cxx/cc1plus+0x235cc6c) (BuildId: 2b84c8053fd023520bfa76bbfceba25b563c6d05)
+    #4 0x10cfd10 in c_common_read_pch(cpp_reader*, char const*, int, char const*) (frontends/pch-fix-cxx/cc1plus+0x10cfd10) (BuildId: 2b84c8053fd023520bfa76bbfceba25b563c6d05)
+    #5 0x2351ce8 in _cpp_stack_file (frontends/pch-fix-cxx/cc1plus+0x2351ce8) (BuildId: 2b84c8053fd023520bfa76bbfceba25b563c6d05)
+    #6 0x10cf568 in push_command_line_include() (frontends/pch-fix-cxx/cc1plus+0x10cf568) (BuildId: 2b84c8053fd023520bfa76bbfceba25b563c6d05)
+    #7 0x2357cb8 in _cpp_get_fresh_line (frontends/pch-fix-cxx/cc1plus+0x2357cb8) (BuildId: 2b84c8053fd023520bfa76bbfceba25b563c6d05)
+    #8 0x2356db0 in _cpp_lex_direct (frontends/pch-fix-cxx/cc1plus+0x2356db0) (BuildId: 2b84c8053fd023520bfa76bbfceba25b563c6d05)
+    #9 0x2356718 in _cpp_lex_token (frontends/pch-fix-cxx/cc1plus+0x2356718) (BuildId: 2b84c8053fd023520bfa76bbfceba25b563c6d05)
+    #10 0x2361b4c in cpp_get_token_1(cpp_reader*, unsigned int*) (frontends/pch-fix-cxx/cc1plus+0x2361b4c) (BuildId: 2b84c8053fd023520bfa76bbfceba25b563c6d05)
+    #11 0x10c2240 in c_lex_with_flags(tree_node**, unsigned int*, unsigned char*, int) (frontends/pch-fix-cxx/cc1plus+0x10c2240) (BuildId: 2b84c8053fd023520bfa76bbfceba25b563c6d05)
+    #12 0xfdc628 in cp_lexer_get_preprocessor_token(unsigned int, cp_token*) (frontends/pch-fix-cxx/cc1plus+0xfdc628) (BuildId: 2b84c8053fd023520bfa76bbfceba25b563c6d05)
+    #13 0xf7a630 in c_parse_file() (frontends/pch-fix-cxx/cc1plus+0xf7a630) (BuildId: 2b84c8053fd023520bfa76bbfceba25b563c6d05)
+    #14 0x10cf210 in c_common_parse_file() (frontends/pch-fix-cxx/cc1plus+0x10cf210) (BuildId: 2b84c8053fd023520bfa76bbfceba25b563c6d05)
+    #15 0x1e7ba58 in compile_file() (frontends/pch-fix-cxx/cc1plus+0x1e7ba58) (BuildId: 2b84c8053fd023520bfa76bbfceba25b563c6d05)
+    #16 0x1e7b464 in toplev::main(int, char**) (frontends/pch-fix-cxx/cc1plus+0x1e7b464) (BuildId: 2b84c8053fd023520bfa76bbfceba25b563c6d05)
+    #17 0x23014d4 in main (frontends/pch-fix-cxx/cc1plus+0x23014d4) (BuildId: 2b84c8053fd023520bfa76bbfceba25b563c6d05)
+    #18 0xffff7b3c2258  (/lib/aarch64-linux-gnu/libc.so.6+0x22258) (BuildId: de434b6abb901313cb1b989f26ef77a4e48eb2a6)
+    #19 0xffff7b3c2338 in __libc_start_main (/lib/aarch64-linux-gnu/libc.so.6+0x22338) (BuildId: de434b6abb901313cb1b989f26ef77a4e48eb2a6)
+    #20 0xe555ac in _start (frontends/pch-fix-cxx/cc1plus+0xe555ac) (BuildId: 2b84c8053fd023520bfa76bbfceba25b563c6d05)
+
+Objects leaked above:
+0x5070000003f0 (112 bytes)
+
+Direct leak of 104 byte(s) in 1 object(s) allocated from:
+    #0 0xffff7bdf5a60 in calloc ../../../../src/libsanitizer/lsan/lsan_interceptors.cpp:90
+    #1 0x23ae424 in xcalloc (frontends/pch-fix-cxx/cc1plus+0x23ae424) (BuildId: 2b84c8053fd023520bfa76bbfceba25b563c6d05)
+    #2 0x1e7a0ac in toplev::main(int, char**) (frontends/pch-fix-cxx/cc1plus+0x1e7a0ac) (BuildId: 2b84c8053fd023520bfa76bbfceba25b563c6d05)
+    #3 0x23014d4 in main (frontends/pch-fix-cxx/cc1plus+0x23014d4) (BuildId: 2b84c8053fd023520bfa76bbfceba25b563c6d05)
+    #4 0xffff7b3c2258  (/lib/aarch64-linux-gnu/libc.so.6+0x22258) (BuildId: de434b6abb901313cb1b989f26ef77a4e48eb2a6)
+    #5 0xffff7b3c2338 in __libc_start_main (/lib/aarch64-linux-gnu/libc.so.6+0x22338) (BuildId: de434b6abb901313cb1b989f26ef77a4e48eb2a6)
+    #6 0xe555ac in _start (frontends/pch-fix-cxx/cc1plus+0xe555ac) (BuildId: 2b84c8053fd023520bfa76bbfceba25b563c6d05)
+
+Objects leaked above:
+0x5070000001c0 (104 bytes)
+
+Direct leak of 7 byte(s) in 1 object(s) allocated from:
+    #0 0xffff7bdf5bc8 in malloc ../../../../src/libsanitizer/lsan/lsan_interceptors.cpp:75
+    #1 0x23ae3e4 in xmalloc (frontends/pch-fix-cxx/cc1plus+0x23ae3e4) (BuildId: 2b84c8053fd023520bfa76bbfceba25b563c6d05)
+    #2 0x23ae4f8 in xstrdup (frontends/pch-fix-cxx/cc1plus+0x23ae4f8) (BuildId: 2b84c8053fd023520bfa76bbfceba25b563c6d05)
+    #3 0x1a86324 in register_include_chains(cpp_reader*, char const*, char const*, char const*, int, int, int) (frontends/pch-fix-cxx/cc1plus+0x1a86324) (BuildId: 2b84c8053fd023520bfa76bbfceba25b563c6d05)
+    #4 0x10ce008 in c_common_post_options(char const**) (frontends/pch-fix-cxx/cc1plus+0x10ce008) (BuildId: 2b84c8053fd023520bfa76bbfceba25b563c6d05)
+    #5 0x1e7a408 in toplev::main(int, char**) (frontends/pch-fix-cxx/cc1plus+0x1e7a408) (BuildId: 2b84c8053fd023520bfa76bbfceba25b563c6d05)
+    #6 0x23014d4 in main (frontends/pch-fix-cxx/cc1plus+0x23014d4) (BuildId: 2b84c8053fd023520bfa76bbfceba25b563c6d05)
+    #7 0xffff7b3c2258  (/lib/aarch64-linux-gnu/libc.so.6+0x22258) (BuildId: de434b6abb901313cb1b989f26ef77a4e48eb2a6)
+    #8 0xffff7b3c2338 in __libc_start_main (/lib/aarch64-linux-gnu/libc.so.6+0x22338) (BuildId: de434b6abb901313cb1b989f26ef77a4e48eb2a6)
+    #9 0xe555ac in _start (frontends/pch-fix-cxx/cc1plus+0xe555ac) (BuildId: 2b84c8053fd023520bfa76bbfceba25b563c6d05)
+
+Objects leaked above:
+0x501000004a60 (7 bytes)
+
+Indirect leak of 1016 byte(s) in 1 object(s) allocated from:
+    #0 0xffff7bdf5a60 in calloc ../../../../src/libsanitizer/lsan/lsan_interceptors.cpp:90
+    #1 0x23ae424 in xcalloc (frontends/pch-fix-cxx/cc1plus+0x23ae424) (BuildId: 2b84c8053fd023520bfa76bbfceba25b563c6d05)
+    #2 0x23a79b8 in htab_create (frontends/pch-fix-cxx/cc1plus+0x23a79b8) (BuildId: 2b84c8053fd023520bfa76bbfceba25b563c6d05)
+    #3 0x235d6d8 in linemap_init(line_maps*, unsigned int) (frontends/pch-fix-cxx/cc1plus+0x235d6d8) (BuildId: 2b84c8053fd023520bfa76bbfceba25b563c6d05)
+    #4 0x1e79fac in toplev::main(int, char**) (frontends/pch-fix-cxx/cc1plus+0x1e79fac) (BuildId: 2b84c8053fd023520bfa76bbfceba25b563c6d05)
+    #5 0x23014d4 in main (frontends/pch-fix-cxx/cc1plus+0x23014d4) (BuildId: 2b84c8053fd023520bfa76bbfceba25b563c6d05)
+    #6 0xffff7b3c2258  (/lib/aarch64-linux-gnu/libc.so.6+0x22258) (BuildId: de434b6abb901313cb1b989f26ef77a4e48eb2a6)
+    #7 0xffff7b3c2338 in __libc_start_main (/lib/aarch64-linux-gnu/libc.so.6+0x22338) (BuildId: de434b6abb901313cb1b989f26ef77a4e48eb2a6)
+    #8 0xe555ac in _start (frontends/pch-fix-cxx/cc1plus+0xe555ac) (BuildId: 2b84c8053fd023520bfa76bbfceba25b563c6d05)
+
+Objects leaked above:
+0x518000000800 (1016 bytes)
+
+Indirect leak of 1016 byte(s) in 1 object(s) allocated from:
+    #0 0xffff7bdf5a60 in calloc ../../../../src/libsanitizer/lsan/lsan_interceptors.cpp:90
+    #1 0x23ae424 in xcalloc (frontends/pch-fix-cxx/cc1plus+0x23ae424) (BuildId: 2b84c8053fd023520bfa76bbfceba25b563c6d05)
+    #2 0x23a79b8 in htab_create (frontends/pch-fix-cxx/cc1plus+0x23a79b8) (BuildId: 2b84c8053fd023520bfa76bbfceba25b563c6d05)
+    #3 0x235cc6c in rebuild_location_adhoc_htab(line_maps*) (frontends/pch-fix-cxx/cc1plus+0x235cc6c) (BuildId: 2b84c8053fd023520bfa76bbfceba25b563c6d05)
+    #4 0x10cfd10 in c_common_read_pch(cpp_reader*, char const*, int, char const*) (frontends/pch-fix-cxx/cc1plus+0x10cfd10) (BuildId: 2b84c8053fd023520bfa76bbfceba25b563c6d05)
+    #5 0x2351ce8 in _cpp_stack_file (frontends/pch-fix-cxx/cc1plus+0x2351ce8) (BuildId: 2b84c8053fd023520bfa76bbfceba25b563c6d05)
+    #6 0x10cf568 in push_command_line_include() (frontends/pch-fix-cxx/cc1plus+0x10cf568) (BuildId: 2b84c8053fd023520bfa76bbfceba25b563c6d05)
+    #7 0x2357cb8 in _cpp_get_fresh_line (frontends/pch-fix-cxx/cc1plus+0x2357cb8) (BuildId: 2b84c8053fd023520bfa76bbfceba25b563c6d05)
+    #8 0x2356db0 in _cpp_lex_direct (frontends/pch-fix-cxx/cc1plus+0x2356db0) (BuildId: 2b84c8053fd023520bfa76bbfceba25b563c6d05)
+    #9 0x2356718 in _cpp_lex_token (frontends/pch-fix-cxx/cc1plus+0x2356718) (BuildId: 2b84c8053fd023520bfa76bbfceba25b563c6d05)
+    #10 0x2361b4c in cpp_get_token_1(cpp_reader*, unsigned int*) (frontends/pch-fix-cxx/cc1plus+0x2361b4c) (BuildId: 2b84c8053fd023520bfa76bbfceba25b563c6d05)
+    #11 0x10c2240 in c_lex_with_flags(tree_node**, unsigned int*, unsigned char*, int) (frontends/pch-fix-cxx/cc1plus+0x10c2240) (BuildId: 2b84c8053fd023520bfa76bbfceba25b563c6d05)
+    #12 0xfdc628 in cp_lexer_get_preprocessor_token(unsigned int, cp_token*) (frontends/pch-fix-cxx/cc1plus+0xfdc628) (BuildId: 2b84c8053fd023520bfa76bbfceba25b563c6d05)
+    #13 0xf7a630 in c_parse_file() (frontends/pch-fix-cxx/cc1plus+0xf7a630) (BuildId: 2b84c8053fd023520bfa76bbfceba25b563c6d05)
+    #14 0x10cf210 in c_common_parse_file() (frontends/pch-fix-cxx/cc1plus+0x10cf210) (BuildId: 2b84c8053fd023520bfa76bbfceba25b563c6d05)
+    #15 0x1e7ba58 in compile_file() (frontends/pch-fix-cxx/cc1plus+0x1e7ba58) (BuildId: 2b84c8053fd023520bfa76bbfceba25b563c6d05)
+    #16 0x1e7b464 in toplev::main(int, char**) (frontends/pch-fix-cxx/cc1plus+0x1e7b464) (BuildId: 2b84c8053fd023520bfa76bbfceba25b563c6d05)
+    #17 0x23014d4 in main (frontends/pch-fix-cxx/cc1plus+0x23014d4) (BuildId: 2b84c8053fd023520bfa76bbfceba25b563c6d05)
+    #18 0xffff7b3c2258  (/lib/aarch64-linux-gnu/libc.so.6+0x22258) (BuildId: de434b6abb901313cb1b989f26ef77a4e48eb2a6)
+    #19 0xffff7b3c2338 in __libc_start_main (/lib/aarch64-linux-gnu/libc.so.6+0x22338) (BuildId: de434b6abb901313cb1b989f26ef77a4e48eb2a6)
+    #20 0xe555ac in _start (frontends/pch-fix-cxx/cc1plus+0xe555ac) (BuildId: 2b84c8053fd023520bfa76bbfceba25b563c6d05)
+
+Objects leaked above:
+0x518000000400 (1016 bytes)
+
+SUMMARY: LeakSanitizer: 2367 byte(s) leaked in 6 allocation(s).

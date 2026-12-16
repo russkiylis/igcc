@@ -1,0 +1,13 @@
+#pragma once
+#include <memory>
+
+namespace channel_@N@ {
+class Channel final {
+    class Impl;
+    std::unique_ptr<Impl> impl;
+public:
+    Channel();
+    ~Channel();
+    int run(int sample) const;
+};
+}
