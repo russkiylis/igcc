@@ -69,6 +69,41 @@
           "warnings": 71
         }
       }
+    },
+    {
+      "identical": 2178,
+      "jobs": 4,
+      "machine": "x86",
+      "order": [
+        "igcc",
+        "clang",
+        "gcc"
+      ],
+      "project": "openssl",
+      "same_clang_set": true,
+      "trials": {
+        "clang": {
+          "lines": 2180,
+          "objects": 2180,
+          "rss_kib": 136428,
+          "seconds": 338.035528,
+          "warnings": 0
+        },
+        "gcc": {
+          "lines": 2180,
+          "objects": 2180,
+          "rss_kib": 124368,
+          "seconds": 259.269282,
+          "warnings": 0
+        },
+        "igcc": {
+          "lines": 2180,
+          "objects": 2180,
+          "rss_kib": 143668,
+          "seconds": 244.781647,
+          "warnings": 0
+        }
+      }
     }
   ]
 }
