@@ -1,0 +1,137 @@
+#!/bin/bash
+# Private Debian build tree. Invoke from tools/stand.py run, never as host root.
+# No host mounts persist. Only a private copy of dpkg's database is writable.
+set -euo pipefail
+export LC_ALL=C
+umask 077
+base=$(pwd -P)
+host_home=$(getent passwd "$(id -u)" | cut -d: -f6)
+[[ $(id -u) -gt 0 && $(dirname "$(dirname "$base")") == "$host_home"/igcc-lab &&
+   $(basename "$base") == work && -f ../before.json && -f ../journal.jsonl &&
+   $HOME == "$(dirname "$base")/home" ]] || {
+    echo "Run from a normal user's stand.py session work directory" >&2
+    exit 1
+}
+box="$base/box"
+wrap="$base/downloads/tools/usr/bin/bwrap"
+[[ -x $wrap && ! -L $box && ! -L $wrap ]]
+action=${1:-}
+shift || true
+if [[ $action == init ]]; then
+    [[ ! -e $box ]]
+    mkdir -m 700 "$box"
+    cd "$box"
+    mkdir -p usr/{local,src} etc var/{log,cache/debconf,cache/man,lib/dpkg,lib/man-db,backups,tmp} \
+        build/home tmp incoming history
+    # No personal home, /usr/local or configuration secrets are copied. A reflink
+    # has independent inodes and is an ordinary full copy on other file systems.
+    umask 022
+    for dir in bin lib lib64 libexec sbin include share; do
+        [[ -d /usr/$dir ]] || continue
+        cp -R --preserve=links,timestamps --reflink=auto "/usr/$dir" usr/
+    done
+    for name in alternatives dpkg debconf.conf debian_version ld.so.conf ld.so.conf.d \
+                locale.alias mime.types os-release perl; do
+        [[ -e /etc/$name ]] || continue
+        cp -R --preserve=links,timestamps --reflink=auto "/etc/$name" etc/
+    done
+    mkdir -p var/lib/dpkg/{triggers,parts,updates}
+    # Never import host overrides of file ownership or elevated file modes.
+    for file in status available info alternatives arch arch-native diversions; do
+        [[ -e /var/lib/dpkg/$file ]] || continue
+        cp -R --preserve=links,timestamps --reflink=auto "/var/lib/dpkg/$file" var/lib/dpkg/
+    done
+    # Dpkg's run-time locks belong to the host. The private database needs its
+    # own locks and must start between transactions.
+    [[ -z $(find /var/lib/dpkg/updates -type f -print -quit) ]]
+    for file in /var/lib/dpkg/triggers/*; do
+        [[ ${file##*/} != Lock ]] || continue
+        cp -p --no-preserve=ownership "$file" var/lib/dpkg/triggers/
+    done
+    # Files in a separate user namespace never need host set-id bits.
+    find usr -type f -perm /6000 -exec chmod a-s {} +
+    printf 'root:x:0:0:root:/work/home:/bin/sh\nbuilder:x:%s:%s:builder:/work/home:/bin/bash\nnobody:x:65534:65534:nobody:/nonexistent:/usr/sbin/nologin\n' \
+        "$(id -u)" "$(id -g)" >etc/passwd
+    printf 'root:x:0:\nbuilder:x:%s:\nnogroup:x:65534:\n' "$(id -g)" >etc/group
+    printf 'passwd: files\ngroup: files\nhosts: files\n' >etc/nsswitch.conf
+    echo '127.0.0.1 localhost igcc-test' >etc/hosts
+    if [[ ! -e usr/sbin/policy-rc.d && ! -L usr/sbin/policy-rc.d ]]; then
+        printf '#!/bin/sh\nexit 101\n' >usr/sbin/policy-rc.d
+        chmod 755 usr/sbin/policy-rc.d
+    fi
+    [[ ! -e usr/bin/igcc && ! -e usr/bin/ig++ ]]
+    cmp /var/lib/dpkg/status var/lib/dpkg/status
+    sha256sum var/lib/dpkg/status "$wrap" >history/initial.sha256
+    printf '%s\t%s\n' "$(date -u -Iseconds)" "private Debian root created inside work/box" >history/changes.tsv
+    touch ready
+    exit 0
+fi
+[[ -f $box/ready ]]
+for path in usr etc var tmp build incoming history; do
+    [[ -d $box/$path && ! -L $box/$path && -O $box/$path ]]
+done
+mode=--ro-bind
+uid=$(id -u)
+gid=$(id -g)
+user=builder
+path=/usr/bin:/bin
+case "$action" in
+    run)
+        [[ $# -gt 0 ]]
+        ;;
+    install|configure)
+        if [[ $action == configure ]]; then
+            [[ $# == 0 ]]
+            set -- configure
+            mkdir -p "$box/incoming/configure"
+        fi
+        [[ $# = 1 && $1 =~ ^[a-zA-Z0-9][a-zA-Z0-9_-]*$ ]]
+        selection="$box/incoming/$1"
+        [[ -d $selection && ! -L $selection && -O $selection ]]
+        tag=$(date -u +%Y%m%dT%H%M%SZ)-"$1"
+        mkdir "$box/history/$tag"
+        if [[ $action == install ]]; then
+            (cd "$selection"; sha256sum -- *.deb) >"$box/history/$tag/packages.sha256"
+        fi
+        cp "$box/var/lib/dpkg/status" "$box/history/$tag/before"
+        printf '%s\t%s\tstart\n' "$(date -u -Iseconds)" "$tag" >>"$box/history/changes.tsv"
+        # Only the child sees uid 0. Its /usr, /etc and /var are private copies.
+        mode=--bind
+        uid=0
+        gid=0
+        user=root
+        path=/usr/sbin:/usr/bin:/sbin:/bin
+        set -- /bin/bash -euo pipefail -c '
+            test "$(id -u)" = 0
+            test ! -e /home
+            /sbin/ldconfig
+            if [[ $1 == install ]]; then dpkg --install /incoming/*.deb; fi
+            dpkg --configure --pending
+            audit=$(dpkg --audit)
+            if [[ -n $audit ]]; then printf "%s\n" "$audit" >&2; exit 1; fi
+        ' stand-box "$action"
+        ;;
+    *) echo 'Usage: stand-box init | install SET | configure | run PROGRAM [ARGS...]' >&2; exit 2;;
+esac
+
+opts=(--unshare-all --die-with-parent --new-session --uid "$uid" --gid "$gid" --hostname igcc-test
+      --clearenv --setenv PATH "$path" --setenv LC_ALL C --setenv LANG C
+      --setenv USER "$user" --setenv LOGNAME "$user" --setenv HOME /work/home
+      --setenv TMPDIR /tmp --setenv DEBIAN_FRONTEND noninteractive
+      --setenv CCACHE_CONFIGPATH /dev/null --setenv CCACHE_DIR /work/home/ccache
+      "$mode" "$box/usr" /usr "$mode" "$box/etc" /etc "$mode" "$box/var" /var
+      --symlink usr/bin /bin --symlink usr/sbin /sbin --symlink usr/lib /lib
+      --proc /proc --dev /dev --tmpfs /run --bind "$box/tmp" /tmp
+      --bind "$box/var/tmp" /var/tmp --bind "$box/build" /work --chdir /work)
+if [[ -d $box/usr/lib64 ]]; then opts+=(--symlink usr/lib64 /lib64); fi
+if [[ $action != run ]]; then
+    opts+=(--ro-bind "$selection" /incoming)
+    status=0
+    "$wrap" "${opts[@]}" -- "$@" >"$box/history/$tag/dpkg.log" 2>&1 || status=$?
+    cp "$box/var/lib/dpkg/status" "$box/history/$tag/after"
+    printf '%s\t%s\tfinish\t%s\n' "$(date -u -Iseconds)" "$tag" "$status" >>"$box/history/changes.tsv"
+    echo "$tag: dpkg exit $status"
+    tail -12 "$box/history/$tag/dpkg.log"
+    exit "$status"
+fi
+exec "$wrap" "${opts[@]}" -- "$@"
