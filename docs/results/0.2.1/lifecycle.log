@@ -1,0 +1,27 @@
+Packages requested for removal according to APT
+Remv igcc [0.2.1]
+Private compilers and all six commands removed, stock C++20 build succeeded.
+/usr/bin/gcc: OK
+/usr/bin/g++: OK
+/usr/bin/ld: OK
+/usr/libexec/gcc/aarch64-linux-gnu/14/cc1: OK
+/usr/libexec/gcc/aarch64-linux-gnu/14/cc1plus: OK
+After reinstallation
+igcc	0.2.1
+e412fe4786a5fe9d9d36606ec49e77bcb95628e5fbd7ec0c6408bfd358ed850e  igcc_0.2.1_arm64.deb
+/usr/bin/gcc: OK
+/usr/bin/g++: OK
+/usr/bin/ld: OK
+/usr/libexec/gcc/aarch64-linux-gnu/14/cc1: OK
+/usr/libexec/gcc/aarch64-linux-gnu/14/cc1plus: OK
+/usr/libexec/gcc/aarch64-linux-gnu/14/g++-mapper-server: OK
+dpkg -V igcc: clean
+Reading package lists...
+Building dependency tree...
+Reading state information...
+/usr/libexec/igcc/14/cc1
+/usr/libexec/igcc/14/cc1plus
+IGCC(1)				 User Commands				IGCC(1)
+
+NAME
+       igcc, ig++ - GCC 14 with profile-optimized C and C++ compilers

@@ -73,6 +73,12 @@ sudo apt install re2c qtbase5-dev qt5-qmake autoconf binutils-gold lld libeigen3
 bench/fetch
 mkdir -p build/results
 tests/trace
+CC=igcc CXX=ig++ cmake -G Ninja -S tests/cmake -B build/test-mold \
+  -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_EXE_LINKER_FLAGS=-fuse-ld=mold \
+  -DCMAKE_SHARED_LINKER_FLAGS=-fuse-ld=mold
+cmake --build build/test-mold --verbose -j2
+ctest --test-dir build/test-mold --no-tests=error --output-on-failure
+readelf -p .comment build/test-mold/libbridge.so build/test-mold/probe
 tests/upstream build/results/upstream
 tests/dejagnu "$WORK/src" build/results/compat-gcc gcc compat.exp
 tests/dejagnu "$WORK/src" build/results/compat-g++ g++ compat.exp

@@ -36,7 +36,13 @@ for tool in cc1 cc1plus; do
         echo "Unexpected training instrumentation in $tool" >&2
         exit 1
     fi
-    "$front/$tool" -quiet -version -fsyntax-only /dev/null >"$stage/$tool.log" 2>&1
+    # Direct cc1 invocations may derive /dev/null.s from the input name,
+    # even with -fsyntax-only. Keep all temporary output inside the stage.
+    if ! "$front/$tool" -quiet -version -fsyntax-only /dev/null -o "$stage/$tool.s" \
+            >"$stage/$tool.log" 2>&1; then
+        cat "$stage/$tool.log" >&2
+        exit 1
+    fi
     grep -Fq "(Debian $gcc) version 14.2.0 (aarch64-linux-gnu)" "$stage/$tool.log"
 done
 # An '@' mapper name is resolved relative to cc1plus by GCC itself.

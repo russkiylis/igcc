@@ -1,0 +1,11 @@
+-- The C compiler identification is GNU 14.2.0
+-- The CXX compiler identification is GNU 14.2.0
+-- C /bin/igcc 14.2.0
+-- CXX /bin/ig++ 14.2.0
+[4/7] : && /bin/ig++ -fPIC -O2 -g -DNDEBUG -flto=auto -fno-fat-lto-objects  -fuse-ld=mold -shared -Wl,-soname,libbridge.so -o libbridge.so CMakeFiles/bridge.dir/bridge.cpp.o  libcore.a && :
+100% tests passed, 0 tests failed out of 1
+ELF libbridge.so
+  [     0]  mold 2.37.1 (compatible with GNU ld)
+ELF probe
+  [     0]  mold 2.37.1 (compatible with GNU ld)
+ninja: no work to do.

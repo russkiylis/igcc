@@ -1,0 +1,37 @@
+DejaGNU gcc execute.exp
+PASS outcomes: 24268
+Sources with PASS: 1659
+UNSUPPORTED: gcc.c-torture/execute/20010122-1.c   -O3 -fomit-frame-pointer -funroll-loops -fpeel-loops -ftracer -finline-functions
+UNSUPPORTED: gcc.c-torture/execute/20030216-1.c   -O1
+UNSUPPORTED: gcc.c-torture/execute/990413-2.c   -O0
+UNSUPPORTED: gcc.c-torture/execute/990413-2.c   -O1
+UNSUPPORTED: gcc.c-torture/execute/990413-2.c   -O2
+UNSUPPORTED: gcc.c-torture/execute/990413-2.c   -O3 -g
+UNSUPPORTED: gcc.c-torture/execute/990413-2.c   -Os
+UNSUPPORTED: gcc.c-torture/execute/990413-2.c   -O2 -flto -fno-use-linker-plugin -flto-partition=none
+UNSUPPORTED: gcc.c-torture/execute/990413-2.c   -O2 -flto -fuse-linker-plugin -fno-fat-lto-objects
+UNSUPPORTED: gcc.c-torture/execute/fprintf-2.c   -O0
+UNSUPPORTED: gcc.c-torture/execute/fprintf-2.c   -O1
+UNSUPPORTED: gcc.c-torture/execute/fprintf-2.c   -O2
+UNSUPPORTED: gcc.c-torture/execute/fprintf-2.c   -O3 -g
+UNSUPPORTED: gcc.c-torture/execute/fprintf-2.c   -Os
+UNSUPPORTED: gcc.c-torture/execute/fprintf-2.c   -O2 -flto -fno-use-linker-plugin -flto-partition=none
+UNSUPPORTED: gcc.c-torture/execute/fprintf-2.c   -O2 -flto -fuse-linker-plugin -fno-fat-lto-objects
+UNSUPPORTED: gcc.c-torture/execute/printf-2.c   -O0
+UNSUPPORTED: gcc.c-torture/execute/printf-2.c   -O1
+UNSUPPORTED: gcc.c-torture/execute/printf-2.c   -O2
+UNSUPPORTED: gcc.c-torture/execute/printf-2.c   -O3 -g
+UNSUPPORTED: gcc.c-torture/execute/printf-2.c   -Os
+UNSUPPORTED: gcc.c-torture/execute/printf-2.c   -O2 -flto -fno-use-linker-plugin -flto-partition=none
+UNSUPPORTED: gcc.c-torture/execute/printf-2.c   -O2 -flto -fuse-linker-plugin -fno-fat-lto-objects
+UNSUPPORTED: gcc.c-torture/execute/user-printf.c   -O0
+UNSUPPORTED: gcc.c-torture/execute/user-printf.c   -O1
+UNSUPPORTED: gcc.c-torture/execute/user-printf.c   -O2
+UNSUPPORTED: gcc.c-torture/execute/user-printf.c   -O3 -fomit-frame-pointer -funroll-loops -fpeel-loops -ftracer -finline-functions
+UNSUPPORTED: gcc.c-torture/execute/user-printf.c   -O3 -g
+UNSUPPORTED: gcc.c-torture/execute/user-printf.c   -Os
+UNSUPPORTED: gcc.c-torture/execute/user-printf.c   -O2 -flto -fno-use-linker-plugin -flto-partition=none
+UNSUPPORTED: gcc.c-torture/execute/user-printf.c   -O2 -flto -fuse-linker-plugin -fno-fat-lto-objects
+# of expected passes		24268
+# of unsupported tests		31
+/usr/bin/igcc  version 14.2.0 (Debian 14.2.0-19)
