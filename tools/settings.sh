@@ -49,3 +49,17 @@ igcc_check_target() {
     echo "Expected a $target build or profile in $1" >&2
     return 1
 }
+
+# The shared set describes the final arm64 tree. The amd64-only changes
+# also modify files from that set, so check exactly one final manifest.
+igcc_check_sources() (
+    manifest=gcc14.sha256
+    if [ "$arch" = amd64 ]; then
+        manifest=gcc14-amd64.sha256
+        for change in amd64-scanner amd64-memory; do
+            [ -f "$work/stamps/igcc-$change" ] ||
+                igcc_fail "Missing $change in WORK. Use a fresh compiler tree."
+        done
+    fi
+    (cd "$work/src" && sha256sum -c -) <"$1/$manifest"
+)

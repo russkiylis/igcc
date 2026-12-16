@@ -59,7 +59,19 @@ test -f "$WORK/stamps/igcc-ggc"
 # Historical archives carry the patches and checksums of their own release.
 if dpkg --compare-versions "$version" ge 0.3.0; then
     test -f "$WORK/stamps/igcc-scope"
-    (cd "$WORK/src" && sha256sum -c -) <patches/gcc14.sha256
+    manifest=patches/gcc14.sha256
+    if [[ $(dpkg --print-architecture) == amd64 ]]; then
+        if dpkg --compare-versions "$version" ge 0.4.0; then
+            manifest=patches/gcc14-amd64.sha256
+            test -f "$WORK/stamps/igcc-amd64-scanner"
+            test -f "$WORK/stamps/igcc-amd64-memory"
+        elif [[ $version == 0.3.2~rc1 ]]; then
+            manifest=patches/gcc14-amd64.sha256
+            test -f "$WORK/stamps/igcc-dispatch-v2"
+            test -f "$WORK/stamps/igcc-budget"
+        fi
+    fi
+    (cd "$WORK/src" && sha256sum -c -) <"$manifest"
 fi
 if dpkg --compare-versions "$version" ge 0.3.1; then
     for change in line-resume pch-close pch-defns; do

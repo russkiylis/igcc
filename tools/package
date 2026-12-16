@@ -33,7 +33,7 @@ if [[ ! -f "$work/$phase.ok" || ! -f "$work/stamps/igcc-pch-defns" ||
     echo "Requires a successful tools/build-gcc $phase in its own WORK" >&2
     exit 1
 fi
-(cd "$work/src" && sha256sum -c -) <patches/gcc14.sha256
+igcc_check_sources patches
 gcc=$(dpkg-query -W -f='${Version}' gcc-14)
 [[ $gcc = "$(dpkg-query -W -f='${Version}' g++-14)" ]]
 [[ $gcc = "$(dpkg-parsechangelog -l"$work/debian/changelog" -SVersion)" ]]

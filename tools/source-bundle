@@ -7,7 +7,7 @@ cd "$(dirname "$(realpath "$0")")/.."
 . ./tools/settings.sh
 igcc_native_target
 igcc_check_target "$work"
-(cd "$work/src" && sha256sum -c -) <patches/gcc14.sha256
+igcc_check_sources patches
 train=${TRAIN_SRC:-$(dirname "$work")/train-src}
 version=${VERSION:-$(cat VERSION)}
 dpkg --validate-version "$version"

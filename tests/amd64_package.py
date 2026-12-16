@@ -12,7 +12,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGETS = {"amd64": "x86_64-linux-gnu", "arm64": "aarch64-linux-gnu"}
-VERSION = "0.3.1"
+VERSION = (ROOT / "VERSION").read_text().strip()
 NATIVE = all(shutil.which(t) for t in (
     "dpkg-shlibdeps", "dpkg-deb", "dpkg-gencontrol", "gcc-14", "g++-14", "readelf",
 ))
@@ -61,7 +61,13 @@ echo cpp >"$TRAIN_SRC/libjsoncpp-1/src/lib_json/json_reader.cpp"
 echo c >"$TRAIN_SRC/libpng1.6-1/pngread.c"
 touch "$WORK/stamps/igcc-ggc"
 if [[ $VERSION != 0.2.3 ]]; then touch "$WORK/stamps/igcc-scope"; fi
-if [[ $VERSION == 0.3.1 ]]; then touch "$WORK"/stamps/igcc-{line-resume,pch-close,pch-defns}; fi
+if [[ $VERSION != 0.2.3 && $VERSION != 0.3.0 ]]; then
+    touch "$WORK"/stamps/igcc-{line-resume,pch-close,pch-defns}
+    if [[ ${ARCH:-} == amd64 ]]; then
+        touch "$WORK"/stamps/igcc-{amd64-scanner,amd64-memory}
+        echo scanner >"$WORK/src/gcc/tag"
+    fi
+fi
 """
 
 
@@ -97,7 +103,12 @@ class Packaging(unittest.TestCase):
         (self.repo / "tools/build-gcc").write_text(PREPARE)
         (self.repo / "tools/build-gcc").chmod(0o755)
         (self.work / "host").write_text("clang\n")
-        (self.work / "stamps/igcc-pch-defns").touch()
+        for name in ("pch-defns", "amd64-scanner", "amd64-memory"):
+            (self.work / ("stamps/igcc-"+name)).touch()
+        tag = self.work / "src/gcc/tag"
+        tag.write_text("scanner\n")
+        (self.repo / "patches/gcc14-amd64.sha256").write_text(
+            checksum(source, "gcc/ggc-common.cc")+checksum(tag, "gcc/tag"))
 
     def command(self, *args, arch=None, fail=None):
         env = self.env.copy()
@@ -157,6 +168,17 @@ class Packaging(unittest.TestCase):
                 archive = self.bundle(arch, bolt)
                 out = self.command("tools/check-source", archive, self.repo / arch, arch=arch)
                 self.assertIn("Source preparation passed", out)
+
+    def test_amd64_final_manifest(self):
+        (self.work / "target").write_text(TARGETS["amd64"])
+        marker = self.work / "stamps/igcc-amd64-scanner"
+        marker.unlink()
+        self.command("tools/source-bundle", arch="amd64", fail="Missing amd64-scanner")
+        marker.touch()
+        (self.work / "src/gcc/tag").write_text("incorrect source\n")
+        self.command("tools/source-bundle", arch="amd64", fail="checksum")
+        (self.work / "target").write_text(TARGETS["arm64"])
+        self.assertTrue(self.bundle("arm64", False).is_file())
 
     def test_archive_guards(self):
         archive = self.bundle("amd64", False)

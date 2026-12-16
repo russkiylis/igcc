@@ -185,6 +185,16 @@ def progress(root, machine, jobs, now):
         native = work/"native032"
         dist = work/"candidate/dist"
     build_log = root/("rc1-01.log" if candidate else "amd-01.log")
+    if desktop_or_laptop and inside(root, work/"native040/target") and (
+            tail(work/"native040/target", 64).strip() == "x86_64-linux-gnu"):
+        native = work/"native040"
+        dist = work/"package040/dist"
+        build_log = root/"pilot-01.log"
+    if not desktop_or_laptop and inside(root, work/"package040/VERSION") and (
+            tail(work/"package040/VERSION",64).strip() == "0.4.0"):
+        # The ARM build reuses the verified 0.3.1 kernels.
+        results = work/"results/v040"
+        dist = work/"package040/dist"
     events = []
     safe = {}
 
@@ -263,7 +273,9 @@ def progress(root, machine, jobs, now):
     if path == native/"configure.log" and stages:
         phase = stages[-1]
     text = tail(path) if path and path.suffix == ".log" else ""
-    qt = path is not None and path.stem in {"qt-direct031", "qt-confirm031"}
+    qt = path is not None and bool(re.fullmatch(
+        r"qt-(?:direct|confirm|release|large|relwithdeb|nocache|nopl)(?:031|032|040)", path.stem))
+    dg = re.fullmatch(r"dg(?:031|032|040)?-(gcc|igcc)-(core|scopes)", path.stem) if path else None
     if qt:
         completed = qt_count(path, text, stamp)
         phase = "done" if completed >= 32 and not jobs else "benchmark"
@@ -286,6 +298,11 @@ def progress(root, machine, jobs, now):
         detail += f" · {objects} .o"
     if qt and phase in ("benchmark", "done") and not (completed == 32 and jobs):
         detail += f" · Qt · {completed}/32"
+    elif dg and phase == "test":
+        language, family = dg.groups()
+        count = len(set(re.findall(r"(?m)^Finished ([a-z0-9+-]+) exit [0-9]+ ", text)))
+        total, part = (12, "основные") if family == "core" else (9, "C++")
+        detail = f"DejaGNU · {language} · {part} · {min(count, total)}/{total}"
     elif phase == "benchmark" and path.stem == "screen-memory":
         detail += " · память"
     elif not qt and phase == "benchmark" and "qt" in path.name.lower():

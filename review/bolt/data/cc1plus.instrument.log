@@ -1,0 +1,31 @@
+BOLT-INFO: Target architecture: x86_64
+BOLT-INFO: BOLT version: <unknown>
+BOLT-INFO: first alloc address is 0x200000
+BOLT-INFO: creating new program header table at address 0x3a00000, offset 0x3800000
+BOLT-INFO: enabling relocation mode
+BOLT-INFO: forcing -jump-tables=move for instrumentation
+BOLT-INFO: enabling lite mode
+BOLT-WARNING: 2 collisions detected while hashing binary objects. Use -v=1 to see the list.
+BOLT-INFO: 0 out of 46589 functions in the binary (0.0%) have non-empty execution profile
+BOLT-INSTRUMENTER: Number of indirect call site descriptors: 12305
+BOLT-INSTRUMENTER: Number of indirect call target descriptors: 44910
+BOLT-INSTRUMENTER: Number of function descriptors: 44910
+BOLT-INSTRUMENTER: Number of branch counters: 727078
+BOLT-INSTRUMENTER: Number of ST leaf node counters: 318273
+BOLT-INSTRUMENTER: Number of direct call counters: 0
+BOLT-INSTRUMENTER: Total number of counters: 1045351
+BOLT-INSTRUMENTER: Total size of counters: 8362808 bytes (static alloc memory)
+BOLT-INSTRUMENTER: Total size of string table emitted: 2519183 bytes in file
+BOLT-INSTRUMENTER: Total size of descriptors: 70408944 bytes in file
+BOLT-INSTRUMENTER: Profile will be saved to file /work/bolt032/profiles/cc1plus.fdata
+BOLT-INFO: 977542 instructions were shortened
+BOLT-INFO: removed 238 empty blocks
+BOLT-INFO: UCE removed 1335 blocks and 80817 bytes of code
+BOLT-INFO: padding code to 0x8000000 to accommodate hot text
+BOLT-INFO: output linked against instrumentation runtime library, lib entry point is 0x92b2a00
+BOLT-INFO: clear procedure is 0x92ae370
+BOLT-INFO: patched build-id (flipped last bit)
+BOLT-INFO: setting __bolt_runtime_start to 0x92b29b0
+BOLT-INFO: setting __bolt_runtime_fini to 0x92b2a00
+BOLT-INFO: setting __hot_start to 0x3c00000
+BOLT-INFO: setting __hot_end to 0x7e9d8b4

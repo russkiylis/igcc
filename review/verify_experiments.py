@@ -32,6 +32,8 @@ BUILDS = {
 }
 # A complete balanced sample, independent of the recorded sample count.
 SERIES = [
+    ("gc","memory-guard",6,"plain032 limited032","eigen channel","debug"),
+    ("bolt","bolt-effect",6,"plain032 bolt032","ninja fmt eigen channel","syntax debug opt"),
     ("simd","simd-fast",6,"base avx","ninja fmt eigen channel","syntax debug"),
     ("simd","simd-table",8,"base avx lut","ninja fmt eigen channel","syntax debug"),
     ("gc","simd-memory",6,"base avx avx@192 avx@320 avx@384 avx@448","eigen channel","debug"),
@@ -153,16 +155,29 @@ def check_series():
         if not label.startswith("dev-"):
             require(b["cc1plus"][0]==base, name+" wrong baseline")
         frontends[label]=b["cc1plus"][1]
+    frontends["plain032"]="04c947d9286ff69a71c2b46dcfebb6fdd66bbaf1c36e06d78925b5e998853a56"
+    frontends["bolt032"]="8a3333555f4163bd5219f03581db30bb964ec26f2dc6333c1904d821a6e0c93d"
+    limits=build("gc","limits-build")
+    c_limits=build("gc","limits-c-build","cc1")
+    require(limits["cc1plus"][0]==frontends["plain032"] and
+            c_limits["cc1"][0]=="d8d018706148e5d066d7c35d3f68031f2c75e388e499ddd85e16267b86383ca8",
+            "wrong base for cgroup patch")
+    frontends["limited032"]=limits["cc1plus"][1]
+    results = (HERE/"gc/data/limits01-thresholds.txt").read_text().splitlines()
+    expected_limits = {"hidden":262144,"host":327680,"large":327680,"less":262144,
+                       "small":174762,"tiny":131072,"soft":131072}
+    require(results == [f"{key} {c} {v} 327680 49152 131072" for key,v in expected_limits.items()
+                        for c in ("gcc-14","g++-14")]+["PASS"], "GGC limits or user overrides")
     total=0
     for area,f,n,labels,units,modes in SERIES:
         d=read(area,f)
-        machine="x86_64" if labels.startswith("base") else "aarch64"
+        machine="x86_64" if labels.startswith(("base","plain032")) else "aarch64"
         require(d["machine"]==machine and d["env"]==measure.ENV and d["seed"]==84154 and
                 d["rounds"]==n and d["warmup"]==1 and list(d["variants"])==labels.split(),f+" identity")
         for label, meta in d["variants"].items():
             tag, _, val=label.partition("@")
             require(meta["frontend"]==frontends[tag],f+" executable")
-            kb=1024*(int(val) if val else (320 if tag=="budget" else 256))
+            kb=1024*(int(val) if val else (320 if tag in ("budget","bolt032","plain032","limited032") else 256))
             require(meta["heap_kib"]==kb and meta["expand"]==100 and
                     meta["params"]==(["--param=ggc-min-heapsize="+str(kb)] if val else []), f+" GGC")
         expected=[(unit,mode) for unit in units.split() for mode in modes.split()]

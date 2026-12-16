@@ -83,7 +83,18 @@ prepare_sources() {
             touch "stamps/igcc-$change"
         fi
     done
-    (cd src && sha256sum -c "$tools/../patches/gcc14.sha256")
+    if [[ $arch == amd64 ]]; then
+        for change in amd64-scanner amd64-memory; do
+            if [[ ! -f stamps/igcc-$change ]]; then
+                if [[ -d instrumented || -d build ]]; then
+                    igcc_fail "Compiler objects predate $change. Use a fresh WORK."
+                fi
+                patch --batch --forward --fuzz=0 -d src -p1 <"$tools/../patches/$change.patch"
+                touch "stamps/igcc-$change"
+            fi
+        done
+    fi
+    igcc_check_sources "$tools/../patches"
 }
 configure_gcc() {
     mkdir -p build profiles

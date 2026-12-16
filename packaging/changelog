@@ -1,3 +1,14 @@
+igcc (0.4.0) unstable; urgency=medium
+
+  * First pilot for CMake projects on Debian 13. Keep GCC target options.
+  * Select a bounded AVX2 or SSE2 source scanner at startup on amd64.
+  * Allow the amd64 collector to drop unused large mappings. Consider
+    cgroup v2 and resource limits before increasing the initial threshold.
+    Preserve explicit GCC parameters and arm64 heuristics.
+  * Verify the final set of patched files for the native architecture.
+
+ -- igcc local builds <igcc@localhost.invalid>  Wed, 16 Dec 2026 19:10:00 +0300
+
 igcc (0.3.1) unstable; urgency=medium
 
   * Build and verify native amd64 packages in addition to arm64.

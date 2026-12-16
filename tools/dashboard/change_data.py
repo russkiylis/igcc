@@ -4,7 +4,8 @@ import re
 from pathlib import Path
 
 SETS = ("core", "driver", "research", "experiments")
-PATCHES = ("ggc-headroom", "skip-namespace", "line-resume", "pch-close", "pch-defns")
+PATCHES = ("ggc-headroom", "skip-namespace", "line-resume", "pch-close", "pch-defns",
+           "amd64-scanner", "amd64-memory")
 # Files are explicitly selected here. Catalogue references cannot add new reads.
 EXPERIMENTS = (
     "bindings/direct", "bindings/previous", "cache/cpp", "cache/once",

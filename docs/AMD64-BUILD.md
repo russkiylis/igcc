@@ -80,7 +80,7 @@ tools/build-gcc plain
 test -f "$WORK/plain.ok"
 ```
 
-Пути к программам те же. Для этого варианта журнал сборки называется `plain.log`. В нём отсутствуют стадии PGO, LTO и BOLT. Для проверки такой сборки есть `tools/package --plain`. Она создаёт `igcc_0.3.1~plain_amd64.deb`, который Debian считает более ранней версией по сравнению с `0.3.1`. Для последующего обучения выбери отдельный каталог. `make source` рассчитан на обученную сборку.
+Пути к программам те же. Для этого варианта журнал сборки называется `plain.log`. В нём отсутствуют стадии PGO, LTO и BOLT. Для проверки такой сборки есть `tools/package --plain`. Она создаёт `igcc_0.4.0~plain_amd64.deb`, который Debian считает более ранней версией по сравнению с `0.4.0`. Для последующего обучения выбери отдельный каталог. `make source` рассчитан на обученную сборку.
 
 ## Проверка до установки
 
@@ -135,8 +135,8 @@ IGCC_BINDIR="$trial/bin" IGCC_TEST_FRONTENDS="$front" python3 tests/integration.
 export SOURCE_DATE_EPOCH=$(dpkg-parsechangelog -lpackaging/changelog -S Timestamp)
 make release
 make source
-(cd dist && sha256sum -c igcc_0.3.1_amd64.deb.sha256 igcc_0.3.1_amd64_source.tar.gz.sha256)
-tools/check-source dist/igcc_0.3.1_amd64_source.tar.gz "$RUN_DIR/check-source"
+(cd dist && sha256sum -c igcc_0.4.0_amd64.deb.sha256 igcc_0.4.0_amd64_source.tar.gz.sha256)
+tools/check-source dist/igcc_0.4.0_amd64_source.tar.gz "$RUN_DIR/check-source"
 ```
 
 ## Отдельный опыт с BOLT

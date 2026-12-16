@@ -181,6 +181,34 @@ class ProbeTest(unittest.TestCase):
                 for turn in range(1, 5) for step in ("clean", "local", "spread", "private")
                 for mode in ("gcc", "igcc")]
 
+    def test_pilot_paths(self):
+        self.put("box/build/native032/target", "x86_64-linux-gnu\n")
+        self.put("box/build/native032/build/gcc/old.o")
+        self.put("box/build/native040/target", "x86_64-linux-gnu\n")
+        self.put("pilot-01.log", "Starting train\n")
+        self.put("box/build/native040/build/gcc/first.o")
+        self.put("box/build/native040/build/gcc/second.o")
+        self.assertEqual(self.progress("pc")["objects"], 2)
+        self.assertEqual(self.progress("pc")["phase"], "train")
+        self.put("package040/VERSION", "0.4.0\n")
+        self.put("results/v040/qt-direct040.log", "".join(self.qt_lines()[:17]))
+        self.assertIn("17/32", self.progress("arm")["details"])
+
+    def test_rc_and_pilot_counts(self):
+        for n, stem in enumerate(("direct032", "large032", "release032", "direct040", "nopl040"), 1):
+            self.put("box/build/results/qt-"+stem+".log", "".join(self.qt_lines()[:n]))
+            self.assertIn(f"{n}/32", self.progress("pc")["details"])
+        self.put("box/build/results/qt-cache031.log", "".join(self.qt_lines()[:10]))
+        self.assertNotIn("/32", self.progress("pc")["details"])
+
+    def test_dejagnu_counts(self):
+        row = "Finished modules exit 1 {'FAIL': 6}\n"
+        self.put("box/build/results/dg032-gcc-core.log",
+                 row+row+"Finished compat-g++ exit 0 {'PASS': 546}\nStarting abi\n")
+        self.assertEqual(self.progress("pc")["details"], "DejaGNU · gcc · основные · 2/12")
+        self.put("box/build/results/dg040-igcc-scopes.log", "Finished lookup exit 0 {'PASS': 1}\n")
+        self.assertEqual(self.progress("pc")["details"], "DejaGNU · igcc · C++ · 1/9")
+
     def test_arm_qt_active(self):
         self.put("r031/bolt/final/cc1plus")
         self.put("package031/dist/igcc_0.3.1_arm64.deb.sha256")

@@ -398,7 +398,10 @@ class Contracts(unittest.TestCase):
                                   "-o", "/dev/null", "--help=params", *flags).stdout
                 return int(next(row.split()[-1] for row in output.splitlines()
                                 if "ggc-min-heapsize" in row))
-            self.assertLessEqual(threshold(), 262144)
+            ceiling = 327680 if os.uname().machine == "x86_64" else 262144
+            self.assertLessEqual(threshold(), ceiling)
+            for size in (262144, 327680):
+                self.assertEqual(threshold(flags=[f"--param=ggc-min-heapsize={size}"]), size)
             self.assertEqual(threshold(flags=["--param=ggc-min-heapsize=49152"]), 49152)
             self.assertLessEqual(threshold(["prlimit", "--as=268435456", "--"]), 131072)
 

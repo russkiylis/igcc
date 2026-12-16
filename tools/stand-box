@@ -17,6 +17,54 @@ wrap="$base/downloads/tools/usr/bin/bwrap"
 [[ -x $wrap && ! -L $box && ! -L $wrap ]]
 action=${1:-}
 shift || true
+# Bubblewrap hides the host hierarchy. For memory-heuristic checks expose
+# just two numbers (or "max") via immutable files at the namespace root.
+# No cgroup directory, process list or host path is mounted into the box.
+memory_view=
+if [[ $action == run-memory ]]; then
+    memory_view=${1:?Use actual or fixture}
+    shift
+    if [[ $memory_view == actual ]]; then
+        limits=$(python3 -B - <<'PY'
+from pathlib import Path
+line, = Path("/proc/self/cgroup").read_text().splitlines()
+if not line.startswith("0::/"):
+    raise ValueError("expected one cgroup v2 membership")
+parts = line[4:].split("/") if line[4:] else []
+if len(parts) > 32 or any(p in ("", ".", "..") for p in parts):
+    raise ValueError("ambiguous v2 membership")
+root = Path("/sys/fs/cgroup")
+out = []
+for name in ("memory.max", "memory.high"):
+    values = []
+    for n in range(len(parts), -1, -1):
+        f = root.joinpath(*parts[:n], name)
+        if not n and not f.exists():
+            continue
+        value = f.read_text().strip()
+        if value != "max":
+            if not value.isascii() or not value.isdecimal():
+                raise ValueError("invalid memory limit")
+            values.append(int(value))
+    out.append(min(values, default="max"))
+if not parts and not (root/"cgroup.controllers").exists():
+    raise ValueError("cannot verify the unified root")
+print(*out)
+PY
+)
+        read -r hard high <<<"$limits"
+    elif [[ $memory_view == fixture ]]; then
+        hard=${1:?Missing test maximum}
+        high=${2:?Missing test high limit}
+        shift 2
+    else
+        echo "Expected run-memory actual PROGRAM or run-memory fixture MAX HIGH PROGRAM" >&2
+        exit 2
+    fi
+    [[ "$hard" =~ ^(max|[0-9]{1,20})$ && "$high" =~ ^(max|[0-9]{1,20})$ ]]
+    exec 7<<<"$hard" 8<<<"$high"
+    action=run
+fi
 if [[ $action == init ]]; then
     [[ ! -e $box ]]
     mkdir -m 700 "$box"
@@ -111,7 +159,7 @@ case "$action" in
             if [[ -n $audit ]]; then printf "%s\n" "$audit" >&2; exit 1; fi
         ' stand-box "$action"
         ;;
-    *) echo 'Usage: stand-box init | install SET | configure | run PROGRAM [ARGS...]' >&2; exit 2;;
+    *) echo 'Usage: stand-box init | install SET | configure | run PROGRAM [ARGS...] | run-memory actual PROGRAM [ARGS...] | run-memory fixture MAX HIGH PROGRAM [ARGS...]' >&2; exit 2;;
 esac
 
 opts=(--unshare-all --die-with-parent --new-session --uid "$uid" --gid "$gid" --hostname igcc-test
@@ -124,6 +172,9 @@ opts=(--unshare-all --die-with-parent --new-session --uid "$uid" --gid "$gid" --
       --proc /proc --dev /dev --tmpfs /run --bind "$box/tmp" /tmp
       --bind "$box/var/tmp" /var/tmp --bind "$box/build" /work --chdir /work)
 if [[ -d $box/usr/lib64 ]]; then opts+=(--symlink usr/lib64 /lib64); fi
+if [[ -n $memory_view ]]; then
+    opts+=(--ro-bind-data 7 /sys/fs/cgroup/memory.max --ro-bind-data 8 /sys/fs/cgroup/memory.high)
+fi
 if [[ $action != run ]]; then
     opts+=(--ro-bind "$selection" /incoming)
     status=0

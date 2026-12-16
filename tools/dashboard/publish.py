@@ -12,7 +12,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "build" / "board"
 MACHINES = {"arm": "aarch64", "pc": "x86_64", "x86": "x86_64"}
-SERIES = ("current", "repeat", "prev", "scale", "large", "compare")
+SERIES = ("current", "repeat", "prev", "scale", "large", "compare", "rc", "rclarge", "rcrelease", "release", "nopl", "nocache")
 
 
 def publish(source, machine, series, *, data=DATA):

@@ -1,0 +1,62 @@
+BOLT-INFO: Target architecture: x86_64
+BOLT-INFO: BOLT version: <unknown>
+BOLT-INFO: first alloc address is 0x200000
+BOLT-INFO: creating new program header table at address 0x3600000, offset 0x3400000
+BOLT-INFO: enabling relocation mode
+BOLT-INFO: enabling lite mode
+BOLT-INFO: pre-processing profile using branch profile reader
+BOLT-INFO: forcing -jump-tables=move as PIC jump table was detected in function __cpu_indicator_init/1(*2)
+BOLT-WARNING: 1 collisions detected while hashing binary objects. Use -v=1 to see the list.
+BOLT-INFO: 5551 out of 43367 functions in the binary (12.8%) have non-empty execution profile
+BOLT-INFO: 451 functions with profile could not be optimized
+BOLT-INFO: profile for 1 objects was ignored
+BOLT-INFO: 495144 instructions were shortened
+BOLT-INFO: removed 1342 empty blocks
+BOLT-INFO: basic block reordering modified layout of 3778 functions (68.06% of profiled, 8.61% of total)
+BOLT-INFO: UCE removed 1 blocks and 10 bytes of code
+BOLT-INFO: splitting separates 4579111 hot bytes from 6882613 cold bytes (39.95% of split functions is hot).
+BOLT-INFO: 108 Functions were reordered by LoopInversionPass
+BOLT-INFO: program-wide dynostats after all optimizations before SCTC and FOP:
+
+           485400934 : executed forward branches
+            60955079 : taken forward branches
+           104076196 : executed backward branches
+            52576431 : taken backward branches
+            32042548 : executed unconditional branches
+            26707067 : all function calls
+             4405547 : indirect calls
+             2801090 : PLT calls
+          3355754065 : executed instructions
+           941751148 : executed load instructions
+           365919486 : executed store instructions
+             2048059 : taken jump table branches
+                   0 : taken unknown indirect branches
+           621519678 : total branches
+           145574058 : taken branches
+           475945620 : non-taken conditional branches
+           113531510 : taken conditional branches
+           589477130 : all conditional branches
+
+           438098673 : executed forward branches (-9.7%)
+            30800905 : taken forward branches (-49.5%)
+           151378457 : executed backward branches (+45.4%)
+            56012995 : taken backward branches (+6.5%)
+            19065651 : executed unconditional branches (-40.5%)
+            26707067 : all function calls (=)
+             4405547 : indirect calls (=)
+             2801090 : PLT calls (=)
+          3326821708 : executed instructions (-0.9%)
+           941751148 : executed load instructions (=)
+           365919486 : executed store instructions (=)
+             2048059 : taken jump table branches (=)
+                   0 : taken unknown indirect branches (=)
+           608542781 : total branches (-2.1%)
+           105879551 : taken branches (-27.3%)
+           502663230 : non-taken conditional branches (+5.6%)
+            86813900 : taken conditional branches (-23.5%)
+           589477130 : all conditional branches (=)
+
+BOLT-INFO: SCTC: patched 42 tail calls (42 forward) tail calls (0 backward) from a total of 42 while removing 4 double jumps and removing 46 basic blocks totalling 224 bytes of code. CTCs total execution count is 235468 and the number of times CTCs are taken is 220701
+BOLT-INFO: patched build-id (flipped last bit)
+BOLT-INFO: setting __hot_start to 0x3800000
+BOLT-INFO: setting __hot_end to 0x401b4bf

@@ -35,20 +35,24 @@ def only(lines, match):
     return result[0]
 
 
-def relink(work, out, files, patches, exe="cc1plus", *, review=False, release031=False):
+def relink(work, out, files, patches, exe="cc1plus", *, review=False, release031=False, rc1=False):
     # Source and log must be from a trusted local tools/build-gcc run.
     gcc = work / "build/gcc"
     src = work / "src/gcc"
-    if release031 and review:
-        raise ValueError("Use a profile build to compare against 0.3.1")
-    if sha(src / (LOOKUP + ".cc")) != (RELEASE_031 if release031 else BASE):
+    if sum([review, release031, rc1]) > 1:
+        raise ValueError("Select one verified source tree")
+    if sha(src / (LOOKUP + ".cc")) != (RELEASE_031 if release031 or rc1 else BASE):
         raise ValueError("Unexpected Debian GCC 14.2.0-19 name lookup source")
-    if release031:
-        targets = Path(__file__).resolve().parents[2] / "patches/gcc14.sha256"
-        for line in targets.read_text().splitlines():
-            expected, filename = line.split()
+    if release031 or rc1:
+        repo = Path(__file__).resolve().parents[2]
+        targets = repo / "patches/gcc14.sha256"
+        hashes = {p: h for h,p in (line.split() for line in targets.read_text().splitlines())}
+        if rc1:
+            import runpy
+            hashes.update(runpy.run_path(str(repo/"review/candidate/stage.py"))["DIGESTS"])
+        for filename, expected in hashes.items():
             if sha(work / "src" / filename) != expected:
-                raise ValueError("0.3.1 patch set mismatch: " + filename)
+                raise ValueError("GCC patch set mismatch: " + filename)
     lines = (work / "optimize.log").read_text(errors="replace").replace("\\\n", " ").splitlines()
     # Parallel make can interleave a Clang diagnostic's line-number gutter
     # with the beginning of an otherwise complete compile command. Remove
@@ -198,7 +202,8 @@ if __name__ == "__main__":
     p.add_argument("--exe", choices=("cc1", "cc1plus"), default="cc1plus")
     p.add_argument("--review", action="store_true", help="use an unprofiled tools/build-gcc review build")
     p.add_argument("--release031", action="store_true", help="verify the already patched 0.3.1 base")
+    p.add_argument("--rc1", action="store_true", help="verify the amd64 0.3.2~rc1 base")
     args = p.parse_args()
     files = args.stem or (["input"] if args.exe == "cc1" else [LOOKUP])
     relink(args.work.resolve(), args.out.resolve(), files,
-           [f.resolve() for f in args.patch], args.exe, review=args.review, release031=args.release031)
+           [f.resolve() for f in args.patch], args.exe, review=args.review, release031=args.release031, rc1=args.rc1)
