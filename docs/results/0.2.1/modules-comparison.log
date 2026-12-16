@@ -1,0 +1,63 @@
+SHA-256 for sorted DejaGNU outcome records including PASS
+31d94bdf4af207fd146cca27632b8a2227a05d71c46d444c773e5d4e569b7824  0.2.0.results
+5a6e6f18602c5df3c0702896f541ff7ac0cd223ef65c6c3bd33218abc5aa001b  0.2.1.results
+5a6e6f18602c5df3c0702896f541ff7ac0cd223ef65c6c3bd33218abc5aa001b  system.results
+Additional FAIL and UNRESOLVED records for 0.2.0 compared with Debian GCC
+FAIL: g++.dg/modules/extern-tpl-1_b.C -std=c++17 (test for excess errors)
+FAIL: g++.dg/modules/extern-tpl-1_b.C -std=c++2a (test for excess errors)
+FAIL: g++.dg/modules/extern-tpl-1_b.C -std=c++2b (test for excess errors)
+FAIL: g++.dg/modules/inc-xlate-1_e.C -std=c++17 (test for excess errors)
+FAIL: g++.dg/modules/inc-xlate-1_e.C -std=c++2a (test for excess errors)
+FAIL: g++.dg/modules/inc-xlate-1_e.C -std=c++2b (test for excess errors)
+FAIL: g++.dg/modules/legacy-2_b.H -std=c++17 (test for excess errors)
+FAIL: g++.dg/modules/legacy-2_b.H -std=c++2a (test for excess errors)
+FAIL: g++.dg/modules/legacy-2_b.H -std=c++2b (test for excess errors)
+FAIL: g++.dg/modules/legacy-2_b.H module-cmi  (gcm.cache/$srcdir/g++.dg/modules/legacy-2_b.H.gcm)
+FAIL: g++.dg/modules/legacy-2_b.H module-cmi  (gcm.cache/$srcdir/g++.dg/modules/legacy-2_b.H.gcm)
+FAIL: g++.dg/modules/legacy-2_b.H module-cmi  (gcm.cache/$srcdir/g++.dg/modules/legacy-2_b.H.gcm)
+FAIL: g++.dg/modules/legacy-2_d.C -std=c++17 (test for excess errors)
+FAIL: g++.dg/modules/legacy-2_d.C -std=c++2a (test for excess errors)
+FAIL: g++.dg/modules/legacy-2_d.C -std=c++2b (test for excess errors)
+UNRESOLVED: g++.dg/modules/extern-tpl-1 -std=c++17 link
+UNRESOLVED: g++.dg/modules/extern-tpl-1 -std=c++2a link
+UNRESOLVED: g++.dg/modules/extern-tpl-1 -std=c++2b link
+UNRESOLVED: g++.dg/modules/legacy-2 -std=c++17 execute
+UNRESOLVED: g++.dg/modules/legacy-2 -std=c++17 link
+UNRESOLVED: g++.dg/modules/legacy-2 -std=c++2a execute
+UNRESOLVED: g++.dg/modules/legacy-2 -std=c++2a link
+UNRESOLVED: g++.dg/modules/legacy-2 -std=c++2b execute
+UNRESOLVED: g++.dg/modules/legacy-2 -std=c++2b link
+Additional FAIL and UNRESOLVED records for 0.2.1 compared with Debian GCC
+Remaining failures for both 0.2.1 and Debian GCC
+FAIL: g++.dg/modules/xtreme-header-1_b.C -std=c++17 (test for excess errors)
+FAIL: g++.dg/modules/xtreme-header-1_b.C -std=c++2a (test for excess errors)
+FAIL: g++.dg/modules/xtreme-header-1_b.C -std=c++2b (test for excess errors)
+FAIL: g++.dg/modules/xtreme-header-2_b.C -std=c++17 (test for excess errors)
+FAIL: g++.dg/modules/xtreme-header-2_b.C -std=c++2a (test for excess errors)
+FAIL: g++.dg/modules/xtreme-header-2_b.C -std=c++2b (test for excess errors)
+FAIL: g++.dg/modules/xtreme-header-5_b.C -std=c++17 (test for excess errors)
+FAIL: g++.dg/modules/xtreme-header-5_b.C -std=c++2a (test for excess errors)
+FAIL: g++.dg/modules/xtreme-header-5_b.C -std=c++2b (test for excess errors)
+FAIL: g++.dg/modules/xtreme-header_b.C -std=c++17 (test for excess errors)
+FAIL: g++.dg/modules/xtreme-header_b.C -std=c++2a (test for excess errors)
+FAIL: g++.dg/modules/xtreme-header_b.C -std=c++2b (test for excess errors)
+FAIL: g++.dg/modules/xtreme-tr1_b.C -std=c++17 (test for excess errors)
+FAIL: g++.dg/modules/xtreme-tr1_b.C -std=c++2a (test for excess errors)
+FAIL: g++.dg/modules/xtreme-tr1_b.C -std=c++2b (test for excess errors)
+All sorted results match between 0.2.1 and Debian GCC
+5a6e6f18602c5df3c0702896f541ff7ac0cd223ef65c6c3bd33218abc5aa001b modules-baseline-0.2.0/g++.sum
+FAIL=15 PASS=8391 UNSUPPORTED=14 XFAIL=24
+5a6e6f18602c5df3c0702896f541ff7ac0cd223ef65c6c3bd33218abc5aa001b modules-0.2.1/g++.sum
+FAIL=15 PASS=8391 UNSUPPORTED=14 XFAIL=24
+Identical outcome records, including any failures and unsupported cases.
+Same sorted declaration errors in both g++.log files
+/usr/include/aarch64-linux-gnu/bits/math-vector.h:156:23: error: conflicting global module declaration 'typedef __vector(4) float __f32x4_t'
+/usr/include/aarch64-linux-gnu/bits/math-vector.h:157:23: error: conflicting global module declaration 'typedef __vector(2) double __f64x2_t'
+g++.dg/modules/xtreme-header-2_a.H: error: conflicting global module declaration 'typedef __vector(2) double __f64x2_t'
+g++.dg/modules/xtreme-header-2_a.H: error: conflicting global module declaration 'typedef __vector(4) float __f32x4_t'
+g++.dg/modules/xtreme-header-5_a.H: error: conflicting global module declaration 'typedef __vector(2) double __f64x2_t'
+g++.dg/modules/xtreme-header-5_a.H: error: conflicting global module declaration 'typedef __vector(4) float __f32x4_t'
+g++.dg/modules/xtreme-header_a.H: error: conflicting global module declaration 'typedef __vector(2) double __f64x2_t'
+g++.dg/modules/xtreme-header_a.H: error: conflicting global module declaration 'typedef __vector(4) float __f32x4_t'
+g++.dg/modules/xtreme-tr1_a.H: error: conflicting global module declaration 'typedef __vector(2) double __f64x2_t'
+g++.dg/modules/xtreme-tr1_a.H: error: conflicting global module declaration 'typedef __vector(4) float __f32x4_t'
