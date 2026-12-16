@@ -61,7 +61,7 @@ function node(m){
   const latest=[x.item || "",jobline].filter(Boolean).join(" · ");
   const line=stale && x.ts ? "Последний снимок · "+stamp(x.ts,true) : latest;
   const activity=phase==="error"?"Ошибка":active?"В работе":done?"Завершено":"На связи";
-  const title=pending?(current?"Запущена задача":"Выполняются команды"):(x.phase==="benchmark"||x.details?.startsWith("DejaGNU")||x.details?.startsWith("GCC собран")||x.details==="Пакет собран")?x.details:(phases[x.phase]||"Жду показания");
+  const title=pending?(current?"Запущена задача":"Выполняются команды"):(x.phase==="benchmark"||((x.phase==="done"||x.phase==="error")&&/^Qt(?: Creator)? · (?:i?gcc) · /.test(x.details))||x.details?.startsWith("DejaGNU")||x.details?.startsWith("GCC собран")||x.details==="Пакет собран")?x.details:(phases[x.phase]||"Жду показания");
   const stats=x.ram_total ? fmt(x.ram_used/1024)+' <small>/ '+fmt(x.ram_total/1024)+' ГиБ</small>':"—";
   return '<article class="panel node '+m+'"><div class="bar"><div class="name"><div class="icon">'+icon(m)+'</div><div><h2>'+
     hosts[m][0]+'</h2><div class="platform">'+hosts[m][1]+

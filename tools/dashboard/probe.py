@@ -288,6 +288,13 @@ def progress(root, machine, jobs, now):
             continue
         phase = "benchmark" if re.search("qt|bench|tim(e|ing)|speed|edit|cache|screen|memory", name) else "test"
         add(results/name, phase, priority=priority)
+    # One Ninja edge may compile a file or do something else (moc, link, copy).
+    # Report only counts and known project names, never arbitrary log content.
+    project_logs = results/"qt043"
+    if desktop_or_laptop:
+        for name in filenames(project_logs):
+            if re.fullmatch(r"(?:real|ide)-(?:gcc|igcc)-build[0-9]{0,2}\.log", name):
+                add(project_logs/name, "benchmark", priority=7)
     objects = object_count(root, native/"build/gcc")
     stamp, _, phase, path, finished = max(events, default=(0, 0, "prepare", None, False))
     if path == native/"configure.log" and stages:
@@ -328,6 +335,20 @@ def progress(root, machine, jobs, now):
         detail += " · память"
     elif not qt and phase == "benchmark" and "qt" in path.name.lower():
         detail += " · Qt"
+    if path and path.parent == project_logs:
+        project, driver, _ = path.stem.split("-")
+        label = "Qt Creator" if project == "ide" else "Qt"
+        detail = f"{label} · {driver}"
+        edges = re.findall(r"(?m)^\[(\d{1,7})/(\d{1,7}) [0-9.]+\] ", text)
+        if edges:
+            count, total = map(int, edges[-1])
+            if 0 <= count <= total and total:
+                detail += f" · {count}/{total} шагов"
+        status = re.search(r"(?m)^\s*Exit status: (\d+)$", tail(path.with_suffix(".time"), 2048))
+        if status and not jobs:
+            phase = "done" if status[1] == "0" else "error"
+        elif not jobs and "ninja: build stopped:" in text:
+            phase = "error"
     return dict(phase=phase, objects=objects, item=item, details=detail)
 
 

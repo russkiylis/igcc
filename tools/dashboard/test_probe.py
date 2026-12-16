@@ -41,6 +41,22 @@ class ProbeTest(unittest.TestCase):
     def progress(self, machine="x86", jobs=()):
         return probe.progress(self.lab, machine, jobs, self.now)
 
+    def test_ninja_edges_do_not_leak_project_paths(self):
+        log = "box/build/results/qt043/real-igcc-build.log"
+        self.put(log, "[1/2 0.11] Re-running CMake\n[31/16076 7.333] Building secret/file.cpp.o\n")
+        self.put(log.replace("igcc", "custom"), "[4/6 1.00] other\n")
+        data = self.progress("pc", ["cc1plus"])
+        self.assertEqual(data["details"], "Qt · igcc · 31/16076 шагов")
+        self.assertEqual(data["phase"], "benchmark")
+        self.assertEqual(data["item"], "")
+        self.put(log.replace(".log", ".time"), "\tExit status: 1\n")
+        self.assertEqual(self.progress("pc")["phase"], "error")
+        self.put("box/build/results/qt043/ide-gcc-build2.log", "[8/8 1.321] Done\n")
+        self.put("box/build/results/qt043/ide-gcc-build2.time", "\tExit status: 0\n")
+        data = self.progress("pc")
+        self.assertEqual(data["details"], "Qt Creator · gcc · 8/8 шагов")
+        self.assertEqual(data["phase"], "done")
+
     def test_cpu_and_memory(self):
         self.put("stat", "cpu 7 2 8 70 10 2 1 0 50 40\ncpu0 0 0 0 0", probe.PROC)
         self.put("meminfo", "MemTotal: 8192 kB\nMemAvailable: 3072 kB\n"
