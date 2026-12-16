@@ -1,0 +1,39 @@
+name: Compiler evidence
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  offline:
+    name: Offline consistency and regression tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check source records
+        run: |
+          cmp LICENSE COPYING
+          python3 -B review/ledger.py
+          python3 -B review/qt-codegen/verify.py
+          python3 -B releases/0.4.0/verify_release.py
+      - name: Check logs and measurement scripts
+        run: |
+          python3 -B -m unittest discover -s bench/github
+          python3 -B -m unittest discover -s bench/fleet
+          python3 -B -m unittest discover -s bench/scale
+          python3 -B bench/github/report.py
+          python3 -B bench/fleet/report.py
+          python3 -B bench/fleet/table.py
+          for recipe in bench/fleet/recipes/*.sh bench/github/*.sh tools/source-bundle; do bash -n "$recipe"; done
+      - name: Test the local monitor
+        run: |
+          python3 -B -m unittest discover -s tools/dashboard
+          node --check tools/dashboard/app.js
