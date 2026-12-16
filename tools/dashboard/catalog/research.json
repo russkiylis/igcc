@@ -1,5 +1,22 @@
 [
   {
+    "id": "qt-full-arm",
+    "state": "measured",
+    "area": "build",
+    "version": "0.4.0",
+    "title": "Qt на ARM64 сократил время сборки на 31 мин 45 с в первой паре",
+    "what": "В виртуальной Debian исполнил одну и ту же цель all с Ninja -j4 на GCC и igcc. Параметры совпали для 8 648 команд. Кеш готовых объектов, PCH и unity отключены.",
+    "impact": "GCC 1:49:10, igcc 1:17:25. Это −29,08% в одном наблюдении. Нужен другой порядок на следующем рубеже. ARM-компилятор тот же, что в 0.3.1.",
+    "proof": "Совпали 73 предупреждения, вошли 8 478 компиляций C++ и 170 C, обе сборки завершились успешно. Дополнительные тесты Qt выполнялись на Ryzen.",
+    "refs": [
+      "releases/0.4.0/github/arm/summary.json",
+      "releases/0.4.0/github/arm/qt.svg",
+      "releases/0.4.0/github/arm/occupancy.json",
+      "bench/github/other_hosts.py",
+      "releases/0.4.0/github/README.md"
+    ]
+  },
+  {
     "id": "qt-parallel-time",
     "state": "measured",
     "area": "build",

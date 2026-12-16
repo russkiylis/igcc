@@ -64,6 +64,13 @@ class BuildCharts(unittest.TestCase):
         self.assertEqual(bars.difference([10, 9.9999]), "igcc vs GCC  0.0%")
         self.assertEqual(bars.difference([1, 1]), "igcc vs GCC  0.0%")
 
+    def test_hour_format_uses_elapsed_seconds_without_spurious_milliseconds(self):
+        self.assertEqual(bars.duration(6550), "1:49:10")
+        self.assertEqual(bars.duration(4645), "1:17:25")
+        self.assertEqual(bars.duration(3600.032, True), "1:00:00,032")
+        self.assertEqual(bars.duration(3599.9998), "1:00:00")
+        self.assertEqual(bars.duration(65.5), "1:05.500")
+
     def test_never_replace_unrelated_output(self):
         with tempfile.TemporaryDirectory() as folder:
             target = Path(folder) / "existing.svg"

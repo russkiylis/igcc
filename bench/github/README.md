@@ -115,6 +115,7 @@ python3 -B /path/to/igcc/bench/github/edits.py real results/three-real --clang
 ~~~sh
 python3 -B bench/github/occupancy.py pc
 python3 -B bench/github/occupancy.py x86
+python3 -B bench/github/occupancy.py arm
 ~~~
 
 Ключ `--write` пересоздаёт `occupancy.json` и `occupancy.svg` из проверенных журналов. По умолчанию команда сверяет результат с сохранёнными файлами.

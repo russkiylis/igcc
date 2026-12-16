@@ -54,11 +54,15 @@ These are **elapsed build times**. They do not measure the execution speed of th
 |---|---:|---:|---:|
 | [Qt 6.8.2 · first clean pair](releases/0.4.0/github/) · 8,691 jobs | 36m 47.02s | 32m 15.53s | **12.3%** |
 | [Qt · C++ + QML + header edits](releases/0.4.0/github/real-edits.json) | 8.006 s | 7.469 s | **6.7%** |
+| [Qt 6.8.2 · ARM64 VM](releases/0.4.0/github/README.md#qt-на-arm64) · 8,648 compilations | 1h 49m 10s | 1h 17m 25s | **29.1%** |
+| [Qt Core only · Core i3 M 380](releases/0.4.0/github/x86/qt.svg) · 358 compilations | 485.78 s | 430.65 s | **11.3%** |
 | [Template-heavy Qt · 65 units](releases/0.4.0/) · Ryzen 5 3600 | 38.24 s | 30.36 s | **20.6%** |
 | [Qt · 17 units](releases/0.4.0/intel/qt-direct040.json) · Core i3 M 380 | 91.93 s | 77.16 s | **16.1%** |
 | [Qt · 17 units](releases/0.4.0/arm64/qt-direct040.json) · ARM64 VM | 35.76 s | 31.50 s | **11.9%** |
 
 The first two rows cover seven Qt modules, tests and examples on the Ryzen with Ninja `-j10`. The 8,691 jobs include 4,184 generated inputs. The edit row sums the medians of three distinct edits over four alternating rounds. A [second series with all six compiler orders](releases/0.4.0/github/real-three-edits.json) took 7.995 s with GCC, 7.412 s with igcc and 12.444 s with Clang. Qt selected different Debug optimization flags for Clang. All three passed the same 24 selected CTest tests. [Method and raw records](releases/0.4.0/github/) · [Reproduce the runs](bench/github/)
+
+The full ARM64 build and Core-only laptop build each cover a single pair at `-j4`. The ARM VM ran GCC first. Host load and file caches can affect that gap. Compare compilers within a row. [Time with and without compiler jobs](releases/0.4.0/github/occupancy.svg) · [Choosing a smaller Ninja target](releases/0.4.0/github/qt-targets.svg)
 
 **Where it loses.** On [9,000 tiny files](releases/0.4.0/scale/), filling the default cache took 30.36 s versus 22.79 s with bare GCC and 30.62 s with GCC + ccache. Restoring all 9,000 objects took 6.30 s versus 5.82 s with GCC + ccache. A new edit, a cache hit and an idle Ninja run are different measurements.
 
@@ -130,11 +134,15 @@ ctest --test-dir build-igcc --output-on-failure
 |---|---:|---:|---:|
 | [Qt 6.8.2 с нуля](releases/0.4.0/github/) · первая пара, 8 691 компиляция | 36 мин 47,02 с | 32 мин 15,53 с | **12,3%** |
 | [Правки C++, QML и заголовка](releases/0.4.0/github/real-edits.json) | 8,006 с | 7,469 с | **6,7%** |
+| [Qt 6.8.2 на виртуальной ARM64](releases/0.4.0/github/README.md#qt-на-arm64) · 8 648 компиляций | 1 ч 49 мин 10 с | 1 ч 17 мин 25 с | **29,1%** |
+| [Только Qt Core на Core i3 M 380](releases/0.4.0/github/x86/qt.svg) · 358 компиляций | 485,78 с | 430,65 с | **11,3%** |
 | [Тяжёлые шаблоны Qt](releases/0.4.0/) · 65 файлов, Ryzen 5 3600 | 38,24 с | 30,36 с | **20,6%** |
 | [Qt на Core i3 M 380](releases/0.4.0/intel/qt-direct040.json) · 17 файлов | 91,93 с | 77,16 с | **16,1%** |
 | [Qt на ARM64](releases/0.4.0/arm64/qt-direct040.json) · 17 файлов | 35,76 с | 31,50 с | **11,9%** |
 
 В первых двух строках семь модулей Qt с тестами и примерами на Ryzen, Ninja `-j10`. Из 8 691 компиляции 4 184 приходятся на сгенерированные файлы. Для правок взяли медиану четырёх замеров каждого вида и сложили три медианы. Во [второй серии с шестью порядками запуска](releases/0.4.0/github/real-three-edits.json) получились 7,995 с у GCC, 7,412 с у igcc и 12,444 с у Clang. Для Clang Qt выбрал другие флаги оптимизации Debug. Все три сборки прошли 24 выбранных теста CTest. [Методика и журналы](releases/0.4.0/github/) · [Как повторить](bench/github/)
+
+Для полной конфигурации Qt на ARM64 и цели Core на ноутбуке есть по одной паре с `-j4`. На виртуальной машине GCC шёл первым. На разницу могли повлиять загрузка хоста и файловый кеш. Сравнивай компиляторы внутри одной строки. [Время с активными компиляциями и без них](releases/0.4.0/github/occupancy.svg) · [Выбор целей Ninja](releases/0.4.0/github/qt-targets.svg)
 
 **Где медленнее.** На [9 000 маленьких файлах](releases/0.4.0/scale/) первое заполнение кэша заняло 30,36 с. У GCC без кэша ушло 22,79 с, у GCC с ccache — 30,62 с. При восстановлении готовых объектов у igcc получилось 6,30 с, у GCC с ccache — 5,82 с. Восстановление объектов, сборку после правки и пустой запуск Ninja считаем отдельно.
 

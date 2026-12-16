@@ -37,8 +37,10 @@ jobs:
           python3 -B bench/github/quick.py select
           python3 -B bench/github/quick.py verify releases/0.4.0/github/quick.json --reference
           python3 -B bench/github/other_hosts.py x86
+          python3 -B bench/github/other_hosts.py arm
           python3 -B bench/github/occupancy.py pc
           python3 -B bench/github/occupancy.py x86
+          python3 -B bench/github/occupancy.py arm
           for host in pc x86; do python3 -B bench/fleet/paths.py "$host" "releases/0.4.0/fleet/$host/protobuf-paths.json"; done
           python3 -B bench/fleet/report.py
           python3 -B bench/fleet/table.py

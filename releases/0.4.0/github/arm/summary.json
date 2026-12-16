@@ -1,0 +1,42 @@
+{
+  "compilers": {
+    "gcc": {
+      "flags": {
+        "-O0": 4,
+        "-O3": 1,
+        "-Og": 8643
+      },
+      "log": {
+        "c": 170,
+        "cxx": 8478,
+        "link_steps": 1557,
+        "locale_messages": 2791,
+        "spirv_messages": 25,
+        "warnings": 73
+      },
+      "seconds": 6550.0
+    },
+    "igcc": {
+      "flags": {
+        "-O0": 4,
+        "-O3": 1,
+        "-Og": 8643
+      },
+      "log": {
+        "c": 170,
+        "cxx": 8478,
+        "link_steps": 1557,
+        "locale_messages": 2791,
+        "spirv_messages": 25,
+        "warnings": 73
+      },
+      "seconds": 4645.0
+    }
+  },
+  "jobs": 4,
+  "objects": 8648,
+  "only_gcc_warnings": 0,
+  "only_igcc_warnings": 0,
+  "plan": "b9a04d2806f3902a45d3b755cf5c8b671398366eb5e5394b2af55817f69f00dd",
+  "target": "all"
+}

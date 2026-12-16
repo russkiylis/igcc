@@ -147,17 +147,23 @@ function timeStrip(v,longest,idx){
  return '<svg class="fleet-strip" aria-hidden="true" viewBox="0 0 100 6" preserveAspectRatio="none"><rect fill="var(--line)" width="100" height="6" rx="1.5"/><rect width="'+100*v/longest+'" height="6" fill="var('+color+')" rx="1.5"/></svg>';
 }
 const runMedian = (runs,col)=>runs.reduce((sum,pair)=>sum+pair[col],0)/runs.length;
-function duration(seconds) {
+function duration(seconds,withHours=false) {
  const ticks = Math.round(seconds*100);
+ if(withHours){
+  const h=Math.floor(ticks/360000), m=String(Math.floor(ticks/6000)%60).padStart(2,"0");
+  const s=String(Math.floor(ticks/100)%60).padStart(2,"0");
+  return h+":"+m+":"+s+(ticks%100?","+String(ticks%100).padStart(2,"0"):"");
+ }
  return Math.floor(ticks/6000)+":"+String(Math.floor(ticks/100)%60).padStart(2,"0")+","+String(ticks%100).padStart(2,"0");
 }
 function projectReport(r){
  const count=n=>n.toLocaleString("ru-RU");
  const g=runMedian(r.clean,0), i=runMedian(r.clean,1), longest=Math.max(g,i,r.clang||0);
- const progress=(name,v,col)=>'<div class="build-strip"><b>'+name+'</b><svg viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true"><rect fill="var(--line)" width="100" height="8" rx=".6"/><rect fill="var(--'+col+')" width="'+100*v/longest+'" height="8" rx=".6"/></svg><strong>'+duration(v)+'</strong></div>';
+ const hours=longest>=3600;
+ const progress=(name,v,col)=>'<div class="build-strip"><b>'+name+'</b><svg viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true"><rect fill="var(--line)" width="100" height="8" rx=".6"/><rect fill="var(--'+col+')" width="'+100*v/longest+'" height="8" rx=".6"/></svg><strong>'+duration(v,hours)+'</strong></div>';
  const elapsed=g-i, delta=Math.abs(elapsed/g)*100;
- const score=(elapsed>=0?"Сэкономлено ":"Дольше на ")+duration(Math.abs(elapsed))+" · "+fmt(delta,1)+"%";
- const passes=r.clean.map((v,j)=>"Пара "+(j+1)+" · "+duration(v[0])+" / "+duration(v[1])).join("　");
+ const score=(elapsed>=0?"Сэкономлено ":"Дольше на ")+duration(Math.abs(elapsed),hours)+" · "+fmt(delta,1)+"%";
+ const passes=r.clean.map((v,j)=>"Пара "+(j+1)+" · "+duration(v[0],hours)+" / "+duration(v[1],hours)).join("　");
  const proof=[];
  if(r.warnings!=null)proof.push("Совпали предупреждения в первом сравнении · "+r.warnings);
  if(r.identical!=null){
@@ -191,7 +197,7 @@ function projectReport(r){
  if(r.sources!=null)info.push(count(r.sources)+" из исходников");
  if(r.qml!=null)info.push(count(r.qml)+" из qmlcache");
  return '<section class="panel report github"><div class="bar"><div><h2>'+projectTitle(r)+'</h2><div class="project-facts">'+info.join(" · ")+'</div></div><div class="build-score '+(i<=g?"ok":"warn")+'">'+ratio({ratio:g/i})+'</div></div>'+
- '<div class="build-compare"><div>'+progress("GCC",g,"blue")+progress("igcc",i,"a")+(r.clang?progress("Clang",r.clang,"amber"):"")+'</div><div class="build-delta"><span>С нуля · мин:сек,сотые</span><strong>'+score+'</strong><span>'+(r.clean.length===1?"Первая пара измерений":"Медианы двух пар, порядок обратный")+'</span></div></div>'+
+ '<div class="build-compare"><div>'+progress("GCC",g,"blue")+progress("igcc",i,"a")+(r.clang?progress("Clang",r.clang,"amber"):"")+'</div><div class="build-delta"><span>С нуля · '+(hours?"ч:мин:сек":"мин:сек,сотые")+'</span><strong>'+score+'</strong><span>'+(r.clean.length===1?"Первая пара измерений":"Медианы двух пар, порядок обратный")+'</span></div></div>'+
  (r.clean.length>1?'<p class="subtle">'+passes+' · GCC / igcc</p>':"")+clang+editTable()+
  (proof.length?'<ul class="project-proof">'+proof.map(s=>'<li>'+s+'</li>').join("")+'</ul>':"")+'</section>';
 }

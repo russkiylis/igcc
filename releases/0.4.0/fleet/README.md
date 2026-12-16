@@ -1,15 +1,17 @@
 # GCC, igcc and Clang on five projects
 
-**30 of 45 clean builds verified.** Each row covers three fresh builds and three successful smoke tests. [Projects, flags and reproduction](../../../bench/fleet/) · [Machine-readable summary](summary.json) · [Pinned GitHub sources](../../../bench/fleet/sources.json)
+**36 of 45 clean builds verified.** Each row covers three fresh builds and three successful smoke tests. [Projects, flags and reproduction](../../../bench/fleet/) · [Machine-readable summary](summary.json) · [Pinned GitHub sources](../../../bench/fleet/sources.json)
 
-**Charts**  [Ryzen 5 3600](pc.svg) · [Core i3 M 380](x86.svg)
+**Charts**  [Ryzen 5 3600](pc.svg) · [Core i3 M 380](x86.svg) · [ARM64 VM](arm.svg)
 
 | Project | Machine | GCC objects | GCC, s | igcc, s | Clang, s | igcc time vs GCC | Identical .o |
 |---|---|---:|---:|---:|---:|---:|---:|
 | [oneTBB](pc/onetbb.json.xz) | Ryzen 5 3600 | 40 | 4.10 | **3.59** | 5.32 | -12.3% | 40 |
 | [oneTBB](x86/onetbb.json.xz) | Core i3 M 380 | 40 | 30.95 | **27.40** | 41.09 | -11.5% | 40 |
+| [oneTBB](arm/onetbb.json.xz) | ARM64 VM | 40 | 6.38 | **6.37** | 7.06 | -0.2% | 40 |
 | [Protobuf](pc/protobuf.json.xz) | Ryzen 5 3600 | 200 | 18.26 | **15.58** | 26.64 | -14.7% | 91 |
 | [Protobuf](x86/protobuf.json.xz) | Core i3 M 380 | 200 | 143.69 | **123.34** | 215.74 | -14.2% | 91 |
+| [Protobuf](arm/protobuf.json.xz) | ARM64 VM | 200 | 47.05 | **39.63** | 59.24 | -15.8% | 91 |
 | [OpenSSL](pc/openssl.json.xz) | Ryzen 5 3600 | 2180 | 35.53 | **33.39** | 42.87 | -6.0% | 2178 |
 | [OpenSSL](x86/openssl.json.xz) | Core i3 M 380 | 2180 | 259.27 | **244.78** | 338.04 | -5.6% | 2178 |
 | [FFmpeg](pc/ffmpeg.json.xz) | Ryzen 5 3600 | 2026 | 33.86 | **32.04** | 43.11 | -5.4% | 2006 |
@@ -27,16 +29,18 @@ The last column counts byte-identical GCC and igcc objects. Absolute paths, embe
 
 # GCC, igcc и Clang на пяти проектах
 
-**Проверено 30 из 45 чистых сборок.** В строке три сборки с нуля и три успешные проверки запуска. [Проекты, флаги и команды](../../../bench/fleet/) · [Сводка в JSON](summary.json) · [Ревизии исходников](../../../bench/fleet/sources.json)
+**Проверено 36 из 45 чистых сборок.** В строке три сборки с нуля и три успешные проверки запуска. [Проекты, флаги и команды](../../../bench/fleet/) · [Сводка в JSON](summary.json) · [Ревизии исходников](../../../bench/fleet/sources.json)
 
-**Графики**  [Ryzen 5 3600](pc.svg) · [Core i3 M 380](x86.svg)
+**Графики**  [Ryzen 5 3600](pc.svg) · [Core i3 M 380](x86.svg) · [ARM64 VM](arm.svg)
 
 | Проект | Стенд | Объектов GCC | GCC, с | igcc, с | Clang, с | Время igcc к GCC | Идентичных .o |
 |---|---|---:|---:|---:|---:|---:|---:|
 | [oneTBB](pc/onetbb.json.xz) | Ryzen 5 3600 | 40 | 4,10 | **3,59** | 5,32 | -12,3% | 40 |
 | [oneTBB](x86/onetbb.json.xz) | Core i3 M 380 | 40 | 30,95 | **27,40** | 41,09 | -11,5% | 40 |
+| [oneTBB](arm/onetbb.json.xz) | ARM64 VM | 40 | 6,38 | **6,37** | 7,06 | -0,2% | 40 |
 | [Protobuf](pc/protobuf.json.xz) | Ryzen 5 3600 | 200 | 18,26 | **15,58** | 26,64 | -14,7% | 91 |
 | [Protobuf](x86/protobuf.json.xz) | Core i3 M 380 | 200 | 143,69 | **123,34** | 215,74 | -14,2% | 91 |
+| [Protobuf](arm/protobuf.json.xz) | ARM64 VM | 200 | 47,05 | **39,63** | 59,24 | -15,8% | 91 |
 | [OpenSSL](pc/openssl.json.xz) | Ryzen 5 3600 | 2180 | 35,53 | **33,39** | 42,87 | -6,0% | 2178 |
 | [OpenSSL](x86/openssl.json.xz) | Core i3 M 380 | 2180 | 259,27 | **244,78** | 338,04 | -5,6% | 2178 |
 | [FFmpeg](pc/ffmpeg.json.xz) | Ryzen 5 3600 | 2026 | 33,86 | **32,04** | 43,11 | -5,4% | 2006 |

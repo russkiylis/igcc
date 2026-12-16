@@ -28,7 +28,12 @@ def require(value, message):
 
 def duration(s, ru=False):
     ms = round(s*1000)
-    if ms >= 60000:
+    if ms >= 3600000:
+        hours, rest = divmod(ms, 3600000)
+        minutes, rest = divmod(rest, 60000)
+        seconds = f"{rest/1000:06.3f}" if rest % 1000 else f"{rest//1000:02d}"
+        value = f"{hours}:{minutes:02d}:{seconds}"
+    elif ms >= 60000:
         minutes, rest = divmod(ms, 60000)
         value = f"{minutes}:{rest/1000:06.3f}"
     else:

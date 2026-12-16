@@ -40,6 +40,7 @@ def generate(machine):
     if (runs / "real-clang-build.time").exists():
         drivers.append("clang")
     expected = None
+    warnings = {}
     for driver in drivers:
         label = "real-" + driver
         full = gnu if driver != "clang" else check.plan(plans, "real", driver)[0]
@@ -49,7 +50,7 @@ def generate(machine):
             expected = identity
         check.require(identity == expected, "different target sets or sources")
         data = check.timing(runs, label, subset, jobs, target)
-        log, _ = check.diagnostics(runs, label)
+        log, warnings[driver] = check.diagnostics(runs, label)
         lang = Counter(v[0] for v in subset.values())
         check.require((lang["C"], lang["C++"]) == (log["c"], log["cxx"]), "wrong build output")
         flags = Counter()
@@ -57,6 +58,8 @@ def generate(machine):
             options = [f for f in args.split() if f.startswith("-O")]
             flags[options[-1] if options else "default"] += 1
         result["compilers"][driver] = dict(seconds=data["seconds"], flags=flags, log=log)
+    for left, right in (("gcc", "igcc"), ("igcc", "gcc")):
+        result[f"only_{left}_warnings"] = sum((warnings[left] - warnings[right]).values())
     return result
 
 
