@@ -1,0 +1,304 @@
+{
+  "machine": "aarch64",
+  "initial": "c5b2bb3f1f91189f115ad6309aff84672ac59e0a83cec182e0ac4236c949cb71",
+  "compiler": {
+    "package": "igcc 0.3.1",
+    "key": "750ca930c2ea69637e138ac7b657fc95",
+    "driver": "5e25322a318054b749b2543302f9eeefc19e05a5a6f45be1358127bbb0aaf4a7",
+    "source": "19945ccf701d12ac8e7d0e54b78af8293a3436f9d467372019f89c6225e84c9a",
+    "cc1": "ad79b2f93a255a2b0796ce8f3e121df18e0e773bf9e0c44d4964e765086c960c",
+    "patch": "3da9e43dc62893595c58230431ea8b029919528355ec00592f90184e2c0f7ca1",
+    "cc1plus": "c1e53a6bf0c009a3591279d5f257d385eba46f58d554f5166f20d7c9ac45e1a5"
+  },
+  "script": "41d9b9e09350b0aaee7730aa902920ef67112ff805afe2ea27aaba598ddd6bc8",
+  "units": {
+    "channel00007.cpp.o": {
+      "normal": {
+        "none": {
+          "object": "46b720130135dc4adb17fb6b920d4cf1e61899454977a80d25cc981e6751b8ea",
+          "stripped": "9fa0b5ab582285a0f1aae3fa66a7e42e8d535bdc8b255884d3c31c6300350988",
+          "dependencies": "7a2fc325296ae71c6fd9f523d135b0705569a6359cafc3541094ae1a5e625310",
+          "producer": "20 14.2.0 -mlittle-endian -mabi=lp64 -g -std=c++20 -fPIC -fasynchronous-unwind-tables",
+          "diagnostic": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "changed": {}
+        },
+        "cpp": {
+          "object": "46b720130135dc4adb17fb6b920d4cf1e61899454977a80d25cc981e6751b8ea",
+          "stripped": "9fa0b5ab582285a0f1aae3fa66a7e42e8d535bdc8b255884d3c31c6300350988",
+          "dependencies": "7a2fc325296ae71c6fd9f523d135b0705569a6359cafc3541094ae1a5e625310",
+          "producer": "20 14.2.0 -mlittle-endian -mabi=lp64 -g -std=c++20 -fPIC -fasynchronous-unwind-tables",
+          "diagnostic": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "changed": {}
+        },
+        "once": {
+          "object": "813224d2e36ce4bd344c065bb39ae47da06f72ec87ed7189574e06f632c2d9f5",
+          "stripped": "5c7f49e455ef1a181d0510c91c6c98f95916401dfde183eaff03ca4e4702520f",
+          "dependencies": "7a2fc325296ae71c6fd9f523d135b0705569a6359cafc3541094ae1a5e625310",
+          "producer": "20 14.2.0 -mlittle-endian -mabi=lp64 -g -std=c++20 -fPIC -fasynchronous-unwind-tables",
+          "diagnostic": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "changed": {
+            "debug_abbrev": 1,
+            "debug_aranges": 1,
+            "debug_info": 1,
+            "debug_line": 1,
+            "debug_rnglists": 1,
+            "eh_frame": 1,
+            "gcc_except_table": 1,
+            "rela": 6,
+            "symtab": 1,
+            "text": 7
+          }
+        }
+      },
+      "no-record": {
+        "none": {
+          "object": "75ad1db289336e334372fbcac6cdf7f15072e80c8562936af4d20fea1782fff9",
+          "stripped": "9fa0b5ab582285a0f1aae3fa66a7e42e8d535bdc8b255884d3c31c6300350988",
+          "dependencies": "7a2fc325296ae71c6fd9f523d135b0705569a6359cafc3541094ae1a5e625310",
+          "producer": "20 14.2.0",
+          "diagnostic": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "changed": {}
+        },
+        "cpp": {
+          "object": "75ad1db289336e334372fbcac6cdf7f15072e80c8562936af4d20fea1782fff9",
+          "stripped": "9fa0b5ab582285a0f1aae3fa66a7e42e8d535bdc8b255884d3c31c6300350988",
+          "dependencies": "7a2fc325296ae71c6fd9f523d135b0705569a6359cafc3541094ae1a5e625310",
+          "producer": "20 14.2.0",
+          "diagnostic": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "changed": {}
+        },
+        "once": {
+          "object": "593d86ffb2a474b480424b867585817f824e61f2c1280da58d0812ba84c51105",
+          "stripped": "5c7f49e455ef1a181d0510c91c6c98f95916401dfde183eaff03ca4e4702520f",
+          "dependencies": "7a2fc325296ae71c6fd9f523d135b0705569a6359cafc3541094ae1a5e625310",
+          "producer": "20 14.2.0",
+          "diagnostic": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "changed": {
+            "debug_abbrev": 1,
+            "debug_aranges": 1,
+            "debug_info": 1,
+            "debug_line": 1,
+            "debug_rnglists": 1,
+            "eh_frame": 1,
+            "gcc_except_table": 1,
+            "rela": 6,
+            "symtab": 1,
+            "text": 7
+          }
+        }
+      },
+      "no-debug": {
+        "none": {
+          "object": "1498a9a5c9b7b4ec7cc255f869ff5ba65ff643f9858ebcaf657036fdd9da1ba4",
+          "stripped": "9fa0b5ab582285a0f1aae3fa66a7e42e8d535bdc8b255884d3c31c6300350988",
+          "dependencies": "7a2fc325296ae71c6fd9f523d135b0705569a6359cafc3541094ae1a5e625310",
+          "producer": "",
+          "diagnostic": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "changed": {}
+        },
+        "cpp": {
+          "object": "1498a9a5c9b7b4ec7cc255f869ff5ba65ff643f9858ebcaf657036fdd9da1ba4",
+          "stripped": "9fa0b5ab582285a0f1aae3fa66a7e42e8d535bdc8b255884d3c31c6300350988",
+          "dependencies": "7a2fc325296ae71c6fd9f523d135b0705569a6359cafc3541094ae1a5e625310",
+          "producer": "",
+          "diagnostic": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "changed": {}
+        },
+        "once": {
+          "object": "5d4c9b17cbae294abd7ec90a4a347477959533ca648be2d8af5c3fe496af057f",
+          "stripped": "5c7f49e455ef1a181d0510c91c6c98f95916401dfde183eaff03ca4e4702520f",
+          "dependencies": "7a2fc325296ae71c6fd9f523d135b0705569a6359cafc3541094ae1a5e625310",
+          "producer": "",
+          "diagnostic": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "changed": {
+            "eh_frame": 1,
+            "gcc_except_table": 1,
+            "rela": 4,
+            "symtab": 1,
+            "text": 7
+          }
+        }
+      }
+    },
+    "mocs_compilation.cpp.o": {
+      "normal": {
+        "none": {
+          "object": "0b540fb71877d54018fa8fcf1b0e9f3be13b07c034e9e94c96a1313a76235adf",
+          "stripped": "54a299163abe63ecb1cbe8250ad6dfd44dd39721d1f1dc975313edbb962c8557",
+          "dependencies": "3459052c41cb093f9be79bb31d6b440c5e8b901d7fd886697351c56cee0ad809",
+          "producer": "20 14.2.0 -mlittle-endian -mabi=lp64 -g -std=c++20 -fPIC -fasynchronous-unwind-tables",
+          "diagnostic": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "changed": {}
+        },
+        "cpp": {
+          "object": "0b540fb71877d54018fa8fcf1b0e9f3be13b07c034e9e94c96a1313a76235adf",
+          "stripped": "54a299163abe63ecb1cbe8250ad6dfd44dd39721d1f1dc975313edbb962c8557",
+          "dependencies": "3459052c41cb093f9be79bb31d6b440c5e8b901d7fd886697351c56cee0ad809",
+          "producer": "20 14.2.0 -mlittle-endian -mabi=lp64 -g -std=c++20 -fPIC -fasynchronous-unwind-tables",
+          "diagnostic": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "changed": {}
+        },
+        "once": {
+          "object": "6693bcd4edb7edcda4ae195d7c88776b7b9ac1d2c835975c726802d2312bef8c",
+          "stripped": "54a299163abe63ecb1cbe8250ad6dfd44dd39721d1f1dc975313edbb962c8557",
+          "dependencies": "3459052c41cb093f9be79bb31d6b440c5e8b901d7fd886697351c56cee0ad809",
+          "producer": "20 14.2.0 -mlittle-endian -mabi=lp64 -g -std=c++20 -fPIC -fasynchronous-unwind-tables",
+          "diagnostic": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "changed": {
+            "debug_abbrev": 1,
+            "debug_info": 1,
+            "debug_line": 1,
+            "rela": 1
+          }
+        }
+      },
+      "no-record": {
+        "none": {
+          "object": "f455f5e1e6ec9f308ab4ca4ef803b87705142ebd0b6188945dc8d337a08422f8",
+          "stripped": "54a299163abe63ecb1cbe8250ad6dfd44dd39721d1f1dc975313edbb962c8557",
+          "dependencies": "3459052c41cb093f9be79bb31d6b440c5e8b901d7fd886697351c56cee0ad809",
+          "producer": "20 14.2.0",
+          "diagnostic": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "changed": {}
+        },
+        "cpp": {
+          "object": "f455f5e1e6ec9f308ab4ca4ef803b87705142ebd0b6188945dc8d337a08422f8",
+          "stripped": "54a299163abe63ecb1cbe8250ad6dfd44dd39721d1f1dc975313edbb962c8557",
+          "dependencies": "3459052c41cb093f9be79bb31d6b440c5e8b901d7fd886697351c56cee0ad809",
+          "producer": "20 14.2.0",
+          "diagnostic": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "changed": {}
+        },
+        "once": {
+          "object": "b78836feb075f6648ee5f43773d1e41cf49ce9a37502cae2fdb1ae071a3dcdcc",
+          "stripped": "54a299163abe63ecb1cbe8250ad6dfd44dd39721d1f1dc975313edbb962c8557",
+          "dependencies": "3459052c41cb093f9be79bb31d6b440c5e8b901d7fd886697351c56cee0ad809",
+          "producer": "20 14.2.0",
+          "diagnostic": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "changed": {
+            "debug_abbrev": 1,
+            "debug_info": 1,
+            "debug_line": 1,
+            "rela": 1
+          }
+        }
+      },
+      "no-debug": {
+        "none": {
+          "object": "2ef7f3fe3a0e6de4a272b71a676bc84c30fa13bf1e261c6048b36d1798728bd1",
+          "stripped": "54a299163abe63ecb1cbe8250ad6dfd44dd39721d1f1dc975313edbb962c8557",
+          "dependencies": "3459052c41cb093f9be79bb31d6b440c5e8b901d7fd886697351c56cee0ad809",
+          "producer": "",
+          "diagnostic": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "changed": {}
+        },
+        "cpp": {
+          "object": "2ef7f3fe3a0e6de4a272b71a676bc84c30fa13bf1e261c6048b36d1798728bd1",
+          "stripped": "54a299163abe63ecb1cbe8250ad6dfd44dd39721d1f1dc975313edbb962c8557",
+          "dependencies": "3459052c41cb093f9be79bb31d6b440c5e8b901d7fd886697351c56cee0ad809",
+          "producer": "",
+          "diagnostic": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "changed": {}
+        },
+        "once": {
+          "object": "2ef7f3fe3a0e6de4a272b71a676bc84c30fa13bf1e261c6048b36d1798728bd1",
+          "stripped": "54a299163abe63ecb1cbe8250ad6dfd44dd39721d1f1dc975313edbb962c8557",
+          "dependencies": "3459052c41cb093f9be79bb31d6b440c5e8b901d7fd886697351c56cee0ad809",
+          "producer": "",
+          "diagnostic": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "changed": {}
+        }
+      }
+    },
+    "main.cpp.o": {
+      "normal": {
+        "none": {
+          "object": "0918de2f8d355667fa5885dcf4ad698db73e15c408a0446c2a7cefd9fc8292e6",
+          "stripped": "8e4e03ac411a443a89e537e46676ae836e878835b874d600014adeef2b87d26e",
+          "dependencies": "795505f431c49cde9936d134bc60e52fdf961feeabc04848116893f8a3d433d3",
+          "producer": "20 14.2.0 -mlittle-endian -mabi=lp64 -g -std=c++20 -fPIC -fasynchronous-unwind-tables",
+          "diagnostic": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "changed": {}
+        },
+        "cpp": {
+          "object": "0918de2f8d355667fa5885dcf4ad698db73e15c408a0446c2a7cefd9fc8292e6",
+          "stripped": "8e4e03ac411a443a89e537e46676ae836e878835b874d600014adeef2b87d26e",
+          "dependencies": "795505f431c49cde9936d134bc60e52fdf961feeabc04848116893f8a3d433d3",
+          "producer": "20 14.2.0 -mlittle-endian -mabi=lp64 -g -std=c++20 -fPIC -fasynchronous-unwind-tables",
+          "diagnostic": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "changed": {}
+        },
+        "once": {
+          "object": "cc35876165492797df525b65118ad286466320f52cec0212f973201c757668d9",
+          "stripped": "8e4e03ac411a443a89e537e46676ae836e878835b874d600014adeef2b87d26e",
+          "dependencies": "795505f431c49cde9936d134bc60e52fdf961feeabc04848116893f8a3d433d3",
+          "producer": "20 14.2.0 -mlittle-endian -mabi=lp64 -g -std=c++20 -fPIC -fasynchronous-unwind-tables",
+          "diagnostic": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "changed": {
+            "debug_abbrev": 1,
+            "debug_info": 1,
+            "debug_line": 1,
+            "rela": 2
+          }
+        }
+      },
+      "no-record": {
+        "none": {
+          "object": "9f9a2e10f2a11a54bead6011e33013d02c6f8bde4e394a0a8f2f213163a46705",
+          "stripped": "8e4e03ac411a443a89e537e46676ae836e878835b874d600014adeef2b87d26e",
+          "dependencies": "795505f431c49cde9936d134bc60e52fdf961feeabc04848116893f8a3d433d3",
+          "producer": "20 14.2.0",
+          "diagnostic": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "changed": {}
+        },
+        "cpp": {
+          "object": "9f9a2e10f2a11a54bead6011e33013d02c6f8bde4e394a0a8f2f213163a46705",
+          "stripped": "8e4e03ac411a443a89e537e46676ae836e878835b874d600014adeef2b87d26e",
+          "dependencies": "795505f431c49cde9936d134bc60e52fdf961feeabc04848116893f8a3d433d3",
+          "producer": "20 14.2.0",
+          "diagnostic": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "changed": {}
+        },
+        "once": {
+          "object": "363ad7f89f36c356d3a1243dcfa437f398728fb9953d4c3db065bd132961117d",
+          "stripped": "8e4e03ac411a443a89e537e46676ae836e878835b874d600014adeef2b87d26e",
+          "dependencies": "795505f431c49cde9936d134bc60e52fdf961feeabc04848116893f8a3d433d3",
+          "producer": "20 14.2.0",
+          "diagnostic": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "changed": {
+            "debug_abbrev": 1,
+            "debug_info": 1,
+            "debug_line": 1,
+            "rela": 2
+          }
+        }
+      },
+      "no-debug": {
+        "none": {
+          "object": "e2cd28c6b169cb0708cef87e8abdfd2380170e39a5d28811188045a87f8b6436",
+          "stripped": "8e4e03ac411a443a89e537e46676ae836e878835b874d600014adeef2b87d26e",
+          "dependencies": "795505f431c49cde9936d134bc60e52fdf961feeabc04848116893f8a3d433d3",
+          "producer": "",
+          "diagnostic": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "changed": {}
+        },
+        "cpp": {
+          "object": "e2cd28c6b169cb0708cef87e8abdfd2380170e39a5d28811188045a87f8b6436",
+          "stripped": "8e4e03ac411a443a89e537e46676ae836e878835b874d600014adeef2b87d26e",
+          "dependencies": "795505f431c49cde9936d134bc60e52fdf961feeabc04848116893f8a3d433d3",
+          "producer": "",
+          "diagnostic": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "changed": {}
+        },
+        "once": {
+          "object": "e2cd28c6b169cb0708cef87e8abdfd2380170e39a5d28811188045a87f8b6436",
+          "stripped": "8e4e03ac411a443a89e537e46676ae836e878835b874d600014adeef2b87d26e",
+          "dependencies": "795505f431c49cde9936d134bc60e52fdf961feeabc04848116893f8a3d433d3",
+          "producer": "",
+          "diagnostic": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "changed": {}
+        }
+      }
+    }
+  }
+}
