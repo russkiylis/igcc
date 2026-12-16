@@ -108,15 +108,29 @@ case "${1:-}" in
         fi
         touch train.ok
         ;;
-    optimize)
-        [[ -f train.ok ]]
-        rm -f optimize.ok
+    optimize|optimize-lto|optimize-profile)
+        if [[ $1 == optimize-lto ]]; then
+            [[ $host == clang && -f train-lto.ok && -s compiler.profdata ]]
+            [[ ! -d instrumented && ! -e train.ok && ! -e optimize.ok ]]
+            outputs=(lto1)
+            success=lto.ok
+        elif [[ $1 == optimize-profile ]]; then
+            [[ $host == clang && -s compiler.profdata && -f profile-import.ok ]]
+            [[ ! -d instrumented && ! -e train.ok && ! -e train-lto.ok ]]
+            outputs=(cc1 cc1plus)
+            success=optimize.ok
+        else
+            [[ -f train.ok && ! -e train-lto.ok ]]
+            outputs=(cc1 cc1plus)
+            success=optimize.ok
+        fi
+        rm -f "$success"
         # Autoconf compiles unrelated programs repeatedly as conftest.c.
         # Their counters must never be applied to the next configure run.
         mkdir -p probes
         find profiles -name '*#conftest.gcda' -exec mv -t probes -- {} +
         # GCC keys its .gcda files by their absolute object paths.
-        if [[ ! -d instrumented ]]; then
+        if [[ $1 == optimize && ! -d instrumented ]]; then
             mv build instrumented
         fi
         configure_gcc --enable-link-serialization=1
@@ -135,11 +149,11 @@ case "${1:-}" in
         fi
         make -j"$jobs" all-gcc CFLAGS="$flags" CXXFLAGS="$flags" \
             LDFLAGS="$ldflags" >../optimize.log 2>&1
-        for exe in cc1 cc1plus; do
+        for exe in "${outputs[@]}"; do
             test -x gcc/"$exe"
             readelf -SW gcc/"$exe" | grep ' .rela.text '
         done
-        touch ../optimize.ok
+        touch "../$success"
         ;;
-    *) echo "Usage: $0 prepare|instrument|train|optimize" >&2; exit 2 ;;
+    *) echo "Usage: $0 prepare|instrument|train|optimize|optimize-lto|optimize-profile" >&2; exit 2 ;;
 esac

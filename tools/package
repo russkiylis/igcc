@@ -89,14 +89,12 @@ cp packaging/control "$stage/debian/control"
 deps=$(cd "$stage" && dpkg-shlibdeps -O igcc/usr/bin/igcc igcc/usr/libexec/igcc/14/cc1{,plus})
 deps=${deps#shlibs:Depends=}
 [[ "$deps" == *libc6* ]]
-{
-    echo "Version: $version"
-    echo "Section: devel"
-    echo "Priority: optional"
-    grep '^Maintainer:' packaging/control
-    echo "Installed-Size: $(du -ks "$pkg/usr" | cut -f1)"
-    sed -n '/^Package: /,$p' packaging/control | sed "s/@GCC@/$gcc/g;s/@LIBS@/$deps/"
-} >"$pkg/DEBIAN/control"
+# dpkg counts file lengths in KiB. Measuring allocated blocks with du
+# made the metadata vary even when every installed byte was identical.
+cp packaging/changelog "$stage/debian/changelog"
+sed "s/@GCC@/$gcc/g;s/@LIBS@/$deps/" packaging/control >"$stage/debian/control"
+(cd "$stage" && dpkg-gencontrol -pigcc -v"$version" -Pigcc)
+[[ -s "$pkg/DEBIAN/control" ]]
 (cd "$pkg" && find usr -type f -print0 | sort -z | xargs -0 md5sum >DEBIAN/md5sums)
 out="igcc_${version}_${arch}.deb"
 dpkg-deb --root-owner-group -Zxz -z6 --build "$pkg" "dist/$out"

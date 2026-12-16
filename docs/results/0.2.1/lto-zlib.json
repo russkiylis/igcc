@@ -1,0 +1,299 @@
+{
+  "time": "2026-12-16 04:16:27 +0300",
+  "kernel": "6.12.95+deb13-arm64",
+  "machine": "aarch64",
+  "cpus": 4,
+  "versions": {
+    "gcc": "gcc (Debian 14.2.0-19) 14.2.0",
+    "g++": "g++ (Debian 14.2.0-19) 14.2.0",
+    "ccache": "ccache version 4.11.2",
+    "mold": "mold 2.37.1 (compatible with GNU ld)",
+    "ld.bfd": "GNU ld (GNU Binutils for Debian) 2.44",
+    "ld.lld": "Debian LLD 19.1.7 (compatible with GNU linkers)",
+    "ld.gold": "GNU gold (GNU Binutils for Debian 2.44) 1.16",
+    "cmake": "cmake version 3.31.6",
+    "ninja": "1.12.1",
+    "installed_igcc": [
+      "igcc 0.2.1",
+      "Debian gcc-14-source 14.2.0-19",
+      "cache key 89c2152e8d9a72029e8c545e7a1bf285",
+      "cc1: PGO + ThinLTO + BOLT",
+      "cc1plus: PGO + ThinLTO + BOLT",
+      "Compiler built with: Debian Clang 19.1.7 (3+b1)",
+      "9c6df306cb323059923e68d13bc8d64adb62dcd1678d7093774dd0843f349d28  cc1",
+      "939274d6d0d8038d46d75bbe3aaf0d2997345335673c59aa7196fc81464ce0de  cc1plus"
+    ]
+  },
+  "trials": [
+    {
+      "name": "zlib Release LTO",
+      "rounds": 9,
+      "warmup": true,
+      "order": [
+        [
+          "Clang-host",
+          "igcc",
+          "mold",
+          "Clang+BOLT",
+          "Debian"
+        ],
+        [
+          "Debian",
+          "Clang+BOLT",
+          "mold",
+          "igcc",
+          "Clang-host"
+        ],
+        [
+          "igcc",
+          "mold",
+          "Debian",
+          "Clang-host",
+          "Clang+BOLT"
+        ],
+        [
+          "Clang+BOLT",
+          "Clang-host",
+          "Debian",
+          "mold",
+          "igcc"
+        ],
+        [
+          "mold",
+          "Clang-host",
+          "Debian",
+          "Clang+BOLT",
+          "igcc"
+        ],
+        [
+          "igcc",
+          "Clang+BOLT",
+          "Debian",
+          "Clang-host",
+          "mold"
+        ],
+        [
+          "Clang+BOLT",
+          "Debian",
+          "Clang-host",
+          "mold",
+          "igcc"
+        ],
+        [
+          "igcc",
+          "mold",
+          "Clang-host",
+          "Debian",
+          "Clang+BOLT"
+        ],
+        [
+          "Clang+BOLT",
+          "Debian",
+          "Clang-host",
+          "igcc",
+          "mold"
+        ]
+      ],
+      "ms": {
+        "Debian": [
+          970.3735,
+          968.12938,
+          988.65146,
+          1063.93892,
+          968.38625,
+          958.11396,
+          961.96125,
+          985.51117,
+          965.04429
+        ],
+        "igcc": [
+          946.52342,
+          979.61333,
+          974.50838,
+          983.20454,
+          977.70021,
+          962.55975,
+          962.87525,
+          987.98117,
+          961.01142
+        ],
+        "mold": [
+          961.51646,
+          959.17975,
+          1019.66654,
+          958.60087,
+          989.27054,
+          978.45587,
+          963.81904,
+          985.64333,
+          982.50667
+        ],
+        "Clang-host": [
+          898.18442,
+          921.71567,
+          961.3865,
+          927.58492,
+          940.95192,
+          932.96646,
+          931.74721,
+          959.83717,
+          976.13738
+        ],
+        "Clang+BOLT": [
+          930.00604,
+          912.34154,
+          917.09033,
+          914.92696,
+          916.53354,
+          920.44058,
+          919.92525,
+          959.08067,
+          933.95796
+        ]
+      },
+      "median_ms": {
+        "Debian": 968.3863,
+        "igcc": 974.5084,
+        "mold": 978.4559,
+        "Clang-host": 932.9665,
+        "Clang+BOLT": 919.9253
+      },
+      "speedup": {
+        "Debian": 1.0,
+        "igcc": 0.9937,
+        "mold": 0.9897,
+        "Clang-host": 1.038,
+        "Clang+BOLT": 1.0527
+      },
+      "objects": 16,
+      "bytes": 494936,
+      "sources": "zlib-1.3.dfsg+really1.3.1",
+      "command": "gcc -O3 -DNDEBUG -flto=auto -fno-fat-lto-objects adler32.o compress.o crc32.o deflate.o gzclose.o gzlib.o gzread.o gzwrite.o infback.o inffast.o inflate.o inftrees.o trees.o uncompr.o zutil.o example.o -o example",
+      "trace": {
+        "Debian": {
+          "lto1_sha256": "3848eb2e43c6d64ad6092f0489c4dfbd04f9ab9db659dc40d80d11651fd3bd1d",
+          "wpa": 1,
+          "ltrans": 1,
+          "exec": [
+            "gcc",
+            "collect2",
+            "ld",
+            "lto-wrapper",
+            "make",
+            "gcc",
+            "lto1",
+            "make",
+            "gcc",
+            "lto1",
+            "as",
+            "sh",
+            "touch",
+            "mv"
+          ]
+        },
+        "igcc": {
+          "lto1_sha256": "3848eb2e43c6d64ad6092f0489c4dfbd04f9ab9db659dc40d80d11651fd3bd1d",
+          "wpa": 1,
+          "ltrans": 1,
+          "exec": [
+            "igcc",
+            "gcc-14",
+            "collect2",
+            "ld",
+            "lto-wrapper",
+            "make",
+            "gcc",
+            "lto1",
+            "make",
+            "gcc",
+            "lto1",
+            "as",
+            "sh",
+            "touch",
+            "mv"
+          ]
+        },
+        "mold": {
+          "lto1_sha256": "3848eb2e43c6d64ad6092f0489c4dfbd04f9ab9db659dc40d80d11651fd3bd1d",
+          "wpa": 1,
+          "ltrans": 1,
+          "exec": [
+            "gcc",
+            "collect2",
+            "ld.mold",
+            "lto-wrapper",
+            "make",
+            "gcc",
+            "lto1",
+            "make",
+            "gcc",
+            "lto1",
+            "as",
+            "sh",
+            "touch",
+            "mv"
+          ]
+        },
+        "Clang-host": {
+          "lto1_sha256": "05f0ca1b44f3f67217b71966fd8ff1b809f485686166ce6d9d51d5818af77884",
+          "wpa": 1,
+          "ltrans": 1,
+          "exec": [
+            "gcc",
+            "collect2",
+            "ld",
+            "lto-wrapper",
+            "make",
+            "gcc",
+            "lto1",
+            "make",
+            "gcc",
+            "lto1",
+            "as",
+            "sh",
+            "touch",
+            "mv"
+          ]
+        },
+        "Clang+BOLT": {
+          "lto1_sha256": "7686cd2fb16aef609ec8b4ce0b4e1a74a89d6e643371d12c6333a5cc5fb12ca3",
+          "wpa": 1,
+          "ltrans": 1,
+          "exec": [
+            "gcc",
+            "collect2",
+            "ld",
+            "lto-wrapper",
+            "make",
+            "gcc",
+            "lto1",
+            "make",
+            "gcc",
+            "lto1",
+            "as",
+            "sh",
+            "touch",
+            "mv"
+          ]
+        }
+      },
+      "hashes": {
+        "Debian": [
+          "f768878e0305421f258a89931ce687655d2027723d9d87699046803187dce4ba"
+        ],
+        "igcc": [
+          "f768878e0305421f258a89931ce687655d2027723d9d87699046803187dce4ba"
+        ],
+        "mold": [
+          "2a39d59b4cc2eab11cef63170de97a78036bf3f7c88eeab57acec6c7b86f043e"
+        ],
+        "Clang-host": [
+          "f768878e0305421f258a89931ce687655d2027723d9d87699046803187dce4ba"
+        ],
+        "Clang+BOLT": [
+          "f768878e0305421f258a89931ce687655d2027723d9d87699046803187dce4ba"
+        ]
+      }
+    }
+  ]
+}

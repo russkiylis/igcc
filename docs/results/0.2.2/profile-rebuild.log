@@ -1,0 +1,48 @@
+Rebuilt in Debian 13.8 arm64 chroot, user ID 65534, clean env, no installed igcc or gcc-14-source.
+Input snapshot matches the release for the following files (cmp).
+src/igcc.c
+tools/build-gcc
+tools/settings.sh
+tools/bolt-experiment
+tools/package
+tools/check-package
+tools/replay-profile
+packaging/igcc.1
+packaging/control
+Makefile
+VERSION
+README.md
+patches/ggc-headroom.patch
+WORK=/var/tmp/igcc/llvm-pgo tools/replay-profile
+WORK=/var/tmp/igcc/llvm-pgo SOURCE_DATE_EPOCH=1797384470 make release
+compiler.profdata: OK
+profiles/gcc-13853944878602097152_0.profraw: OK
+profiles/gcc-14668703703009927900_0.profraw: OK
+bolt/cc1.fdata: OK
+bolt/cc1plus.fdata: OK
+Total functions: 54255
+build/gcc/cc1: OK
+build/gcc/cc1plus: OK
+bolt/final/cc1: OK
+bolt/final/cc1plus: OK
+Original and rebuilt compiler binaries match before stripping
+Package contents OK
+a5838bf3151102c70cdf07602df92a83fb43382175a52a0ceb8ef16b2a977322  dist/igcc_0.2.2_arm64.deb
+igcc 0.2.2
+cache key 89c2152e8d9a72029e8c545e7a1bf285
+Compiler built with: Debian Clang 19.1.7 (3+b1)
+9c6df306cb323059923e68d13bc8d64adb62dcd1678d7093774dd0843f349d28  cc1
+939274d6d0d8038d46d75bbe3aaf0d2997345335673c59aa7196fc81464ce0de  cc1plus
+Unstripped files
+build/gcc/cc1 identical
+build/gcc/cc1plus identical
+bolt/final/cc1 identical
+bolt/final/cc1plus identical
+Stripped files
+usr/bin/igcc identical
+usr/libexec/igcc/14/cc1 identical
+usr/libexec/igcc/14/cc1plus identical
+Original followed by new deb
+a223385486e5e6c3e19d05c6d72a65e85d73dd3d9336ce92cd25cf21dc06ee30  igcc_0.2.2_arm64.deb
+a5838bf3151102c70cdf07602df92a83fb43382175a52a0ceb8ef16b2a977322  igcc_0.2.2_arm64.deb
+Packages differ

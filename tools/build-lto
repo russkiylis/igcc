@@ -1,0 +1,21 @@
+#!/bin/bash
+# Dedicated profile for lto1. Never reuse these counters for cc1 or cc1plus.
+set -euo pipefail
+umask 022
+export LC_ALL=C PATH=/usr/bin:/bin
+tools=$(dirname "$(realpath "$0")")
+. "$tools/settings.sh"
+out=${LTO_WORK:-$work/native-lto}
+[[ $IGCC_HOST == clang && -f "$work/optimize.ok" ]]
+[[ -x "$work/instrumented/gcc/lto1" && "$out" = /* && ! -e "$out" ]]
+mkdir -p "$out"/{train-bin,objects,profiles}
+ln -s "$work/instrumented/gcc/lto1" "$out/train-bin/lto1"
+WORK="$work" LLVM_PROFILE_FILE="$out/profiles/lto-%m.profraw" \
+    "$tools/train-lto" "$out/train-bin" "$out" >"$out/train.log" 2>&1
+raw=("$out"/profiles/lto-*.profraw)
+[[ ${#raw[@]} == 1 && -s ${raw[0]} ]]
+llvm-profdata-19 merge -o "$out/compiler.profdata" "${raw[@]}"
+llvm-profdata-19 show "$out/compiler.profdata" | tee -a "$out/train.log"
+touch "$out/train-lto.ok"
+WORK="$out" "$tools/build-gcc" optimize-lto
+echo "Dedicated LTO candidate in $out/build/gcc/lto1"

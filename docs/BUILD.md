@@ -16,16 +16,16 @@ export JOBS=4
 tools/build-gcc prepare
 make compiler
 make bolt
-SOURCE_DATE_EPOCH=1797384470 make release
-(cd dist && sha256sum -c igcc_0.2.2_arm64.deb.sha256)
-sudo apt install ./dist/igcc_0.2.2_arm64.deb
+SOURCE_DATE_EPOCH=1797387840 make release
+(cd dist && sha256sum -c igcc_0.2.2-1_arm64.deb.sha256)
+sudo apt install ./dist/igcc_0.2.2-1_arm64.deb
 make test
 make source
 ```
 
 `make compiler` последовательно выполняет три вызова `tools/build-gcc` с аргументами `instrument`, `train` и `optimize`. В начале сборки применяются патчи Debian, затем [изменение порога сборщика мусора GCC](../patches/ggc-headroom.patch). Результат первого прохода устанавливать нельзя. Он пишет служебные счётчики на диск.
 
-`make bolt` отдельно профилирует программы компиляции после PGO и ThinLTO, применяет BOLT к обеим. В этой VM процессу потребовалось около 6,8 ГиБ физической памяти на пике. Для выпуска `make release` упаковывает именно эти файлы и проверяет содержимое через `tools/check-package`. Цель `make deb VERSION=0.2.2~pgo` позволяет собрать базовый вариант без BOLT с отдельным номером версии.
+`make bolt` отдельно профилирует программы компиляции после PGO и ThinLTO, применяет BOLT к обеим. В этой VM процессу потребовалось около 6,8 ГиБ физической памяти на пике. Для выпуска `make release` упаковывает именно эти файлы и проверяет содержимое через `tools/check-package`. Цель `make deb VERSION=0.2.2-1~pgo` позволяет собрать базовый вариант без BOLT с отдельным номером версии.
 
 Начиная с 0.2.0, по умолчанию сам GCC собирается с помощью Clang 19. Скрипт установки зависимостей включает `clang-19`, `llvm-19`, `lld-19` и `libclang-rt-19-dev`. Опция `-mtune=apple-m1` выбирает расписание команд при компиляции исходников самого GCC. При установке готового deb инструменты сборки LLVM не нужны.
 
@@ -50,9 +50,9 @@ make source
 
 ## Упаковка и исходники
 
-Скрипт `tools/package` упаковывает два бинарника GCC без отладочной таблицы символов, вычисляет их общий ключ для ccache и собирает с ним драйвер на C. Зависимости библиотек вычисляет `dpkg-shlibdeps`. У пакета нет скриптов установки и удаления. Новые имена расположены в `/usr/bin`, необязательные стандартные имена находятся в `/usr/lib/igcc/bin`.
+Скрипт `tools/package` упаковывает два бинарника GCC без отладочной таблицы символов, вычисляет их общий ключ для ccache и собирает с ним драйвер на C. Зависимости библиотек вычисляет `dpkg-shlibdeps`. С ревизии 0.2.2-1 управляющие поля и оценку установленного размера заполняет `dpkg-gencontrol` по `packaging/control` и `packaging/changelog`. Это устраняет зависимость от размещения блоков на диске. При смене выпуска обновляй и `VERSION`, и запись в changelog. У пакета нет скриптов установки и удаления. Новые имена расположены в `/usr/bin`, необязательные стандартные имена находятся в `/usr/lib/igcc/bin`.
 
-Для проверки повторяемости упаковки запускай `SOURCE_DATE_EPOCH=1797384470 make release` в отдельных копиях проекта с одним и тем же WORK. Проверяй через `cmp` два полученных deb. Обычный `make release` использует текущее время. Оба способа записывают результат в `dist/` с именем по версии и архитектуре. Сохрани выданные пакеты отдельно перед повторным запуском с той же версией.
+Для проверки повторяемости упаковки запускай `SOURCE_DATE_EPOCH=1797387840 make release` в отдельных копиях проекта с одним и тем же WORK. Проверяй через `cmp` два полученных deb. Обычный `make release` использует текущее время. Оба способа записывают результат в `dist/` с именем по версии и архитектуре. Сохрани выданные пакеты отдельно перед повторным запуском с той же версией.
 
 `make source` создаёт архив с кодом проекта, исходниками GCC из Debian, материалами тренировки, скриптами и профилями. В распакованном архиве каталог `debian-source/` соответствует содержимому `/usr/src/gcc-14`. В `corpus/` находятся исходные пакеты обучения. Команда `tools/build-gcc prepare` применяет патчи Debian и igcc, сверяет SHA-256 файлов обучения и распаковывает их через `dpkg-source`. При работе из Git с пустым каталогом обучения вместо распаковки из архива используется `apt-get source`.
 
@@ -63,10 +63,34 @@ make source
 Проверка выполняется под обычной учётной записью. Нужен доверенный архив с файлом `.sha256` рядом, уже установленные зависимости и новый каталог на диске Linux. Команда без последнего аргумента останавливается после проверки архива, сборки драйвера и подготовки кода GCC и учебных исходников. Для повторной проверки выбери другой каталог.
 
 ```bash
-tools/check-source dist/igcc_0.2.2_source.tar.gz /var/tmp/igcc-second-build --rebuild
+tools/check-source dist/igcc_0.2.2-1_source.tar.gz /var/tmp/igcc-second-build --rebuild
 ```
 
-Полный вариант заново собирает и обучает GCC, повторяет BOLT, создаёт deb и извлекает из него обе программы компиляции. Для их проверки собирается временный драйвер с путём к распакованным файлам. Интеграционные тесты запускаются без установки второй копии. Глобальные имена в PATH проверяются отдельно при установке. Архивные профили служат для анализа, повторная сборка получает свои профили. Для второй сборки в выбранном каталоге остаются `compiler/`, `training/`, `unpacked/`, `driver/` и `igcc-0.2.2/dist/` с новым deb.
+Полный вариант заново собирает и обучает GCC, повторяет BOLT, создаёт deb и извлекает из него обе программы компиляции. Для их проверки собирается временный драйвер с путём к распакованным файлам. Интеграционные тесты запускаются без установки второй копии. Глобальные имена в PATH проверяются отдельно при установке. Архивные профили служат для анализа, повторная сборка получает свои профили. Для второй сборки в выбранном каталоге остаются `compiler/`, `training/`, `unpacked/`, `driver/` и `igcc-0.2.2-1/dist/` с новым deb.
+
+### Сборка с сохранёнными профилями
+
+Если исходники и параметры компилятора остались прежними, можно пропустить стадию инструментирования и оба прогона по учебным проектам. Для этого в распакованном архиве есть [tools/replay-profile](../tools/replay-profile). Скрипт сверяет SHA-256 профилей, применяет готовый `compiler.profdata` к исходникам GCC и обрабатывает полученные cc1 и cc1plus через BOLT с сохранёнными файлами `.fdata`. Подготовка GCC из исходников и линковка с ThinLTO остаются обязательными. Контрольные суммы берутся из `profile.sha256` и `reference.sha256` внутри архива.
+
+Запускай команды из корня свежей распакованной копии архива после установки зависимостей. В Git нет больших файлов профилей. Скрипт проверит, что каталог WORK ещё не существует. Для изменения исходников или параметров самого GCC используй сборку с новым обучением.
+
+```bash
+export WORK="$PWD/build/profile-replay"
+tools/replay-profile
+SOURCE_DATE_EPOCH=1797387840 make release
+```
+
+Для точного сопоставления с выпуском нужны такие же версии инструментов, архитектура и путь к рабочему каталогу. В `.note.bolt_info` записана командная строка с абсолютным путём. Проверить её можно через `readelf -n "$WORK/bolt/final/cc1plus"`. Исходный путь `/var/tmp/igcc/llvm-pgo` уже занят на основной VM. Повторять именно этот путь следует в отдельной чистой системе. Сравнивай также хеши после strip в `/usr/share/doc/igcc/build-info` внутри пакета и SHA-256 самого deb.
+
+В [проверке 0.2.2-1](VALIDATION.md#повторяемость-при-сохранённых-профилях) использован следующий вариант в отдельной системе, где этого каталога ещё не было. Последние две команды проверяют сборку GCC до strip и конечный пакет.
+
+```bash
+export WORK=/var/tmp/igcc/llvm-pgo
+tools/replay-profile
+SOURCE_DATE_EPOCH=1797387840 make release
+(cd "$WORK" && sha256sum -c -) <reference.sha256
+echo '4510a837ed3eb8f2175ee4fa82b47cd3c6fa327fbcbf03dd7fb106eeb3e708b0  dist/igcc_0.2.2-1_arm64.deb' | sha256sum -c -
+```
 
 ## Проверки и замеры
 
@@ -106,13 +130,15 @@ python3 bench/ggc.py build/results/eigen.json --installed --rounds 7
 python3 bench/cli.py build/results/cli.json
 python3 bench/oneshot.py build/results/oneshot.json --rounds 7
 python3 bench/qcustomplot.py build/results/qcustomplot.json --rounds 5 --check-debug
-python3 bench/suite.py build/results/projects.json --projects zlib fmtlib ninja-build --rounds 5
-python3 bench/iteration.py build/results/iteration.json --rounds 5
-python3 bench/suite.py build/results/projects-release.json --projects zlib fmtlib ninja-build --config Release --rounds 5
-python3 bench/suite.py build/results/projects-debug.json --projects zlib fmtlib ninja-build --config Debug --rounds 5
+python3 bench/suite.py build/results/projects.json --projects zlib fmtlib ninja-build --rounds 5 --with-compiler
+python3 bench/iteration.py build/results/iteration.json --rounds 5 --extended
+python3 bench/suite.py build/results/projects-release.json --projects zlib fmtlib ninja-build --config Release --rounds 5 --with-compiler
+python3 bench/suite.py build/results/projects-debug.json --projects zlib fmtlib ninja-build --config Debug --rounds 5 --with-compiler
 ```
 
 Каталог исходников для измерений задаёт `UPSTREAM`, по умолчанию `/var/tmp/igcc/upstream`. В нём ожидается по одной версии zlib, fmtlib, ninja-build и qcustomplot. Для тренировки берутся другие исходники. Для расширенного теста запуска с `--startup-only` нужен также `clang-19`. Не запускай параллельно с сериями сборку компилятора. Время основной команды измеряет Python через монотонные часы, в JSON записываются все повторы.
+
+Для полных сборок ключ `--with-compiler` добавляет измерение установленного драйвера и его приложений GCC с выключенными кешем, автоматической сменой линковщика и добавлением `-pipe`. В `bench/iteration.py` ключ `--extended` добавляет контроль с одним mold и изменение общего заголовка. В JSON сохраняются имена пересобранных объектов и изменения счётчиков кеша на каждой стадии. Если при повторах меняется число объектов или попаданий, скрипт завершится с ошибкой.
 
 `make test-driver` проверяет локально собранный драйвер. Если приватные программы компиляции ещё не установлены, GCC найдёт штатные. Поэтому выпуск проверяется отдельно через `make test`, где проверяется путь к новым исполняемым файлам и отличие от системных бинарников.
 
@@ -159,6 +185,29 @@ python3 bench/suite.py build/results/host-projects.json --projects zlib fmtlib n
   --candidate "Clang+BOLT=$LLVM_WORK/bolt/final"
 ```
 
+## Эксперимент с lto1
+
+Это отдельная стадия исследования. Драйвер 0.2.2-1 использует lto1 из системного GCC 14. Устанавливать экспериментальные файлы в `/usr` для измерений не требуется. Нужна предварительная полная сборка GCC через Clang 19 с обучением, чтобы в рабочем каталоге сохранился `instrumented/gcc/lto1`. У варианта `tools/replay-profile` такого файла нет. Укажи WORK, TRAIN_SRC и UPSTREAM из начала документа. Если перед этим собирался вариант на GCC, верни путь к дереву Clang.
+
+```bash
+export IGCC_HOST=clang
+export WORK="$PWD/build/native-gcc"
+tools/build-lto
+LTO_BINARY="$WORK/native-lto/build/gcc/lto1" \
+  LTO_OUT="$WORK/native-lto/bolt-lto" tools/bolt-lto
+for project in ninja-build zlib
+do
+    python3 bench/lto.py "build/results/lto-$project.json" --project "$project" --rounds 9 \
+        --candidate "Clang-host=$WORK/build/gcc/lto1" \
+        --candidate "LTO-PGO=$WORK/native-lto/build/gcc/lto1" \
+        --candidate "LTO-PGO+BOLT=$WORK/native-lto/bolt-lto/final/lto1"
+done
+```
+
+[tools/train-lto](../tools/train-lto) собирает объекты libpng и JsonCpp системными компиляторами и компонует библиотеки с инструментированным lto1. [tools/build-lto](../tools/build-lto) хранит собственный профиль LLVM и отдельное дерево сборки в `native-lto/`. [tools/bolt-lto](../tools/bolt-lto) получает отдельный профиль для перестановки блоков. Оба каталога результатов должны быть новыми, эти скрипты не перезаписывают предыдущие опыты. Для воспроизведения ранней пробы BOLT с профилем cc1 и cc1plus запусти `tools/bolt-lto` без дополнительных переменных. Бинарник окажется в `$WORK/bolt-lto/final/lto1`.
+
+Быстрый вариант проверки для системного lto1 и установленного igcc — вызвать [bench/lto.py](../bench/lto.py) без `--candidate`. В начале теста для каждого варианта выполняется отдельная трассировка execve. Проверяются запуски lto1, число фаз и хеш исполняемого файла компилятора. В измеряемых вызовах трассировка отключена.
+
 ## Графики и замер своего проекта
 
 Универсальный тест своего проекта описан в [README](../README.md). В нём CMake конфигурируется заново для каждого прогона. Файловый кеш ядра Linux не очищается. Можно использовать `--rounds 1` для проверки команд, для содержательных выводов нужно несколько повторов.
@@ -167,11 +216,11 @@ python3 bench/suite.py build/results/host-projects.json --projects zlib fmtlib n
 python3 bench/cmake_project.py ~/my-project build/comparison.json \
     --config RelWithDebInfo -j4 --rounds 5 --test
 python3 bench/report.py build/comparison.html build/comparison.json
-python3 bench/report.py dist/igcc_0.2.2_report.html
+python3 bench/report.py dist/igcc_0.2.2-1_report.html
 python3 tests/results.py
 ```
 
-Без списка JSON скрипт берёт девять серий установленного выпуска из `docs/results/<VERSION>/`. Он проверяет версию, сопоставляет идентификаторы сборки, заново вычисляет медианы по сырым значениям и проверяет их соответствие таблицам. В конце отчёта приведены отдельные эксперименты по выбору варианта GCC, линковщика и языка драйвера. Их исходные файлы находятся в `docs/results/`. В этих экспериментах драйвер igcc не участвовал.
+Без списка JSON скрипт берёт из `docs/results/<VERSION>/` девять серий установленного выпуска и два сравнения с экспериментальными версиями lto1. Он проверяет версию, сопоставляет идентификаторы сборки, заново вычисляет медианы по сырым значениям и проверяет их соответствие таблицам. В конце отчёта приведены отдельные эксперименты по выбору варианта GCC, линковщика и языка драйвера. Их исходные файлы находятся в `docs/results/`. В этих последних экспериментах драйвер igcc не участвовал.
 
 Файл HTML работает локально без сервера, внешних ресурсов и JavaScript. Ссылки ведут к отдельным разделам, флажок над первой диаграммой открывает все времена в миллисекундах. Сгенерировать отчёт по готовым данным можно и на macOS. Чтобы увидеть собственные замеры, передай имена их файлов после имени HTML. Например, `python3 bench/report.py build/projects.html build/results/projects*.json`.
 
@@ -187,7 +236,7 @@ lab=$(sudo mktemp -d /var/tmp/igcc-minimal.XXXXXXXX)
 sudo mmdebstrap --variant=minbase --mode=root --format=directory --architectures=arm64 \
   --skip=cleanup/apt/lists --aptopt='Acquire::Retries "3"' --aptopt='Acquire::Languages "none"' \
   trixie "$lab/root" http://deb.debian.org/debian
-sudo tests/minbase "$lab/root" "$lab/trial" dist/igcc_0.2.2_arm64.deb
+sudo tests/minbase "$lab/root" "$lab/trial" dist/igcc_0.2.2-1_arm64.deb
 ```
 
 Каталог `trial` должен быть новым. Сначала проверяется установка только deb и его обязательных зависимостей, затем доустанавливаются CMake и Ninja. При повторении теста укажи новый каталог вместо trial. Для отладки после завершения оба дерева остаются на диске.
@@ -198,8 +247,11 @@ sudo tests/minbase "$lab/root" "$lab/trial" dist/igcc_0.2.2_arm64.deb
 
 ```bash
 python3 tests/selected.py "$WORK/src" build/results/selected -j3
-python3 tests/selected.py "$WORK/src" build/results/system --baseline --group modules
+python3 tests/selected.py "$WORK/src" build/results/system --baseline -j3
+python3 tests/compare_runs.py build/results/system build/results/selected build/results/records
 python3 tests/compare_sums.py build/results/system/modules/g++.sum build/results/selected/modules/g++.sum
 ```
 
 Каждый запуск сохраняет полные журналы в подкаталогах и краткие сводки рядом с ними. Код возврата ненулевой, если хотя бы одна группа завершилась с ошибкой. На этой VM такое поведение ожидается у обеих команд для `modules`. Для отдельной проверки поиска программ драйвером доступна команда `python3 tests/integration.py --installed Contracts.test_driver_prefix_with_shadowed_path`.
+
+Вызов [compare_runs.py](../tests/compare_runs.py) сравнивает все группы и создаёт два файла `.tsv.gz`. В каждой строке до первого знака табуляции стоит имя группы, далее хранится исходная запись результата. Порядок записей и повторяющиеся строки сохраняются. Для сравнения порядок не важен, кратность каждой записи учитывается. Дата запуска и системное имя пользователя в эти файлы не входят. Чтобы ограничиться одной группой в новом каталоге, передай `--group modules` в каждый вызов selected.py и используй для сравнения только compare_sums.py.

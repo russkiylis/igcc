@@ -1,0 +1,32 @@
+#!/bin/bash
+# Compile input objects with Debian GCC, overriding only the LTO reader for the links.
+set -euo pipefail
+umask 022
+export LC_ALL=C PATH=/usr/bin:/bin
+unset GCC_EXEC_PREFIX LIBRARY_PATH COMPILER_PATH
+. "$(dirname "$(realpath "$0")")/settings.sh"
+sources=$(realpath "${TRAIN_SRC:-$(dirname "$work")/train-src}")
+jobs=${JOBS:-4}
+programs=$(realpath "${1:?Supply a directory with lto1}")
+out=$(realpath "${2:?Supply a directory for training}")
+[[ -x "$programs/lto1" && -d "$out/objects" && "$jobs" =~ ^[1-9][0-9]*$ ]]
+png=("$sources"/libpng1.6-*/)
+json=("$sources"/libjsoncpp-*/)
+[[ ${#png[@]} == 1 && ${#json[@]} == 1 && -s "$work/train/pnglibconf.h" ]]
+cd "$out/objects"
+flags=(-O3 -fPIC "-flto=$jobs" -fno-fat-lto-objects)
+for file in "$png"png*.c; do
+    [[ $(basename "$file") == pngtest.c ]] && continue
+    gcc -std=gnu17 -I"$work/train" "${flags[@]}" -c "$file"
+done
+g++ -std=c++20 -I"${json}include" "${flags[@]}" -c "${json}src/lib_json/"json_{reader,value,writer}.cpp
+export COMPILER_PATH="$programs"
+[[ $(gcc -print-prog-name=lto1) == "$COMPILER_PATH/lto1" ]]
+for lib in png json;do
+    driver=gcc
+    if [[ $lib == json ]];then driver=g++;fi
+    echo "Training LTO on $lib"
+    "$driver" "${flags[@]}" -shared -fuse-ld=bfd "$lib"*.o -o "$lib.so" -lm -lz
+    test -s "$lib.so"
+done
+unset COMPILER_PATH

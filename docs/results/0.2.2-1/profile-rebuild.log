@@ -1,0 +1,63 @@
+Clang IR PGO and BOLT profile replay for 0.2.2-1
+Debian 13.8 arm64 in a separate chroot, no igcc and no system gcc-14-source.
+The compiler build scripts, patch and driver match the pre-revision sources (cmp).
+tools/replay-profile identical
+tools/build-gcc identical
+tools/bolt-experiment identical
+tools/settings.sh identical
+src/igcc.c identical
+patches/ggc-headroom.patch identical
+Makefile identical
+WORK=/var/tmp/igcc/llvm-pgo tools/replay-profile
+uid=65534(nobody) gid=65534(nogroup) groups=65534(nogroup)
+compiler.profdata: OK
+profiles/gcc-13853944878602097152_0.profraw: OK
+profiles/gcc-14668703703009927900_0.profraw: OK
+bolt/cc1.fdata: OK
+bolt/cc1plus.fdata: OK
+Total functions: 54255
+build/gcc/cc1: OK
+build/gcc/cc1plus: OK
+bolt/final/cc1: OK
+bolt/final/cc1plus: OK
+Original and rebuilt compiler binaries match before stripping
+GCC build objects 732
+SHA-256 of sorted paths and their object hashes 5766dbd2b0845cfb14e516090675897973aef830fa410de47015d8912374aee5
+GCC build objects 732
+SHA-256 of sorted paths and their object hashes 5766dbd2b0845cfb14e516090675897973aef830fa410de47015d8912374aee5
+Different original and replay objects 0
+Verify both trees against reference.sha256
+build/gcc/cc1: OK
+build/gcc/cc1plus: OK
+bolt/final/cc1: OK
+bolt/final/cc1plus: OK
+compiler.profdata: OK
+profiles/gcc-13853944878602097152_0.profraw: OK
+profiles/gcc-14668703703009927900_0.profraw: OK
+bolt/cc1.fdata: OK
+bolt/cc1plus.fdata: OK
+build/gcc/cc1: OK
+build/gcc/cc1plus: OK
+bolt/final/cc1: OK
+bolt/final/cc1plus: OK
+compiler.profdata: OK
+profiles/gcc-13853944878602097152_0.profraw: OK
+profiles/gcc-14668703703009927900_0.profraw: OK
+bolt/cc1.fdata: OK
+bolt/cc1plus.fdata: OK
+Packaging 0.2.2-1 with the current scripts (cmp)
+tools/package identical
+tools/check-package identical
+packaging/control identical
+packaging/changelog identical
+packaging/igcc.1 identical
+README.md identical
+VERSION identical
+WORK=/var/tmp/igcc/llvm-pgo SOURCE_DATE_EPOCH=1797387840 make release
+uid=65534(nobody) gid=65534(nogroup) groups=65534(nogroup)
+Package contents OK
+Version: 0.2.2-1
+Installed-Size: 167026
+4510a837ed3eb8f2175ee4fa82b47cd3c6fa327fbcbf03dd7fb106eeb3e708b0  igcc_0.2.2-1_arm64.deb
+4510a837ed3eb8f2175ee4fa82b47cd3c6fa327fbcbf03dd7fb106eeb3e708b0  igcc_0.2.2-1_arm64.deb
+Packages identical (cmp)

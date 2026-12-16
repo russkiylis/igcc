@@ -1,0 +1,23 @@
+SOURCE_DATE_EPOCH=1797387840 make release
+driver, cc1 and cc1plus identical to the installation of 0.2.2 (cmp before upgrade)
+Installed driver identical to extracted binary (cmp after APT upgrade)
+Unpacking igcc (0.2.2-1) over (0.2.2) ...
+Setting up igcc (0.2.2-1) ...
+9ee25a4b714445f0866f381743885462b7f5c4ac43f5b96f624d4fb3f81e52a6  /usr/bin/igcc
+9c6df306cb323059923e68d13bc8d64adb62dcd1678d7093774dd0843f349d28  /usr/libexec/igcc/14/cc1
+939274d6d0d8038d46d75bbe3aaf0d2997345335673c59aa7196fc81464ce0de  /usr/libexec/igcc/14/cc1plus
+igcc_0.2.2-1_arm64.deb 46187240 bytes
+4510a837ed3eb8f2175ee4fa82b47cd3c6fa327fbcbf03dd7fb106eeb3e708b0  igcc_0.2.2-1_arm64.deb
+Package: igcc
+Version: 0.2.2-1
+Architecture: arm64
+Maintainer: igcc local builds <igcc@localhost.invalid>
+Installed-Size: 167026
+Depends: gcc-14 (= 14.2.0-19), g++-14 (= 14.2.0-19), ccache (>= 4.8), mold, libc6 (>= 2.38), libgcc-s1 (>= 4.2), libgmp10 (>= 2:6.3.0+dfsg), libisl23 (>= 0.15), libmpc3 (>= 1.1.0), libmpfr6 (>= 3.1.3), libstdc++6 (>= 11), libzstd1 (>= 1.5.5), zlib1g (>= 1:1.2.2)
+Built-Using: gcc-14 (= 14.2.0-19)
+Section: devel
+Priority: optional
+Description: profile-optimized GCC 14 C and C++ compilers for Debian
+ Provides igcc and ig++ with private cc1 and cc1plus executables.
+ Uses the Debian GCC driver, libraries and specs. System compilers
+ are left in place. Optional drop-in names live in /usr/lib/igcc/bin.

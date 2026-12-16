@@ -36,6 +36,12 @@ if [[ $(cat "$src/host") == clang ]]; then
 fi
 if [[ -d "$work/bolt/final" && -s "$work/bolt/cc1plus.fdata" ]]; then
     tar -czf "$src/bolt-data.tar.gz" -C "$work/bolt" cc1.fdata cc1plus.fdata
+    if [[ $(cat "$src/host") == clang ]]; then
+        (cd "$work" && sha256sum compiler.profdata profiles/gcc-*.profraw \
+            bolt/{cc1,cc1plus}.fdata) >"$src/profile.sha256"
+        (cd "$work" && sha256sum build/gcc/{cc1,cc1plus} \
+            bolt/final/{cc1,cc1plus}) >"$src/reference.sha256"
+    fi
 fi
 out="igcc_${version}_source.tar.gz"
 tar --sort=name --owner=0 --group=0 --numeric-owner --mode='a+rX' \

@@ -1,0 +1,393 @@
+{
+  "time": "2026-12-16 04:11:29 +0300",
+  "kernel": "6.12.95+deb13-arm64",
+  "machine": "aarch64",
+  "cpus": 4,
+  "versions": {
+    "gcc": "gcc (Debian 14.2.0-19) 14.2.0",
+    "g++": "g++ (Debian 14.2.0-19) 14.2.0",
+    "ccache": "ccache version 4.11.2",
+    "mold": "mold 2.37.1 (compatible with GNU ld)",
+    "ld.bfd": "GNU ld (GNU Binutils for Debian) 2.44",
+    "ld.lld": "Debian LLD 19.1.7 (compatible with GNU linkers)",
+    "ld.gold": "GNU gold (GNU Binutils for Debian 2.44) 1.16",
+    "cmake": "cmake version 3.31.6",
+    "ninja": "1.12.1",
+    "installed_igcc": [
+      "igcc 0.2.1",
+      "Debian gcc-14-source 14.2.0-19",
+      "cache key 89c2152e8d9a72029e8c545e7a1bf285",
+      "cc1: PGO + ThinLTO + BOLT",
+      "cc1plus: PGO + ThinLTO + BOLT",
+      "Compiler built with: Debian Clang 19.1.7 (3+b1)",
+      "9c6df306cb323059923e68d13bc8d64adb62dcd1678d7093774dd0843f349d28  cc1",
+      "939274d6d0d8038d46d75bbe3aaf0d2997345335673c59aa7196fc81464ce0de  cc1plus"
+    ]
+  },
+  "trials": [
+    {
+      "name": "Ninja Release LTO",
+      "rounds": 7,
+      "warmup": true,
+      "order": [
+        [
+          "GCC-host",
+          "igcc",
+          "mold",
+          "Clang-host",
+          "Debian"
+        ],
+        [
+          "Debian",
+          "Clang-host",
+          "mold",
+          "igcc",
+          "GCC-host"
+        ],
+        [
+          "igcc",
+          "mold",
+          "Debian",
+          "GCC-host",
+          "Clang-host"
+        ],
+        [
+          "Clang-host",
+          "GCC-host",
+          "Debian",
+          "mold",
+          "igcc"
+        ],
+        [
+          "mold",
+          "GCC-host",
+          "Debian",
+          "Clang-host",
+          "igcc"
+        ],
+        [
+          "igcc",
+          "Clang-host",
+          "Debian",
+          "GCC-host",
+          "mold"
+        ],
+        [
+          "Clang-host",
+          "Debian",
+          "GCC-host",
+          "mold",
+          "igcc"
+        ]
+      ],
+      "ms": {
+        "Debian": [
+          2005.00613,
+          2079.64625,
+          1883.61058,
+          1884.48846,
+          1927.07204,
+          1881.75479,
+          1982.13088
+        ],
+        "igcc": [
+          1977.70913,
+          1898.01479,
+          1869.18342,
+          1933.86213,
+          1891.84958,
+          1891.10142,
+          1904.43279
+        ],
+        "mold": [
+          1812.17896,
+          1852.20404,
+          1826.433,
+          1943.46,
+          1909.64487,
+          1832.62034,
+          1870.04267
+        ],
+        "GCC-host": [
+          1754.90408,
+          1889.87308,
+          1879.84996,
+          1908.46412,
+          2137.03225,
+          1893.56979,
+          1910.93634
+        ],
+        "Clang-host": [
+          1803.13254,
+          1905.04283,
+          1790.27163,
+          1774.3025,
+          1816.10679,
+          1807.12083,
+          1987.19167
+        ]
+      },
+      "median_ms": {
+        "Debian": 1927.072,
+        "igcc": 1898.0148,
+        "mold": 1852.204,
+        "GCC-host": 1893.5698,
+        "Clang-host": 1807.1208
+      },
+      "speedup": {
+        "Debian": 1.0,
+        "igcc": 1.0153,
+        "mold": 1.0404,
+        "GCC-host": 1.0177,
+        "Clang-host": 1.0664
+      },
+      "objects": 29,
+      "bytes": 3620392,
+      "sources": "ninja-build-1.12.1",
+      "command": ": && /usr/bin/g++ -O3 -DNDEBUG -flto=auto -fno-fat-lto-objects -Wl,--dependency-file=CMakeFiles/ninja.dir/link.d CMakeFiles/libninja.dir/src/build_log.cc.o CMakeFiles/libninja.dir/src/build.cc.o CMakeFiles/libninja.dir/src/clean.cc.o CMakeFiles/libninja.dir/src/clparser.cc.o CMakeFiles/libninja.dir/src/dyndep.cc.o CMakeFiles/libninja.dir/src/dyndep_parser.cc.o CMakeFiles/libninja.dir/src/debug_flags.cc.o CMakeFiles/libninja.dir/src/deps_log.cc.o CMakeFiles/libninja.dir/src/disk_interface.cc.o CMakeFiles/libninja.dir/src/edit_distance.cc.o CMakeFiles/libninja.dir/src/eval_env.cc.o CMakeFiles/libninja.dir/src/graph.cc.o CMakeFiles/libninja.dir/src/graphviz.cc.o CMakeFiles/libninja.dir/src/json.cc.o CMakeFiles/libninja.dir/src/line_printer.cc.o CMakeFiles/libninja.dir/src/manifest_parser.cc.o CMakeFiles/libninja.dir/src/metrics.cc.o CMakeFiles/libninja.dir/src/missing_deps.cc.o CMakeFiles/libninja.dir/src/parser.cc.o CMakeFiles/libninja.dir/src/state.cc.o CMakeFiles/libninja.dir/src/status.cc.o CMakeFiles/libninja.dir/src/string_piece_util.cc.o CMakeFiles/libninja.dir/src/util.cc.o CMakeFiles/libninja.dir/src/version.cc.o CMakeFiles/libninja.dir/src/subprocess-posix.cc.o CMakeFiles/libninja-re2c.dir/depfile_parser.cc.o CMakeFiles/libninja-re2c.dir/lexer.cc.o CMakeFiles/ninja.dir/src/ninja.cc.o CMakeFiles/ninja.dir/src/browse.cc.o -o ninja   && :",
+      "trace": {
+        "Debian": {
+          "lto1_sha256": "3848eb2e43c6d64ad6092f0489c4dfbd04f9ab9db659dc40d80d11651fd3bd1d",
+          "wpa": 1,
+          "ltrans": 5,
+          "exec": [
+            "g++",
+            "collect2",
+            "ld",
+            "lto-wrapper",
+            "make",
+            "g++",
+            "lto1",
+            "make",
+            "g++",
+            "g++",
+            "g++",
+            "g++",
+            "lto1",
+            "lto1",
+            "lto1",
+            "lto1",
+            "as",
+            "sh",
+            "touch",
+            "mv",
+            "g++",
+            "lto1",
+            "as",
+            "sh",
+            "touch",
+            "mv",
+            "as",
+            "as",
+            "as",
+            "sh",
+            "touch",
+            "sh",
+            "touch",
+            "touch",
+            "mv",
+            "mv"
+          ]
+        },
+        "igcc": {
+          "lto1_sha256": "3848eb2e43c6d64ad6092f0489c4dfbd04f9ab9db659dc40d80d11651fd3bd1d",
+          "wpa": 1,
+          "ltrans": 5,
+          "exec": [
+            "ig++",
+            "g++-14",
+            "collect2",
+            "ld",
+            "lto-wrapper",
+            "make",
+            "g++",
+            "lto1",
+            "make",
+            "g++",
+            "g++",
+            "g++",
+            "g++",
+            "lto1",
+            "lto1",
+            "lto1",
+            "lto1",
+            "as",
+            "sh",
+            "touch",
+            "mv",
+            "g++",
+            "lto1",
+            "as",
+            "sh",
+            "touch",
+            "mv",
+            "as",
+            "as",
+            "as",
+            "sh",
+            "touch",
+            "mv",
+            "sh",
+            "touch",
+            "mv",
+            "sh",
+            "touch",
+            "mv"
+          ]
+        },
+        "mold": {
+          "lto1_sha256": "3848eb2e43c6d64ad6092f0489c4dfbd04f9ab9db659dc40d80d11651fd3bd1d",
+          "wpa": 1,
+          "ltrans": 5,
+          "exec": [
+            "g++",
+            "collect2",
+            "ld.mold",
+            "lto-wrapper",
+            "make",
+            "g++",
+            "lto1",
+            "make",
+            "g++",
+            "g++",
+            "g++",
+            "g++",
+            "lto1",
+            "lto1",
+            "lto1",
+            "lto1",
+            "as",
+            "sh",
+            "touch",
+            "mv",
+            "g++",
+            "lto1",
+            "as",
+            "sh",
+            "touch",
+            "mv",
+            "as",
+            "as",
+            "as",
+            "sh",
+            "touch",
+            "mv",
+            "sh",
+            "touch",
+            "sh",
+            "mv",
+            "touch",
+            "mv"
+          ]
+        },
+        "GCC-host": {
+          "lto1_sha256": "d4560d57fdb57376e7c4b53ce829bd4306fd24cb5fe63641e4f5ea2bd4a88de3",
+          "wpa": 1,
+          "ltrans": 5,
+          "exec": [
+            "g++",
+            "collect2",
+            "ld",
+            "lto-wrapper",
+            "make",
+            "g++",
+            "lto1",
+            "make",
+            "g++",
+            "g++",
+            "g++",
+            "g++",
+            "lto1",
+            "lto1",
+            "lto1",
+            "lto1",
+            "as",
+            "sh",
+            "touch",
+            "mv",
+            "g++",
+            "lto1",
+            "as",
+            "sh",
+            "touch",
+            "mv",
+            "as",
+            "as",
+            "sh",
+            "touch",
+            "mv",
+            "sh",
+            "touch",
+            "as",
+            "mv",
+            "sh",
+            "touch",
+            "mv"
+          ]
+        },
+        "Clang-host": {
+          "lto1_sha256": "05f0ca1b44f3f67217b71966fd8ff1b809f485686166ce6d9d51d5818af77884",
+          "wpa": 1,
+          "ltrans": 5,
+          "exec": [
+            "g++",
+            "collect2",
+            "ld",
+            "lto-wrapper",
+            "make",
+            "g++",
+            "lto1",
+            "make",
+            "g++",
+            "g++",
+            "g++",
+            "g++",
+            "lto1",
+            "lto1",
+            "lto1",
+            "lto1",
+            "as",
+            "sh",
+            "touch",
+            "mv",
+            "g++",
+            "lto1",
+            "as",
+            "sh",
+            "touch",
+            "mv",
+            "as",
+            "as",
+            "sh",
+            "touch",
+            "mv",
+            "as",
+            "sh",
+            "touch",
+            "mv",
+            "sh",
+            "touch",
+            "mv"
+          ]
+        }
+      },
+      "hashes": {
+        "Debian": [
+          "17358efea3e8289fdfe0eec1edc7d6cade7fcdfdbdd5da15c951d8cdb9dad7c5"
+        ],
+        "igcc": [
+          "17358efea3e8289fdfe0eec1edc7d6cade7fcdfdbdd5da15c951d8cdb9dad7c5"
+        ],
+        "mold": [
+          "21eda53f01595dc8c89d6f80bdc2e64e05a368d301dc09f9c8aa29bdb5973047"
+        ],
+        "GCC-host": [
+          "17358efea3e8289fdfe0eec1edc7d6cade7fcdfdbdd5da15c951d8cdb9dad7c5"
+        ],
+        "Clang-host": [
+          "17358efea3e8289fdfe0eec1edc7d6cade7fcdfdbdd5da15c951d8cdb9dad7c5"
+        ]
+      }
+    }
+  ]
+}

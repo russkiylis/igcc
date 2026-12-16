@@ -1,0 +1,43 @@
+-- The C compiler identification is GNU 14.2.0
+-- The CXX compiler identification is GNU 14.2.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /bin/igcc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /bin/ig++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- C /bin/igcc 14.2.0
+-- CXX /bin/ig++ 14.2.0
+-- Performing Test PROBE_RUNS
+-- Performing Test PROBE_RUNS - Success
+-- Configuring done (0.5s)
+-- Generating done (0.0s)
+-- Build files have been written to: $WORK/explicit-mold-0.2.2-1
+Change Dir: '$WORK/explicit-mold-0.2.2-1'
+Run Build Command(s): /bin/ninja -v -j 2
+[1/7] /bin/igcc   -O2 -g -DNDEBUG -flto=auto -fno-fat-lto-objects -fPIC -MD -MT CMakeFiles/core.dir/core.c.o -MF CMakeFiles/core.dir/core.c.o.d -o CMakeFiles/core.dir/core.c.o -c $WORK/tests-0.2.2-1/cmake/core.c
+[2/7] /bin/ig++ -Dbridge_EXPORTS  -O2 -g -DNDEBUG -std=gnu++20 -flto=auto -fno-fat-lto-objects -fPIC -MD -MT CMakeFiles/bridge.dir/bridge.cpp.o -MF CMakeFiles/bridge.dir/bridge.cpp.o.d -o CMakeFiles/bridge.dir/bridge.cpp.o -c $WORK/tests-0.2.2-1/cmake/bridge.cpp
+[3/7] : && /usr/bin/cmake -E rm -f libcore.a && "/bin/gcc-ar-14" qc libcore.a  CMakeFiles/core.dir/core.c.o && "/bin/gcc-ranlib-14" libcore.a && :
+[4/7] : && /bin/ig++ -fPIC -O2 -g -DNDEBUG -flto=auto -fno-fat-lto-objects  -fuse-ld=mold -shared -Wl,-soname,libbridge.so -o libbridge.so CMakeFiles/bridge.dir/bridge.cpp.o  libcore.a && :
+[5/7] /bin/ig++   -O2 -g -DNDEBUG -Werror=invalid-pch -Winvalid-pch -x c++-header -include $WORK/explicit-mold-0.2.2-1/CMakeFiles/probe.dir/cmake_pch.hxx -MD -MT CMakeFiles/probe.dir/cmake_pch.hxx.gch -MF CMakeFiles/probe.dir/cmake_pch.hxx.gch.d -o CMakeFiles/probe.dir/cmake_pch.hxx.gch -c $WORK/explicit-mold-0.2.2-1/CMakeFiles/probe.dir/cmake_pch.hxx.cxx
+[6/7] /bin/ig++   -O2 -g -DNDEBUG -Werror=invalid-pch -Winvalid-pch -include $WORK/explicit-mold-0.2.2-1/CMakeFiles/probe.dir/cmake_pch.hxx -MD -MT CMakeFiles/probe.dir/main.cpp.o -MF CMakeFiles/probe.dir/main.cpp.o.d -o CMakeFiles/probe.dir/main.cpp.o -c $WORK/tests-0.2.2-1/cmake/main.cpp
+[7/7] : && /bin/ig++ -O2 -g -DNDEBUG -fuse-ld=mold CMakeFiles/probe.dir/main.cpp.o -o probe  -Wl,-rpath,$WORK/explicit-mold-0.2.2-1  libbridge.so && :
+Internal ctest changing into directory: $WORK/explicit-mold-0.2.2-1
+Test project $WORK/explicit-mold-0.2.2-1
+    Start 1: mix
+1/1 Test #1: mix ..............................   Passed    0.00 sec
+100% tests passed, 0 tests failed out of 1
+Total Test time (real) =   0.00 sec
+File: $WORK/explicit-mold-0.2.2-1/libbridge.so
+String dump of section '.comment':
+  [     0]  mold 2.37.1 (compatible with GNU ld)
+  [    25]  GCC: (Debian 14.2.0-19) 14.2.0
+File: $WORK/explicit-mold-0.2.2-1/probe
+String dump of section '.comment':
+  [     0]  mold 2.37.1 (compatible with GNU ld)
+  [    25]  GCC: (Debian 14.2.0-19) 14.2.0
+ninja: no work to do.

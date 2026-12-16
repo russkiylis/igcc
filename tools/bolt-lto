@@ -1,0 +1,30 @@
+#!/bin/bash
+# Profile lto1 on two libraries disjoint from the benchmark projects.
+set -euo pipefail
+umask 022
+export LC_ALL=C PATH=/usr/bin:/bin
+unset GCC_EXEC_PREFIX LIBRARY_PATH COMPILER_PATH
+. "$(dirname "$(realpath "$0")")/settings.sh"
+sources=$(realpath "${TRAIN_SRC:-$(dirname "$work")/train-src}")
+out=${LTO_OUT:-$work/bolt-lto}
+jobs=${JOBS:-4}
+compiler=${LTO_BINARY:-$work/build/gcc/lto1}
+bolt=/usr/lib/llvm-19/bin/llvm-bolt
+[[ -x "$bolt" && -f "$work/optimize.ok" && -x "$compiler" ]]
+[[ "$out" == /* && ! -e "$out" && "$jobs" =~ ^[1-9][0-9]*$ ]]
+mkdir -p "$out"/{instrument,profiles,final,objects}
+echo "Instrumenting lto1"
+"$bolt" "$compiler" -o "$out/instrument/lto1" --thread-count="$jobs" \
+    --instrument --instrumentation-file="$out/profiles/lto1.fdata" \
+    --instrumentation-file-append-pid >"$out/instrument.log" 2>&1
+WORK="$work" TRAIN_SRC="$sources" "$(dirname "$(realpath "$0")")/train-lto" "$out/instrument" "$out"
+files=("$out/profiles/lto1.fdata"*)
+[[ ${#files[@]} -ge 4 ]]
+echo "Merging ${#files[@]} profiles"
+merge-fdata-19 "${files[@]}" >"$out/lto1.fdata"
+echo "Optimizing lto1"
+"$bolt" "$compiler" -o "$out/final/lto1" --thread-count="$jobs" \
+    --data="$out/lto1.fdata" --reorder-blocks=ext-tsp --reorder-functions=cdsort \
+    --split-functions --split-all-cold --dyno-stats >"$out/optimize.log" 2>&1
+test -x "$out/final/lto1"
+echo "Candidate ready in $out/final"

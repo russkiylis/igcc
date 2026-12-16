@@ -57,7 +57,7 @@ def frontends(root, rounds, candidates, eigen=False):
             raise RuntimeError(f"{name}: differing object bytes, see result file")
 
 
-def project(name, root, rounds, jobs, candidates=(), config="RelWithDebInfo"):
+def project(name, root, rounds, jobs, candidates=(), config="RelWithDebInfo", with_compiler=False):
     opts, target = {
         "zlib": (["-DZLIB_BUILD_EXAMPLES=ON"], "all"),
         "ninja-build": (["-DBUILD_TESTING=OFF"], "ninja"),
@@ -132,7 +132,11 @@ def project(name, root, rounds, jobs, candidates=(), config="RelWithDebInfo"):
         if mode == "empty":
             shutil.rmtree(cache, ignore_errors=True)
             cache.mkdir()
-        env = common | ({"IGCC_CACHE": "0", "IGCC_LD": "system"} if mode == "core" else {})
+        env = common.copy()
+        if mode in ("compiler", "core"):
+            env.update(IGCC_CACHE="0", IGCC_LD="system")
+        if mode == "compiler":
+            env["IGCC_PIPE"] = "0"
         elapsed = timed("ninja", "-C", out, "-j", str(jobs), target, env=env)
         check(out)
         if mode == "empty":
@@ -153,10 +157,12 @@ def project(name, root, rounds, jobs, candidates=(), config="RelWithDebInfo"):
         check(out)
         return elapsed
 
-    cases = {"Debian": partial(build_once, "Debian", "stock"),
-             "igcc-core": partial(build_once, "igcc", "core"),
-             "igcc-empty": partial(build_once, "igcc", "empty"),
-             "igcc-warm": warm}
+    cases = {"Debian": partial(build_once, "Debian", "stock")}
+    if with_compiler:
+        cases["igcc-compiler"] = partial(build_once, "igcc", "compiler")
+    cases.update({"igcc-core": partial(build_once, "igcc", "core"),
+                  "igcc-empty": partial(build_once, "igcc", "empty"),
+                  "igcc-warm": warm})
     result = measure("rebuild " + name, cases, rounds)
     result["hot_stats"] = dict(line.split() for line in
         run("ccache", "--print-stats", env={"CCACHE_DIR": str(hot)}, read=True).splitlines())
@@ -175,6 +181,8 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("output")
     p.add_argument("--frontends", action="store_true")
+    p.add_argument("--with-compiler", action="store_true",
+                   help="add installed compiler with cache, linker selection and -pipe disabled")
     p.add_argument("--eigen", action="store_true", help="include Eigen in --frontends")
     p.add_argument("--candidate", action="append", default=[], help="name=/absolute/COMPILER_PATH")
     p.add_argument("--projects", nargs="*", choices=["zlib", "ninja-build", "fmtlib"])
@@ -185,6 +193,8 @@ if __name__ == "__main__":
     args = p.parse_args()
     if not args.frontends and not args.projects:
         p.error("Specify --frontends and/or --projects")
+    if args.with_compiler and (not args.projects or args.candidate):
+        p.error("--with-compiler requires installed compiler project tests")
     candidates = [spec.split("=", 1) for spec in args.candidate]
     digests = {k: {name: hashlib.sha256((Path(d)/name).read_bytes()).hexdigest()
                    for name in ("cc1", "cc1plus")} for k, d in candidates}
@@ -196,5 +206,6 @@ if __name__ == "__main__":
                 trials.append(result)
                 save(args.output, trials, candidate_sha256=digests)
         for name in args.projects or []:
-            trials.append(project(name, root, args.rounds, args.jobs, candidates, args.config))
+            trials.append(project(name, root, args.rounds, args.jobs, candidates, args.config,
+                                  args.with_compiler))
             save(args.output, trials, candidate_sha256=digests)

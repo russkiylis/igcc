@@ -11,14 +11,18 @@ ROOT = Path(__file__).resolve().parent
 SECTIONS = {
     "projects": ("Проекты · RelWithDebInfo",
                  "Перед каждым запуском Ninja удалены продукты сборки. Время настройки CMake "
-                 "и проверки программ исключено. Вариант без кеша использует системный ld. "
+                 "и проверки программ исключено. Вариант «только GCC» отключает также "
+                 "автоматический выбор линковщика и добавление -pipe. "
                  "Время с заполненным кешем показывает восстановление уже скомпилированных "
                  "файлов. Без очистки или изменений Ninja вообще не запускает компилятор."),
     "iteration": ("Рабочий цикл с Ninja",
-                  "Изменение build.cc добавляет новый символ. После сборки проверяется его "
-                  "наличие в ELF. Отдельный вариант GCC использует ccache и mold вручную."),
+                  "После правки кода в исполняемом файле проверяется новый символ. "
+                  "Для сравнения приведён GCC с вручную подключёнными ccache и mold. "
+                  "Правка заголовка graph.h затрагивает сразу несколько исходников."),
     "projects-release": ("Проекты · Release", "Те же три проекта в режиме Release. "
-                         "Вариант без кеша использует системный ld. Параметр -pipe не добавляется."),
+                         "Оба режима igcc без кеша используют системный ld. В этом наборе "
+                         "Release не запрашивает отладочные данные. Автоматический -pipe "
+                         "не включается, разница первых двух строк igcc показывает разброс."),
     "projects-debug": ("Проекты · Debug", "Те же три проекта в режиме Debug. Вариант без кеша "
                        "использует системный ld. При компиляции с -g драйвер может добавить -pipe."),
     "installed": ("Компиляция одного файла", "Время команды с -c вместе с ассемблером, без кеша."),
@@ -28,6 +32,14 @@ SECTIONS = {
     "oneshot": ("Сборка одной командой", "Компиляция и линковка программы на Eigen в один вызов. "
                 "Начиная с 0.2.0 igcc добавляет -pipe в Debug и оставляет решение GCC в Release."),
     "cli": ("Короткие команды", "Простой запрос версии и минимальная программа на C."),
+    "lto-ninja-build": ("Межмодульная оптимизация · Ninja",
+                        "Измерена только заключительная линковка одного набора объектов с -flto=auto. "
+                        "В igcc 0.2.2-1 используется системный lto1. Три последние строки показывают "
+                        "экспериментальные сборки lto1, которых нет в пакете. Вариант mold меняет "
+                        "лишь линковщик. Запуск полученной программы проверен вне таймера."),
+    "lto-zlib": ("Межмодульная оптимизация · zlib",
+                 "Линковка примера из zlib с -flto=auto. Те же варианты lto1, что в опыте с Ninja. "
+                 "Проверялся вывод программы. Время проверки исключено."),
 }
 EXPERIMENTS = {
     "host-files": ("Как собран сам GCC",
@@ -47,11 +59,15 @@ EXPERIMENTS = {
                 "Вывод о скорости других задач по этому тесту сделать нельзя."),
 }
 LABELS = {
-    "igcc-core": "igcc без кеша", "igcc-empty": "igcc, кеш пуст",
+    "igcc-core": "igcc, без кеша, авто -pipe", "igcc-empty": "igcc, кеш пуст",
     "igcc-warm": "igcc, кеш заполнен", "igcc-compiler": "igcc, только GCC",
     "igcc-no-pipe": "igcc без -pipe", "gcc-tools": "GCC + ccache + mold",
+    "gcc-mold": "GCC + mold",
     "gcc": "GCC", "Debian": "GCC из Debian",
     "Clang+BOLT": "Clang + BOLT", "GCC+BOLT": "GCC + BOLT",
+    "Clang-host": "Clang · профиль cc1 и cc1plus",
+    "LTO-PGO": "Clang · профиль lto1",
+    "LTO-PGO+BOLT": "Профиль lto1 + BOLT",
     "direct": "Напрямую", "bfd": "GNU ld.bfd", "lld": "LLD",
     "static glibc C": "C · статическая glibc", "AArch64 asm": "Ассемблер AArch64",
 }
@@ -62,6 +78,7 @@ NAMES = {
     "Eigen release": "Eigen · -O2", "version": "gcc -dumpfullversion",
     "tiny C compile": "Компиляция · -c", "tiny C compile + link": "Компиляция и линковка",
     "empty": "Первая сборка", "edit": "Изменён один файл", "warm": "Объекты удалены, кеш сохранён",
+    "header": "Изменён общий заголовок graph.h",
     "compile Eigen debug": "Eigen · -O0 -g", "compile Eigen release": "Eigen · -O2",
     "core zlib": "zlib", "core fmtlib": "fmt", "core ninja-build": "Ninja",
     "link 1 tiny object": "Один маленький объект", "link 9 objects": "9 объектов",
@@ -156,6 +173,24 @@ def trial(t):
     info = []
     if "object_hashes" in t:
         info.append(f'Сверено объектов по SHA-256 — {len(t["object_hashes"])}')
+    if "rebuilt" in t:
+        info.append(f'Обновлено объектов за сборку — {len(t["rebuilt"])}')
+        counts = t["counters"]["igcc"]
+        hits = counts["direct_cache_hit"] + counts["preprocessed_cache_hit"]
+        info.append(f'У igcc попаданий в кеш — {hits}, промахов — {counts["cache_miss"]}')
+    if "hashes" in t and "trace" in t:
+        hashes, trace = t["hashes"], t["trace"]
+        if hashes.keys() != times.keys() or trace.keys() != times.keys():
+            raise ValueError(f"{name}: missing LTO variant")
+        if (any(len(h) != 1 for h in hashes.values()) or
+                len({v[0] for k, v in hashes.items() if k != "mold"}) != 1):
+            raise ValueError(f"{name}: inconsistent LTO output")
+        calls = {(v["wpa"], v["ltrans"]) for v in trace.values()}
+        if len(calls) != 1 or min(next(iter(calls))) < 1:
+            raise ValueError(f"{name}: inconsistent LTO trace")
+        wpa, ltrans = calls.pop()
+        info.extend([f'Объектов на входе — {t["objects"]}', f'Вызовы lto1 за одну линковку — '
+                     f'{wpa} WPA и {ltrans} LTRANS', 'С ld.bfd программы совпали по SHA-256'])
     if "hot_stats" in t:
         stats = t["hot_stats"]
         info.append("Прямых попаданий ccache за серию с заполненным кешем — "

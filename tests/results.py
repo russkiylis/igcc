@@ -171,6 +171,15 @@ class Evidence(unittest.TestCase):
         packaging = (DATA / "packaging.log").read_text()
         for name in ("main", "1", "2"):
             self.assertIn(digest + "  " + name + ".deb", packaging)
+        replay = (DATA / "profile-rebuild.log").read_text()
+        self.assertIn("Different original and replay objects 0", replay)
+        self.assertEqual(replay.count(f"{digest}  igcc_{VERSION}_arm64.deb"), 2)
+        self.assertIn("Packages identical (cmp)", replay)
+        for meta in ("Installed-Size: ", "Version: "):
+            self.assertIn(next(s for s in package.splitlines() if s.startswith(meta)), replay)
+        for filename in ("compiler.profdata", "bolt/cc1.fdata", "bolt/cc1plus.fdata",
+                         "bolt/final/cc1", "bolt/final/cc1plus", "build/gcc/cc1", "build/gcc/cc1plus"):
+            self.assertGreaterEqual(replay.count(filename + ": OK"), 2)
 
     def test_dejagnu_totals(self):
         # Read the 12 igcc summaries only, not the system compiler control.

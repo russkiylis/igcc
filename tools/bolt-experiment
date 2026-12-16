@@ -1,5 +1,5 @@
 #!/bin/bash
-# Optional post-link experiment. Separate from the GCC PGO result until validated.
+# Post-link optimization of cc1 and cc1plus, kept separate from the original binaries.
 set -euo pipefail
 umask 022
 export LC_ALL=C PATH=/usr/bin:/bin
@@ -9,10 +9,25 @@ sources=${TRAIN_SRC:-$(dirname "$work")/train-src}
 bolt=/usr/lib/llvm-19/bin/llvm-bolt
 out=${BOLT_OUT:-$work/bolt}
 [[ -x "$bolt" ]]
+apply_profile() {
+    local exe=$1
+    [[ -s "$out/$exe.fdata" && ! -e "$out/final/$exe" ]]
+    echo "Optimizing $exe"
+    "$bolt" "$work/build/gcc/$exe" -o "$out/final/$exe" --thread-count=4 \
+        --data="$out/$exe.fdata" --reorder-blocks=ext-tsp --reorder-functions=cdsort \
+        --split-functions --split-all-cold --dyno-stats >"$out/$exe.optimize.log" 2>&1
+    test -x "$out/final/$exe"
+}
 case "${1:-both}" in
     both) [[ -f "$work/optimize.ok" ]]; targets=(cc1 cc1plus) ;;
     cc1|cc1plus) targets=("$1") ;;
-    *) echo "Usage: $0 [cc1|cc1plus|both]" >&2; exit 2 ;;
+    --from-profile)
+        [[ -f "$work/optimize.ok" && -f "$work/profile-import.ok" ]]
+        mkdir -p "$out/final"
+        for exe in cc1 cc1plus; do apply_profile "$exe"; done
+        echo "Candidates ready in $out/final"
+        exit 0 ;;
+    *) echo "Usage: $0 [cc1|cc1plus|both|--from-profile]" >&2; exit 2 ;;
 esac
 mkdir -p "$out"/{instrument,profiles,final}
 for exe in "${targets[@]}"; do
@@ -41,12 +56,9 @@ for level in -O0 -O2; do
 done
 unset COMPILER_PATH
 for exe in "${targets[@]}"; do
-    echo "Optimizing $exe"
     files=("$out/profiles/$exe.fdata"*)
     [[ ${#files[@]} = 4 ]]
     merge-fdata-19 "${files[@]}" >"$out/$exe.fdata"
-    "$bolt" "$work/build/gcc/$exe" -o "$out/final/$exe" --thread-count=4 \
-        --data="$out/$exe.fdata" --reorder-blocks=ext-tsp --reorder-functions=cdsort \
-        --split-functions --split-all-cold --dyno-stats >"$out/$exe.optimize.log" 2>&1
+    apply_profile "$exe"
 done
 echo "Candidates ready in $out/final"

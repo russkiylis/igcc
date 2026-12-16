@@ -1,0 +1,35 @@
+Programs used by bench/lto.py. Sizes in bytes after strip.
+Debian 29318760
+original file    3848eb2e43c6d64ad6092f0489c4dfbd04f9ab9db659dc40d80d11651fd3bd1d
+stripped output  3848eb2e43c6d64ad6092f0489c4dfbd04f9ab9db659dc40d80d11651fd3bd1d
+Clang-host 40172176
+original file    05f0ca1b44f3f67217b71966fd8ff1b809f485686166ce6d9d51d5818af77884
+stripped output  76b965075e29a746f9108b922cc68db8dbd79d17934232bc675cb779fdc44008
+Clang-cc-BOLT 79879600
+original file    7686cd2fb16aef609ec8b4ce0b4e1a74a89d6e643371d12c6333a5cc5fb12ca3
+stripped output  47c85d80c37e424e2431d0822466b99a16d322665f045ec229feae36663a5600
+LTO-PGO 40279024
+original file    42416ff35bbb6f0b932d115386b9042c31d64b702b940ff7b845fef05bb35fec
+stripped output  3ad210bfda8402173ce86807f25089c45c229a034792bd7a39daf802d03491d1
+LTO-PGO+BOLT 80016864
+original file    c8793c41f3b848c86b903b23e4ef6c74fc98c2a630785eba83ab8f0a6925fca4
+stripped output  d704198d006516cf48426aeb5f1bb76c4f8f12e7a1f3cee4c6434f86cf1546ef
+Clang IR training on libpng and JsonCpp, dedicated lto1
+Training LTO on png
+Training LTO on json
+Instrumentation level: IR  entry_first = 0
+Total functions: 48591
+Maximum function count: 13371859
+Maximum internal block count: 36551513
+BOLT on .
+BOLT-WARNING: 1 collisions detected while hashing binary objects. Use -v=1 to see the list.
+BOLT-INFO: 7403 out of 46406 functions in the binary (16.0%) have non-empty execution profile
+BOLT-INFO: 235 functions with profile could not be optimized
+BOLT-INFO: basic block reordering modified layout of 4819 functions (65.10% of profiled, 10.27% of total)
+BOLT on native-lto
+BOLT-WARNING: 3 collisions detected while hashing binary objects. Use -v=1 to see the list.
+BOLT-INFO: 7018 out of 46525 functions in the binary (15.1%) have non-empty execution profile
+BOLT-INFO: 229 functions with profile could not be optimized
+BOLT-INFO: basic block reordering modified layout of 4466 functions (63.64% of profiled, 9.49% of total)
+Clang hash mismatch diagnostics in dedicated build (all-gcc)
+105
