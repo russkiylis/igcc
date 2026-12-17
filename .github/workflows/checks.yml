@@ -25,6 +25,11 @@ jobs:
           python3 -B review/members/verify.py --exercise
           python3 -B review/members/fields.py review/members/fields.json
           bash -n review/members/screen.sh
+          python3 -B review/members/check_filter.py
+          python3 -B review/members/test_filter.py
+          python3 -B review/profiles/qt.py review/profiles/data/qt-040.json.gz
+          python3 -B review/scopes/test_screen.py
+          python3 -B review/walk/test_offline.py
           python3 -B review/qt-codegen/verify.py
           python3 -B releases/0.4.0/verify_release.py
       - name: Check logs and measurement scripts

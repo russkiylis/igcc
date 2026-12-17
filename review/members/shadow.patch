@@ -1,0 +1,60 @@
+--- a/gcc/cp/name-lookup.cc
++++ b/gcc/cp/name-lookup.cc
+@@ -1863,0 +1864,39 @@
++/* Count each prediction, still completing all GCC lookups.  */
++static struct igcc_audit_counters
++{
++  unsigned long long calls, steps, found, misses, skipped, wrong;
++  unsigned long long eligible, eligible_steps, type_misses, type_steps;
++  ~igcc_audit_counters ()
++  {
++    if (getenv ("IGCC_FILTER_STATS"))
++      fprintf (stderr, "igcc-filter-v1 %llu %llu %llu %llu %llu %llu"
++               " %llu %llu %llu %llu\n", calls, steps, found,
++               misses, skipped, wrong, eligible, eligible_steps,
++               type_misses, type_steps);
++  }
++} igcc_audit;
++
++struct igcc_audit_search
++{
++  bool miss, can_filter, want_type, found;
++  unsigned steps;
++  igcc_audit_search (tree t, tree id, bool type)
++    : miss (igcc_field_miss (t, id)),
++      can_filter (igcc_open_slot (t).matches (t, TYPE_FIELDS (t))
++                  && igcc_open_slot (t).inserted >= 12),
++      want_type (type), found (false), steps (0) {}
++  ~igcc_audit_search ()
++  {
++    ++igcc_audit.calls;
++    igcc_audit.steps += steps;
++    igcc_audit.found += found;
++    igcc_audit.misses += miss;
++    igcc_audit.skipped += miss ? steps : 0;
++    igcc_audit.wrong += miss && found;
++    igcc_audit.eligible += can_filter;
++    igcc_audit.eligible_steps += can_filter ? steps : 0;
++    igcc_audit.type_misses += miss && want_type;
++    igcc_audit.type_steps += miss && want_type ? steps : 0;
++  }
++};
++
+@@ -1869,2 +1908 @@
+-  if (igcc_field_miss (klass, name))
+-    return NULL_TREE;
++  igcc_audit_search trial (klass, name, want_type);
+@@ -1872,0 +1911 @@
++      ++trial.steps;
+@@ -1879 +1918,4 @@
+-	    return temp;
++            {
++              trial.found = true;
++              return temp;
++            }
+@@ -1897 +1939,4 @@
+-	return decl;
++        {
++          trial.found = true;
++          return decl;
++        }

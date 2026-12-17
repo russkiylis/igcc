@@ -26,11 +26,11 @@ def paired(rows, labels, metric, first=None):
     return statistics.geometric_mean(ratios)
 
 
-def stats(data, expected, *, calibration=False):
+def stats(data, expected, *, calibration=False, inputs=None, expected_stderr=None):
     labels = data["labels"]
     require(len(labels) == 2 and all(re.fullmatch("[0-9a-f]{64}", h)
                                     for h in data["frontends"].values()), "compiler identity")
-    check_measurements(data, *labels, calibration=calibration)
+    check_measurements(data, *labels, calibration=calibration, inputs=inputs, expected_stderr=expected_stderr)
     require(data["rounds"] >= 4, "need at least two pairs in each order")
     rows = [r for r in data["trials"] if r["role"] == "project"]
     require(expected and {(r["name"], r["mode"]) for r in rows} == expected,
@@ -50,13 +50,14 @@ def fingerprint(data):
             for r in data["trials"] if r["role"] == "project"}
 
 
-def screen(data, expected, *, reference=None, minimum=0.01):
+def screen(data, expected, *, reference=None, minimum=0.01, inputs=None, expected_stderr=None):
+    """Apply the same independently supplied input and diagnostic checks to both series."""
     require(math.isfinite(minimum) and 0 <= minimum < 1, "minimum saving")
-    current = stats(data, expected)
+    current = stats(data, expected, inputs=inputs, expected_stderr=expected_stderr)
     floor = minimum
     noise = None
     if reference is not None:
-        noise = stats(reference, expected, calibration=True)
+        noise = stats(reference, expected, calibration=True, inputs=inputs, expected_stderr=expected_stderr)
         require(data["frontends"][data["labels"][0]] ==
                 reference["frontends"][reference["labels"][0]], "different A/A control")
         require(fingerprint(data) == fingerprint(reference)

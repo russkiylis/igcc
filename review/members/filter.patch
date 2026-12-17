@@ -1,0 +1,103 @@
+--- a/gcc/cp/name-lookup.cc
++++ b/gcc/cp/name-lookup.cc
+@@ -1776,0 +1777,87 @@
++/* Experimental per-process negative filter for classes under construction.
++   We never return a saved tree.  A collision may cost an extra search.
++   The addresses below are compared as numbers and never dereferenced.  */
++struct igcc_open_fields
++{
++  uintptr_t owner, head;
++  unsigned uid, inserted;
++  unsigned long long bits[8];
++
++  bool matches (tree t, tree first) const
++  {
++    return (owner == (uintptr_t) t && uid == TYPE_UID (t)
++            && head == (uintptr_t) first);
++  }
++};
++
++static igcc_open_fields igcc_open[64];
++
++static inline igcc_open_fields &
++igcc_open_slot (tree t)
++{
++  return igcc_open[TYPE_UID (t) & 63];
++}
++
++/* Called on the successful path, before the list is modified.  A
++   TYPE_DECL can be appended with no change to the head pointer.  */
++void
++igcc_insert_field (tree t, tree member)
++{
++  igcc_open_fields &slot = igcc_open_slot (t);
++  tree first = TYPE_FIELDS (t);
++  if (!first)
++    {
++      if (modules_p () || !TYPE_BEING_DEFINED (t) || LAMBDA_TYPE_P (t)
++          || COMPLETE_TYPE_P (t) || ANON_AGGR_TYPE_P (t))
++        {
++          slot.owner = 0;
++          return;
++        }
++      slot = {};
++      slot.owner = (uintptr_t) t;
++      slot.uid = TYPE_UID (t);
++    }
++  else if (!slot.matches (t, first))
++    return;
++
++  bool append = TREE_CODE (member) == TYPE_DECL;
++  tree id = DECL_NAME (member);
++  if ((append && DECL_CHAIN (member))
++      || (TREE_CODE (member) == FIELD_DECL
++          && (!TREE_TYPE (member) || ANON_AGGR_TYPE_P (TREE_TYPE (member))))
++      || (id && TREE_CODE (id) != IDENTIFIER_NODE))
++    {
++      slot.owner = 0;
++      return;
++    }
++  slot.head = (uintptr_t) ((append && first) ? first : member);
++  ++slot.inserted;
++  if (id)
++    {
++      unsigned h = IDENTIFIER_HASH_VALUE (id);
++      slot.bits[(h >> 6) & 7] |= 1ULL << (h & 63);
++    }
++}
++
++/* Called by both the parser and template instantiation.  The next pass
++   reverses part of the list and may synthesize more declarations.  */
++void
++igcc_close_fields (tree t)
++{
++  igcc_open_fields &slot = igcc_open_slot (t);
++  if (slot.owner == (uintptr_t) t)
++    slot.owner = 0;
++}
++
++static inline bool
++igcc_field_miss (tree t, tree name)
++{
++  const igcc_open_fields &slot = igcc_open_slot (t);
++  if (!slot.matches (t, TYPE_FIELDS (t)) || slot.inserted < 12
++      || COMPLETE_TYPE_P (t) || !TYPE_BEING_DEFINED (t) || errorcount
++      || !name || TREE_CODE (name) != IDENTIFIER_NODE)
++    return false;
++  unsigned h = IDENTIFIER_HASH_VALUE (name);
++  return !(slot.bits[(h >> 6) & 7] & (1ULL << (h & 63)));
++}
++
+@@ -1781,0 +1869,2 @@
++  if (igcc_field_miss (klass, name))
++    return NULL_TREE;
+--- a/gcc/cp/semantics.cc
++++ b/gcc/cp/semantics.cc
+@@ -3907,0 +3908,2 @@
++      extern void igcc_insert_field (tree, tree);
++      igcc_insert_field (current_class_type, decl);
+--- a/gcc/cp/class.cc
++++ b/gcc/cp/class.cc
+@@ -7990,0 +7991,2 @@
++  extern void igcc_close_fields (tree);
++  igcc_close_fields (t);

@@ -79,18 +79,23 @@ def check(doc):
             print(f"{n/total.total():6.2%} {name[:90]}")
 
 
-def sample(args, tmp):
-    top = args.top.resolve(strict=True)
-    work = args.work.resolve(strict=True)
-    directory = top/"frontends"/args.label
-    program = (directory/"cc1plus").resolve(strict=True)
-    resolve = symbols(program)
+def build_plugin(work, tmp):
     plugin = tmp/"self.so"
     src = work/"src"
     inc = [work/"build/gcc", src/"gcc", src/"include", src/"libcpp/include", src/"libcody",
            src/"libdecnumber", src/"libdecnumber/bid", work/"build/libdecnumber"]
     sp.run(["g++-14", "-std=gnu++17", "-O2", "-shared", "-fPIC", "-fno-rtti", "-fno-exceptions",
             *["-I"+str(p) for p in inc], HERE/"self.cc", "-o", plugin, "-lrt"], check=True, cwd=tmp)
+    return plugin
+
+
+def sample(args, tmp):
+    top = args.top.resolve(strict=True)
+    work = args.work.resolve(strict=True)
+    directory = top/"frontends"/args.label
+    program = (directory/"cc1plus").resolve(strict=True)
+    resolve = symbols(program)
+    plugin = build_plugin(work, tmp)
     data = dict(arch=platform.machine(), kernel=platform.release(), program=sha(program), pch=False,
                 plugin=sha(HERE/"self.cc"), rounds=args.rounds, interval_ns=1000000, units=[])
     env = ENV | dict(COMPILER_PATH=str(directory), TMPDIR=str(tmp), HOME=str(tmp))

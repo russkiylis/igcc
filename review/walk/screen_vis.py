@@ -1,13 +1,11 @@
 #!/usr/bin/env python3
 """Use the unchanged scope screen with an independently verified amd64 QCustomPlot reference."""
 from argparse import ArgumentParser
-from functools import partial
 import gzip
 from hashlib import sha256
 import json
 from pathlib import Path
 import sys
-from unittest.mock import patch
 
 HERE = Path(__file__).resolve().parent
 SCOPES = HERE.parent/"scopes"
@@ -42,11 +40,8 @@ def decide(candidate, same):
                        and series["frontends"][series["labels"][0]] == baseline["original"],
                        "wrong driver or native040 base")
     expected = {(name, "syntax") for name in verify.PROJECTS}
-    checked = partial(verify.check_measurements, inputs=inputs, expected_stderr=expected_warnings())
-    # Only supply the existing checker's optional reference parameters.
-    # Preserve the ordering, summary, calibration, threshold and result rules.
-    with patch.object(screen, "check_measurements", checked):
-        return screen.screen(candidate, expected, reference=same)
+    return screen.screen(candidate, expected, reference=same, inputs=inputs,
+                         expected_stderr=expected_warnings())
 
 
 if __name__ == "__main__":
