@@ -39,4 +39,4 @@ python3 "$p/line-scan/diagnostics.py" . results/candidate.json --repeat 4 --comp
 python3 "$p/line-scan/diagnostics.py" . results/c.json --lang c --repeat 4 --compare control-c --compare resume-c --require resume-c
 ~~~
 
-Проверить уже записанные данные можно из корня проекта командой `python3 review/line-scan/verify_full.py`. Для проверки на установленном пакете использовать `--compare installed --require installed`. [Отдельная модель](check_patch.py) проверяет перенос при каждом росте, разбиение строк и индекс кеша. [Микрозамеры C++ и Rust](../CONTEXT.md) относятся только к сканированию. Считать их ускорением всей сборки нельзя.
+Проверить уже записанные данные можно из корня проекта командой `python3 review/line-scan/verify_full.py`. Для проверки на установленном пакете использовать `--compare installed --require installed`. [Отдельная модель](check_patch.py) проверяет перенос при каждом росте, разбиение строк и индекс кеша. Микрозамеры C++ и Rust относятся только к сканированию. Считать их ускорением всей сборки нельзя.

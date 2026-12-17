@@ -21,12 +21,14 @@ jobs:
       - name: Check source records
         run: |
           cmp LICENSE COPYING
+          test -z "$(git ls-files --cached --ignored --exclude-per-directory=.gitignore)"
           python3 -B review/ledger.py
           python3 -B review/members/verify.py --exercise
           python3 -B review/members/fields.py review/members/fields.json
           bash -n review/members/screen.sh
           python3 -B review/members/check_filter.py
           python3 -B review/members/test_filter.py
+          python3 -B review/fold/stats.py review/fold/fold.json
           python3 -B review/profiles/qt.py review/profiles/data/qt-040.json.gz
           python3 -B review/scopes/test_screen.py
           python3 -B review/walk/test_offline.py
@@ -51,7 +53,3 @@ jobs:
           python3 -B bench/fleet/report.py --complete
           python3 -B bench/fleet/table.py
           for recipe in bench/fleet/recipes/*.sh bench/github/*.sh tools/source-bundle; do bash -n "$recipe"; done
-      - name: Test the local monitor
-        run: |
-          python3 -B -m unittest discover -s tools/dashboard
-          node --check tools/dashboard/app.js

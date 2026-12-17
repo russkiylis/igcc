@@ -57,7 +57,7 @@ ninja -C real-igcc -d stats -j10 galleryexample contactlistexample
 qt6-base-dev qt6-base-private-dev qt6-shadertools-dev qt6-shader-baker qt6-svg-dev qt6-declarative-dev qt6-declarative-private-dev qt6-tools-dev qt6-tools-dev-tools qt6-5compat-dev libicu-dev libgl-dev libegl-dev libxkbcommon-dev libsqlite3-dev libssl-dev libyaml-cpp-dev libzstd-dev
 ~~~
 
-Наличие системных библиотек меняет число доступных целей. Сверяй план до запуска. Не устанавливай эти зависимости на физическую систему домашних стендов. [Инструкция для стенда](../../docs/X86-STAND.md).
+Наличие системных библиотек меняет число доступных целей. Сверяй план до запуска. Для проверки зависимостей удобно использовать отдельный образ Debian.
 
 ~~~sh
 bench="$PWD/bench/github"

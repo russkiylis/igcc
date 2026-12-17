@@ -162,4 +162,4 @@ ctest --test-dir build-igcc --output-on-failure
 
 **Цель 1.0** — ускорение вдвое с нуля и впятеро после свежих правок без PCH. До неё ещё есть работа.
 
-[Сборка amd64](docs/AMD64-BUILD.md) · [Сборка ARM64](docs/BUILD.md) · [Дорожная карта](ROADMAP.md) · [Ревью GCC](review/STATUS.md) · [Локальный дашборд](tools/dashboard/README.md) · [Как помочь](CONTRIBUTING.md) · [Лицензии](NOTICE.md)
+[Сборка amd64](docs/AMD64-BUILD.md) · [Сборка ARM64](docs/BUILD.md) · [Дорожная карта](ROADMAP.md) · [Ревью GCC](review/STATUS.md) · [Как помочь](CONTRIBUTING.md) · [Лицензии](NOTICE.md)

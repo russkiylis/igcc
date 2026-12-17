@@ -2,12 +2,10 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Validate negative field predictions against the original lookup on a portable Qt subset."""
 import argparse
-import json
 from pathlib import Path
-import subprocess
-import tempfile
 
 import fields
+from observe import load, run_pair
 from count import HERE, quick, require
 
 SIGNAL = b"igcc-filter-v1 "
@@ -20,10 +18,6 @@ def parse(data):
     values = [int(x) for x in line[len(SIGNAL):].split()]
     require(len(values) == len(COLUMNS), "unexpected columns")
     return dict(zip(COLUMNS, values)), b"".join(s for s in lines if s != line)
-
-
-def load(path):
-    return json.loads(path.read_text())
 
 
 def check_build(control, other, variant):
@@ -71,43 +65,6 @@ def verify(data):
     return totals
 
 
-def run(args):
-    manifest = load(quick.LIST)
-    folder = args.run.resolve(strict=True)
-    data = dict(archive_sha256=quick.digest(args.archive), rows={})
-    require(not args.result.exists(), "output exists")
-    for name in ("control", "shadow"):
-        data[name] = load(folder / name / "verified.json")
-        require(data[name]["cc1plus"] == quick.digest(folder / name / "cc1plus"), name)
-    check_build(data["control"], data["shadow"], "shadow")
-    with tempfile.TemporaryDirectory() as td:
-        root = Path(td).resolve()
-        quick.unpack(args.archive, root)
-        obj = root / "test.o"
-        db = quick.BASE / "plans/real-gcc/compile_commands.json"
-        for case, flags, source in quick.compiler_rows(manifest, db):
-            row = data["rows"][case["id"]] = {}
-            source = source.replace(quick.ORIGINAL, str(root))
-            flags = quick.rebase_flags(flags, root)
-            for name in ("control", "shadow"):
-                cmd = ["/usr/bin/g++", "-B" + str(folder / name) + "/", *flags, "-c", source, "-o", str(obj)]
-                proc = subprocess.run(cmd, cwd=root / "real-gcc", capture_output=True,
-                                      env=dict(quick.environment(), IGCC_FILTER_STATS="1"))
-                require(proc.returncode == 0, proc.stderr[-950:])
-                row[name] = quick.digest(obj)
-                obj.unlink()
-                if name == "control":
-                    warnings = proc.stderr
-                else:
-                    counters, actual = parse(proc.stderr)
-                    row["counters"] = counters
-                    require(warnings == actual, "changed diagnostics")
-                    print(case["id"], counters["skipped"], counters["wrong"], flush=True)
-    with args.result.open("x") as f:
-        json.dump(data, f, indent=2, sort_keys=True)
-        f.write("\n")
-
-
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("result", type=Path)
@@ -116,5 +73,5 @@ if __name__ == "__main__":
     args = ap.parse_args()
     if args.run:
         require(args.archive, "missing --archive")
-        run(args)
+        run_pair(args, "shadow", "IGCC_FILTER_STATS", check_build, parse)
     print(verify(load(args.result)))

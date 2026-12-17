@@ -23,7 +23,7 @@ From a full clone, the following offline checks use Python 3.11 or newer and Git
 python3 -B review/ledger.py
 python3 -B -m unittest discover -s bench/github
 python3 -B -m unittest discover -s bench/fleet
-python3 -B -m unittest discover -s tools/dashboard
+python3 -B -m unittest discover -s bench/edit
 python3 -B bench/github/report.py
 python3 -B releases/0.4.0/verify_release.py
 ~~~

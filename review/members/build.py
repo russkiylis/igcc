@@ -15,6 +15,7 @@ walk = util.module_from_spec(SPEC)
 SPEC.loader.exec_module(walk)
 
 PATCHES = {
+    "fold": "4fa136bf76b781613e48d83520fca77242760d6cfd705b2cf33e24fc50eee86b",
     "filter": "43ffe2057035c33befc7d3a6947d4ce551eccfffd7669b5ba44b75b50c51e8f0",
     "shadow": "9308e0703a31670b968b89fa2bb1595bfb941e679abb1320ab3f9fd04605b1f3",
     "counts": "3fc74780c77cf1efe9da8bdb3eb287b5ae37f0dd08fb9b38810c40ba9e8388c9",
@@ -38,13 +39,19 @@ def build(work, out, variant, jobs):
     layers = [] if variant == "control" else [variant]
     if variant == "shadow":
         layers.insert(0, "filter")
-    patches = [HERE / (v + ".patch") for v in layers]
+    patches = [(HERE.parent / "fold" if v == "fold" else HERE) / (v + ".patch") for v in layers]
     if walk.sha(manifest) != expected or any(walk.sha(p) != PATCHES[p.stem] for p in patches):
         raise ValueError("unexpected inputs")
     source = "src/gcc/cp/name-lookup.cc"
     files = [source, "optimize.log", "compiler.profdata", "build/gcc/cp/name-lookup.o",
              "build/gcc/cc1plus", "build/gcc/cc1plus-checksum.cc", "build/gcc/cc1plus-checksum.o"]
     stems = ["cp/name-lookup"]
+    if variant == "fold":
+        stems = ["cp/cp-gimplify"]
+        extra = "src/gcc/cp/cp-gimplify.cc"
+        if walk.sha(work / extra) != "5a7da934f8d31e41adcf40017012d502c1701ed459d3e0a7acee8d98b2cb5cc3":
+            raise ValueError("unexpected cp-gimplify source")
+        files.extend([extra, "build/gcc/cp/cp-gimplify.o"])
     if "filter" in layers:
         stems.extend(EXTRA)
         for stem, fingerprint in EXTRA.items():

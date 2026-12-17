@@ -1,0 +1,68 @@
+--- a/gcc/cp/cp-gimplify.cc
++++ b/gcc/cp/cp-gimplify.cc
+@@ -1335,0 +1336,33 @@
++/* Research counters only. Never used to time a compiler.  */
++struct igcc_fold_totals
++{
++  unsigned long long calls, probes, hits, replaced_hits, save_copies;
++  unsigned long long stores, changed, restricted, visits, repeats;
++  unsigned long long clears, active, cleared;
++  unsigned long long unhandled[MAX_TREE_CODES];
++};
++
++static igcc_fold_totals igcc_fold[2];
++
++static struct igcc_fold_report
++{
++  ~igcc_fold_report ()
++  {
++    if (!getenv ("IGCC_FOLD_STATS"))
++      return;
++    for (unsigned i = 0; i != 2; ++i)
++      {
++        const auto &s = igcc_fold[i];
++        fprintf (stderr, "igcc-fold-v1 %u %llu %llu %llu %llu %llu %llu %llu"
++                 " %llu %llu %llu %llu %llu %llu", i, s.calls, s.probes, s.hits,
++                 s.replaced_hits, s.save_copies, s.stores, s.changed, s.restricted,
++                 s.visits, s.repeats, s.clears, s.active, s.cleared);
++        for (unsigned j = 0; j < MAX_TREE_CODES; ++j)
++          if (s.unhandled[j])
++            fprintf (stderr, " %s=%llu", get_tree_code_name ((tree_code) j),
++                     s.unhandled[j]);
++        fputc ('\n', stderr);
++      }
++  }
++} igcc_fold_report_at_exit;
++
+@@ -1339,0 +1373,2 @@
++  auto &igcc_walk = igcc_fold[(data->flags & ff_mce_false) != 0];
++  ++igcc_walk.visits;
+@@ -1383,0 +1419,1 @@
++      ++igcc_walk.repeats;
+@@ -2915,0 +2952,9 @@
++  for (unsigned i = 0; i != 2; ++i)
++    {
++      ++igcc_fold[i].clears;
++      if (fold_caches[i] && fold_caches[i]->elements ())
++        {
++          ++igcc_fold[i].active;
++          igcc_fold[i].cleared += fold_caches[i]->elements ();
++        }
++    }
+@@ -2935,0 +2981,2 @@
++  auto &igcc_here = igcc_fold[(flags & ff_mce_false) != 0];
++  ++igcc_here.calls;
+@@ -2946,0 +2994,1 @@
++  ++igcc_here.probes;
+@@ -2952,0 +3001,3 @@
++      ++igcc_here.hits;
++      igcc_here.replaced_hits += *cached != x;
++      igcc_here.save_copies += TREE_CODE (x) == SAVE_EXPR && *cached != x;
+@@ -3548,0 +3600,1 @@
++      ++igcc_here.unhandled[code];
+@@ -3559,0 +3612,2 @@
++      ++igcc_here.stores;
++      igcc_here.changed += x != org_x;
+@@ -3564,0 +3619,2 @@
++  else
++    ++igcc_here.restricted;

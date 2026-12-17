@@ -97,7 +97,7 @@ class Packaging(unittest.TestCase):
                      "tools/check-source", "packaging/control", "packaging/changelog", "packaging/igcc.1"):
             shutil.copy2(ROOT / name, self.repo / name)
         for name in ("COPYING", "LICENSE", "NOTICE.md", "README.md", "GUIDE.ru.md", "CONTRIBUTING.md",
-                     "CONTEXT.md", "ROADMAP.md", "pilot/igcc-pilot",
+                     "ROADMAP.md", "pilot/igcc-pilot",
                      "debian-source/debian/changelog", "corpus/test.dsc", "corpus/test.tar.gz"):
             (self.repo / name).write_text("fixture\n")
         for name in ("debian", "profiles", "src/gcc", "build/gcc", "stamps"):
@@ -155,6 +155,11 @@ class Packaging(unittest.TestCase):
             (self.work / name).write_text(name + "\n")
             if name in binaries:
                 (self.work / name).chmod(0o755)
+        local = ("CONTEXT.md", "review/CONTEXT.md", "docs/WORKLOG.md", "docs/X86-STAND.md",
+                 "tools/dashboard/local.txt", "tools/stand.py", "tools/stand-box", "tests/stand.py")
+        for name in local:
+            (self.repo / name).parent.mkdir(exist_ok=True)
+            (self.repo / name).write_text("private fixture\n")
         self.command("tools/source-bundle", arch=arch)
         suffix = "_amd64" if arch == "amd64" else ""
         path = self.repo / "dist" / f"igcc_{VERSION}{suffix}_source.tar.gz"
@@ -163,6 +168,8 @@ class Packaging(unittest.TestCase):
                 return bundle.extractfile(f"igcc-{VERSION}/{name}").read().decode()
             self.assertEqual(read("target"), TARGETS[arch] + "\n")
             self.assertIn("fixture", read("pilot/igcc-pilot"))
+            for name in local:
+                self.assertNotIn(f"igcc-{VERSION}/{name}", bundle.getnames())
             self.assertEqual("bolt-19" in read("versions.txt"), bolt)
             self.assertEqual(f"igcc-{VERSION}/bolt-data.tar.gz" in bundle.getnames(), bolt)
             for manifest, files in [("profile.sha256", profiles), ("reference.sha256", binaries)]:
@@ -232,11 +239,25 @@ class Packaging(unittest.TestCase):
         front = self.work / "build/gcc"
         self.command("gcc-14", "test.c", "-o", front / "cc1")
         shutil.copy2(front / "cc1", front / "cc1plus")
+        # The fixture has no GCC sources and its test ELF cannot emit GCC diagnostics.
+        # Exercise both outcomes of the package hook. Real releases use the actual probe.
+        probe = self.repo / "review/backtrace/smoke.py"
+        probe.parent.mkdir()
+        probe.write_text(
+            "import sys\nfrom pathlib import Path\n"
+            "assert sys.argv[2] == '--cc1plus'\n"
+            "assert Path(sys.argv[3]).is_file() and Path(sys.argv[3]).name == 'cc1plus'\n"
+            "sys.exit(1 if Path('fail-probe').exists() else 0)\n")
         for phase, arg, method in [("plain", ["--plain"], "plain"), ("optimize", [], "PGO + ThinLTO")]:
             version = VERSION + ("~plain" if phase == "plain" else "")
             package = self.repo / "dist" / f"igcc_{version}_{arch}.deb"
             stamp = self.work / f"{phase}.ok"
             stamp.touch()
+            if not arg:
+                marker = self.repo / "fail-probe"
+                marker.touch()
+                self.command("tools/package", *arg, fail="stack test")
+                marker.unlink()
             self.command("tools/package", *arg)
             self.command("tools/check-package", package)
             self.assertEqual(self.command("dpkg-deb", "-f", package, "Version"), version)

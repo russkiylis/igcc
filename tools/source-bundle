@@ -17,9 +17,17 @@ stage=$(mktemp -d "$PWD/build/src.XXXXXXXX")
 trap 'rm -rf -- "$stage"' EXIT
 src=$stage/$base
 mkdir -p "$src"/{debian-source,corpus}
-cp -R COPYING LICENSE NOTICE.md Makefile VERSION README.md GUIDE.ru.md CONTRIBUTING.md CONTEXT.md ROADMAP.md \
-    bench docs packaging patches pilot src \
-    tests tools review releases experimental feedback "$src/"
+# A working directory can also contain local monitoring tools and journals.
+# Copy tracked project files only. Unpacked source releases have no Git index.
+public=(COPYING LICENSE NOTICE.md Makefile VERSION README.md GUIDE.ru.md CONTRIBUTING.md ROADMAP.md
+        bench docs packaging patches pilot src tests tools review releases experimental feedback)
+if [[ -e .git ]]; then
+    git ls-files -z -- "${public[@]}" | tar -cf - --no-recursion --null -T - | tar -xf - -C "$src"
+else
+    tar --exclude=tools/dashboard --exclude=tools/stand.py --exclude=tools/stand-box \
+        --exclude=tests/stand.py --exclude=docs/WORKLOG.md --exclude=docs/X86-STAND.md \
+        --exclude=review/CONTEXT.md -cf - "${public[@]}" | tar -xf - -C "$src"
+fi
 printf '%s\n' "$version" >"$src/VERSION"
 printf '%s\n' "$target" >"$src/target"
 find "$src" -type d -name __pycache__ -prune -exec rm -rf -- {} +
