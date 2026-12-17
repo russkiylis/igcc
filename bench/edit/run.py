@@ -18,7 +18,7 @@ from fixture import Project
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from common import ENV, run, source, timed
 
-MODES = ("gcc", "gcc-cache", "igcc", "igcc-core", "igcc-nocache", "igcc-nopipe",
+MODES = ("gcc", "gcc-cache", "clang", "igcc", "igcc-core", "igcc-nocache", "igcc-nopipe",
          "gcc-batch", "igcc-batch")
 DEFAULT_MODES = ("gcc", "igcc")
 OVERRIDES = {"igcc-core": {"IGCC_CACHE": "0", "IGCC_PIPE": "0"},
@@ -98,6 +98,9 @@ class Build:
         self.mold = args.linker == "mold"
         self.qt = project.kind == "qt"
         compiler = "ig++" if mode.startswith("igcc") else "g++"
+        if mode == "clang":
+            compiler = "clang++-19"
+        compiler_id = "Clang" if mode == "clang" else "GNU"
         flags = ["-G", "Ninja", "-DCMAKE_BUILD_TYPE="+args.config,
                  "-DCMAKE_CXX_COMPILER=/usr/bin/"+compiler, "-DEDIT_BATCH="+str(self.batch),
                  "-DCMAKE_DISABLE_PRECOMPILE_HEADERS=ON", "-DCMAKE_UNITY_BUILD=OFF",
@@ -116,11 +119,13 @@ class Build:
         ms = timed("cmake", "-S", project.path, "-B", out, *flags, env=self.env | {"IGCC_CACHE": "0"})
         marker, = (out/"CMakeFiles").glob("*/CMakeCXXCompiler.cmake")
         cmake = marker.read_text()
-        if 'set(CMAKE_CXX_COMPILER_ID "GNU")' not in cmake:
-            raise RuntimeError("CMake did not recognize GCC")
+        if f'set(CMAKE_CXX_COMPILER_ID "{compiler_id}")' not in cmake:
+            raise RuntimeError("CMake did not recognize " + compiler_id)
         commands = json.loads((out/"compile_commands.json").read_text())
         check_commands(commands, self.batch)
-        self.record = dict(configure_ms=round(ms, 3), options=flags,
+        public_flags = ["-DPLOT_HEADERS=$UPSTREAM/" + include.name if f.startswith("-DPLOT_HEADERS=")
+                        else f for f in flags]
+        self.record = dict(configure_ms=round(ms, 3), options=public_flags, compiler_id=compiler_id,
                            overrides=OVERRIDES.get(mode, {}), compile_commands=len(commands),
                            compiler=re.search(r'set\(CMAKE_CXX_COMPILER_VERSION "([^"]+)"', cmake)[1])
 
@@ -200,6 +205,8 @@ def benchmark(root, args):
     tools = {name: run(name, "--version", read=True).splitlines()[0]
              for name in ("gcc", "g++", "ig++", "ccache", "mold", "cmake", "ninja")
              if Path("/usr/bin", name).is_file()}
+    if "clang" in args.modes:
+        tools["clang++-19"] = run("/usr/bin/clang++-19", "--version", read=True).splitlines()[0]
     if any(m.startswith("igcc") for m in args.modes):
         tools["package"] = run("dpkg-query", "-W", "igcc", read=True)
     if qt:

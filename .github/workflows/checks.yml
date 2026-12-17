@@ -37,6 +37,8 @@ jobs:
       - name: Check logs and measurement scripts
         run: |
           python3 -B -m unittest discover -s tests -p test_igcc_bars.py
+          python3 -B -m unittest discover -s bench/edit
+          python3 -B bench/edit/three.py
           python3 -B -m unittest discover -s bench/github
           python3 -B -m unittest discover -s bench/fleet
           python3 -B -m unittest discover -s bench/scale

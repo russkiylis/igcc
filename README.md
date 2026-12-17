@@ -46,6 +46,8 @@ ctest --test-dir build-igcc --output-on-failure
 
 ## Measurements
 
+[**Four fresh Qt edits on three machines**](bench/edit/three/) · [Time bars](bench/edit/three/fresh.svg) · [Debug, Release and RelWithDebInfo](bench/edit/three/configs.svg)
+
 [**45 builds on three machines**](releases/0.4.0/fleet/) · [Five-project totals](releases/0.4.0/fleet/totals.svg) · [Qt with Clang](releases/0.4.0/github/qt.svg) · [Reproduce on Debian](bench/fleet/)
 
 On **oneTBB, Protobuf, OpenSSL, FFmpeg and OpenCV**, igcc had the lowest build time in all ten x86 comparisons. Clang led on ARM64 for OpenSSL and FFmpeg and finished the five projects 6.1 s ahead of igcc. Each combination ran once. [Flags and runtime checks](bench/fleet/README.md)
@@ -127,6 +129,8 @@ ctest --test-dir build-igcc --output-on-failure
 Проверь `ig++ -print-prog-name=cc1plus`. Ожидаемый путь — `/usr/libexec/igcc/14/cc1plus`. Версию пакета покажет `dpkg-query -W igcc`. Удалить его можно командой `sudo apt remove igcc`. В [подробном руководстве](GUIDE.ru.md) есть примеры для qmake, Autoconf и Make.
 
 ### Сколько времени экономит igcc
+
+[**Четыре новые правки Qt на трёх машинах**](bench/edit/three/#правки-в-qt-515) · [Сравнение по времени](bench/edit/three/fresh-ru.svg) · [Debug, Release и RelWithDebInfo](bench/edit/three/configs-ru.svg)
 
 [**45 сборок на трёх машинах**](releases/0.4.0/fleet/#gcc-igcc-и-clang-на-пяти-проектах) · [Сумма по пяти проектам](releases/0.4.0/fleet/totals-ru.svg) · [Qt с Clang](releases/0.4.0/github/qt.svg) · [Как повторить на Debian](bench/fleet/)
 

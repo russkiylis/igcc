@@ -26,15 +26,23 @@ def check(doc, *, root):
     qt = doc["kind"] == "qt"
     modes = list(doc["modes"])
     legacy = doc["schema"] == 1
-    accepted = (set(MODES) - {"igcc-nopipe", "igcc-nocache"} | set(HISTORICAL_PCH)
+    accepted = (set(MODES) - {"igcc-nopipe", "igcc-nocache", "clang"} | set(HISTORICAL_PCH)
                 if legacy else set(MODES))
     require(doc["schema"] in (1, 2) and set(modes) <= accepted and modes, "schema/modes")
     require(doc["jobs"] > 0 and doc["rounds"] > 0 and doc["batch"] >= 2, "flags")
     for key, config in doc["modes"].items():
         cc = "ig++" if key.startswith("igcc") else "g++"
+        if key == "clang":
+            cc = "clang++-19"
+            require(config.get("compiler_id") == "Clang" and config["compiler"].startswith("19.")
+                    and ("clang version " + config["compiler"]) in doc["tools"].get(cc, ""),
+                    "Clang identity")
+        else:
+            require(config.get("compiler_id", "GNU") == "GNU", "GNU identity")
         flags = config["options"]
         require(config["configure_ms"] > 0 and config["compiler"] and
-                "-DCMAKE_CXX_COMPILER=/usr/bin/"+cc in flags and
+                [f for f in flags if f.startswith("-DCMAKE_CXX_COMPILER=")] == [
+                    "-DCMAKE_CXX_COMPILER=/usr/bin/"+cc] and
                 "-DCMAKE_BUILD_TYPE="+doc["config"] in flags, "CMake configuration")
         if doc.get("linker", "mold") == "mold":
             require("-DCMAKE_LINKER_TYPE=MOLD" in flags and config.get("elf_mold", legacy), "mold")
