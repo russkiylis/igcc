@@ -281,6 +281,41 @@
       }
     },
     {
+      "identical": 2162,
+      "jobs": 4,
+      "machine": "arm",
+      "order": [
+        "gcc",
+        "igcc",
+        "clang"
+      ],
+      "project": "openssl",
+      "same_clang_set": true,
+      "trials": {
+        "clang": {
+          "lines": 2164,
+          "objects": 2164,
+          "rss_kib": 156444,
+          "seconds": 78.258938,
+          "warnings": 0
+        },
+        "gcc": {
+          "lines": 2164,
+          "objects": 2164,
+          "rss_kib": 146276,
+          "seconds": 114.079907,
+          "warnings": 0
+        },
+        "igcc": {
+          "lines": 2164,
+          "objects": 2164,
+          "rss_kib": 160204,
+          "seconds": 93.741941,
+          "warnings": 0
+        }
+      }
+    },
+    {
       "identical": 2006,
       "jobs": 10,
       "machine": "pc",
@@ -351,6 +386,41 @@
       }
     },
     {
+      "identical": 1976,
+      "jobs": 4,
+      "machine": "arm",
+      "order": [
+        "igcc",
+        "clang",
+        "gcc"
+      ],
+      "project": "ffmpeg",
+      "same_clang_set": true,
+      "trials": {
+        "clang": {
+          "lines": 1996,
+          "objects": 1996,
+          "rss_kib": 200896,
+          "seconds": 119.515844,
+          "warnings": 511
+        },
+        "gcc": {
+          "lines": 1996,
+          "objects": 1996,
+          "rss_kib": 222768,
+          "seconds": 144.437526,
+          "warnings": 28
+        },
+        "igcc": {
+          "lines": 1996,
+          "objects": 1996,
+          "rss_kib": 244728,
+          "seconds": 140.846746,
+          "warnings": 28
+        }
+      }
+    },
+    {
       "identical": 91,
       "jobs": 10,
       "machine": "pc",
@@ -416,6 +486,41 @@
           "objects": 386,
           "rss_kib": 424292,
           "seconds": 299.462915,
+          "warnings": 0
+        }
+      }
+    },
+    {
+      "identical": 93,
+      "jobs": 4,
+      "machine": "arm",
+      "order": [
+        "clang",
+        "gcc",
+        "igcc"
+      ],
+      "project": "opencv",
+      "same_clang_set": true,
+      "trials": {
+        "clang": {
+          "lines": 388,
+          "objects": 388,
+          "rss_kib": 246352,
+          "seconds": 126.453108,
+          "warnings": 0
+        },
+        "gcc": {
+          "lines": 388,
+          "objects": 388,
+          "rss_kib": 469448,
+          "seconds": 140.103406,
+          "warnings": 0
+        },
+        "igcc": {
+          "lines": 388,
+          "objects": 388,
+          "rss_kib": 522528,
+          "seconds": 116.05432,
           "warnings": 0
         }
       }

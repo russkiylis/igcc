@@ -46,7 +46,9 @@ ctest --test-dir build-igcc --output-on-failure
 
 ## Measurements
 
-[**GCC, igcc and Clang on five projects**](releases/0.4.0/fleet/) · [Qt with Clang](releases/0.4.0/github/qt.svg) · [Reproduce on Debian](bench/fleet/)
+[**45 builds on three machines**](releases/0.4.0/fleet/) · [Five-project totals](releases/0.4.0/fleet/totals.svg) · [Qt with Clang](releases/0.4.0/github/qt.svg) · [Reproduce on Debian](bench/fleet/)
+
+On **oneTBB, Protobuf, OpenSSL, FFmpeg and OpenCV**, igcc had the lowest build time in all ten x86 comparisons. Clang led on ARM64 for OpenSSL and FFmpeg and finished the five projects 6.1 s ahead of igcc. Each combination ran once. [Flags and runtime checks](bench/fleet/README.md)
 
 These are **elapsed build times**. They do not measure the execution speed of the compiled program. All rows below use mold on both sides, without PCH, unity or ccache. Lower is better.
 
@@ -126,7 +128,9 @@ ctest --test-dir build-igcc --output-on-failure
 
 ### Сколько времени экономит igcc
 
-[**Сравнение GCC, igcc и Clang на пяти проектах**](releases/0.4.0/fleet/) · [Qt с Clang](releases/0.4.0/github/qt.svg) · [Как повторить на Debian](bench/fleet/)
+[**45 сборок на трёх машинах**](releases/0.4.0/fleet/#gcc-igcc-и-clang-на-пяти-проектах) · [Сумма по пяти проектам](releases/0.4.0/fleet/totals-ru.svg) · [Qt с Clang](releases/0.4.0/github/qt.svg) · [Как повторить на Debian](bench/fleet/)
+
+На **oneTBB, Protobuf, OpenSSL, FFmpeg и OpenCV** igcc показал наименьшее время во всех десяти сравнениях на x86. На ARM64 Clang выиграл в OpenSSL и FFmpeg, а по сумме пяти сборок опередил igcc на 6,1 с. На каждую комбинацию приходится один запуск. [Параметры и проверки](bench/fleet/README.md)
 
 Сравниваем время ожидания сборки. Скорость выполнения готового приложения здесь не измеряется.
 

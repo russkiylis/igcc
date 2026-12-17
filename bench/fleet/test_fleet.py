@@ -12,6 +12,7 @@ from unittest.mock import patch
 
 import report
 import run
+import table
 
 
 class FleetTest(unittest.TestCase):
@@ -19,6 +20,18 @@ class FleetTest(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name).resolve()
+
+    def test_totals_preserve_driver_order_and_never_average_machines(self):
+        rows = [dict(machine=h, project=p, same_clang_set=True, jobs=4,
+                     trials={d: {"seconds": value * factor}
+                             for d, value in (("igcc", 2), ("clang", 3), ("gcc", 1))})
+                for factor, h in enumerate(table.HOSTS, 1) for p in table.PROJECTS]
+        self.assertEqual([g[2] for g in table.totals(rows[::-1])],
+                         [[5, 10, 15], [10, 20, 30], [15, 30, 45]])
+        self.assertFalse(table.totals(rows[:-1]))
+        self.assertFalse(table.totals(rows[:-1] + [rows[0]]))
+        for change in (dict(same_clang_set=False), dict(jobs=8)):
+            self.assertFalse(table.totals([{**rows[0], **change}] + rows[1:]))
 
     def test_order_balances_compilers(self):
         names = list(run.TOOLS)

@@ -5,6 +5,7 @@ from pathlib import Path
 import argparse
 import json
 import lzma
+from math import fsum
 import sys
 
 import paths
@@ -48,7 +49,36 @@ def table(rows, ru):
     return "\n".join(result)
 
 
+def totals(rows):
+    """Only add elapsed times for a complete, comparable set on each individual host."""
+    expected = {(host, project) for host in HOSTS for project in PROJECTS}
+    if len(rows) != len(expected) or {(r["machine"], r["project"]) for r in rows} != expected:
+        return []
+    if not all(r["same_clang_set"] for r in rows):
+        return []
+    groups = []
+    for host, name in HOSTS.items():
+        entries = [r for r in rows if r["machine"] == host]
+        jobs = {r["jobs"] for r in entries}
+        if len(jobs) != 1:
+            return []
+        times = [fsum(r["trials"][d]["seconds"] for r in entries) for d in ("gcc", "igcc", "clang")]
+        groups.append((name, f"-j{jobs.pop()}", times))
+    return groups
+
+
 def figures(rows):
+    combined = totals(rows)
+    if combined:
+        yield "totals.svg", chart(
+            "igcc   /   Five clean builds per compiler",
+            "oneTBB   ·   Protobuf   ·   OpenSSL   ·   FFmpeg   ·   OpenCV",
+            combined, "Sum of build times only. One scale per machine. No PCH, unity or object cache.")
+        yield "totals-ru.svg", chart(
+            "igcc   /   Пять чистых сборок на каждом компиляторе",
+            "oneTBB   ·   Protobuf   ·   OpenSSL   ·   FFmpeg   ·   OpenCV",
+            combined, "Сумма времени сборок. У каждой машины своя шкала. Без PCH, unity и кеша объектов.", ru=True)
+
     for machine, label in HOSTS.items():
         series = [r for r in rows if r["machine"] == machine]
         if not series:
@@ -70,7 +100,16 @@ def links(rows, ru):
     for machine, label in HOSTS.items():
         if any(r["machine"] == machine for r in rows):
             links.append(f"[{label}]({machine}.svg)")
-    return ("**Графики**  " if ru else "**Charts**  ") + " · ".join(links)
+    text = ("**Графики**  " if ru else "**Charts**  ") + " · ".join(links)
+    if totals(rows):
+        text += ("\n\n![Время пяти чистых сборок на каждом стенде](totals-ru.svg)\n\n"
+                 "В каждой группе сложили пять времён по исходным журналам до округления. "
+                 "Дольше идущие сборки сильнее влияют на итог. Сравнивай полоски внутри одной машины."
+                 if ru else
+                 "\n\n![Total time for five fresh builds on each machine](totals.svg)\n\n"
+                 "Each bar sums five build times before rounding. Longer builds have more weight. "
+                 "Compare bars within a machine.")
+    return text
 
 
 def replays(rows):

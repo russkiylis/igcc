@@ -1,5 +1,22 @@
 [
   {
+    "id": "fleet-final-040",
+    "state": "measured",
+    "area": "build",
+    "version": "0.4.0",
+    "title": "45 чистых сборок и 45 проверок запуска",
+    "what": "На Ryzen, Core i3 и ARM64 собрал oneTBB, Protobuf, OpenSSL, FFmpeg и OpenCV. На каждой машине по очереди запускал GCC, igcc и Clang, меняя порядок для следующего проекта.",
+    "impact": "По сумме пяти сборок igcc затратил меньше времени, чем GCC. На Ryzen экономия 10,65%, на Core i3 10,47%, на ARM64 12,26%. У Clang самое короткое время на ARM в OpenSSL и FFmpeg и лучшая сумма на ARM.",
+    "proof": "По одному прогону на сочетание проекта, машины и компилятора. PCH, unity и кеш объектов отключены. Исходные архивы оставлены на SSD, временные деревья удалены.",
+    "refs": [
+      "releases/0.4.0/fleet/README.md",
+      "releases/0.4.0/fleet/totals-ru.svg",
+      "releases/0.4.0/fleet/summary.json",
+      "bench/fleet/report.py",
+      "bench/fleet/table.py"
+    ]
+  },
+  {
     "id": "qt-full-arm",
     "state": "measured",
     "area": "build",
