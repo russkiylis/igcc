@@ -32,14 +32,16 @@ def classify(source):
     return "other_generated"
 
 
-def plan(root, project, driver):
+def plan(root, project, driver, *, compiler=None):
     folder = root / f"{project}-{driver}"
     blob = read(folder / "compile_commands.json")
     rows = json.loads(blob)
     require(rows, folder)
     build = Path(rows[0]["directory"])
     src = build.parent / ("src" if project == "real" else "ide")
-    if driver == "clang":
+    if compiler:
+        cc, cxx, family, version = compiler
+    elif driver == "clang":
         cc, cxx = "/usr/bin/clang-19", "/usr/bin/clang++-19"
         family, version = "Clang", "19.1.7"
     else:
@@ -67,7 +69,7 @@ def plan(root, project, driver):
         exe, args = row["command"].split(" ", 1)
         require(row["directory"] == str(build) and exe in (cc, cxx), (folder, exe))
         require(out.endswith(".o") and out not in commands and " -c " in args, out)
-        require(not re.search(r"cmake_pch|\.gch\b|/Unity/unity_| -x (?:c|c\+\+)-header", args), out)
+        require(not re.search(r"cmake_pch|\.(?:gch|pch)\b|\bprecompile_header\b|/Unity/unity_|(?:^| )-x *(?:c|c\+\+)-header", args), out)
         if source.is_relative_to(src):
             label = "SRC/" + str(source.relative_to(src))
         else:

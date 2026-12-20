@@ -15,6 +15,11 @@ case "$which" in
     igcc) cc=/usr/bin/igcc; cxx=/usr/bin/ig++ ;;
     *) exit 2 ;;
 esac
+if [[ -n ${IGCC_BENCH_CC:-} || -n ${IGCC_BENCH_CXX:-} ]]; then
+    cc=${IGCC_BENCH_CC:?both compilers required}
+    cxx=${IGCC_BENCH_CXX:?both compilers required}
+    [[ $cc == /* && $cxx == /* && -x $cc && -x $cxx ]]
+fi
 jobs=${JOBS:-10}
 [[ "$jobs" =~ ^[1-9][0-9]*$ ]] || exit 2
 label=$project-$which
@@ -68,7 +73,9 @@ case "$action" in
     build)
         # Do not mix timings from a failed or interrupted attempt into a clean run.
         test ! -e "$label/.ninja_log" && test ! -e "$out/$label-build.time" || exit 2
-        /usr/bin/time -v -o "$out/$label-build.time" ninja -C "$label" "-j$jobs" all \
+        goal=${1:-all}
+        [[ $goal == all || $goal == Core ]]
+        /usr/bin/time -v -o "$out/$label-build.time" ninja -C "$label" "-j$jobs" "$goal" \
             >"$out/$label-build.log" 2>&1
         cp "$label/.ninja_log" "$out/$label.ninja_log"
         ;;
