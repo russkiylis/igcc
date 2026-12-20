@@ -1,0 +1,67 @@
+--- a/gcc/config/i386/i386-options.cc
++++ b/gcc/config/i386/i386-options.cc
+@@ -1516 +1516 @@
+-static GTY(()) tree target_attribute_cache[3];
++static GTY(()) tree target_attribute_cache[6];
+@@ -1517,0 +1518,12 @@
++/* Count hypothetical hits.  Always run the original hook.  */
++static struct igcc_x86_observer
++{
++  unsigned long long slow, eligible, filled, hits, differences, direct;
++  ~igcc_x86_observer ()
++  {
++    if (getenv ("IGCC_X86_OBSERVE"))
++      fprintf (stderr, "igcc-x86-check-v1 %llu %llu %llu %llu %llu %llu\n",
++               slow, eligible, filled, hits, differences, direct);
++  }
++} igcc_xo;
++
+@@ -1549,0 +1562,30 @@
++
++  /* A system intrinsic under a single active target pragma already has
++     both option nodes on entry.  Only reuse an uneventful validation
++     of that same pragma, with that exact string and those same nodes.
++     In particular, a target attribute combined with the pragma is not
++     this case.  The ordinary three-slot attribute cache is separate.  */
++  tree saved_target = DECL_FUNCTION_SPECIFIC_TARGET (fndecl);
++  tree saved_opt = DECL_FUNCTION_SPECIFIC_OPTIMIZATION (fndecl);
++  bool eligible = (current_target_pragma && flags != 1
++                   && !current_optimize_pragma
++                   && saved_target && saved_target == target_option_current_node
++                   && saved_opt && saved_opt == optimization_default_node
++                   && saved_opt == optimization_current_node
++                   && !TREE_CHAIN (current_target_pragma) && !TREE_CHAIN (args)
++                   && TREE_VALUE (args)
++                   && TREE_VALUE (args) == TREE_VALUE (current_target_pragma)
++                   && TREE_CODE (TREE_VALUE (args)) == STRING_CST
++                   && TREE_STRING_LENGTH (TREE_VALUE (args)) > 1
++                   && !warn_system_headers && !seen_error ()
++                   && DECL_IN_SYSTEM_HEADER (fndecl));
++  bool predicted = (eligible
++      && target_attribute_cache[3] == current_target_pragma
++      && target_attribute_cache[4] == saved_target
++      && target_attribute_cache[5] == saved_opt);
++  ++igcc_xo.slow;
++  igcc_xo.eligible += eligible;
++  igcc_xo.hits += predicted;
++  igcc_xo.direct += predicted && args == current_target_pragma;
++  target_attribute_cache[3] = NULL_TREE;
++  int messages = errorcount + warningcount + sorrycount;
+@@ -1603,0 +1646,15 @@
++  if (eligible && ret && new_target == saved_target
++      && old_optimize == saved_opt && new_optimize == saved_opt
++      && errorcount + warningcount + sorrycount == messages)
++    {
++      ++igcc_xo.filled;
++      target_attribute_cache[3] = current_target_pragma;
++      target_attribute_cache[4] = saved_target;
++      target_attribute_cache[5] = saved_opt;
++    }
++
++  if (predicted && (!target_attribute_cache[3]
++                    || DECL_FUNCTION_SPECIFIC_TARGET (fndecl) != saved_target
++                    || DECL_FUNCTION_SPECIFIC_OPTIMIZATION (fndecl) != saved_opt))
++    ++igcc_xo.differences;
++
+@@ -3331,0 +3389 @@
++  target_attribute_cache[3] = NULL_TREE;

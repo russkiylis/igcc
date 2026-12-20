@@ -65,6 +65,10 @@ def check_projects(series, same, candidate, cpus, *, variant="filter", folder="s
 def check_screen(control, instrument, variant, build, project, same, qt):
     require(build["base"] == instrument["base"] and build["cc1plus"] != instrument["cc1plus"],
             "timed build is not independent")
+    return check_paired(control, variant, build, project, same, qt)
+
+
+def check_paired(control, variant, build, project, same, qt):
     result = check_projects(project, same, build["cc1plus"], 12, variant=variant, folder="study050b")
     for side, name in (("base", "control"), ("candidate", variant)):
         script = f'#!/bin/bash\nexport COMPILER_PATH=/work/study050b/out/{name}\nexec /usr/bin/g++ "$@"\n'

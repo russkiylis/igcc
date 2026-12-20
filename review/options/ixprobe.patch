@@ -1,0 +1,49 @@
+--- a/gcc/config/i386/i386-options.cc
++++ b/gcc/config/i386/i386-options.cc
+@@ -1517,0 +1518,14 @@
++static struct igcc_pragma_meter
++{
++  unsigned long long calls, hits, slow, active, direct, matching, bound;
++  unsigned long long opt, def, same, single, clean, clone, unchanged;
++  ~igcc_pragma_meter ()
++  {
++    if (getenv ("IGCC_IX_COUNTS"))
++      fprintf (stderr, "igcc-ix-v1 %llu %llu %llu %llu %llu %llu %llu "
++               "%llu %llu %llu %llu %llu %llu %llu\n",
++               calls, hits, slow, active, direct, matching, bound,
++               opt, def, same, single, clean, clone, unchanged);
++  }
++} igcc_ix;
++
+@@ -1529,0 +1544 @@
++  ++igcc_ix.calls;
+@@ -1544,0 +1560 @@
++      ++igcc_ix.hits;
+@@ -1549,0 +1566,17 @@
++
++  ++igcc_ix.slow;
++  tree base_target = DECL_FUNCTION_SPECIFIC_TARGET (fndecl);
++  tree base_opt = DECL_FUNCTION_SPECIFIC_OPTIMIZATION (fndecl);
++  bool active = current_target_pragma != NULL_TREE;
++  bool copied = active && simple_cst_list_equal (args, current_target_pragma);
++  bool bound = copied && base_target && base_target == target_option_current_node;
++  bool fixed = bound && base_opt && base_opt == optimization_current_node;
++  int diagnostics = errorcount + warningcount + sorrycount;
++  igcc_ix.active += active;
++  igcc_ix.direct += (args == current_target_pragma);
++  igcc_ix.matching += copied;
++  igcc_ix.bound += bound;
++  igcc_ix.opt += fixed;
++  igcc_ix.def += fixed && base_opt == optimization_default_node;
++  igcc_ix.single += fixed && TREE_CHAIN (args) == NULL_TREE;
++  igcc_ix.clone += fixed && flags == 1;
+@@ -1603,0 +1637,9 @@
++  if (fixed)
++    {
++      bool same = (ret
++                   && DECL_FUNCTION_SPECIFIC_TARGET (fndecl) == base_target
++                   && DECL_FUNCTION_SPECIFIC_OPTIMIZATION (fndecl) == base_opt);
++      igcc_ix.same += same;
++      igcc_ix.clean += same && errorcount + warningcount + sorrycount == diagnostics;
++      igcc_ix.unchanged += new_target == base_target && old_optimize == new_optimize;
++    }

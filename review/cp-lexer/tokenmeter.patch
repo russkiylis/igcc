@@ -1,0 +1,21 @@
+--- a/gcc/cp/parser.cc
++++ b/gcc/cp/parser.cc
+@@ -725,0 +726,3 @@
++  const unsigned initial = lexer->buffer->allocated ();
++  unsigned growth = 0;
++  unsigned long long copied = 0;
+@@ -746,0 +750,7 @@
++      if (!lexer->buffer->space (1))
++        {
++          ++growth;
++          copied += ggc_round_alloc_size (sizeof (vec_prefix)
++                                          + lexer->buffer->allocated ()
++                                            * sizeof (cp_token));
++        }
+@@ -754,0 +765,6 @@
++
++  if (getenv ("IGCC_TOKEN_BUFFER"))
++    fprintf (stderr, "igcc-token-v1 %zu %zu %u %u %u %u %llu\n",
++             sizeof (cp_token), sizeof (vec_prefix), initial,
++             lexer->buffer->length (), lexer->buffer->allocated (),
++             growth, copied);

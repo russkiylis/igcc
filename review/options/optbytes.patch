@@ -1,0 +1,13 @@
+--- a/gcc/tree.cc
++++ b/gcc/tree.cc
+@@ -11979,0 +11980,10 @@
++  /* One-way test only.  Nodes have zero-initialized storage.  Equal
++     representations include all flags, masks and string pointers.  If
++     even a padding byte differs, let the usual interning code compare
++     string contents and fields.  Do not retain pointers across calls.  */
++  if (optimization_default_node
++      && memcmp (TREE_OPTIMIZATION (cl_optimization_node),
++		 TREE_OPTIMIZATION (optimization_default_node),
++		 sizeof (struct cl_optimization)) == 0)
++    return optimization_default_node;
++

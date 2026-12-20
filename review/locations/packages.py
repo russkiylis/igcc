@@ -21,14 +21,15 @@ PILOT = HERE.parents[1] / "releases/0.4.0/amd64"
 VERSIONS = {"pilot": "0.4.0", "exp1": "0.4.1~exp1", "exp3": "0.4.1~exp3"}
 
 
-def records(directory):
+def records(directory, versions=VERSIONS, previous=None):
     frontends = {}
-    for name, version in VERSIONS.items():
-        lines = (directory / (name + ".sha256")).read_text().splitlines()
+    for name, version in versions.items():
+        evidence = (previous or {}).get(name, directory)
+        lines = (evidence / (name + ".sha256")).read_text().splitlines()
         package = "igcc_" + version + "_amd64.deb"
         require([s[66:] for s in lines] == ["cc1", "cc1plus", package] and
                 all(re.fullmatch("[0-9a-f]{64}  .+", s) for s in lines), "checksums")
-        info = {"pilot": PILOT, "exp1": REF, "exp3": directory}[name]
+        info = {"pilot": PILOT, "exp1": REF}.get(name, evidence)
         contents = (info / "build-info").read_text().splitlines()
         require(contents[0] == "igcc " + version and all(s in contents for s in lines[:2]),
                 "wrong package data")
@@ -44,14 +45,16 @@ def records(directory):
     return frontends
 
 
-def check_speed(directory):
+def check_speed(directory, versions=VERSIONS, previous=None):
     from check_filter import check_frontends
-    digests = records(directory)
+    digests = records(directory, versions, previous)
+    _, parent, candidate = digests
     stock = load(PILOT.parent / "github/quick.json")["drivers"]["base"]
-    for baseline, filename in (("exp1", "qt.json"), ("pilot", "qt-pilot.json"), ("g++", "qt-gcc.json")):
+    filename = "qt.json" if parent == "exp1" else f"qt-{parent}.json"
+    for baseline, filename in ((parent, filename), ("pilot", "qt-pilot.json"), ("g++", "qt-gcc.json")):
         qt = load(directory / filename)
         info = []
-        for side, variant in (("base", baseline), ("candidate", "exp3")):
+        for side, variant in (("base", baseline), ("candidate", candidate)):
             if variant == "g++":
                 require(qt["drivers"][side] == stock, "different stock GCC")
                 info.append(dict(variant=variant, cc1plus=stock["cc1plus_sha256"]))
@@ -75,12 +78,16 @@ def check_speed(directory):
     return digests
 
 
-def check_installed(directory, sums):
+def check_backtrace(directory, sums, candidate):
     stack = verify_stages.check_stage(load(directory / "stack.json"), "stripped",
                                       load(PILOT / "backtrace040.json"))
-    require(stack["cc1plus_sha256"] == sums["exp3"], "unrelated stack")
+    require(stack["cc1plus_sha256"] == sums[candidate], "unrelated stack")
     verify_stages.check_logger(load(directory / "logger.json"),
                                load(PILOT / "backtrace040.json")["candidate"], stack, "amd64")
+
+
+def check_installed(directory, sums, candidate="exp3"):
+    check_backtrace(directory, sums, candidate)
     report = load(directory / "differential.json")
     reference = load(REF / "differential.json")
     require(report == dict(reference, candidate="installed") and
@@ -92,10 +99,10 @@ def check_installed(directory, sums):
     print("Installed driver: 33 integration tests and 3000 differential cases. Named stack verified.")
 
 
-def run_diagnostics(frontends, output):
-    paths = [frontends.resolve() / name for name in ("exp1", "exp3")]
+def run_diagnostics(frontends, output, parent="exp1", candidate="exp3"):
+    paths = [frontends.resolve() / name for name in (parent, candidate)]
     builds = {name: diagnostics.quick.digest(src / "cc1plus")
-              for name, src in zip(("control", "exp3"), paths)}
+              for name, src in zip(("control", candidate), paths)}
     rows = {}
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp).resolve()

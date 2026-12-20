@@ -1,0 +1,854 @@
+{
+  "time": "2026-12-20T14:37:07.769993+00:00",
+  "driver": "/usr/bin/g++-14",
+  "driver_sha256": "6b3696e4dcb85e1c949c732a02befa50e3983ecf94ce7e8e58d9d503b954b79d",
+  "frontends": {
+    "control": "b054a8847c7a4b0cd9ccc2e7813cd992e248e2d2e53e5ec8b93b2b2b95fb7e53",
+    "ixreuse": "bde22351996f79639e1ed807cee18c09e93038ebc567b8e6d595ddeace25aa31"
+  },
+  "labels": [
+    "control",
+    "ixreuse"
+  ],
+  "cpus": 12,
+  "machine": "x86_64",
+  "kernel": "6.12.121+deb13-amd64",
+  "env": {
+    "PATH": "/usr/bin:/bin",
+    "LC_ALL": "C",
+    "SOURCE_DATE_EPOCH": "1760000000",
+    "CCACHE_DISABLE": "1",
+    "IGCC_CACHE": "0",
+    "IGCC_PIPE": "0",
+    "IGCC_LD": "system"
+  },
+  "flags": [
+    "-frandom-seed=igcc",
+    "-fdiagnostics-color=never"
+  ],
+  "rounds": 8,
+  "seed": 19432,
+  "warmup": 1,
+  "trials": [
+    {
+      "name": "ninja",
+      "flags": [
+        "-std=c++17"
+      ],
+      "source": "build.cc",
+      "sha256": "8cd8210aa7cccdc882167437fba8ab74863bc03c8e8686981c7c674ae3b42f9c",
+      "bytes": 34460,
+      "role": "project",
+      "mode": "syntax",
+      "options": [
+        "-fsyntax-only"
+      ],
+      "samples": [
+        {
+          "order": [
+            "ixreuse",
+            "control"
+          ],
+          "load1": 2.75,
+          "ixreuse": {
+            "wall_ms": 346.192527,
+            "cpu_ms": 345.783,
+            "peak_kib": 137148,
+            "involuntary_switches": 5
+          },
+          "control": {
+            "wall_ms": 347.379681,
+            "cpu_ms": 347.245,
+            "peak_kib": 137028,
+            "involuntary_switches": 6
+          }
+        },
+        {
+          "order": [
+            "control",
+            "ixreuse"
+          ],
+          "load1": 2.75,
+          "control": {
+            "wall_ms": 344.737273,
+            "cpu_ms": 344.594,
+            "peak_kib": 137160,
+            "involuntary_switches": 3
+          },
+          "ixreuse": {
+            "wall_ms": 343.424048,
+            "cpu_ms": 343.258,
+            "peak_kib": 137156,
+            "involuntary_switches": 3
+          }
+        },
+        {
+          "order": [
+            "ixreuse",
+            "control"
+          ],
+          "load1": 2.75,
+          "ixreuse": {
+            "wall_ms": 345.569082,
+            "cpu_ms": 345.452,
+            "peak_kib": 137196,
+            "involuntary_switches": 2
+          },
+          "control": {
+            "wall_ms": 345.220491,
+            "cpu_ms": 345.052,
+            "peak_kib": 137224,
+            "involuntary_switches": 3
+          }
+        },
+        {
+          "order": [
+            "control",
+            "ixreuse"
+          ],
+          "load1": 2.75,
+          "control": {
+            "wall_ms": 344.931882,
+            "cpu_ms": 344.754,
+            "peak_kib": 137132,
+            "involuntary_switches": 4
+          },
+          "ixreuse": {
+            "wall_ms": 343.116743,
+            "cpu_ms": 343.005,
+            "peak_kib": 137104,
+            "involuntary_switches": 1
+          }
+        },
+        {
+          "order": [
+            "control",
+            "ixreuse"
+          ],
+          "load1": 2.75,
+          "control": {
+            "wall_ms": 345.707475,
+            "cpu_ms": 345.554,
+            "peak_kib": 136992,
+            "involuntary_switches": 6
+          },
+          "ixreuse": {
+            "wall_ms": 346.092287,
+            "cpu_ms": 345.92,
+            "peak_kib": 136856,
+            "involuntary_switches": 5
+          }
+        },
+        {
+          "order": [
+            "ixreuse",
+            "control"
+          ],
+          "load1": 2.75,
+          "ixreuse": {
+            "wall_ms": 344.330388,
+            "cpu_ms": 344.196,
+            "peak_kib": 136956,
+            "involuntary_switches": 4
+          },
+          "control": {
+            "wall_ms": 346.250256,
+            "cpu_ms": 346.114,
+            "peak_kib": 137184,
+            "involuntary_switches": 3
+          }
+        },
+        {
+          "order": [
+            "control",
+            "ixreuse"
+          ],
+          "load1": 2.609,
+          "control": {
+            "wall_ms": 347.065275,
+            "cpu_ms": 346.885,
+            "peak_kib": 137144,
+            "involuntary_switches": 4
+          },
+          "ixreuse": {
+            "wall_ms": 346.600321,
+            "cpu_ms": 346.465,
+            "peak_kib": 137164,
+            "involuntary_switches": 2
+          }
+        },
+        {
+          "order": [
+            "ixreuse",
+            "control"
+          ],
+          "load1": 2.609,
+          "ixreuse": {
+            "wall_ms": 345.987417,
+            "cpu_ms": 345.854,
+            "peak_kib": 136964,
+            "involuntary_switches": 4
+          },
+          "control": {
+            "wall_ms": 345.145949,
+            "cpu_ms": 345.013,
+            "peak_kib": 137244,
+            "involuntary_switches": 3
+          }
+        }
+      ],
+      "outputs": {
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "object_sha256": null
+      },
+      "stats": {
+        "wall_ms": {
+          "median": {
+            "control": 345.463983,
+            "ixreuse": 345.7782495
+          },
+          "ratio": 1.0009096939636686,
+          "paired": 0.9976214365841838,
+          "wins": 5
+        },
+        "cpu_ms": {
+          "median": {
+            "control": 345.303,
+            "ixreuse": 345.6175
+          },
+          "ratio": 1.0009107942879152,
+          "paired": 0.9974560988984132,
+          "wins": 5
+        },
+        "peak_kib": {
+          "median": {
+            "control": 137152.0,
+            "ixreuse": 137126.0
+          },
+          "ratio": 0.999810429304713,
+          "paired": 0.9997958856146867,
+          "wins": 6
+        }
+      }
+    },
+    {
+      "name": "fmt",
+      "flags": [
+        "-std=c++20",
+        "-I$TOP/upstream/fmtlib-10.1.1+ds1/include"
+      ],
+      "source": "format.cc",
+      "sha256": "b57f3cba7860115d82218d1539eba8126ccbda16be83f0231dc1fd996f1a22b2",
+      "bytes": 1333,
+      "role": "project",
+      "mode": "syntax",
+      "options": [
+        "-fsyntax-only"
+      ],
+      "samples": [
+        {
+          "order": [
+            "control",
+            "ixreuse"
+          ],
+          "load1": 2.609,
+          "control": {
+            "wall_ms": 404.834349,
+            "cpu_ms": 404.726,
+            "peak_kib": 133988,
+            "involuntary_switches": 3
+          },
+          "ixreuse": {
+            "wall_ms": 404.376159,
+            "cpu_ms": 404.233,
+            "peak_kib": 134028,
+            "involuntary_switches": 4
+          }
+        },
+        {
+          "order": [
+            "ixreuse",
+            "control"
+          ],
+          "load1": 2.609,
+          "ixreuse": {
+            "wall_ms": 405.230812,
+            "cpu_ms": 405.034,
+            "peak_kib": 133988,
+            "involuntary_switches": 7
+          },
+          "control": {
+            "wall_ms": 407.977389,
+            "cpu_ms": 407.849,
+            "peak_kib": 134240,
+            "involuntary_switches": 0
+          }
+        },
+        {
+          "order": [
+            "control",
+            "ixreuse"
+          ],
+          "load1": 2.609,
+          "control": {
+            "wall_ms": 406.915562,
+            "cpu_ms": 406.769,
+            "peak_kib": 134020,
+            "involuntary_switches": 5
+          },
+          "ixreuse": {
+            "wall_ms": 407.844427,
+            "cpu_ms": 407.695,
+            "peak_kib": 133776,
+            "involuntary_switches": 8
+          }
+        },
+        {
+          "order": [
+            "ixreuse",
+            "control"
+          ],
+          "load1": 2.48,
+          "ixreuse": {
+            "wall_ms": 406.622475,
+            "cpu_ms": 406.461,
+            "peak_kib": 134228,
+            "involuntary_switches": 6
+          },
+          "control": {
+            "wall_ms": 407.507006,
+            "cpu_ms": 407.296,
+            "peak_kib": 134108,
+            "involuntary_switches": 4
+          }
+        },
+        {
+          "order": [
+            "ixreuse",
+            "control"
+          ],
+          "load1": 2.48,
+          "ixreuse": {
+            "wall_ms": 405.839287,
+            "cpu_ms": 405.715,
+            "peak_kib": 133976,
+            "involuntary_switches": 2
+          },
+          "control": {
+            "wall_ms": 410.513517,
+            "cpu_ms": 410.314,
+            "peak_kib": 133960,
+            "involuntary_switches": 7
+          }
+        },
+        {
+          "order": [
+            "control",
+            "ixreuse"
+          ],
+          "load1": 2.48,
+          "control": {
+            "wall_ms": 409.37312,
+            "cpu_ms": 409.227,
+            "peak_kib": 134164,
+            "involuntary_switches": 2
+          },
+          "ixreuse": {
+            "wall_ms": 403.133346,
+            "cpu_ms": 403.025,
+            "peak_kib": 134320,
+            "involuntary_switches": 2
+          }
+        },
+        {
+          "order": [
+            "control",
+            "ixreuse"
+          ],
+          "load1": 2.48,
+          "control": {
+            "wall_ms": 407.061689,
+            "cpu_ms": 406.899,
+            "peak_kib": 134184,
+            "involuntary_switches": 3
+          },
+          "ixreuse": {
+            "wall_ms": 405.911404,
+            "cpu_ms": 405.801,
+            "peak_kib": 134172,
+            "involuntary_switches": 1
+          }
+        },
+        {
+          "order": [
+            "ixreuse",
+            "control"
+          ],
+          "load1": 2.48,
+          "ixreuse": {
+            "wall_ms": 405.999823,
+            "cpu_ms": 405.769,
+            "peak_kib": 133888,
+            "involuntary_switches": 8
+          },
+          "control": {
+            "wall_ms": 408.276888,
+            "cpu_ms": 408.035,
+            "peak_kib": 134152,
+            "involuntary_switches": 6
+          }
+        }
+      ],
+      "outputs": {
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "object_sha256": null
+      },
+      "stats": {
+        "wall_ms": {
+          "median": {
+            "control": 407.7421975,
+            "ixreuse": 405.8753455
+          },
+          "ratio": 0.9954214893345691,
+          "paired": 0.9957984592806247,
+          "wins": 7
+        },
+        "cpu_ms": {
+          "median": {
+            "control": 407.5725,
+            "ixreuse": 405.74199999999996
+          },
+          "ratio": 0.99550877451251,
+          "paired": 0.9958740482450353,
+          "wins": 7
+        },
+        "peak_kib": {
+          "median": {
+            "control": 134130.0,
+            "ixreuse": 134008.0
+          },
+          "ratio": 0.9990904346529487,
+          "paired": 1.0000150045991139,
+          "wins": 4
+        }
+      }
+    },
+    {
+      "name": "eigen",
+      "flags": [
+        "-std=c++20",
+        "-I/usr/include/eigen3"
+      ],
+      "source": "eigen.cpp",
+      "sha256": "d4f6e80d725dc95480f36574ee80d7962a330cc2f2ee5b4a46d5d950e44a2cb1",
+      "bytes": 247,
+      "role": "project",
+      "mode": "syntax",
+      "options": [
+        "-fsyntax-only"
+      ],
+      "samples": [
+        {
+          "order": [
+            "control",
+            "ixreuse"
+          ],
+          "load1": 2.362,
+          "control": {
+            "wall_ms": 829.246578,
+            "cpu_ms": 828.699,
+            "peak_kib": 261376,
+            "involuntary_switches": 6
+          },
+          "ixreuse": {
+            "wall_ms": 820.874363,
+            "cpu_ms": 820.637,
+            "peak_kib": 261412,
+            "involuntary_switches": 7
+          }
+        },
+        {
+          "order": [
+            "ixreuse",
+            "control"
+          ],
+          "load1": 2.362,
+          "ixreuse": {
+            "wall_ms": 825.465494,
+            "cpu_ms": 825.209,
+            "peak_kib": 261240,
+            "involuntary_switches": 8
+          },
+          "control": {
+            "wall_ms": 827.620879,
+            "cpu_ms": 827.42,
+            "peak_kib": 261248,
+            "involuntary_switches": 5
+          }
+        },
+        {
+          "order": [
+            "ixreuse",
+            "control"
+          ],
+          "load1": 2.362,
+          "ixreuse": {
+            "wall_ms": 827.766314,
+            "cpu_ms": 827.52,
+            "peak_kib": 261212,
+            "involuntary_switches": 12
+          },
+          "control": {
+            "wall_ms": 832.057866,
+            "cpu_ms": 831.832,
+            "peak_kib": 261260,
+            "involuntary_switches": 10
+          }
+        },
+        {
+          "order": [
+            "control",
+            "ixreuse"
+          ],
+          "load1": 2.252,
+          "control": {
+            "wall_ms": 828.565663,
+            "cpu_ms": 828.343,
+            "peak_kib": 261548,
+            "involuntary_switches": 5
+          },
+          "ixreuse": {
+            "wall_ms": 828.250363,
+            "cpu_ms": 827.986,
+            "peak_kib": 261444,
+            "involuntary_switches": 11
+          }
+        },
+        {
+          "order": [
+            "ixreuse",
+            "control"
+          ],
+          "load1": 2.252,
+          "ixreuse": {
+            "wall_ms": 825.949512,
+            "cpu_ms": 825.72,
+            "peak_kib": 261164,
+            "involuntary_switches": 6
+          },
+          "control": {
+            "wall_ms": 826.637258,
+            "cpu_ms": 826.389,
+            "peak_kib": 261076,
+            "involuntary_switches": 9
+          }
+        },
+        {
+          "order": [
+            "control",
+            "ixreuse"
+          ],
+          "load1": 2.252,
+          "control": {
+            "wall_ms": 827.091852,
+            "cpu_ms": 826.866,
+            "peak_kib": 261320,
+            "involuntary_switches": 7
+          },
+          "ixreuse": {
+            "wall_ms": 822.503606,
+            "cpu_ms": 822.282,
+            "peak_kib": 261092,
+            "involuntary_switches": 8
+          }
+        },
+        {
+          "order": [
+            "ixreuse",
+            "control"
+          ],
+          "load1": 2.152,
+          "ixreuse": {
+            "wall_ms": 824.850924,
+            "cpu_ms": 824.62,
+            "peak_kib": 261176,
+            "involuntary_switches": 8
+          },
+          "control": {
+            "wall_ms": 825.660572,
+            "cpu_ms": 825.398,
+            "peak_kib": 261168,
+            "involuntary_switches": 10
+          }
+        },
+        {
+          "order": [
+            "control",
+            "ixreuse"
+          ],
+          "load1": 2.152,
+          "control": {
+            "wall_ms": 822.262176,
+            "cpu_ms": 822.041,
+            "peak_kib": 261176,
+            "involuntary_switches": 6
+          },
+          "ixreuse": {
+            "wall_ms": 819.842328,
+            "cpu_ms": 819.657,
+            "peak_kib": 261240,
+            "involuntary_switches": 6
+          }
+        }
+      ],
+      "outputs": {
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "object_sha256": null
+      },
+      "stats": {
+        "wall_ms": {
+          "median": {
+            "control": 827.3563655,
+            "ixreuse": 825.1582089999999
+          },
+          "ratio": 0.9973431563572105,
+          "paired": 0.9972263850961591,
+          "wins": 8
+        },
+        "cpu_ms": {
+          "median": {
+            "control": 827.143,
+            "ixreuse": 824.9145
+          },
+          "ratio": 0.997305786302973,
+          "paired": 0.9972138698419936,
+          "wins": 8
+        },
+        "peak_kib": {
+          "median": {
+            "control": 261254.0,
+            "ixreuse": 261226.0
+          },
+          "ratio": 0.9998928246074701,
+          "paired": 1.0000000046900452,
+          "wins": 4
+        }
+      }
+    },
+    {
+      "name": "qcustomplot",
+      "flags": [
+        "-std=c++17",
+        "-fPIC",
+        "-I/usr/include/x86_64-linux-gnu/qt5/QtWidgets",
+        "-I/usr/include/x86_64-linux-gnu/qt5",
+        "-I/usr/include/x86_64-linux-gnu/qt5/QtCore",
+        "-I/usr/include/x86_64-linux-gnu/qt5/QtGui",
+        "-DQT_PRINTSUPPORT_LIB",
+        "-I/usr/include/x86_64-linux-gnu/qt5/QtPrintSupport",
+        "-DQT_WIDGETS_LIB",
+        "-DQT_GUI_LIB",
+        "-DQT_CORE_LIB"
+      ],
+      "source": "qcustomplot.cpp",
+      "sha256": "ac923c987a114b3f845fc995adc82e104ebe358f3a50869e98a8c3f4258c13e6",
+      "bytes": 1306237,
+      "role": "project",
+      "mode": "syntax",
+      "options": [
+        "-fsyntax-only"
+      ],
+      "samples": [
+        {
+          "order": [
+            "ixreuse",
+            "control"
+          ],
+          "load1": 2.06,
+          "ixreuse": {
+            "wall_ms": 2101.385479,
+            "cpu_ms": 2100.907,
+            "peak_kib": 518000,
+            "involuntary_switches": 17
+          },
+          "control": {
+            "wall_ms": 2110.080775,
+            "cpu_ms": 2109.639,
+            "peak_kib": 517736,
+            "involuntary_switches": 18
+          }
+        },
+        {
+          "order": [
+            "control",
+            "ixreuse"
+          ],
+          "load1": 1.975,
+          "control": {
+            "wall_ms": 2113.308807,
+            "cpu_ms": 2112.78,
+            "peak_kib": 517716,
+            "involuntary_switches": 20
+          },
+          "ixreuse": {
+            "wall_ms": 2104.41543,
+            "cpu_ms": 2103.865,
+            "peak_kib": 517904,
+            "involuntary_switches": 13
+          }
+        },
+        {
+          "order": [
+            "ixreuse",
+            "control"
+          ],
+          "load1": 1.896,
+          "ixreuse": {
+            "wall_ms": 2113.646506,
+            "cpu_ms": 2112.358,
+            "peak_kib": 518144,
+            "involuntary_switches": 26
+          },
+          "control": {
+            "wall_ms": 2115.989655,
+            "cpu_ms": 2115.436,
+            "peak_kib": 517772,
+            "involuntary_switches": 21
+          }
+        },
+        {
+          "order": [
+            "control",
+            "ixreuse"
+          ],
+          "load1": 1.824,
+          "control": {
+            "wall_ms": 2118.80396,
+            "cpu_ms": 2118.295,
+            "peak_kib": 517552,
+            "involuntary_switches": 23
+          },
+          "ixreuse": {
+            "wall_ms": 2113.824289,
+            "cpu_ms": 2113.375,
+            "peak_kib": 518536,
+            "involuntary_switches": 23
+          }
+        },
+        {
+          "order": [
+            "ixreuse",
+            "control"
+          ],
+          "load1": 1.758,
+          "ixreuse": {
+            "wall_ms": 2120.174992,
+            "cpu_ms": 2119.768,
+            "peak_kib": 517692,
+            "involuntary_switches": 14
+          },
+          "control": {
+            "wall_ms": 2121.331797,
+            "cpu_ms": 2118.751,
+            "peak_kib": 517552,
+            "involuntary_switches": 20
+          }
+        },
+        {
+          "order": [
+            "control",
+            "ixreuse"
+          ],
+          "load1": 1.758,
+          "control": {
+            "wall_ms": 2109.802944,
+            "cpu_ms": 2109.305,
+            "peak_kib": 517712,
+            "involuntary_switches": 20
+          },
+          "ixreuse": {
+            "wall_ms": 2117.176311,
+            "cpu_ms": 2116.435,
+            "peak_kib": 517992,
+            "involuntary_switches": 16
+          }
+        },
+        {
+          "order": [
+            "control",
+            "ixreuse"
+          ],
+          "load1": 1.697,
+          "control": {
+            "wall_ms": 2112.386771,
+            "cpu_ms": 2111.952,
+            "peak_kib": 517972,
+            "involuntary_switches": 15
+          },
+          "ixreuse": {
+            "wall_ms": 2117.252252,
+            "cpu_ms": 2116.799,
+            "peak_kib": 517812,
+            "involuntary_switches": 19
+          }
+        },
+        {
+          "order": [
+            "ixreuse",
+            "control"
+          ],
+          "load1": 1.641,
+          "ixreuse": {
+            "wall_ms": 2111.962291,
+            "cpu_ms": 2111.459,
+            "peak_kib": 518588,
+            "involuntary_switches": 23
+          },
+          "control": {
+            "wall_ms": 2123.163008,
+            "cpu_ms": 2122.654,
+            "peak_kib": 518020,
+            "involuntary_switches": 20
+          }
+        }
+      ],
+      "outputs": {
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr": "dac141c43d5b5cfc1b8474059e92035ff6ba89d572585dde26ff9821f82ec846",
+        "object_sha256": null
+      },
+      "stats": {
+        "wall_ms": {
+          "median": {
+            "control": 2114.649231,
+            "ixreuse": 2113.7353975
+          },
+          "ratio": 0.9995678557528108,
+          "paired": 0.9982712094725626,
+          "wins": 6
+        },
+        "cpu_ms": {
+          "median": {
+            "control": 2114.108,
+            "ixreuse": 2112.8665
+          },
+          "ratio": 0.9994127546937053,
+          "paired": 0.9981111790614863,
+          "wins": 5
+        },
+        "peak_kib": {
+          "median": {
+            "control": 517726.0,
+            "ixreuse": 517996.0
+          },
+          "ratio": 1.0005215113786057,
+          "paired": 1.0005253768138491,
+          "wins": 1
+        }
+      }
+    }
+  ]
+}

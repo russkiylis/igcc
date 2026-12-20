@@ -1,0 +1,43 @@
+--- a/gcc/tree.cc
++++ b/gcc/tree.cc
+@@ -11928,0 +11929,15 @@
++static struct igcc_option_meter
++{
++  unsigned long long calls, hashes, fresh, defaults, current, bytes, now, disagree;
++
++  ~igcc_option_meter ()
++  {
++    if (getenv ("IGCC_OPTION_STATS"))
++      fprintf (stderr,
++               "igcc-options-v2 %llu %llu %llu %llu %llu %llu %llu %llu %zu\n",
++               calls, hashes, fresh, defaults, current, bytes, now, disagree,
++               sizeof (struct cl_optimization));
++  }
++} igcc_options;
++
++
+@@ -11937 +11952,4 @@
+-    return cl_optimization_hash (TREE_OPTIMIZATION (t));
++    {
++      ++igcc_options.hashes;
++      return cl_optimization_hash (TREE_OPTIMIZATION (t));
++    }
+@@ -11979,0 +11998,11 @@
++  ++igcc_options.calls;
++  const auto *state = TREE_OPTIMIZATION (cl_optimization_node);
++  const bool same_default = (optimization_default_node
++    && !memcmp (state, TREE_OPTIMIZATION (optimization_default_node),
++                sizeof (*state)));
++  const bool same_current = (optimization_current_node
++    && !memcmp (state, TREE_OPTIMIZATION (optimization_current_node),
++                sizeof (*state)));
++  igcc_options.bytes += same_default;
++  igcc_options.now += same_current;
++
+@@ -11984,0 +12014 @@
++      ++igcc_options.fresh;
+@@ -11991,0 +12022,4 @@
++  igcc_options.defaults += (t == optimization_default_node);
++  igcc_options.current += (t == optimization_current_node);
++  if (same_default && t != optimization_default_node)
++    ++igcc_options.disagree;

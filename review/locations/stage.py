@@ -27,32 +27,84 @@ CHANGELOG = f"""igcc ({VERSION}) unstable; urgency=medium
 """
 
 
-def transform(name, data):
+OPT_PATCH = "f826c77b0dbab7d9f64d74a172f3d82e8ede276788bde0b09c2bf46d44586f76"
+OPT_SOURCE = "c465cae66b70a308e4b4e1d49e392b72dc780dfd0119b8bf99eb8a0b862c748e"
+OPT_VERSION = "0.4.1~exp4"
+OPT_LOG = f"""igcc ({OPT_VERSION}) unstable; urgency=medium
+
+  * Test exact matches against the default optimization settings.
+  * Keep the ordinary GCC lookup on every representation mismatch.
+  * Retain the location index and the checked ELF backtrace configuration.
+
+ -- igcc local builds <igcc@localhost.invalid>  Sun, 20 Dec 2026 16:55:00 +0300
+
+"""
+
+
+X86_PATCH = "04f7656dfa99bb357e4e9507e306e02df4862c2534c0e06560ffeccf33d6f8dc"
+X86_SOURCE = "1b8f9a60bebf7a072367d1c230d1a7b0d93e5e14b15bbe929cb9996a3a9b730b"
+X86_VERSION = "0.4.1~exp5"
+X86_LOG = f"""igcc ({X86_VERSION}) unstable; urgency=medium
+
+  * Test reuse of validated function target options in x86 system headers.
+  * Start from exp3. Preserve the location index, ELF backtraces and ISA baseline.
+  * Keep the regular validation path for nonmatching and diagnostic cases.
+
+ -- igcc local builds <igcc@localhost.invalid>  Sun, 20 Dec 2026 17:37:00 +0300
+
+"""
+
+
+def transform(name, data, *, options=False, x86=False):
     if name == "VERSION":
-        return (VERSION + "\n").encode()
+        return ((X86_VERSION if x86 else OPT_VERSION if options else VERSION) + "\n").encode()
     if name == "packaging/changelog":
-        return CHANGELOG.encode() + data
+        return ((X86_LOG if x86 else OPT_LOG if options else "") + CHANGELOG).encode() + data
     if name == "tools/build-gcc":
+        if x86:
+            anchor = b"for change in amd64-scanner amd64-memory;"
+            if data.count(anchor) != 1:
+                raise ValueError("unexpected amd64 build recipe")
+            data = data.replace(anchor, anchor[:-1] + b" ixreuse;")
+        extra = b"location-index optbytes" if options else b"location-index"
+        need = b" || ! -e stamps/igcc-optbytes" if options else b""
         for before, after in (
             (b"for change in line-resume pch-close pch-defns;",
-             b"for change in line-resume pch-close pch-defns location-index;"),
+             b"for change in line-resume pch-close pch-defns " + extra + b";"),
             (b"! -e stamps/igcc-pch-defns &&",
-             b"( ! -e stamps/igcc-pch-defns || ! -e stamps/igcc-location-index ) &&"),
+             b"( ! -e stamps/igcc-pch-defns || ! -e stamps/igcc-location-index" + need + b" ) &&"),
         ):
             if data.count(before) != 1:
                 raise ValueError("unexpected build recipe")
             data = data.replace(before, after)
     if name in ("patches/gcc14.sha256", "patches/gcc14-amd64.sha256"):
         rows = data.splitlines()
+        if x86 and name == "patches/gcc14-amd64.sha256":
+            rows.append(f"{X86_SOURCE}  gcc/config/i386/i386-options.cc".encode())
+        if options:
+            rows.append(f"{OPT_SOURCE}  gcc/tree.cc".encode())
         rows.extend(f"{digest}  {path}".encode() for path, digest in UPDATED.items())
         return b"\n".join(sorted(rows, key=lambda line: line[66:])) + b"\n"
     return data
 
 
-def stage(dest):
+def stage(dest, *, options=False, x86=False):
+    if options and x86:
+        raise ValueError("use one GCC change per experiment")
     patch = (HERE / "location-index.patch").read_bytes()
     if sha256(patch).hexdigest() != PATCH:
         raise ValueError("unexpected index patch")
+    extra_patches = {"location-index": patch}
+    if options:
+        body = (HERE.parent / "options/optbytes.patch").read_bytes()
+        if sha256(body).hexdigest() != OPT_PATCH:
+            raise ValueError("unexpected options patch")
+        extra_patches["optbytes"] = body
+    if x86:
+        body = (HERE.parent / "options/ixreuse.patch").read_bytes()
+        if sha256(body).hexdigest() != X86_PATCH:
+            raise ValueError("unexpected target reuse patch")
+        extra_patches["ixreuse"] = body
     snapshot = subprocess.check_output(["git", "archive", "--format=tar", BASE], cwd=HERE.parents[1])
     with tarfile.open(fileobj=io.BytesIO(snapshot)) as src, tarfile.open(dest, "x:gz", compresslevel=1) as out:
         changed = set()
@@ -61,7 +113,7 @@ def stage(dest):
                 out.addfile(entry)
                 continue
             original = src.extractfile(entry).read()
-            data = transform(entry.name, original)
+            data = transform(entry.name, original, options=options, x86=x86)
             if data != original:
                 changed.add(entry.name)
             entry.size = len(data)
@@ -69,13 +121,18 @@ def stage(dest):
         if changed != {"VERSION", "packaging/changelog", "tools/build-gcc",
                        "patches/gcc14.sha256", "patches/gcc14-amd64.sha256"}:
             raise ValueError(changed)
-        extra = tarfile.TarInfo("patches/location-index.patch")
-        extra.size = len(patch)
-        extra.mtime = src.getmember("VERSION").mtime
-        out.addfile(extra, io.BytesIO(patch))
+        for stem, contents in extra_patches.items():
+            extra = tarfile.TarInfo(f"patches/{stem}.patch")
+            extra.size = len(contents)
+            extra.mtime = src.getmember("VERSION").mtime
+            out.addfile(extra, io.BytesIO(contents))
 
 
 if __name__ == "__main__":
     p = ArgumentParser(description=__doc__)
     p.add_argument("dest", type=Path)
-    stage(p.parse_args().dest)
+    g = p.add_mutually_exclusive_group()
+    g.add_argument("--x86", action="store_true", help="reuse x86 target pragma validation on exp3 (exp5)")
+    g.add_argument("--options", action="store_true", help="include exact optimization state lookup (exp4)")
+    args = p.parse_args()
+    stage(args.dest, options=args.options, x86=args.x86)

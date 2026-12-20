@@ -1,0 +1,53 @@
+{
+  "test": "known-dg-ice-backtrace",
+  "target": "x86_64-linux-gnu",
+  "source_sha256": "a4e2409d23f397d94225df74ff9a3c6085883ed5eb8df0a841d27982db94e110",
+  "flags": [
+    "-std=gnu++20",
+    "-O0",
+    "-frandom-seed=igcc",
+    "-fdiagnostics-color=never",
+    "-fmax-errors=5",
+    "-c",
+    "vt-88982.C",
+    "-o",
+    "test.o"
+  ],
+  "route": "staged",
+  "require_bolt": true,
+  "reference": {
+    "cc1plus_sha256": "3064a74d411cc6a72fa3d8d2ce47d72925a42807d89d60618d8467b0eb10c948",
+    "bolt": false,
+    "stripped": true,
+    "exit": 1,
+    "object_created": false,
+    "stdout": "",
+    "stderr": "vt-88982.C:15:27: internal compiler error: in tsubst_pack_expansion, at cp/pt.cc:13687\n   15 | A<int, short>::B<Int, Char> b;\n      |                           ^\n0x14094c3 internal_error(char const*, ...)\n\t???:0\n0x14051f1 fancy_abort(char const*, int, char const*)\n\t???:0\n0x16f1aa2 lookup_template_class(tree_node*, tree_node*, tree_node*, tree_node*, int, int)\n\t???:0\n0x16f11cd finish_template_type(tree_node*, tree_node*, int)\n\t???:0\n0x1ad8529 c_parse_file()\n\t???:0\n0x1abf2f8 c_common_parse_file()\n\t???:0\nPlease submit a full bug report, with preprocessed source (by using -freport-bug).\nPlease include the complete backtrace with any bug report.\nSee <file:///usr/share/doc/gcc-14/README.Bugs> for instructions.\n",
+    "named_frames": [
+      "internal_error",
+      "fancy_abort",
+      "lookup_template_class",
+      "finish_template_type",
+      "c_parse_file",
+      "c_common_parse_file"
+    ]
+  },
+  "candidate": {
+    "cc1plus_sha256": "234404c72a7baa797b94db29b2c4e96a48df6b91f75dd9753e4c09d6661a89d6",
+    "bolt": true,
+    "stripped": true,
+    "exit": 1,
+    "object_created": false,
+    "stdout": "",
+    "stderr": "vt-88982.C:15:27: internal compiler error: in tsubst_pack_expansion, at cp/pt.cc:13687\n   15 | A<int, short>::B<Int, Char> b;\n      |                           ^\n0x36527dc internal_error(char const*, ...)\n\t???:0\n0x15abe79 fancy_abort(char const*, int, char const*)\n\t???:0\n0x431408d lookup_template_class(tree_node*, tree_node*, tree_node*, tree_node*, int, int)\n\t???:0\n0x44f6c7c c_parse_file()\n\t???:0\n0x44f63c2 c_common_parse_file()\n\t???:0\nPlease submit a full bug report, with preprocessed source (by using -freport-bug).\nPlease include the complete backtrace with any bug report.\nSee <file:///usr/share/doc/gcc-14/README.Bugs> for instructions.\n",
+    "named_frames": [
+      "internal_error",
+      "fancy_abort",
+      "lookup_template_class",
+      "c_parse_file",
+      "c_common_parse_file"
+    ]
+  },
+  "errors": [],
+  "diagnostics_passed": true
+}

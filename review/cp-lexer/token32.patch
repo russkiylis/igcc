@@ -1,0 +1,19 @@
+--- a/gcc/cp/parser.cc
++++ b/gcc/cp/parser.cc
+@@ -747 +747,15 @@
+-      tok = vec_safe_push (lexer->buffer, cp_token ());
++      /* Avoid repeatedly copying an already large translation unit.
++         Leave the initial buffer and the usual small-heap policy alone.
++         Allow one slot for the vector header at a power-of-two boundary.  */
++      if (UNLIKELY (!lexer->buffer->space (1)))
++        {
++          const unsigned mb = 1024 * 1024;
++          const unsigned n = lexer->buffer->length ();
++          const unsigned first = 4 * mb / sizeof (cp_token) - 1;
++          const unsigned goal = (n < first ? first : 32 * mb / sizeof (cp_token) - 1);
++          if (param_ggc_min_heapsize >= 128 * 1024 && n < goal)
++            vec_safe_reserve_exact (lexer->buffer, goal - n);
++          else
++            vec_safe_reserve (lexer->buffer, 1);
++        }
++      tok = lexer->buffer->quick_push (cp_token ());
