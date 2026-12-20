@@ -1,0 +1,17 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Always use a fresh source tree, preserving the unmodified control build.
+set -euo pipefail
+export LC_ALL=C
+patches="$(dirname "$(realpath "$0")")/../patches"
+test "$(cat src/gcc/BASE-VER)" = 16.2.0
+test -f src/.unpacked
+test ! -e src-igcc
+(cd src && sha256sum --quiet -c "$patches/before.sha256")
+cp -a --reflink=auto src src-igcc
+cd src-igcc
+# x86-specific paths are either target-specific GCC files or #ifdef-guarded.
+for name in refill pch-close visibility memory amd64-scan amd64-options; do
+    patch -p1 --batch -F0 --forward <"$patches/$name.patch"
+done
+sha256sum --quiet -c "$patches/after.sha256"

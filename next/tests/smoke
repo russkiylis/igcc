@@ -1,0 +1,86 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+set -euo pipefail
+export LC_ALL=C IGCC_CACHE=0
+unset IGCC_DISABLE IGCC_GCC IGCC_COMPAT_BIN GCC_EXEC_PREFIX COMPILER_PATH
+repo=$(dirname "$(realpath "$0")")/../..
+bin=${IGCC_BINDIR:-/usr/bin}
+prefix=/usr/lib/igcc/toolchains/16
+tmp=$(mktemp -d)
+trap 'rm -rf -- "$tmp"' EXIT
+cd "$tmp"
+for name in igcc ig++ igcc-16 ig++-16; do
+    test "$("$bin/$name" -dumpfullversion)" = 16.2.0
+    test "$(IGCC_GCC=system "$bin/$name" -dumpmachine)" = "$(gcc -dumpmachine)"
+done
+for name in gcc g++ cc c++; do
+    test "$(/usr/lib/igcc/bin/$name -dumpfullversion)" = 16.2.0
+done
+test "$(IGCC_DISABLE=1 "$bin/ig++" -dumpfullversion)" = "$(/usr/bin/g++ -dumpfullversion)"
+test "$(IGCC_GCC=14 "$bin/igcc" -dumpfullversion)" = "$(gcc-14 -dumpfullversion)"
+test "$(IGCC_GCC=14 "$bin/ig++-16" -dumpfullversion)" = 16.2.0
+test "$(IGCC_GCC=16 "$bin/ig++-14" -dumpfullversion)" = "$(g++-14 -dumpfullversion)"
+missing=0
+IGCC_COMPAT_BIN="$tmp" "$bin/ig++-13" --version 2>err || missing=$?
+test "$missing" = 127
+grep -Fq g++-13 err
+invalid=0
+IGCC_GCC=17 "$bin/igcc" --version 2>err || invalid=$?
+test "$invalid" = 2
+grep -Fq IGCC_GCC err
+test "$("$bin/ig++" -print-prog-name=cc1plus)" -ef "$prefix/libexec/gcc/$(gcc -dumpmachine)/16/cc1plus"
+test "$("$bin/igcc" -print-prog-name=cc1)" -ef "$prefix/libexec/gcc/$(gcc -dumpmachine)/16/cc1"
+echo 'selectors and frontends OK'
+cat >main.cpp <<'CPP'
+#include <cstdio>
+#include <format>
+#include <string>
+#include <vector>
+#include <thread>
+int main() {
+    static_assert(__GNUC__ == 16 && __GNUC_MINOR__ == 2 && __cplusplus == 202002L);
+    int n = 0;
+    std::jthread t([&] { n = 42; });
+    t.join();
+    std::puts(std::format("igcc {}", n).c_str());
+}
+CPP
+echo '-O1 -g -pthread -MD -MF main.d -o "with spaces" main.cpp' >options
+"$bin/ig++" @options
+grep -q 'main.cpp' main.d
+test "$("$bin/igcc-run" './with spaces')" = 'igcc 42'
+echo 'C++20 default, response file, threads, format, runtime OK'
+cat >main.c <<'C'
+#include <stdio.h>
+int main(void) {
+    int n = 0;
+#pragma omp parallel for reduction(+:n)
+    for (int i=0; i<7; ++i) n += 2;
+    printf("%d\n", n);
+    return 0;
+}
+C
+"$bin/igcc" -O2 -std=c17 -fopenmp -flto=2 main.c -o omp
+test "$(OMP_NUM_THREADS=2 "$bin/igcc-run" ./omp)" = 14
+echo 'OpenMP and LTO OK'
+if [[ ${1:-} = --sanitizers ]]; then
+    echo 'int main(void) {return 0;}' >empty.c
+    "$bin/igcc" -fsanitize=address,undefined -g empty.c -o asan
+    ASAN_OPTIONS=detect_leaks=0 "$bin/igcc-run" ./asan
+    "$bin/igcc" -fsanitize=undefined -static-libubsan empty.c -o ubsan
+    "$bin/igcc-run" ./ubsan
+    echo 'ASan and UBSan linking and startup OK'
+fi
+"$bin/igcc-run" cmake -S "$repo/tests/cmake" -B build -G Ninja \
+    -DCMAKE_C_COMPILER="$bin/igcc" -DCMAKE_CXX_COMPILER="$bin/ig++" \
+    -DIGCC_TEST_MAJOR=16 -DCMAKE_DISABLE_PRECOMPILE_HEADERS=ON >configure.log || {
+    tail -30 configure.log
+    tail -24 build/CMakeFiles/CMakeConfigureLog.yaml
+    exit 1
+}
+for lang in C CXX; do
+    grep -Fq "set(CMAKE_${lang}_COMPILER_VERSION \"16.2.0\")" build/CMakeFiles/*/CMake"${lang}"Compiler.cmake
+done
+"$bin/igcc-run" cmake --build build -j2
+"$bin/igcc-run" ctest --test-dir build --output-on-failure
+echo 'CMake GNU 16.2 C/C++ IPO, mixed static/shared libraries OK'

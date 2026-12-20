@@ -1,53 +1,42 @@
-# GNU make on Debian 13
+# Debian 13. The development build targets GNU GCC 16.2.
+# Historical GCC 14 source bundles do not contain the next/ tree.
 SHELL := /bin/bash
+IGCC_BASE ?= $(if $(wildcard next/tools/build),16,14)
+ifeq ($(IGCC_BASE),14)
+include packaging/gcc14.mk
+else ifeq ($(IGCC_BASE),16)
 CC := /usr/bin/gcc-14
 BUILD ?= build
-export WORK IGCC_HOST
-export VERSION ?= $(shell cat VERSION)
-FRONTENDS ?= /usr/libexec/igcc/14
-CACHE_KEY ?= development
+IGCC_WORK ?= $(abspath $(BUILD)/gcc16)
+export IGCC_WORK JOBS THINLTO_JOBS IGCC_DISTFILES IGCC_FLAVOR IGCC_VARIANT
 WARN = -std=c17 -Wpedantic -Wall -Wextra -Werror -Wformat=2 -Wshadow
-OPT = -O3 -flto -D_FORTIFY_SOURCE=3 -fstack-protector-strong -fPIE -pie -Wl,-z,relro,-z,now
-.PHONY: all test test-driver deb compiler bolt release release-bolt source
-all: $(BUILD)/igcc $(BUILD)/ig++
+OPT = -O2 -D_FORTIFY_SOURCE=3 -fstack-protector-strong -fPIE -pie -Wl,-z,relro,-z,now
+.PHONY: all prepare compiler deb source release test test-driver
+all: $(BUILD)/native/igcc $(BUILD)/native/ig++
 
-$(BUILD)/igcc: src/igcc.c Makefile
+$(BUILD)/native/igcc: src/igcc.c src/native.h Makefile
 	mkdir -p "$(@D)"
-	$(CC) $(WARN) $(OPT) $(CPPFLAGS) $(CFLAGS) \
-	    '-DFRONTENDS="$(FRONTENDS)"' '-DCACHE_KEY="$(CACHE_KEY)"' \
-	    $< -o "$@" $(LDFLAGS)
+	$(CC) $(WARN) $(OPT) $(CPPFLAGS) $(CFLAGS) -DIGCC_NATIVE $< -o "$@" $(LDFLAGS)
 
-$(BUILD)/ig++: $(BUILD)/igcc
+$(BUILD)/native/ig++: $(BUILD)/native/igcc
 	ln -sf igcc "$@"
 
-compiler:
-	tools/build-gcc instrument
-	tools/build-gcc train
-	tools/build-gcc optimize
+prepare compiler:
+	bash next/tools/build "$@"
 
-test-driver: all
-	IGCC_BINDIR="$(abspath $(BUILD))" python3 tests/integration.py
+deb source release:
+	bash next/tools/build "$(if $(filter deb,$@),package,$@)"
+	mkdir -p dist
+	@set -e; for artifact in "$(IGCC_WORK)"/dist/igcc_*; do \
+	  dest="dist/$${artifact##*/}"; \
+	  if test -e "$$dest"; then cmp "$$artifact" "$$dest"; else cp "$$artifact" "$$dest"; fi; \
+	done
+
+test-driver:
+	python3 -B next/tests/driver.py
 
 test:
-	IGCC_BINDIR=/usr/bin python3 tests/integration.py --installed
-
-deb:
-	tools/package
-
-bolt:
-	tools/bolt-experiment
-
-release:
-	@arch=$$(dpkg --print-architecture) && \
-	  case "$$arch" in \
-	    arm64) tools/package --bolt ;; \
-	    amd64) tools/package ;; \
-	    *) echo "Unsupported Debian architecture $$arch" >&2; exit 1 ;; \
-	  esac && tools/check-package "dist/igcc_$(VERSION)_$$arch.deb"
-
-release-bolt:
-	tools/package --bolt
-	tools/check-package "dist/igcc_$(VERSION)_$$(dpkg --print-architecture).deb"
-
-source:
-	tools/source-bundle
+	bash next/tests/smoke --sanitizers
+else
+$(error Set IGCC_BASE to 16 or 14)
+endif

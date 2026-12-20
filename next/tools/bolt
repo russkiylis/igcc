@@ -1,0 +1,35 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+set -euo pipefail
+export LC_ALL=C
+scripts=$(dirname "$(realpath "$0")")
+base=$(pwd -P)
+export TRAIN_SRC=$(realpath "$TRAIN_SRC")
+dir=$(realpath "$1")
+jobs=$2
+out="$dir/bolt"
+cd "$dir"
+sha256sum --quiet -c optimized.sha256
+bolt=/usr/lib/llvm-19/bin/llvm-bolt
+test -x "$bolt"
+mkdir -p "$out"/{instrument,profiles,final,train}
+for exe in cc1 cc1plus; do
+    echo "$(date -u +%T) instrument $exe" |tee -a progress.log
+    test ! -e "$out/instrument/$exe"
+    "$bolt" "optimized/gcc/$exe" -o "$out/instrument/$exe" --thread-count="$jobs" \
+        --instrument --instrumentation-file="$out/profiles/$exe.fdata" \
+        --instrumentation-file-append-pid >"$out/$exe.instrument.log" 2>&1
+done
+bash "$scripts/train" "$base" "$out/instrument" "$out/train" bolt >"$out/train.log" 2>&1
+for exe in cc1 cc1plus; do
+    echo "$(date -u +%T) optimize $exe" |tee -a progress.log
+    data=("$out/profiles/$exe.fdata"*)
+    test "${#data[@]}" = 4
+    merge-fdata-19 "${data[@]}" >"$out/$exe.fdata"
+    "$bolt" "optimized/gcc/$exe" -o "$out/final/$exe" --thread-count="$jobs" \
+        --data="$out/$exe.fdata" --reorder-blocks=ext-tsp --reorder-functions=cdsort \
+        --split-functions --split-all-cold --dyno-stats >"$out/$exe.optimize.log" 2>&1
+    test -x "$out/final/$exe"
+done
+sha256sum bolt/final/cc1 bolt/final/cc1plus bolt/*.fdata >bolt.sha256
+echo "$(date -u +%T) final" |tee -a progress.log

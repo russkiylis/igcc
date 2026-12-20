@@ -1,0 +1,14 @@
+Source: igcc
+Section: devel
+Priority: optional
+Maintainer: igcc local builds <igcc@localhost.invalid>
+Standards-Version: 4.7.0
+
+Package: igcc
+Architecture: amd64 arm64
+Depends: libc6-dev, binutils, @SHLIBS@
+Recommends: ccache (>= 4.8)
+Description: Accelerated GCC 16.2 C and C++ toolchain for Debian
+ Native GCC 16.2 with private drivers, front ends, headers and runtimes.
+ Provides igcc, ig++, igcc-run and explicit selectors for installed GCC
+ 13, 14 and 15 compilers. Does not change /usr/bin/gcc or system libraries.

@@ -1,0 +1,59 @@
+.TH IGCC 1 "December 2026" "igcc" "User Commands"
+.SH NAME
+igcc, ig++, igcc-run \- build with GCC 16.2 and run with the matching shared libraries
+.SH SYNOPSIS
+.B igcc
+.RI [ gcc-options ]
+.br
+.B ig++
+.RI [ g++-options ]
+.br
+.B igcc-run
+.I command
+.RI [ args... ]
+.SH DESCRIPTION
+The default drivers use a private GNU GCC 16.2 installation.
+The compiler uses its own headers and libraries and the system assembler and linker.
+The system's GCC and shared libraries stay in place.
+Use igcc-run to launch programs that require newer shared libraries.
+This sets LD_LIBRARY_PATH for the command and its children only.
+.SH OPTIONS
+The drivers accept GCC options, including \-std=, \-B and response files.
+The default C++ mode is GNU C++20. C++26 support is experimental.
+.SH ENVIRONMENT
+.TP
+.B IGCC_GCC
+Choose 16 (default), 13, 14, 15, or system.
+The igcc-N and ig++-N names take precedence over this variable.
+Older versions run the corresponding gcc-N or g++-N in /usr/bin directly.
+If missing, the driver exits with status 127.
+.TP
+.B IGCC_COMPAT_BIN
+Select an absolute directory containing versioned GCC 13, 14 or 15 drivers.
+.TP
+.B IGCC_DISABLE
+Set to 1 to run the system compiler, regardless of the selected version.
+.TP
+.B IGCC_CACHE
+Set to 0 to disable ccache, auto for eligible \-MD compilations, or 1 to request
+ccache on other eligible compilations. Default auto. Requires /usr/bin/ccache.
+.TP
+.B IGCC_PIPE
+Set to 0 to disable automatic \-pipe, auto for eligible debug builds, or 1 for
+other eligible compilations. Default auto.
+.TP
+.B IGCC_LD
+auto and system keep GCC's linker. Explicit values include bfd, lld, gold
+and mold. Some old linkers cannot read the GCC 16 runtime linker scripts.
+.TP
+.B IGCC_TRACE
+Set to 1 to print the selected driver and acceleration options to stderr.
+.SH FILES
+.I /usr/lib/igcc/bin
+contains optional gcc, g++, cc and c++ shims for PATH.
+.I /usr/share/doc/igcc/build-info
+identifies the compiler binaries.
+.SH SEE ALSO
+.BR gcc (1),
+.BR g++ (1),
+.BR ccache (1)

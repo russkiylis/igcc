@@ -1,0 +1,30 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Use the matching source bundle offline, or fetch checksum-pinned tarballs.
+set -euo pipefail
+export LC_ALL=C
+fetch() {
+    local url=$1 sha=$2 f=${1##*/}
+    if [[ ! -e $f ]]; then
+        if [[ -n ${IGCC_DISTFILES:-} ]]; then
+            cp "$IGCC_DISTFILES/$f" "$f"
+        else
+            curl --proto '=https' -fSL --retry 3 "$url" -o "$f.part"
+            echo "$sha  $f.part" | sha256sum -c -
+            mv "$f.part" "$f"
+        fi
+    fi
+    echo "$sha  $f" | sha256sum -c -
+}
+fetch https://gcc.gnu.org/pub/gcc/releases/gcc-16.2.0/gcc-16.2.0.tar.xz \
+    e6738e29597f733270731aa90600f37ffdc045079dfc27ec7e8192cc81085c3e
+fetch https://deb.debian.org/debian/pool/main/libp/libpng1.6/libpng1.6_1.6.48.orig.tar.gz \
+    b17e99026055727e8cba99160c3a9a7f9af788e9f786daeadded5a42243f1dd0
+fetch https://deb.debian.org/debian/pool/main/libj/libjsoncpp/libjsoncpp_1.9.6.orig.tar.gz \
+    f93b6dd7ce796b13d02c108bc9f79812245a82e577581c4c9aabe57075c90ea2
+if [[ ! -d train-src ]]; then
+    mkdir -p corpus.tmp/libpng1.6-1.6.48 corpus.tmp/libjsoncpp-1.9.6
+    tar -xzf libpng1.6_1.6.48.orig.tar.gz --no-same-owner -C corpus.tmp/libpng1.6-1.6.48 --strip-components=1
+    tar -xzf libjsoncpp_1.9.6.orig.tar.gz --no-same-owner -C corpus.tmp/libjsoncpp-1.9.6 --strip-components=1
+    mv corpus.tmp train-src
+fi

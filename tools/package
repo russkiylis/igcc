@@ -6,7 +6,7 @@ umask 022
 cd "$(dirname "$(realpath "$0")")/.."
 repo=$PWD
 . ./tools/settings.sh
-version=${VERSION:-$(cat VERSION)}
+version=${VERSION:-$(if [[ -s packaging/VERSION ]]; then cat packaging/VERSION; else cat VERSION; fi)}
 usage() {
     echo 'Usage: tools/package [--bolt|--plain]' >&2
     exit 2
@@ -86,7 +86,7 @@ mapper=/usr/libexec/gcc/$target/14/g++-mapper-server
 [[ -x $mapper && $(/usr/bin/g++-14 -print-prog-name=g++-mapper-server) -ef "$mapper" ]]
 ln -s "../../gcc/$target/14/g++-mapper-server" "$front/g++-mapper-server"
 key=$(cd "$front" && sha256sum cc1 cc1plus | sha256sum | cut -c1-32)
-make BUILD="$stage/driver" CACHE_KEY="$key" all
+make IGCC_BASE=14 BUILD="$stage/driver" CACHE_KEY="$key" all
 install -s -m755 "$stage/driver/igcc" "$pkg/usr/bin/igcc"
 ln -s igcc "$pkg/usr/bin/ig++"
 for name in gcc g++ cc c++; do

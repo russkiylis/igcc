@@ -348,6 +348,11 @@ class Contracts(unittest.TestCase):
             (["-g", "-save-temps=obj"], {}, "gcc"), (["-g", "-Wa,-L"], {}, "gcc")]:
             trace = self.cmd(CC, "-c", *flags, "unit.c", IGCC_TRACE="1", **env).stderr
             self.assertIn("pipe=" + expected, trace)
+        for opt in ("-no-integrated-cpp", "--no-integrated-cpp"):
+            for tool, source in ((CC, "unit.c"), (CXX, "unit.cpp")):
+                trace = self.cmd(tool, "-MD", "-c", "-g", opt, source,
+                                 IGCC_TRACE="1", IGCC_PIPE="1", IGCC_CACHE="auto").stderr
+                self.assertIn("cache=off pipe=gcc", trace)
 
     def test_one_step_debug(self):
         for compiler, flags, expected in [

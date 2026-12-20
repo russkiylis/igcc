@@ -1,0 +1,78 @@
+--- a/gcc/cp/decl2.cc
++++ b/gcc/cp/decl2.cc
+@@ -3179,0 +3180,71 @@
++/* Return -1 if the regular walk is required.  min_vis_r requests type
++   identity, so pointers and references ignore their alias arguments.
++   Bound the chain and keep the original cycle guard for all other cases.  */
++static int
++simple_type_visibility (tree type, bool signature = true)
++{
++  for (unsigned i = 0; i != 3 && type && POINTER_TYPE_P (type); ++i)
++    type = TREE_TYPE (type);
++  if (!type)
++    return -1;
++
++  switch (TREE_CODE (type))
++    {
++    case VOID_TYPE:
++    case NULLPTR_TYPE:
++    case BOOLEAN_TYPE:
++    case INTEGER_TYPE:
++    case REAL_TYPE:
++    case FIXED_POINT_TYPE:
++      return VISIBILITY_DEFAULT;
++
++    case RECORD_TYPE:
++    case UNION_TYPE:
++      /* min_vis_r stops on classes even when they have template info.  */
++      if (CLASS_TYPE_P (type))
++        {
++          if (!TREE_PUBLIC (TYPE_MAIN_DECL (type)))
++            return VISIBILITY_ANON;
++          return CLASSTYPE_VISIBILITY (type);
++        }
++      break;
++
++    case METHOD_TYPE:
++    case FUNCTION_TYPE:
++      {
++        if (!signature)
++          return -1;
++        int vis = VISIBILITY_DEFAULT;
++        if (TREE_CODE (type) == METHOD_TYPE)
++          {
++            vis = simple_type_visibility (TYPE_METHOD_BASETYPE (type), false);
++            if (vis < 0)
++              return -1;
++          }
++
++        int ret = simple_type_visibility (TREE_TYPE (type), false);
++        if (ret < 0)
++          return -1;
++        if (ret > vis)
++          vis = ret;
++
++        /* As in walk_type_fields, skip default arguments.  On this
++           restricted domain all observations are reads, and repeated
++           components cannot change the maximum.  */
++        for (tree arg = TYPE_ARG_TYPES (type); arg; arg = TREE_CHAIN (arg))
++          {
++            int val = simple_type_visibility (TREE_VALUE (arg), false);
++            if (val < 0)
++              return -1;
++            if (val > vis)
++              vis = val;
++          }
++        return vis;
++      }
++
++    default:
++      break;
++    }
++  return -1;
++}
++
+@@ -3185,0 +3257,3 @@
++  int simple = simple_type_visibility (type);
++  if (simple >= 0)
++    return simple;

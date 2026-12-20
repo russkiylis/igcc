@@ -1,0 +1,118 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Assemble a native package under a fresh staging root. No system writes.
+set -euo pipefail
+umask 022
+export LC_ALL=C
+unset COMPILER_PATH GCC_EXEC_PREFIX LIBRARY_PATH LD_LIBRARY_PATH
+repo=$(dirname "$(realpath "$0")")/../..
+repo=$(realpath "$repo")
+base=$PWD
+label=$1
+flavor=$2
+version=$3
+[[ $label =~ ^[a-z][a-z0-9-]*$ && $version =~ ^0\.5\.0~(dev|exp)[0-9]+$ ]]
+arch=$(dpkg --print-architecture)
+target=$(/usr/bin/gcc-14 -dumpmachine)
+case "$arch/$target" in amd64/x86_64-linux-gnu|arm64/aarch64-linux-gnu) ;; *) exit 2;; esac
+prefix=/usr/lib/igcc/toolchains/16
+tools=${IGCC_STAGE:-$base/vanilla-stage}
+case "$flavor" in
+    bolt)
+        (cd "$label" && sha256sum --quiet -c bolt.sha256)
+        exe=$base/$label/bolt/final ;;
+    thin)
+        (cd "$label" && sha256sum --quiet -c optimized.sha256)
+        exe=$base/$label/optimized/gcc ;;
+    plain)
+        [[ $version == *~dev* ]]
+        exe=$tools$prefix/libexec/gcc/$target/16 ;;
+    *) exit 2 ;;
+esac
+test "$("$tools$prefix/bin/g++" -dumpfullversion)" = 16.2.0
+test "$(cat src/gcc/BASE-VER)" = 16.2.0
+test -f "$tools$prefix/lib/gcc/$target/16/libgcc_s.so"
+if [[ $version == *~exp* ]]; then
+    test -f "$tools$prefix/lib/gcc/$target/16/libasan_preinit.o"
+fi
+out="igcc_${version}_$arch.deb"
+stage="$base/package-$version"
+pkg="$stage/igcc"
+front="$pkg$prefix/libexec/gcc/$target/16"
+doc="$pkg/usr/share/doc/igcc"
+man="$pkg/usr/share/man/man1"
+mkdir -p dist
+test ! -e "dist/$out"
+mkdir "$stage"
+install -d "$pkg/DEBIAN" "$pkg/usr/bin" "$pkg/usr/lib/igcc/bin" "$doc" "$man" "$stage/debian"
+install -d "$pkg/usr/lib/igcc/toolchains"
+cp -a "$tools$prefix" "$pkg$prefix"
+# libtool metadata can contain build paths, and is not needed to link.
+find "$pkg$prefix" -type f -name '*.la' -delete
+for name in cc1 cc1plus; do
+    install -m755 -s "$exe/$name" "$front/$name"
+    if [[ $flavor == bolt ]]; then
+        readelf -SW "$front/$name" | grep -F .note.bolt_info >/dev/null
+    fi
+done
+key=$(cd "$front" && sha256sum cc1 cc1plus | sha256sum | cut -d' ' -f1)
+cc=/usr/bin/gcc-14
+"$cc" -std=c17 -O2 -g0 -Wall -Wextra -Wpedantic -Werror -D_FORTIFY_SOURCE=3 \
+    -fstack-protector-strong -fPIE -pie -Wl,-z,relro,-z,now -s -DIGCC_NATIVE \
+    "-DCACHE_KEY=\"$key\"" "$repo/src/igcc.c" -o "$pkg/usr/bin/igcc"
+for name in igcc ig++; do
+    if [[ $name != igcc ]]; then ln -s igcc "$pkg/usr/bin/$name"; fi
+    for major in 13 14 15 16; do ln -s igcc "$pkg/usr/bin/$name-$major"; done
+done
+for name in gcc g++ cc c++; do ln -s ../../../bin/igcc "$pkg/usr/lib/igcc/bin/$name"; done
+sed "s/@TARGET@/$target/g" "$repo/next/packaging/igcc-run" > "$pkg/usr/bin/igcc-run"
+chmod 755 "$pkg/usr/bin/igcc-run"
+gzip -n -9c "$repo/next/packaging/igcc.1" >"$man/igcc.1.gz"
+for name in ig++ igcc-run; do ln -s igcc.1.gz "$man/$name.1.gz"; done
+cat >"$doc/copyright" <<'COPYRIGHT'
+igcc driver and build scripts: GPL-3.0-or-later.
+GNU Compiler Collection 16.2.0, Free Software Foundation, Inc. and contributors.
+Source: https://gcc.gnu.org/pub/gcc/releases/gcc-16.2.0/
+The compiler is GPL-3.0-or-later. Individual parts of GCC and its runtime
+libraries carry additional or different terms, including the GCC Runtime
+Library Exception where explicitly granted. See the accompanying license
+files and the respective notices in the corresponding source package.
+COPYRIGHT
+for f in src/COPYING* src/libsanitizer/LICENSE.TXT; do
+    gzip -n -9c "$f" >"$doc/${f##*/}.gz"
+done
+{
+    echo "igcc $version"
+    echo "GNU GCC 16.2.0"
+    echo "target $target"
+    echo "frontends $label $flavor"
+    echo "cache key $key"
+    (cd "$front" && sha256sum cc1 cc1plus)
+    (cd "$pkg/usr/bin" && sha256sum igcc)
+    (cd "$pkg$prefix/bin" && sha256sum gcc g++)
+    sha256sum gcc-16.2.0.tar.xz
+} >"$doc/build-info"
+chmod -R u+rwX,go+rX,go-w "$pkg"
+if find "$pkg" -type l -lname '/*' | grep .; then exit 1; fi
+if find "$pkg" -xtype l | grep .; then exit 1; fi
+cp "$repo/next/packaging/control" "$stage/debian/control"
+deps=$(cd "$stage" && dpkg-shlibdeps -O igcc/usr/bin/igcc \
+    igcc$prefix/bin/{gcc,g++,cpp,gcov,lto-dump} \
+    igcc$prefix/libexec/gcc/$target/16/{cc1,cc1plus,collect2,g++-mapper-server,lto-wrapper,lto1,liblto_plugin.so})
+deps=${deps#shlibs:Depends=}
+[[ $deps == *libc6* && $deps == *libgmp* && $deps == *libmpfr* ]]
+sed -i "s/@SHLIBS@/$deps/g" "$stage/debian/control"
+cat >"$stage/debian/changelog" <<EOF
+igcc ($version) unstable; urgency=medium
+
+  * Self-contained private GCC 16.2 toolchain with version selectors.
+
+ -- igcc local builds <igcc@localhost.invalid>  Sun, 20 Dec 2026 00:00:00 +0000
+EOF
+(cd "$stage" && dpkg-gencontrol -pigcc -v"$version" -Pigcc)
+grep -Fxq "Architecture: $arch" "$pkg/DEBIAN/control"
+(cd "$pkg" && find usr -type f -print0 | sort -z | xargs -0 md5sum >DEBIAN/md5sums)
+dpkg-deb --root-owner-group --threads-max=3 -Zxz -z4 --build "$pkg" "dist/$out"
+dpkg-deb -f "dist/$out" Package Version Architecture Depends
+(cd dist && sha256sum "$out" >"$out.sha256")
+cat "$doc/build-info"

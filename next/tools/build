@@ -1,0 +1,45 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+set -euo pipefail
+umask 022
+export LC_ALL=C
+unset GCC_EXEC_PREFIX COMPILER_PATH LIBRARY_PATH LD_LIBRARY_PATH CFLAGS CXXFLAGS LDFLAGS
+scripts=$(dirname "$(realpath "$0")")
+repo=$(realpath "$scripts/../..")
+test ! -e "$repo/VERSION" || cmp "$repo/VERSION" "$repo/next/VERSION"
+work=$(realpath -m "${IGCC_WORK:-$repo/build/gcc16}")
+version=$(cat "$repo/next/VERSION")
+jobs=${JOBS:-4}
+thin=${THINLTO_JOBS:-2}
+label=${IGCC_VARIANT:-native}
+flavor=${IGCC_FLAVOR:-bolt}
+action=${1:-package}
+[[ $jobs =~ ^[1-9][0-9]*$ && $thin =~ ^[1-9][0-9]*$ && $work != *" "* ]]
+case $action in prepare|compiler|package|source|release) ;; *) exit 2 ;; esac
+case $label in native|tuned) ;; *) exit 2 ;; esac
+case $flavor in thin|bolt) ;; *) exit 2 ;; esac
+if [[ -n ${IGCC_DISTFILES:-} ]]; then export IGCC_DISTFILES=$(realpath "$IGCC_DISTFILES"); fi
+mkdir -p "$work"
+cd "$work"
+export TRAIN_SRC=$work/train-src
+if [[ $action == source ]]; then
+    exec bash "$scripts/source" "$version" "$label" "$flavor"
+fi
+bash "$scripts/materials"
+if [[ $action == prepare ]]; then exit 0; fi
+if [[ ! -e vanilla.done ]]; then
+    bash "$scripts/vanilla" "$jobs"
+    touch vanilla.done
+fi
+if [[ $label == native ]]; then
+    if [[ ! -e src-igcc ]]; then bash "$scripts/port"; fi
+    (cd src-igcc && sha256sum --quiet -c "$scripts/../patches/after.sha256")
+    export IGCC_SRC="$work/src-igcc"
+else
+    export IGCC_SRC="$work/src"
+fi
+if [[ ! -f $label/optimized.sha256 ]]; then bash "$scripts/tune" "$label" "$jobs" "$thin"; fi
+if [[ $flavor == bolt && ! -f $label/bolt.sha256 ]]; then bash "$scripts/bolt" "$label" "$thin"; fi
+if [[ $action == compiler ]]; then exit 0; fi
+bash "$scripts/package" "$label" "$flavor" "$version"
+if [[ $action == release ]]; then bash "$scripts/source" "$version" "$label" "$flavor"; fi

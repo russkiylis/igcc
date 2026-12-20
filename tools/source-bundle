@@ -9,7 +9,7 @@ igcc_native_target
 igcc_check_target "$work"
 igcc_check_sources patches
 train=${TRAIN_SRC:-$(dirname "$work")/train-src}
-version=${VERSION:-$(cat VERSION)}
+version=${VERSION:-$(if [[ -s packaging/VERSION ]]; then cat packaging/VERSION; else cat VERSION; fi)}
 dpkg --validate-version "$version"
 base=igcc-${version}
 mkdir -p build dist
@@ -29,6 +29,7 @@ else
         --exclude=review/CONTEXT.md -cf - "${public[@]}" | tar -xf - -C "$src"
 fi
 printf '%s\n' "$version" >"$src/VERSION"
+if [[ -f "$src/packaging/gcc14.mk" ]]; then cp "$src/VERSION" "$src/packaging/VERSION"; fi
 printf '%s\n' "$target" >"$src/target"
 find "$src" -type d -name __pycache__ -prune -exec rm -rf -- {} +
 find "$src" -name .DS_Store -type f -delete

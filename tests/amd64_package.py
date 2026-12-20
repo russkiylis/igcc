@@ -12,7 +12,8 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGETS = {"amd64": "x86_64-linux-gnu", "arm64": "aarch64-linux-gnu"}
-VERSION = (ROOT / "VERSION").read_text().strip()
+LEGACY = ROOT / "packaging/VERSION"
+VERSION = (LEGACY if LEGACY.is_file() else ROOT / "VERSION").read_text().strip()
 NATIVE = all(shutil.which(t) for t in (
     "dpkg-shlibdeps", "dpkg-deb", "dpkg-gencontrol", "gcc-14", "g++-14", "readelf",
 ))

@@ -1,0 +1,51 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copy the complete corresponding sources and training inputs, never host logs.
+set -euo pipefail
+export LC_ALL=C
+umask 022
+repo=$(realpath "$(dirname "$(realpath "$0")")/../..")
+version=$1
+label=$2
+flavor=$3
+[[ $version =~ ^0\.5\.0~exp[0-9]+$ && $label =~ ^[a-z][a-z0-9-]*$ ]]
+arch=$(dpkg --print-architecture)
+deb="igcc_${version}_$arch.deb"
+root="igcc_${version}_${arch}_source"
+out=$root.tar.xz
+(cd dist && sha256sum --quiet -c "$deb.sha256")
+test ! -e "dist/$out"
+mkdir "$root"
+mkdir "$root"/{src,distfiles,profiles}
+for f in LICENSE COPYING NOTICE.md; do cp "$repo/$f" "$root/"; done
+cp "$repo/src/igcc.c" "$repo/src/native.h" "$root/src/"
+mkdir -p "$root/next/tools"
+cp -a "$repo/next/packaging" "$repo/next/patches" "$root/next/"
+cp "$repo"/next/tools/{build,materials,vanilla,port,train,tune,bolt,standard.cc,package,source} "$root/next/tools/"
+cp "$repo"/next/{BUILD.md,PORTING.md,VERSION} "$root/next/"
+cp gcc-16.2.0.tar.xz libpng1.6_1.6.48.orig.tar.gz libjsoncpp_1.9.6.orig.tar.gz "$root/distfiles/"
+cp "$label/compiler.profdata" "$root/profiles/"
+case $flavor in
+    thin) ;;
+    bolt) cp "$label"/bolt/{cc1,cc1plus}.fdata "$root/profiles/" ;;
+    *) exit 2 ;;
+esac
+dpkg-query -W gcc-14 g++-14 binutils clang-19 libclang-rt-19-dev llvm-19 lld-19 bolt-19 \
+    libgmp-dev libmpfr-dev libmpc-dev libisl-dev zlib1g-dev libzstd-dev >"$root/versions.txt"
+cp "dist/$deb.sha256" "$root/binary.sha256"
+dpkg-deb --fsys-tarfile "dist/$deb" | tar -xf - -O ./usr/share/doc/igcc/build-info >"$root/build-info"
+grep -Fxq "frontends $label $flavor" "$root/build-info"
+cat > "$root/rebuild" <<EOF
+#!/bin/bash
+set -euo pipefail
+cd "\$(dirname "\$(realpath "\$0")")"
+export IGCC_DISTFILES=\$PWD/distfiles
+export IGCC_VARIANT=$label IGCC_FLAVOR=$flavor
+exec bash next/tools/build package
+EOF
+chmod 755 "$root/rebuild"
+(cd "$root" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum >SHA256SUMS)
+tar --sort=name --owner=0 --group=0 --numeric-owner --mtime=@1797724800 \
+    -I 'xz -T2 -2' -cf "dist/$out" "$root"
+(cd dist && sha256sum "$out" >"$out.sha256")
+du -h "dist/$out"

@@ -1,0 +1,51 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Training inputs are separate from all Qt, Eigen, fmt and Ninja benchmarks.
+set -euo pipefail
+export LC_ALL=C
+unset COMPILER_PATH GCC_EXEC_PREFIX LIBRARY_PATH
+scripts=$(dirname "$(realpath "$0")")
+base=$(realpath "$1")
+tools=$(realpath "$2")
+out=$(realpath "$3")
+stage=$4
+bin="$base/vanilla-stage/usr/lib/igcc/toolchains/16/bin"
+test "$("$bin/g++" -dumpfullversion)" = 16.2.0
+for tool in gcc g++; do
+    exe=cc1
+    if [[ $tool = g++ ]]; then exe=cc1plus; fi
+    test "$("$bin/$tool" -B"$tools/" -print-prog-name=$exe)" -ef "$tools/$exe"
+done
+cd "$TRAIN_SRC"
+png=(libpng1.6-*/)
+json=(libjsoncpp-*/)
+[[ -f "$png/pngread.c" && -f "$json/src/lib_json/json_reader.cpp" ]]
+cp "$png/scripts/pnglibconf.h.prebuilt" "$out/pnglibconf.h"
+if [[ $stage = pgo ]]; then
+    levels=('-O0 -g' '-O2' '-O3 -DNDEBUG')
+    csrc=(pngread pngrtran pngwutil pngrutil png)
+    cppsrc=( "$json"src/lib_json/json_{reader,value,writer}.cpp "$scripts/standard.cc" )
+elif [[ $stage = bolt ]]; then
+    levels=('-O0' '-O2')
+    csrc=(pngrutil pngwutil)
+    cppsrc=("$json"src/lib_json/json_reader.cpp "$scripts/standard.cc")
+else
+    exit 2
+fi
+for level in "${levels[@]}"; do
+    read -ra flags <<<"$level"
+    for file in "${csrc[@]}"; do
+        "$bin/gcc" -B"$tools/" -std=gnu17 -I"$out" -fPIC "${flags[@]}" \
+            -c "$png$file.c" -o "$out/test.o"
+    done
+    for file in "${cppsrc[@]}"; do
+        "$bin/g++" -B"$tools/" -std=c++20 -I"$json/include" -fPIC "${flags[@]}" \
+            -c "$file" -o "$out/test.o"
+    done
+done
+if [[ $stage = pgo ]]; then
+    for n in 1 2 3 4 5; do
+        echo 'int sq(int x){return x*x;}' | "$bin/gcc" -B"$tools/" -O2 -x c -c - -o /dev/null
+        echo '#include <vector>' | "$bin/g++" -B"$tools/" -std=c++20 -E -x c++ - >/dev/null
+    done
+fi

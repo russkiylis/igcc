@@ -1,0 +1,10 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+set -eu
+if [ "$#" = 0 ]; then
+    echo "Usage: igcc-run PROGRAM [ARGUMENT ...]" >&2
+    exit 2
+fi
+lib=/usr/lib/igcc/toolchains/16/lib/gcc/@TARGET@/16
+export LD_LIBRARY_PATH="$lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+exec "$@"

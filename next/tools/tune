@@ -1,0 +1,73 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Build host programs with Clang. Their output stays native GCC 16 code.
+set -euo pipefail
+export LC_ALL=C
+unset COMPILER_PATH GCC_EXEC_PREFIX LIBRARY_PATH LLVM_PROFILE_FILE
+scripts=$(dirname "$(realpath "$0")")
+base=$(pwd -P)
+label=$1 jobs=$2 thin=$3
+[[ $label =~ ^[a-z][a-z0-9-]*$ && $jobs =~ ^[1-9][0-9]*$ && $thin =~ ^[1-9][0-9]*$ ]]
+export TRAIN_SRC=$(realpath "$TRAIN_SRC")
+src=$(realpath "${IGCC_SRC:-src}")
+test "$(cat "$src/gcc/BASE-VER")" = 16.2.0
+dir="$base/$label"
+target=$(/usr/bin/gcc-14 -dumpmachine)
+arch=-mtune=generic
+if [[ $target = x86_64-linux-gnu ]]; then arch="-march=x86-64 -mtune=generic"; fi
+prefix=/usr/lib/igcc/toolchains/16
+host="-O3 -g0 $arch -fno-semantic-interposition"
+export CC=clang-19 CXX=clang++-19 AR=llvm-ar-19 RANLIB=llvm-ranlib-19 NM=llvm-nm-19
+mkdir -p "$dir"/{profiles,probes,train,optimized,instrumented}
+cd "$dir"
+phase() {
+    local tag=$1
+    shift
+    echo "$(date -u +%T) $tag" | tee -a "$dir/progress.log"
+    "$@" >"$dir/$tag.log" 2>&1 || {
+        grep -m4 -E 'error:|undefined reference|fatal:' "$dir/$tag.log" | cut -c1-160 || :
+        tail -4 "$dir/$tag.log" | cut -c1-160
+        exit 1
+    }
+}
+configure_stage() {
+    local name=$1
+    cd "$dir/$name"
+    if [[ ! -s Makefile ]]; then
+        phase configure-$name "$src/configure" --prefix="$prefix" --with-gcc-major-version-only \
+            --build="$target" --host="$target" --target="$target" \
+            --enable-languages=c,c++ --disable-bootstrap --disable-multilib \
+            --enable-multiarch --enable-threads=posix --enable-clocale=gnu \
+            --enable-shared --enable-version-specific-runtime-libs \
+            --enable-linker-build-id --enable-gnu-unique-object --enable-plugin \
+            --enable-default-pie --enable-checking=release --with-system-zlib \
+            --disable-werror --enable-libsanitizer --disable-libphobos --disable-nls \
+            --enable-link-serialization=1 CFLAGS="-O2 -g0" CXXFLAGS="-O2 -g0" LDFLAGS="-fuse-ld=lld-19"
+    fi
+    phase configure-plugin-$name make -j"$jobs" configure-lto-plugin
+    grep -q '^lt_cv_sys_global_symbol_pipe=.*sed' lto-plugin/config.log
+}
+if [[ ! -f "$dir/compiler.profdata" ]]; then
+    configure_stage instrumented
+    generate="-fprofile-generate=$dir/probes"
+    phase instrument make -j"$jobs" all-gcc CFLAGS="$host $generate" CXXFLAGS="$host $generate" \
+        LDFLAGS="-fuse-ld=lld-19 $generate"
+    cd "$dir"
+    phase train env LLVM_PROFILE_FILE="$dir/profiles/gcc-%m.profraw" \
+        bash "$scripts/train" "$base" "$dir/instrumented/gcc" "$dir/train" pgo
+    raw=(profiles/gcc-*.profraw)
+    test "${#raw[@]}" = 2
+    llvm-profdata-19 merge -o compiler.profdata.new "${raw[@]}"
+    llvm-profdata-19 show compiler.profdata.new >>train.log
+    mv compiler.profdata.new compiler.profdata
+fi
+configure_stage optimized
+phase configure-backtrace make -j"$jobs" configure-libbacktrace
+grep -Fxq 'FORMAT_FILE = elf.lo' libbacktrace/Makefile
+grep -Fxq '#define BACKTRACE_ELF_SIZE 64' libbacktrace/config.h
+flags="$host -fprofile-use=$dir/compiler.profdata -flto=thin -ffunction-sections -fdata-sections"
+link="-fuse-ld=lld-19 -Wl,--emit-relocs,--threads=$jobs,--thinlto-jobs=$thin,--thinlto-cache-dir=$dir/thin-cache"
+phase optimize make -j"$jobs" all-gcc CFLAGS="$flags" CXXFLAGS="$flags" LDFLAGS="$link"
+cd "$dir"
+sha256sum optimized/gcc/cc1 optimized/gcc/cc1plus compiler.profdata > optimized.sha256
+echo "$(date -u +%T) optimized" |tee -a progress.log

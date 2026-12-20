@@ -1,0 +1,14 @@
+--- a/gcc/diagnostics/file-cache.cc
++++ b/gcc/diagnostics/file-cache.cc
+@@ -723,0 +724,3 @@
++      /* A CRLF can straddle a refill.  Revisit the last byte and
++         keep an offset in case read_data relocates m_data.  */
++      size_t resume = remaining_size - 1;
+@@ -728 +731,3 @@
+-	  line_end = find_end_of_line (line_start, remaining_size);
++	  line_end = find_end_of_line (line_start + resume,
++                                       remaining_size - resume);
++          resume = remaining_size - 1;
+@@ -736,0 +742,2 @@
++          /* A refill at EOF can reallocate even if it returns false.  */
++          line_start = m_data + m_line_start_idx;

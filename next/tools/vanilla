@@ -1,0 +1,54 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Build relocatable C/C++ compilers and their matching runtimes, never write /usr.
+set -euo pipefail
+umask 022
+export LC_ALL=C
+base=$(pwd -P)
+jobs=$1
+[[ $base != *" "* && $jobs =~ ^[1-9][0-9]*$ ]]
+archive=gcc-16.2.0.tar.xz
+echo "e6738e29597f733270731aa90600f37ffdc045079dfc27ec7e8192cc81085c3e  $archive"|sha256sum -c -
+if [[ ! -f src/.unpacked ]]; then
+    mkdir src
+    tar -xf "$archive" -C src --strip-components=1 --no-same-owner
+    test "$(cat src/gcc/BASE-VER)" = 16.2.0
+    touch src/.unpacked
+fi
+target=$(/usr/bin/gcc-14 -dumpmachine)
+case "$target" in x86_64-linux-gnu|aarch64-linux-gnu) ;; *) exit 2;; esac
+prefix=/usr/lib/igcc/toolchains/16
+mkdir -p vanilla
+cd vanilla
+if [[ ! -e Makefile ]]; then
+    ../src/configure --prefix="$prefix" --with-gcc-major-version-only \
+        --build="$target" --host="$target" --target="$target" \
+        --enable-languages=c,c++ --disable-bootstrap --disable-multilib \
+        --enable-multiarch --enable-threads=posix --enable-clocale=gnu \
+        --enable-shared --enable-version-specific-runtime-libs \
+        --enable-linker-build-id --enable-gnu-unique-object --enable-plugin \
+        --enable-default-pie --enable-checking=release --with-system-zlib \
+        --disable-werror --enable-libsanitizer --disable-libphobos --disable-nls \
+        CC=/usr/bin/gcc-14 CXX=/usr/bin/g++-14 CFLAGS="-O2 -g0" CXXFLAGS="-O2 -g0" \
+        CFLAGS_FOR_TARGET="-O2 -g0" CXXFLAGS_FOR_TARGET="-O2 -g0" >../configure.log 2>&1
+fi
+echo "$(date -u +%T) build"
+make -j"$jobs" >../build.log 2>&1 || { tail -15 ../build.log; exit 1; }
+echo "$(date -u +%T) install into private directory"
+make -j"$jobs" install-strip DESTDIR="$base/vanilla-stage" >../install.log 2>&1
+# Some multilib layouts install shared libgcc one directory above
+# the versioned runtime directory. Keep every component private.
+runtime="$base/vanilla-stage$prefix/lib/gcc/$target/16"
+for f in "$runtime"/../lib64/libgcc_s*.so*; do
+    if [[ -f $f ]]; then mv -f "$f" "$runtime/"; fi
+done
+test -e "$runtime/libgcc_s.so"
+tool=$base/vanilla-stage$prefix/bin/g++
+"$tool" -dumpfullversion
+"$tool" -print-file-name=libstdc++.so
+echo '#include <string>
+#include <iostream>
+int main() { std::cout << std::string("gcc16") << std::endl; }' > check.cpp
+"$tool" -std=c++20 check.cpp -o check
+LD_LIBRARY_PATH=$(dirname "$("$tool" -print-file-name=libstdc++.so)") ./check
+echo "$(date -u +%T) ready"

@@ -100,6 +100,9 @@ static bool cache_available(void) {
     return !access(home, X_OK) && writable_dir(home, "/.cache/ccache");
 }
 
+#ifdef IGCC_NATIVE
+#include "native.h"
+#else
 /* GCC derives its installation prefix from argv[0], and the LTO wrapper
    must be able to execute that name again. Always give it an absolute
    path. Short names may be missing or refer to unrelated PATH entries. */
@@ -111,6 +114,7 @@ static char *driver_name(bool cxx, char *pinned) {
         return name;
     return pinned;
 }
+#endif
 
 static struct request classify(int argc, char **argv) {
     struct request r = {0};
@@ -133,7 +137,7 @@ static struct request classify(int argc, char **argv) {
         if (eq(a, "-MMD")) r.mmd = true;
         if (starts(a, "-g")) r.debug = !eq(a, "-g0");
         if (eq(a, "-pipe") || starts(a, "-Wa,") || eq(a, "-Xassembler") ||
-            eq(a, "-fno-integrated-cpp") || starts(a, "-x") ||
+            starts(a, "-x") ||
             ends(a, ".s") || ends(a, ".S") || ends(a, ".sx"))
             r.no_pipe = true;
         if (eq(a, "-E") || eq(a, "-S") || eq(a, "-M") || eq(a, "-MM") ||
@@ -153,6 +157,7 @@ static struct request classify(int argc, char **argv) {
             eq(a, "-shared") || eq(a, "-e") || eq(a, "-s"))
             r.custom_link = true;
         if (eq(a, "-") || eq(a, "-v") || eq(a, "-###") ||
+            eq(a, "-no-integrated-cpp") || eq(a, "--no-integrated-cpp") ||
             starts(a, "-save-temps") || starts(a, "--save-temps") ||
             starts(a, "-ftime") || starts(a, "-fdump") || starts(a, "-fprofile") ||
             starts(a, "-fauto-profile") || starts(a, "-fmodules") ||
@@ -178,6 +183,7 @@ static struct request classify(int argc, char **argv) {
     return r;
 }
 
+#ifndef IGCC_NATIVE
 /* On small links the parallel linker's startup cost can exceed the gain.
    Stop inspecting input metadata as soon as there is enough work. */
 static bool large_link(int argc, char **argv) {
@@ -196,13 +202,35 @@ static bool large_link(int argc, char **argv) {
     return false;
 }
 
+#endif
+
 int main(int argc, char **argv) {
     if (argc < 1) return 1;
     const char *base = strrchr(argv[0], '/');
     base = base ? base + 1 : argv[0];
+#ifdef IGCC_NATIVE
+    bool native;
+    char *driver = select_native(base, &native);
+    argv[0] = driver;
+    if (!native) {
+        /* A compatibility bin directory may itself contain igcc shims.
+           Reject a direct loop, including symlinks and hard links. */
+        struct stat self, other;
+        if (stat("/proc/self/exe", &self) == 0 && stat(driver, &other) == 0 &&
+            self.st_dev == other.st_dev && self.st_ino == other.st_ino) {
+            fprintf(stderr, "igcc: refusing to run itself via %s\n", driver);
+            return 126;
+        }
+        if (enabled("IGCC_TRACE"))
+            fprintf(stderr, "igcc: driver=%s frontend=system cache=off pipe=gcc linker=gcc\n", driver);
+        execv(driver, argv);
+        fail(driver);
+    }
+#else
     const bool cxx = ends(base, "++");
     char *driver = cxx ? "/usr/bin/g++-14" : "/usr/bin/gcc-14";
     argv[0] = driver_name(cxx, driver);
+#endif
 
     const struct request r = classify(argc, argv);
     const bool stock = r.stock || enabled("IGCC_DISABLE") ||
@@ -213,7 +241,8 @@ int main(int argc, char **argv) {
     const bool cache = !stock && r.compile && !r.no_cache &&
         !getenv("CCACHE_DISABLE") && !getenv("CCACHE_PREFIX") &&
         ((cache_mode && eq(cache_mode, "1")) ||
-         (depend && (!cache_mode || eq(cache_mode, "auto")))) && cache_available();
+         (depend && (!cache_mode || eq(cache_mode, "auto")))) &&
+        !access("/usr/bin/ccache", X_OK) && cache_available();
     /* Debug info can make the intermediate assembly substantially larger.
        Keep special outputs, PCH, assembler flags and explicit pipelines intact. */
     const char *pipe_mode = getenv("IGCC_PIPE");
@@ -226,9 +255,13 @@ int main(int argc, char **argv) {
     char *link_arg = NULL;
     if (!stock && !r.no_link && !r.user_linker) {
         if (!link || eq(link, "auto")) {
+            /* The mold shipped in Debian 13 cannot parse some GCC 16
+               runtime linker scripts. An explicit choice still wins. */
+#ifndef IGCC_NATIVE
             if (!r.custom_link && r.objects >= 8 && large_link(argc, argv) &&
                 !access("/usr/bin/ld.mold", X_OK))
                 link_arg = "-fuse-ld=mold";
+#endif
         } else if (eq(link, "mold")) link_arg = "-fuse-ld=mold";
         else if (eq(link, "bfd")) link_arg = "-fuse-ld=bfd";
         else if (eq(link, "gold")) link_arg = "-fuse-ld=gold";
@@ -238,10 +271,15 @@ int main(int argc, char **argv) {
             return 2;
         }
     }
+#ifdef IGCC_NATIVE
+    const char *frontend = IGCC_NATIVE_PREFIX;
+#else
     if (!stock && setenv("COMPILER_PATH", FRONTENDS, 1)) fail("igcc: COMPILER_PATH");
+    const char *frontend = stock ? "system" : FRONTENDS;
+#endif
     if (enabled("IGCC_TRACE"))
         fprintf(stderr, "igcc: driver=%s frontend=%s cache=%s pipe=%s linker=%s\n", driver,
-                stock ? "system" : FRONTENDS, cache ? (depend ? "depend" : "on") : "off",
+                frontend, cache ? (depend ? "depend" : "on") : "off",
                 pipeline ? "added" : "gcc",
                 link_arg ? link_arg : (r.no_link ? "none" : "gcc"));
 
