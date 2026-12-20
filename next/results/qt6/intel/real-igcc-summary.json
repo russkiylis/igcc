@@ -1,0 +1,128 @@
+{
+  "cache": false,
+  "core_sha256": "fe54bb6122ac917b1e220b99f801ee545c186d70c6f6aa862234c27bbaf3841a",
+  "database": "d5ce1204805466e6a8c9bf423bb08526faa5ec43139c4864ac1c812f8892cac6",
+  "diagnostics": {
+    "c": 55,
+    "cxx": 303,
+    "link_steps": 6,
+    "locale_messages": 0,
+    "spirv_messages": 0,
+    "warnings": 378
+  },
+  "flags": "a7d6f0ed114cb49d30893be629fe1b0f7f3f49a86db4d032d726d381a859e54b",
+  "jobs": 4,
+  "link_steps": 6,
+  "linked_with": "mold 3.0.0",
+  "logs": {
+    "-build.log": "6bf7954baa004a2d5f9c366aab8100f055cde4f205a7dc44669c71fa7c5d4833",
+    "-build.time": "564b4235ab0a2bdf131429d42079a5a8e7bd825ac95918bf513d9f8bd068a38c",
+    ".ninja_log": "680b710b9c8dd7df69d700a497a64a672bcbfa22daf516058c21b74ce367ef7a"
+  },
+  "mode": "Debug",
+  "objects": {
+    "C": 55,
+    "CXX": 303
+  },
+  "package": {
+    "cc": "022eeb6a1e860f0ef327c536ed8141250a770c6559a5a474022a18b9caa71d6d",
+    "cc1": "b76607d3f62f89797180f806fa79de5243e2cd22e254d8317a135b26d7f787d1",
+    "cc1plus": "ab9964d15bd4456932677cda84ece4db71acb7e898d151610fdbc2aab0d1413c",
+    "compiler_id": "GNU",
+    "cxx": "022eeb6a1e860f0ef327c536ed8141250a770c6559a5a474022a18b9caa71d6d",
+    "driver": "igcc",
+    "libstdcpp": "19f81de9ec7aa504126b1f217a4e72f23ec95484e89852b90a29d5f8d0f34de7",
+    "linker": "mold 3.0.0 (compatible with GNU ld)",
+    "mold": "80884498251e14c91c4d749d5719bb27d197c143ceb5eee0849bdf3b4aa10ec8",
+    "version": "16.2.0"
+  },
+  "pch": false,
+  "plan": {
+    "classes": {
+      "moc": 1690,
+      "other_generated": 492,
+      "qmlcache": 1301,
+      "resources": 667,
+      "source": 4547
+    },
+    "commands": 8697,
+    "distinct_files": 8455,
+    "languages": {
+      "C": 225,
+      "C++": 8472
+    },
+    "modules": {
+      "qtbase": 3665,
+      "qtdeclarative": 3973,
+      "qtmultimedia": 450,
+      "qtquicktimeline": 20,
+      "qtshadertools": 86,
+      "qtsvg": 41,
+      "qttools": 462
+    },
+    "normalized_sha256": "db90153529305995ee692061bcc510e46e537ff561b680f0d0dcba9e014439e7",
+    "optimization": {
+      "-O0": 4,
+      "-O3": 1,
+      "-Og": 8692
+    }
+  },
+  "project": "Qt 6.8.2",
+  "schema": 1,
+  "sources": "cce34e4deced1939561b5cf621afb19a315d375b835b2589d6b9b0864bccea45",
+  "system": "x86_64",
+  "target": "Core",
+  "timing": {
+    "last_edge_ms": 430171,
+    "object_count": 358,
+    "seconds": 430.17,
+    "slowest": [
+      [
+        17552,
+        "qtbase/src/tools/syncqt/CMakeFiles/syncqt.dir/main.cpp.o"
+      ],
+      [
+        14384,
+        "qtbase/src/corelib/CMakeFiles/Core.dir/kernel/qmetatype.cpp.o"
+      ],
+      [
+        12778,
+        "qtbase/src/corelib/CMakeFiles/Core.dir/text/qstring.cpp.o"
+      ],
+      [
+        12420,
+        "qtbase/src/corelib/CMakeFiles/Core.dir/itemmodels/qsortfilterproxymodel.cpp.o"
+      ],
+      [
+        12412,
+        "qtbase/src/corelib/CMakeFiles/Core.dir/text/qlocale.cpp.o"
+      ],
+      [
+        12149,
+        "qtbase/src/tools/bootstrap/CMakeFiles/Bootstrap.dir/__/__/corelib/text/qstring.cpp.o"
+      ],
+      [
+        12103,
+        "qtbase/src/corelib/CMakeFiles/Core.dir/tools/qcryptographichash.cpp.o"
+      ],
+      [
+        11746,
+        "qtbase/src/corelib/CMakeFiles/Core.dir/io/qsettings.cpp.o"
+      ],
+      [
+        11281,
+        "qtbase/src/corelib/CMakeFiles/Core.dir/itemmodels/qabstractitemmodel.cpp.o"
+      ],
+      [
+        10400,
+        "qtbase/src/corelib/CMakeFiles/Core.dir/time/qtimezoneprivate_tz.cpp.o"
+      ]
+    ],
+    "sum_object_ms": {
+      "moc": 8017,
+      "source": 1517044
+    }
+  },
+  "unity": false,
+  "warning_set": "e6eed8d33e4e5d66e61e1ca4a25d19f1cd28705300402f6f7ef3873b6c1e1f00"
+}

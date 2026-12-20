@@ -1,0 +1,91 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+from contextlib import redirect_stdout
+from copy import deepcopy
+import io
+import json
+from pathlib import Path
+import tempfile
+import unittest
+
+import qt_ctest
+import qt_build
+import qt_reference
+import qt_tree
+
+
+class QtEvidence(unittest.TestCase):
+    def setUp(self):
+        self.work = tempfile.TemporaryDirectory()
+        self.addCleanup(self.work.cleanup)
+        self.path = Path(self.work.name)
+
+    def test_suite(self):
+        names = qt_ctest.selected()
+        xml = '<testsuite tests="24" failures="0">' + ''.join(
+            f'<testcase name="{test}" time="0.001" status="run"></testcase>' for test in names
+        ) + "</testsuite>"
+        path = self.path/"test.xml"
+        path.write_text(xml)
+        self.assertEqual(qt_ctest.read_suite(path)["passed"], names)
+        for old, new in [('failures="0"', 'failures="1"'), ('status="run"', 'status="skip"'),
+                         (names[0]+'"', names[1]+'"'), ('</testcase>', '<failure/></testcase>'),
+                         ('time="0.001"', 'time="nan"')]:
+            with self.subTest(new=new):
+                path.write_text(xml.replace(old, new, 1))
+                with self.assertRaises(ValueError):
+                    qt_ctest.read_suite(path)
+
+    def test_difference_selection(self):
+        gcc = dict(timing=dict(object_count=1))
+        igcc = dict(timing=dict(object_count=1), package=dict(driver="igcc", cc1="1"*64, cc1plus="2"*64))
+        summaries = [gcc, igcc]
+        reports = []
+        for name, data in zip(qt_tree.DRIVERS, summaries):
+            path = self.path/f"real-{name}-summary.json"
+            qt_build.save(path, data)
+            reports.append(path)
+        stages = dict.fromkeys(qt_tree.KINDS, 0)
+        stages[qt_tree.KINDS[-1]] = 1
+        result = dict(schema=2, summaries=list(map(qt_build.sha, reports)), stages=stages,
+                      listing_examples=["core.o"], differences={"core.o": ["a"*64, "b"*64]},
+                      exports=[dict(driver=d, only_here=0, count=1201, digest="f"*64)
+                               for d in qt_tree.DRIVERS])
+        with redirect_stdout(io.StringIO()):
+            qt_tree.verify(result, reports, summaries)
+            result["differences"].clear()
+            with self.assertRaises(ValueError):
+                qt_tree.verify(result, reports, summaries)
+            replay = dict(schema=1, summary=qt_build.sha(reports[1]),
+                          reference=dict(cc1="4"*64, cc1plus="5"*64),
+                          objects={"core.o": ["a"*64, "a"*64]})
+            qt_reference.verify(replay, reports[1])
+            for pair in (["a"*64, "c"*64], ["z"*64, "z"*64]):
+                replay["objects"]["core.o"] = pair
+                with self.assertRaises(ValueError):
+                    qt_reference.verify(replay, reports[1])
+
+    def test_invalid_plans(self):
+        src = Path(__file__).resolve().parents[1]/"results/qt6/intel"
+        control, test = (src/f"real-{name}-summary.json" for name in qt_tree.DRIVERS)
+        original = json.loads(test.read_text())
+        with redirect_stdout(io.StringIO()):
+            qt_build.compare([control, test])
+            for field, bad in (("cache", True), ("pch", 0), ("unity", True), ("jobs", 3),
+                               ("flags", "a"*64), ("logs", {}), ("warning_set", "")):
+                path = self.path/field
+                qt_build.save(path, original | {field: bad})
+                with self.subTest(change=field), self.assertRaises(ValueError):
+                    qt_build.compare([control, path])
+            for field, key, bad in (("package", "mold", "a"*64), ("package", "libstdcpp", "a"*64),
+                                    ("plan", "commands", 800), ("timing", "object_count", 320),
+                                    ("timing", "seconds", 20)):
+                path = self.path/key
+                trial = deepcopy(original)
+                trial[field][key] = bad
+                qt_build.save(path, trial)
+                with self.subTest(change=key), self.assertRaises(ValueError):
+                    qt_build.compare([control, path])
+
+
+if __name__ == "__main__":
+    unittest.main()
