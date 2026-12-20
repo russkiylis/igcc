@@ -1,0 +1,684 @@
+{
+  "schema": 1,
+  "target": "x86_64-linux-gnu",
+  "version": "16.2.0",
+  "source": "4f2ce8e203572397aed66e9bd7f5d179b42ab788543a42ec84832f2ceae6332a",
+  "inputs": {
+    "library.cpp": "dbe45784ad2432833dd7eee3b1e8b9719246b54d56223f9c0e06eafb63ab51a7",
+    "interface.hpp": "3116447302b51515db42848a0a52d6f2fd903cfbccedddc71d8e2cad4614ba04",
+    "probe.cpp": "0bab2dad221e2574983b4fb9661449916b650d5ff21105d6481cccc43843ae76",
+    "error.cpp": "5d22a2b57740fa9c0082f8e6c249bddab9a73d74c4d0a18cc1f52a8685f342cc"
+  },
+  "driver": "022eeb6a1e860f0ef327c536ed8141250a770c6559a5a474022a18b9caa71d6d",
+  "frontend": "ab9964d15bd4456932677cda84ece4db71acb7e898d151610fdbc2aab0d1413c",
+  "reference": "23ee99bd47606689a0737c70b8a590d880ac1ce1cdb1af6da93821515998b331",
+  "rows": {
+    "c++98": {
+      "flags": [
+        "-std=c++98"
+      ],
+      "cplusplus": 199711,
+      "strict": true,
+      "macros": "8d2a56c7961cdcd00a3590b1e0d6408949a2e9cada2e6397e4c92b0321074e44",
+      "diagnostics": "0387e928a4d097368f4e549891d04f97d997e5abcf64196f80d0a0aab053389e",
+      "object": "3751656624dceb1dcebfc23fa18675e0b4e75f9f2dfa3534c16c89d3673560b8",
+      "dependencies": "bea92e6b4c24ccfceb446d4d9b2d6827ea074095892a8a40ad12546c11119781",
+      "output": "199711 1 42 igcc"
+    },
+    "c++03": {
+      "flags": [
+        "-std=c++03"
+      ],
+      "cplusplus": 199711,
+      "strict": true,
+      "macros": "8d2a56c7961cdcd00a3590b1e0d6408949a2e9cada2e6397e4c92b0321074e44",
+      "diagnostics": "0387e928a4d097368f4e549891d04f97d997e5abcf64196f80d0a0aab053389e",
+      "object": "3751656624dceb1dcebfc23fa18675e0b4e75f9f2dfa3534c16c89d3673560b8",
+      "dependencies": "bea92e6b4c24ccfceb446d4d9b2d6827ea074095892a8a40ad12546c11119781",
+      "output": "199711 1 42 igcc"
+    },
+    "c++11": {
+      "flags": [
+        "-std=c++11"
+      ],
+      "cplusplus": 201103,
+      "strict": true,
+      "macros": "885aa9d5b20aa9d2502d454d83e8dd99a02cb4cb60599666299c06a80de8505f",
+      "diagnostics": "0387e928a4d097368f4e549891d04f97d997e5abcf64196f80d0a0aab053389e",
+      "object": "e93b9eecdc1d9756c220d77dbe7c7731195acacb189dc4c4f51384a46936bd38",
+      "dependencies": "50f8ce9c331ba9216130fade4e706dd6c8057f6a8fc74fc10b468325333bb458",
+      "output": "201103 1 42 igcc"
+    },
+    "c++0x": {
+      "flags": [
+        "-std=c++0x"
+      ],
+      "cplusplus": 201103,
+      "strict": true,
+      "macros": "885aa9d5b20aa9d2502d454d83e8dd99a02cb4cb60599666299c06a80de8505f",
+      "diagnostics": "0387e928a4d097368f4e549891d04f97d997e5abcf64196f80d0a0aab053389e",
+      "object": "e93b9eecdc1d9756c220d77dbe7c7731195acacb189dc4c4f51384a46936bd38",
+      "dependencies": "50f8ce9c331ba9216130fade4e706dd6c8057f6a8fc74fc10b468325333bb458",
+      "output": "201103 1 42 igcc"
+    },
+    "c++1y": {
+      "flags": [
+        "-std=c++1y"
+      ],
+      "cplusplus": 201402,
+      "strict": true,
+      "macros": "5dd428ab99c522f08655bcc6bebdf55288ddc905a645b6a1cdee6a68975f01a2",
+      "diagnostics": "0387e928a4d097368f4e549891d04f97d997e5abcf64196f80d0a0aab053389e",
+      "object": "3019792079050d19da729dab9c5f094cc95307d53f8547ca03baeea31e29f623",
+      "dependencies": "36654ebd2e4453863728a35e22a67bb49fbae4a5fcf0f0c5d570d676592bad35",
+      "output": "201402 1 42 igcc"
+    },
+    "c++14": {
+      "flags": [
+        "-std=c++14"
+      ],
+      "cplusplus": 201402,
+      "strict": true,
+      "macros": "5dd428ab99c522f08655bcc6bebdf55288ddc905a645b6a1cdee6a68975f01a2",
+      "diagnostics": "0387e928a4d097368f4e549891d04f97d997e5abcf64196f80d0a0aab053389e",
+      "object": "3019792079050d19da729dab9c5f094cc95307d53f8547ca03baeea31e29f623",
+      "dependencies": "36654ebd2e4453863728a35e22a67bb49fbae4a5fcf0f0c5d570d676592bad35",
+      "output": "201402 1 42 igcc"
+    },
+    "c++1z": {
+      "flags": [
+        "-std=c++1z"
+      ],
+      "cplusplus": 201703,
+      "strict": true,
+      "macros": "47f45932e7b77baa49488d9353f0a6f160fb4bb4254987c98f8132a78510b609",
+      "diagnostics": "0387e928a4d097368f4e549891d04f97d997e5abcf64196f80d0a0aab053389e",
+      "object": "b8c35ff68fefeeae8b18de5a4f39b6f7642ea801453d593654788a7d118f04d2",
+      "dependencies": "9e2bccfbc1438df7a623cf7b8fc99ce96b138e19f580d4ceffb759e90868f645",
+      "output": "201703 1 42 igcc"
+    },
+    "c++17": {
+      "flags": [
+        "-std=c++17"
+      ],
+      "cplusplus": 201703,
+      "strict": true,
+      "macros": "47f45932e7b77baa49488d9353f0a6f160fb4bb4254987c98f8132a78510b609",
+      "diagnostics": "0387e928a4d097368f4e549891d04f97d997e5abcf64196f80d0a0aab053389e",
+      "object": "b8c35ff68fefeeae8b18de5a4f39b6f7642ea801453d593654788a7d118f04d2",
+      "dependencies": "9e2bccfbc1438df7a623cf7b8fc99ce96b138e19f580d4ceffb759e90868f645",
+      "output": "201703 1 42 igcc"
+    },
+    "c++2a": {
+      "flags": [
+        "-std=c++2a"
+      ],
+      "cplusplus": 202002,
+      "strict": true,
+      "macros": "81942ae49c42e89f705abbc5384967b4435649f5a37a8da5aecb1b98d365ffcb",
+      "diagnostics": "0387e928a4d097368f4e549891d04f97d997e5abcf64196f80d0a0aab053389e",
+      "object": "b6bf651eff497a0cb3467336f4e335f5de334d59146119fe995d15986faf62fe",
+      "dependencies": "4fb1afd44230ee911b94d8123993a29450ad0c615247fc4bd63e5fbf1d6ed810",
+      "output": "202002 1 42 igcc"
+    },
+    "c++20": {
+      "flags": [
+        "-std=c++20"
+      ],
+      "cplusplus": 202002,
+      "strict": true,
+      "macros": "81942ae49c42e89f705abbc5384967b4435649f5a37a8da5aecb1b98d365ffcb",
+      "diagnostics": "0387e928a4d097368f4e549891d04f97d997e5abcf64196f80d0a0aab053389e",
+      "object": "b6bf651eff497a0cb3467336f4e335f5de334d59146119fe995d15986faf62fe",
+      "dependencies": "4fb1afd44230ee911b94d8123993a29450ad0c615247fc4bd63e5fbf1d6ed810",
+      "output": "202002 1 42 igcc"
+    },
+    "c++2b": {
+      "flags": [
+        "-std=c++2b"
+      ],
+      "cplusplus": 202302,
+      "strict": true,
+      "macros": "2661357fa4230995535c9d68a2a98afb956e7a921b7835026e05fcfe749519ad",
+      "diagnostics": "0387e928a4d097368f4e549891d04f97d997e5abcf64196f80d0a0aab053389e",
+      "object": "20f2590ccef0fbbbf70935ea3d374ecac9b53694bda244724e35612778e4ad7d",
+      "dependencies": "d685dc9c5e7c9f8803616a6b6b0261c72655ac2df13f5145b45b74fdf23d5f97",
+      "output": "202302 1 42 igcc"
+    },
+    "c++23": {
+      "flags": [
+        "-std=c++23"
+      ],
+      "cplusplus": 202302,
+      "strict": true,
+      "macros": "2661357fa4230995535c9d68a2a98afb956e7a921b7835026e05fcfe749519ad",
+      "diagnostics": "0387e928a4d097368f4e549891d04f97d997e5abcf64196f80d0a0aab053389e",
+      "object": "20f2590ccef0fbbbf70935ea3d374ecac9b53694bda244724e35612778e4ad7d",
+      "dependencies": "d685dc9c5e7c9f8803616a6b6b0261c72655ac2df13f5145b45b74fdf23d5f97",
+      "output": "202302 1 42 igcc"
+    },
+    "c++2c": {
+      "flags": [
+        "-std=c++2c"
+      ],
+      "cplusplus": 202400,
+      "strict": true,
+      "macros": "315a9f23e2c4c14a058046c95c633c7b84bf7d51e5f7a1369c5d87b543f522fe",
+      "diagnostics": "0387e928a4d097368f4e549891d04f97d997e5abcf64196f80d0a0aab053389e",
+      "object": "de024908be05aff9b2f9a25c0742e822c7f0ff7d5416c12c7a1578d975b04393",
+      "dependencies": "2027ad495b254ae24d1546f475aa5b622d1f97e86e1a4d6f2a0e0290709900a7",
+      "output": "202400 1 42 igcc"
+    },
+    "c++26": {
+      "flags": [
+        "-std=c++26"
+      ],
+      "cplusplus": 202400,
+      "strict": true,
+      "macros": "315a9f23e2c4c14a058046c95c633c7b84bf7d51e5f7a1369c5d87b543f522fe",
+      "diagnostics": "0387e928a4d097368f4e549891d04f97d997e5abcf64196f80d0a0aab053389e",
+      "object": "de024908be05aff9b2f9a25c0742e822c7f0ff7d5416c12c7a1578d975b04393",
+      "dependencies": "2027ad495b254ae24d1546f475aa5b622d1f97e86e1a4d6f2a0e0290709900a7",
+      "output": "202400 1 42 igcc"
+    },
+    "gnu++98": {
+      "flags": [
+        "-std=gnu++98"
+      ],
+      "cplusplus": 199711,
+      "strict": false,
+      "macros": "c6a9c8760b1c44a02ec533e33cd6ddf840d6590ab49ecc1c3f4f23e67b1e76ac",
+      "diagnostics": "0387e928a4d097368f4e549891d04f97d997e5abcf64196f80d0a0aab053389e",
+      "object": "10a1cfd65a09cde565f9682e37ab326ec1f5e33e3207b16b1c0de2e6684f81b4",
+      "dependencies": "bea92e6b4c24ccfceb446d4d9b2d6827ea074095892a8a40ad12546c11119781",
+      "output": "199711 0 42 igcc"
+    },
+    "gnu++03": {
+      "flags": [
+        "-std=gnu++03"
+      ],
+      "cplusplus": 199711,
+      "strict": false,
+      "macros": "c6a9c8760b1c44a02ec533e33cd6ddf840d6590ab49ecc1c3f4f23e67b1e76ac",
+      "diagnostics": "0387e928a4d097368f4e549891d04f97d997e5abcf64196f80d0a0aab053389e",
+      "object": "10a1cfd65a09cde565f9682e37ab326ec1f5e33e3207b16b1c0de2e6684f81b4",
+      "dependencies": "bea92e6b4c24ccfceb446d4d9b2d6827ea074095892a8a40ad12546c11119781",
+      "output": "199711 0 42 igcc"
+    },
+    "gnu++11": {
+      "flags": [
+        "-std=gnu++11"
+      ],
+      "cplusplus": 201103,
+      "strict": false,
+      "macros": "46b2630bf28ea5f55679ca1cf7532486fee4d0cc3c97ff0a883733a4873ef810",
+      "diagnostics": "0387e928a4d097368f4e549891d04f97d997e5abcf64196f80d0a0aab053389e",
+      "object": "2998d40bb4f808abd81b27c23b8b7faed83e5c86403d936576b3781977a84d35",
+      "dependencies": "50f8ce9c331ba9216130fade4e706dd6c8057f6a8fc74fc10b468325333bb458",
+      "output": "201103 0 42 igcc"
+    },
+    "gnu++0x": {
+      "flags": [
+        "-std=gnu++0x"
+      ],
+      "cplusplus": 201103,
+      "strict": false,
+      "macros": "46b2630bf28ea5f55679ca1cf7532486fee4d0cc3c97ff0a883733a4873ef810",
+      "diagnostics": "0387e928a4d097368f4e549891d04f97d997e5abcf64196f80d0a0aab053389e",
+      "object": "2998d40bb4f808abd81b27c23b8b7faed83e5c86403d936576b3781977a84d35",
+      "dependencies": "50f8ce9c331ba9216130fade4e706dd6c8057f6a8fc74fc10b468325333bb458",
+      "output": "201103 0 42 igcc"
+    },
+    "gnu++1y": {
+      "flags": [
+        "-std=gnu++1y"
+      ],
+      "cplusplus": 201402,
+      "strict": false,
+      "macros": "58f4d71ca95161d7b484cc142959700421c70f8053cf07762298b55b14d08d2c",
+      "diagnostics": "0387e928a4d097368f4e549891d04f97d997e5abcf64196f80d0a0aab053389e",
+      "object": "87dc9efa7bea6a6514a48477afa6cf714370af7905d79691d32615c06aba74d6",
+      "dependencies": "36654ebd2e4453863728a35e22a67bb49fbae4a5fcf0f0c5d570d676592bad35",
+      "output": "201402 0 42 igcc"
+    },
+    "gnu++14": {
+      "flags": [
+        "-std=gnu++14"
+      ],
+      "cplusplus": 201402,
+      "strict": false,
+      "macros": "58f4d71ca95161d7b484cc142959700421c70f8053cf07762298b55b14d08d2c",
+      "diagnostics": "0387e928a4d097368f4e549891d04f97d997e5abcf64196f80d0a0aab053389e",
+      "object": "87dc9efa7bea6a6514a48477afa6cf714370af7905d79691d32615c06aba74d6",
+      "dependencies": "36654ebd2e4453863728a35e22a67bb49fbae4a5fcf0f0c5d570d676592bad35",
+      "output": "201402 0 42 igcc"
+    },
+    "gnu++1z": {
+      "flags": [
+        "-std=gnu++1z"
+      ],
+      "cplusplus": 201703,
+      "strict": false,
+      "macros": "c3cbae6c4c45cd47480f6e28d7fc0c27f58f3ecf510691fde27448725ddca2fd",
+      "diagnostics": "0387e928a4d097368f4e549891d04f97d997e5abcf64196f80d0a0aab053389e",
+      "object": "89042afc7a4f9b24b796970559ed28aadb61f466980faa4d2d63660b0ea66150",
+      "dependencies": "9e2bccfbc1438df7a623cf7b8fc99ce96b138e19f580d4ceffb759e90868f645",
+      "output": "201703 0 42 igcc"
+    },
+    "gnu++17": {
+      "flags": [
+        "-std=gnu++17"
+      ],
+      "cplusplus": 201703,
+      "strict": false,
+      "macros": "c3cbae6c4c45cd47480f6e28d7fc0c27f58f3ecf510691fde27448725ddca2fd",
+      "diagnostics": "0387e928a4d097368f4e549891d04f97d997e5abcf64196f80d0a0aab053389e",
+      "object": "89042afc7a4f9b24b796970559ed28aadb61f466980faa4d2d63660b0ea66150",
+      "dependencies": "9e2bccfbc1438df7a623cf7b8fc99ce96b138e19f580d4ceffb759e90868f645",
+      "output": "201703 0 42 igcc"
+    },
+    "gnu++2a": {
+      "flags": [
+        "-std=gnu++2a"
+      ],
+      "cplusplus": 202002,
+      "strict": false,
+      "macros": "0b65e15bc57de21f3a00808f29fa2ad4b6c2f36f657f95dc431434748e870bb8",
+      "diagnostics": "0387e928a4d097368f4e549891d04f97d997e5abcf64196f80d0a0aab053389e",
+      "object": "4269158aab7ecaed87e03765b8b35a3e4c211d619f1b315f1ff201fac0eee236",
+      "dependencies": "4fb1afd44230ee911b94d8123993a29450ad0c615247fc4bd63e5fbf1d6ed810",
+      "output": "202002 0 42 igcc"
+    },
+    "gnu++20": {
+      "flags": [
+        "-std=gnu++20"
+      ],
+      "cplusplus": 202002,
+      "strict": false,
+      "macros": "0b65e15bc57de21f3a00808f29fa2ad4b6c2f36f657f95dc431434748e870bb8",
+      "diagnostics": "0387e928a4d097368f4e549891d04f97d997e5abcf64196f80d0a0aab053389e",
+      "object": "4269158aab7ecaed87e03765b8b35a3e4c211d619f1b315f1ff201fac0eee236",
+      "dependencies": "4fb1afd44230ee911b94d8123993a29450ad0c615247fc4bd63e5fbf1d6ed810",
+      "output": "202002 0 42 igcc"
+    },
+    "gnu++2b": {
+      "flags": [
+        "-std=gnu++2b"
+      ],
+      "cplusplus": 202302,
+      "strict": false,
+      "macros": "d2c1164f4bf7d6f78784439ea6344a553770281b855daae70a7ba3d9f84ec8c1",
+      "diagnostics": "0387e928a4d097368f4e549891d04f97d997e5abcf64196f80d0a0aab053389e",
+      "object": "3d6b563aacfc81096988313cbecdfd28e564a30b42467cb6991c4a7c1db867f9",
+      "dependencies": "d685dc9c5e7c9f8803616a6b6b0261c72655ac2df13f5145b45b74fdf23d5f97",
+      "output": "202302 0 42 igcc"
+    },
+    "gnu++23": {
+      "flags": [
+        "-std=gnu++23"
+      ],
+      "cplusplus": 202302,
+      "strict": false,
+      "macros": "d2c1164f4bf7d6f78784439ea6344a553770281b855daae70a7ba3d9f84ec8c1",
+      "diagnostics": "0387e928a4d097368f4e549891d04f97d997e5abcf64196f80d0a0aab053389e",
+      "object": "3d6b563aacfc81096988313cbecdfd28e564a30b42467cb6991c4a7c1db867f9",
+      "dependencies": "d685dc9c5e7c9f8803616a6b6b0261c72655ac2df13f5145b45b74fdf23d5f97",
+      "output": "202302 0 42 igcc"
+    },
+    "gnu++2c": {
+      "flags": [
+        "-std=gnu++2c"
+      ],
+      "cplusplus": 202400,
+      "strict": false,
+      "macros": "c653f739ea9a7019936874eed259a07b216e36e861e8debf2312446f89c0f17f",
+      "diagnostics": "0387e928a4d097368f4e549891d04f97d997e5abcf64196f80d0a0aab053389e",
+      "object": "ee3e61df28e6dab630881b830e4b6f2d0b0c2af473ff2d43bf316a0f7d54be57",
+      "dependencies": "2027ad495b254ae24d1546f475aa5b622d1f97e86e1a4d6f2a0e0290709900a7",
+      "output": "202400 0 42 igcc"
+    },
+    "gnu++26": {
+      "flags": [
+        "-std=gnu++26"
+      ],
+      "cplusplus": 202400,
+      "strict": false,
+      "macros": "c653f739ea9a7019936874eed259a07b216e36e861e8debf2312446f89c0f17f",
+      "diagnostics": "0387e928a4d097368f4e549891d04f97d997e5abcf64196f80d0a0aab053389e",
+      "object": "ee3e61df28e6dab630881b830e4b6f2d0b0c2af473ff2d43bf316a0f7d54be57",
+      "dependencies": "2027ad495b254ae24d1546f475aa5b622d1f97e86e1a4d6f2a0e0290709900a7",
+      "output": "202400 0 42 igcc"
+    },
+    "default": {
+      "flags": [],
+      "cplusplus": 202002,
+      "strict": false,
+      "macros": "0b65e15bc57de21f3a00808f29fa2ad4b6c2f36f657f95dc431434748e870bb8",
+      "diagnostics": "0387e928a4d097368f4e549891d04f97d997e5abcf64196f80d0a0aab053389e",
+      "object": "100850101b8cbea4bbae969fa71ee3ecec1d9a79f424b1196f27333b61aa4306",
+      "dependencies": "4fb1afd44230ee911b94d8123993a29450ad0c615247fc4bd63e5fbf1d6ed810",
+      "output": "202002 0 42 igcc"
+    },
+    "ansi": {
+      "flags": [
+        "-ansi"
+      ],
+      "cplusplus": 199711,
+      "strict": true,
+      "macros": "8d2a56c7961cdcd00a3590b1e0d6408949a2e9cada2e6397e4c92b0321074e44",
+      "diagnostics": "0387e928a4d097368f4e549891d04f97d997e5abcf64196f80d0a0aab053389e",
+      "object": "53589ed42c7127fa81ede0c9a06bce49882a41a8d11b63d8210deca49af5024d",
+      "dependencies": "bea92e6b4c24ccfceb446d4d9b2d6827ea074095892a8a40ad12546c11119781",
+      "output": "199711 1 42 igcc"
+    },
+    "last-wins": {
+      "flags": [
+        "-std=c++20",
+        "-std=gnu++11"
+      ],
+      "cplusplus": 201103,
+      "strict": false,
+      "macros": "46b2630bf28ea5f55679ca1cf7532486fee4d0cc3c97ff0a883733a4873ef810",
+      "diagnostics": "0387e928a4d097368f4e549891d04f97d997e5abcf64196f80d0a0aab053389e",
+      "object": "621dae2ba38c411740c32c5c706b146bf497380ecf3e7332059d4d98f83ded41",
+      "dependencies": "50f8ce9c331ba9216130fade4e706dd6c8057f6a8fc74fc10b468325333bb458",
+      "output": "201103 0 42 igcc"
+    },
+    "long-option": {
+      "flags": [
+        "--std=c++17"
+      ],
+      "cplusplus": 201703,
+      "strict": true,
+      "macros": "47f45932e7b77baa49488d9353f0a6f160fb4bb4254987c98f8132a78510b609",
+      "diagnostics": "0387e928a4d097368f4e549891d04f97d997e5abcf64196f80d0a0aab053389e",
+      "object": "b8c35ff68fefeeae8b18de5a4f39b6f7642ea801453d593654788a7d118f04d2",
+      "dependencies": "9e2bccfbc1438df7a623cf7b8fc99ce96b138e19f580d4ceffb759e90868f645",
+      "output": "201703 1 42 igcc"
+    }
+  },
+  "old": {
+    "13": {
+      "version": "13.5.0",
+      "status": {
+        "c++98": 0,
+        "c++03": 0,
+        "c++11": 0,
+        "c++0x": 0,
+        "c++1y": 0,
+        "c++14": 0,
+        "c++1z": 0,
+        "c++17": 0,
+        "c++2a": 0,
+        "c++20": 0,
+        "c++2b": 0,
+        "c++23": 0,
+        "c++2c": 1,
+        "c++26": 1,
+        "gnu++98": 0,
+        "gnu++03": 0,
+        "gnu++11": 0,
+        "gnu++0x": 0,
+        "gnu++1y": 0,
+        "gnu++14": 0,
+        "gnu++1z": 0,
+        "gnu++17": 0,
+        "gnu++2a": 0,
+        "gnu++20": 0,
+        "gnu++2b": 0,
+        "gnu++23": 0,
+        "gnu++2c": 1,
+        "gnu++26": 1,
+        "default": 0,
+        "ansi": 0,
+        "last-wins": 0,
+        "long-option": 0
+      },
+      "objects": 6
+    },
+    "14": {
+      "version": "14.2.0",
+      "status": {
+        "c++98": 0,
+        "c++03": 0,
+        "c++11": 0,
+        "c++0x": 0,
+        "c++1y": 0,
+        "c++14": 0,
+        "c++1z": 0,
+        "c++17": 0,
+        "c++2a": 0,
+        "c++20": 0,
+        "c++2b": 0,
+        "c++23": 0,
+        "c++2c": 0,
+        "c++26": 0,
+        "gnu++98": 0,
+        "gnu++03": 0,
+        "gnu++11": 0,
+        "gnu++0x": 0,
+        "gnu++1y": 0,
+        "gnu++14": 0,
+        "gnu++1z": 0,
+        "gnu++17": 0,
+        "gnu++2a": 0,
+        "gnu++20": 0,
+        "gnu++2b": 0,
+        "gnu++23": 0,
+        "gnu++2c": 0,
+        "gnu++26": 0,
+        "default": 0,
+        "ansi": 0,
+        "last-wins": 0,
+        "long-option": 0
+      },
+      "objects": 6
+    },
+    "15": {
+      "version": "15.3.0",
+      "status": {
+        "c++98": 0,
+        "c++03": 0,
+        "c++11": 0,
+        "c++0x": 0,
+        "c++1y": 0,
+        "c++14": 0,
+        "c++1z": 0,
+        "c++17": 0,
+        "c++2a": 0,
+        "c++20": 0,
+        "c++2b": 0,
+        "c++23": 0,
+        "c++2c": 0,
+        "c++26": 0,
+        "gnu++98": 0,
+        "gnu++03": 0,
+        "gnu++11": 0,
+        "gnu++0x": 0,
+        "gnu++1y": 0,
+        "gnu++14": 0,
+        "gnu++1z": 0,
+        "gnu++17": 0,
+        "gnu++2a": 0,
+        "gnu++20": 0,
+        "gnu++2b": 0,
+        "gnu++23": 0,
+        "gnu++2c": 0,
+        "gnu++26": 0,
+        "default": 0,
+        "ansi": 0,
+        "last-wins": 0,
+        "long-option": 0
+      },
+      "objects": 6
+    }
+  },
+  "links": [
+    [
+      0,
+      "13",
+      "13"
+    ],
+    [
+      0,
+      "13",
+      "14"
+    ],
+    [
+      0,
+      "13",
+      "15"
+    ],
+    [
+      0,
+      "13",
+      "16"
+    ],
+    [
+      0,
+      "14",
+      "13"
+    ],
+    [
+      0,
+      "14",
+      "14"
+    ],
+    [
+      0,
+      "14",
+      "15"
+    ],
+    [
+      0,
+      "14",
+      "16"
+    ],
+    [
+      0,
+      "15",
+      "13"
+    ],
+    [
+      0,
+      "15",
+      "14"
+    ],
+    [
+      0,
+      "15",
+      "15"
+    ],
+    [
+      0,
+      "15",
+      "16"
+    ],
+    [
+      0,
+      "16",
+      "13"
+    ],
+    [
+      0,
+      "16",
+      "14"
+    ],
+    [
+      0,
+      "16",
+      "15"
+    ],
+    [
+      0,
+      "16",
+      "16"
+    ],
+    [
+      1,
+      "13",
+      "13"
+    ],
+    [
+      1,
+      "13",
+      "14"
+    ],
+    [
+      1,
+      "13",
+      "15"
+    ],
+    [
+      1,
+      "13",
+      "16"
+    ],
+    [
+      1,
+      "14",
+      "13"
+    ],
+    [
+      1,
+      "14",
+      "14"
+    ],
+    [
+      1,
+      "14",
+      "15"
+    ],
+    [
+      1,
+      "14",
+      "16"
+    ],
+    [
+      1,
+      "15",
+      "13"
+    ],
+    [
+      1,
+      "15",
+      "14"
+    ],
+    [
+      1,
+      "15",
+      "15"
+    ],
+    [
+      1,
+      "15",
+      "16"
+    ],
+    [
+      1,
+      "16",
+      "13"
+    ],
+    [
+      1,
+      "16",
+      "14"
+    ],
+    [
+      1,
+      "16",
+      "15"
+    ],
+    [
+      1,
+      "16",
+      "16"
+    ]
+  ],
+  "cache": {
+    "cache_miss": 32,
+    "direct_cache_hit": 32,
+    "preprocessed_cache_hit": 0
+  },
+  "bad_option": "a23a2936e91df0bba2a76bfd1c978b2716ee296eed60def693d62f1a75e73783"
+}

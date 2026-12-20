@@ -28,7 +28,7 @@ def update(h, tag, value):
     h.update(value)
 
 
-def analyze(output, on_body=None):
+def analyze(output, on_body=None, on_visit=None):
     """Stream GCC -E -dD lines. Charge each nonempty body line to exactly one frame."""
     stack = []
     rows = []
@@ -53,6 +53,8 @@ def analyze(output, on_body=None):
             elif b"2" in flags:
                 require(stack, "include stack underflow")
                 name, own, tree, macros, start, ordinal, size = stack.pop()
+                if on_visit:
+                    on_visit(name, ordinal, len(stack))
                 if stack:
                     update(stack[-1][2], b"I", tree.digest())
                 if size:

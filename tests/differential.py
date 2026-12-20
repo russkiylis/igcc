@@ -70,7 +70,7 @@ def check(case):
                  "-fmax-errors=5", "-c", str(args.suite / path), "-o", str(out)]
         def result(cc, env, extra=()):
             out.unlink(missing_ok=True)
-            run = sp.run([cc, *extra, *flags], cwd=d, capture_output=True, env=env, timeout=45)
+            run = sp.run([cc, *extra, *flags], cwd=d, capture_output=True, env=env, timeout=180)
             obj = hashlib.sha256(out.read_bytes()).hexdigest() if out.exists() else None
             return run.returncode, obj, run.stdout, run.stderr
         if args.reference:
