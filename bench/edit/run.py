@@ -117,7 +117,7 @@ class Build:
             if include:
                 flags += ["-DPLOT_HEADERS="+str(include)]
             flags += ["-DEDIT_PCH=OFF"]
-        if mode == "gcc-cache":
+        if mode == "gcc-cache" or mode in getattr(args, "ccache", ()):
             flags += ["-DCMAKE_CXX_COMPILER_LAUNCHER=/usr/bin/ccache;depend_mode=true"]
         self.env.update(OVERRIDES.get(mode, {}))
         ms = timed("cmake", "-S", project.path, "-B", out, *flags, env=self.env | {"IGCC_CACHE": "0"})

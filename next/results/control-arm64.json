@@ -1,0 +1,514 @@
+{
+  "schema": 1,
+  "version": "16.2.0",
+  "target": "aarch64-linux-gnu",
+  "tools": {
+    "plain": {
+      "cc1": "9bce39e139521451df7733d127f8b09cb7561d178d4beba23b8b9438f138ec92",
+      "cc1plus": "b08a0f858cefe1be2a906a35e70ae9112e76fa178d9d59fdb5e9431b1483a43c"
+    },
+    "thin": {
+      "cc1": "8b18ee15329e2fb5c659b6992005f26d13297ea07ff348f0747f11f08be609d0",
+      "cc1plus": "2bc39358cb8e782a7f183f2911616f99cd2b750d7bf5caff95fd0708a3e16c93"
+    },
+    "bolt": {
+      "cc1": "e8a1d786eec08506f4ee35f0f373e64424c6f58247ee9298d8ff60d4ba9447fd",
+      "cc1plus": "aca59003e96d0dc88b969b22f8d33ccf16a04d11fc22dc12cbce8f2e873ff9a5"
+    }
+  },
+  "rounds": 4,
+  "cases": {
+    "zlib": {
+      "source": "3b956337350f94c34987750f785587ef33d9c89ceaebb7c2afb189c956360cbe",
+      "file": "deflate.c",
+      "flags": [
+        "-std=gnu17",
+        "-O2"
+      ],
+      "rows": [
+        [
+          {
+            "tool": "bolt",
+            "ms": 386.578,
+            "object": "ef320e628df8bb1d0eea8e6b01344450887b292393b45e0815c70efecdd9b016"
+          },
+          {
+            "tool": "thin",
+            "ms": 431.665,
+            "object": "ef320e628df8bb1d0eea8e6b01344450887b292393b45e0815c70efecdd9b016"
+          },
+          {
+            "tool": "plain",
+            "ms": 519.505,
+            "object": "ef320e628df8bb1d0eea8e6b01344450887b292393b45e0815c70efecdd9b016"
+          }
+        ],
+        [
+          {
+            "tool": "plain",
+            "ms": 588.524,
+            "object": "ef320e628df8bb1d0eea8e6b01344450887b292393b45e0815c70efecdd9b016"
+          },
+          {
+            "tool": "thin",
+            "ms": 431.69,
+            "object": "ef320e628df8bb1d0eea8e6b01344450887b292393b45e0815c70efecdd9b016"
+          },
+          {
+            "tool": "bolt",
+            "ms": 394.425,
+            "object": "ef320e628df8bb1d0eea8e6b01344450887b292393b45e0815c70efecdd9b016"
+          }
+        ],
+        [
+          {
+            "tool": "thin",
+            "ms": 404.839,
+            "object": "ef320e628df8bb1d0eea8e6b01344450887b292393b45e0815c70efecdd9b016"
+          },
+          {
+            "tool": "bolt",
+            "ms": 406.445,
+            "object": "ef320e628df8bb1d0eea8e6b01344450887b292393b45e0815c70efecdd9b016"
+          },
+          {
+            "tool": "plain",
+            "ms": 553.39,
+            "object": "ef320e628df8bb1d0eea8e6b01344450887b292393b45e0815c70efecdd9b016"
+          }
+        ],
+        [
+          {
+            "tool": "plain",
+            "ms": 673.233,
+            "object": "ef320e628df8bb1d0eea8e6b01344450887b292393b45e0815c70efecdd9b016"
+          },
+          {
+            "tool": "bolt",
+            "ms": 410.023,
+            "object": "ef320e628df8bb1d0eea8e6b01344450887b292393b45e0815c70efecdd9b016"
+          },
+          {
+            "tool": "thin",
+            "ms": 417.558,
+            "object": "ef320e628df8bb1d0eea8e6b01344450887b292393b45e0815c70efecdd9b016"
+          }
+        ]
+      ]
+    },
+    "ninja": {
+      "source": "8cd8210aa7cccdc882167437fba8ab74863bc03c8e8686981c7c674ae3b42f9c",
+      "file": "build.cc",
+      "flags": [
+        "-std=c++17",
+        "-O2"
+      ],
+      "rows": [
+        [
+          {
+            "tool": "thin",
+            "ms": 1836.095,
+            "object": "d241ff93b440434afb3f7e4310a1f2e2c3f6caee46c30240165501aeaf6349c6"
+          },
+          {
+            "tool": "plain",
+            "ms": 2014.928,
+            "object": "d241ff93b440434afb3f7e4310a1f2e2c3f6caee46c30240165501aeaf6349c6"
+          },
+          {
+            "tool": "bolt",
+            "ms": 1670.915,
+            "object": "d241ff93b440434afb3f7e4310a1f2e2c3f6caee46c30240165501aeaf6349c6"
+          }
+        ],
+        [
+          {
+            "tool": "bolt",
+            "ms": 1515.941,
+            "object": "d241ff93b440434afb3f7e4310a1f2e2c3f6caee46c30240165501aeaf6349c6"
+          },
+          {
+            "tool": "plain",
+            "ms": 1823.952,
+            "object": "d241ff93b440434afb3f7e4310a1f2e2c3f6caee46c30240165501aeaf6349c6"
+          },
+          {
+            "tool": "thin",
+            "ms": 1795.029,
+            "object": "d241ff93b440434afb3f7e4310a1f2e2c3f6caee46c30240165501aeaf6349c6"
+          }
+        ],
+        [
+          {
+            "tool": "plain",
+            "ms": 1681.105,
+            "object": "d241ff93b440434afb3f7e4310a1f2e2c3f6caee46c30240165501aeaf6349c6"
+          },
+          {
+            "tool": "thin",
+            "ms": 1588.757,
+            "object": "d241ff93b440434afb3f7e4310a1f2e2c3f6caee46c30240165501aeaf6349c6"
+          },
+          {
+            "tool": "bolt",
+            "ms": 1583.316,
+            "object": "d241ff93b440434afb3f7e4310a1f2e2c3f6caee46c30240165501aeaf6349c6"
+          }
+        ],
+        [
+          {
+            "tool": "bolt",
+            "ms": 1576.918,
+            "object": "d241ff93b440434afb3f7e4310a1f2e2c3f6caee46c30240165501aeaf6349c6"
+          },
+          {
+            "tool": "thin",
+            "ms": 1568.501,
+            "object": "d241ff93b440434afb3f7e4310a1f2e2c3f6caee46c30240165501aeaf6349c6"
+          },
+          {
+            "tool": "plain",
+            "ms": 1923.362,
+            "object": "d241ff93b440434afb3f7e4310a1f2e2c3f6caee46c30240165501aeaf6349c6"
+          }
+        ]
+      ]
+    },
+    "fmt": {
+      "source": "b57f3cba7860115d82218d1539eba8126ccbda16be83f0231dc1fd996f1a22b2",
+      "file": "format.cc",
+      "flags": [
+        "-std=c++20",
+        "-O0",
+        "-g",
+        "-I$UPSTREAM/fmtlib-10.1.1+ds1/include"
+      ],
+      "rows": [
+        [
+          {
+            "tool": "thin",
+            "ms": 1325.575,
+            "object": "265a67db7492c04c342645d8ce360541fca28410bba96098a94e9336d13fff35"
+          },
+          {
+            "tool": "bolt",
+            "ms": 1318.41,
+            "object": "265a67db7492c04c342645d8ce360541fca28410bba96098a94e9336d13fff35"
+          },
+          {
+            "tool": "plain",
+            "ms": 1577.14,
+            "object": "265a67db7492c04c342645d8ce360541fca28410bba96098a94e9336d13fff35"
+          }
+        ],
+        [
+          {
+            "tool": "plain",
+            "ms": 1641.272,
+            "object": "265a67db7492c04c342645d8ce360541fca28410bba96098a94e9336d13fff35"
+          },
+          {
+            "tool": "bolt",
+            "ms": 1258.103,
+            "object": "265a67db7492c04c342645d8ce360541fca28410bba96098a94e9336d13fff35"
+          },
+          {
+            "tool": "thin",
+            "ms": 1414.558,
+            "object": "265a67db7492c04c342645d8ce360541fca28410bba96098a94e9336d13fff35"
+          }
+        ],
+        [
+          {
+            "tool": "thin",
+            "ms": 1414.459,
+            "object": "265a67db7492c04c342645d8ce360541fca28410bba96098a94e9336d13fff35"
+          },
+          {
+            "tool": "bolt",
+            "ms": 1707.488,
+            "object": "265a67db7492c04c342645d8ce360541fca28410bba96098a94e9336d13fff35"
+          },
+          {
+            "tool": "plain",
+            "ms": 1638.698,
+            "object": "265a67db7492c04c342645d8ce360541fca28410bba96098a94e9336d13fff35"
+          }
+        ],
+        [
+          {
+            "tool": "plain",
+            "ms": 1487.879,
+            "object": "265a67db7492c04c342645d8ce360541fca28410bba96098a94e9336d13fff35"
+          },
+          {
+            "tool": "bolt",
+            "ms": 1236.893,
+            "object": "265a67db7492c04c342645d8ce360541fca28410bba96098a94e9336d13fff35"
+          },
+          {
+            "tool": "thin",
+            "ms": 1335.864,
+            "object": "265a67db7492c04c342645d8ce360541fca28410bba96098a94e9336d13fff35"
+          }
+        ]
+      ]
+    },
+    "qt": {
+      "source": "eb731d91cecd73af36f2d6bd1b39c4a13f83730943521558ec498fd60a57e2b7",
+      "file": "qcustomplot.cpp",
+      "flags": [
+        "-std=c++20",
+        "-O0",
+        "-g",
+        "-I$UPSTREAM/qcustomplot-2.1.0+dfsg1",
+        "-I/usr/include/aarch64-linux-gnu/qt5/QtWidgets",
+        "-I/usr/include/aarch64-linux-gnu/qt5",
+        "-I/usr/include/aarch64-linux-gnu/qt5/QtCore",
+        "-I/usr/include/aarch64-linux-gnu/qt5/QtGui",
+        "-DQT_PRINTSUPPORT_LIB",
+        "-I/usr/include/aarch64-linux-gnu/qt5/QtPrintSupport",
+        "-DQT_WIDGETS_LIB",
+        "-DQT_GUI_LIB",
+        "-DQT_CORE_LIB"
+      ],
+      "rows": [
+        [
+          {
+            "tool": "plain",
+            "ms": 3418.223,
+            "object": "6fabbf1e7a58a4a108c564d497e9342fb6b118b7d71a395461bec00a1a48b2a9"
+          },
+          {
+            "tool": "thin",
+            "ms": 3203.472,
+            "object": "6fabbf1e7a58a4a108c564d497e9342fb6b118b7d71a395461bec00a1a48b2a9"
+          },
+          {
+            "tool": "bolt",
+            "ms": 3204.187,
+            "object": "6fabbf1e7a58a4a108c564d497e9342fb6b118b7d71a395461bec00a1a48b2a9"
+          }
+        ],
+        [
+          {
+            "tool": "bolt",
+            "ms": 2856.545,
+            "object": "6fabbf1e7a58a4a108c564d497e9342fb6b118b7d71a395461bec00a1a48b2a9"
+          },
+          {
+            "tool": "thin",
+            "ms": 3126.858,
+            "object": "6fabbf1e7a58a4a108c564d497e9342fb6b118b7d71a395461bec00a1a48b2a9"
+          },
+          {
+            "tool": "plain",
+            "ms": 4108.031,
+            "object": "6fabbf1e7a58a4a108c564d497e9342fb6b118b7d71a395461bec00a1a48b2a9"
+          }
+        ],
+        [
+          {
+            "tool": "bolt",
+            "ms": 3156.782,
+            "object": "6fabbf1e7a58a4a108c564d497e9342fb6b118b7d71a395461bec00a1a48b2a9"
+          },
+          {
+            "tool": "thin",
+            "ms": 3418.428,
+            "object": "6fabbf1e7a58a4a108c564d497e9342fb6b118b7d71a395461bec00a1a48b2a9"
+          },
+          {
+            "tool": "plain",
+            "ms": 3950.866,
+            "object": "6fabbf1e7a58a4a108c564d497e9342fb6b118b7d71a395461bec00a1a48b2a9"
+          }
+        ],
+        [
+          {
+            "tool": "plain",
+            "ms": 3395.608,
+            "object": "6fabbf1e7a58a4a108c564d497e9342fb6b118b7d71a395461bec00a1a48b2a9"
+          },
+          {
+            "tool": "thin",
+            "ms": 3062.614,
+            "object": "6fabbf1e7a58a4a108c564d497e9342fb6b118b7d71a395461bec00a1a48b2a9"
+          },
+          {
+            "tool": "bolt",
+            "ms": 3320.842,
+            "object": "6fabbf1e7a58a4a108c564d497e9342fb6b118b7d71a395461bec00a1a48b2a9"
+          }
+        ]
+      ]
+    },
+    "eigen": {
+      "source": "d4f6e80d725dc95480f36574ee80d7962a330cc2f2ee5b4a46d5d950e44a2cb1",
+      "file": "eigen.cpp",
+      "flags": [
+        "-std=c++20",
+        "-O2",
+        "-I/usr/include/eigen3"
+      ],
+      "rows": [
+        [
+          {
+            "tool": "thin",
+            "ms": 2469.632,
+            "object": "0a3c3a95b40e9b270758af1449d62e1d70bef68707cae2300e4c3036ef88d833"
+          },
+          {
+            "tool": "bolt",
+            "ms": 2535.997,
+            "object": "0a3c3a95b40e9b270758af1449d62e1d70bef68707cae2300e4c3036ef88d833"
+          },
+          {
+            "tool": "plain",
+            "ms": 2991.908,
+            "object": "0a3c3a95b40e9b270758af1449d62e1d70bef68707cae2300e4c3036ef88d833"
+          }
+        ],
+        [
+          {
+            "tool": "plain",
+            "ms": 2613.347,
+            "object": "0a3c3a95b40e9b270758af1449d62e1d70bef68707cae2300e4c3036ef88d833"
+          },
+          {
+            "tool": "bolt",
+            "ms": 2452.717,
+            "object": "0a3c3a95b40e9b270758af1449d62e1d70bef68707cae2300e4c3036ef88d833"
+          },
+          {
+            "tool": "thin",
+            "ms": 2302.798,
+            "object": "0a3c3a95b40e9b270758af1449d62e1d70bef68707cae2300e4c3036ef88d833"
+          }
+        ],
+        [
+          {
+            "tool": "plain",
+            "ms": 2680.186,
+            "object": "0a3c3a95b40e9b270758af1449d62e1d70bef68707cae2300e4c3036ef88d833"
+          },
+          {
+            "tool": "thin",
+            "ms": 2348.023,
+            "object": "0a3c3a95b40e9b270758af1449d62e1d70bef68707cae2300e4c3036ef88d833"
+          },
+          {
+            "tool": "bolt",
+            "ms": 2284.491,
+            "object": "0a3c3a95b40e9b270758af1449d62e1d70bef68707cae2300e4c3036ef88d833"
+          }
+        ],
+        [
+          {
+            "tool": "bolt",
+            "ms": 2139.418,
+            "object": "0a3c3a95b40e9b270758af1449d62e1d70bef68707cae2300e4c3036ef88d833"
+          },
+          {
+            "tool": "thin",
+            "ms": 3340.115,
+            "object": "0a3c3a95b40e9b270758af1449d62e1d70bef68707cae2300e4c3036ef88d833"
+          },
+          {
+            "tool": "plain",
+            "ms": 3822.128,
+            "object": "0a3c3a95b40e9b270758af1449d62e1d70bef68707cae2300e4c3036ef88d833"
+          }
+        ]
+      ]
+    },
+    "plot": {
+      "source": "ac923c987a114b3f845fc995adc82e104ebe358f3a50869e98a8c3f4258c13e6",
+      "file": "qcustomplot.cpp",
+      "flags": [
+        "-std=c++20",
+        "-fsyntax-only",
+        "-DQCUSTOMPLOT_COMPILE_LIBRARY",
+        "-I/usr/include/aarch64-linux-gnu/qt5/QtWidgets",
+        "-I/usr/include/aarch64-linux-gnu/qt5",
+        "-I/usr/include/aarch64-linux-gnu/qt5/QtCore",
+        "-I/usr/include/aarch64-linux-gnu/qt5/QtGui",
+        "-DQT_PRINTSUPPORT_LIB",
+        "-I/usr/include/aarch64-linux-gnu/qt5/QtPrintSupport",
+        "-DQT_WIDGETS_LIB",
+        "-DQT_GUI_LIB",
+        "-DQT_CORE_LIB"
+      ],
+      "rows": [
+        [
+          {
+            "tool": "thin",
+            "ms": 3522.104,
+            "object": null
+          },
+          {
+            "tool": "bolt",
+            "ms": 3798.524,
+            "object": null
+          },
+          {
+            "tool": "plain",
+            "ms": 4353.414,
+            "object": null
+          }
+        ],
+        [
+          {
+            "tool": "plain",
+            "ms": 5024.035,
+            "object": null
+          },
+          {
+            "tool": "bolt",
+            "ms": 3526.121,
+            "object": null
+          },
+          {
+            "tool": "thin",
+            "ms": 4123.811,
+            "object": null
+          }
+        ],
+        [
+          {
+            "tool": "bolt",
+            "ms": 3784.632,
+            "object": null
+          },
+          {
+            "tool": "plain",
+            "ms": 4381.615,
+            "object": null
+          },
+          {
+            "tool": "thin",
+            "ms": 3685.376,
+            "object": null
+          }
+        ],
+        [
+          {
+            "tool": "thin",
+            "ms": 3583.684,
+            "object": null
+          },
+          {
+            "tool": "plain",
+            "ms": 4475.447,
+            "object": null
+          },
+          {
+            "tool": "bolt",
+            "ms": 4170.689,
+            "object": null
+          }
+        ]
+      ]
+    }
+  }
+}

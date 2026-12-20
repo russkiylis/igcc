@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Draw local build time bars from igcc-pilot 0.1.0 share.json. Python 3.9+, no network."""
+"""Draw local build time bars from igcc-pilot schema 2 share.json. Python 3.9+, no network."""
 import argparse
 from html import escape
 import json
@@ -99,7 +99,7 @@ def chart(title, subtitle, groups, note, ru=False, *, common_scale=False):
 
 
 def pilot(data, ru=False):
-    require(data["schema"] == 2 and data["pch"] == "disabled", "Use igcc-pilot 0.1.0 share.json")
+    require(data["schema"] == 2 and data["pch"] == "disabled", "Use igcc-pilot share.json with schema 2")
     require(data["config"] in ("Release", "Debug", "MinSizeRel", "RelWithDebInfo"), "Unknown config")
     require(data["linker"] in ("mold", "system"), "Unknown linker")
     jobs = data["jobs"]
