@@ -1,0 +1,6 @@
+--- a/tools/train-gcc
++++ b/tools/train-gcc
+@@ -102,0 +103,3 @@
++    read -ra qtflags <<<"$(pkg-config --cflags Qt5Core)"
++    g++ -std=c++20 -fPIC "${flags[@]}" "${qtflags[@]}" \
++        -c "$work/training.cc" -o "$work/train/history.o"
