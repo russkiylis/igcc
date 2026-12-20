@@ -1,0 +1,12 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+set -euo pipefail
+export LC_ALL=C
+here=$(dirname "$(realpath "$0")")
+test ! -e src-wide
+(cd src-igcc && sha256sum --quiet -c "$here/before.sha256")
+cp -a --reflink=auto src-igcc src-wide
+cd src-wide
+patch -p1 -F0 --batch --forward <"$here/locations.patch"
+install -m644 "$here/igcc-location-index.inc" libcpp/
+sha256sum --quiet -c "$here/after.sha256"

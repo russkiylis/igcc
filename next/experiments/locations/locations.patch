@@ -1,0 +1,126 @@
+--- a/libcpp/line-map.cc
++++ b/libcpp/line-map.cc
+@@ -54,23 +53,0 @@
+-/* Destructor for class line_maps.
+-   Ensure non-GC-managed memory is released.  */
+-
+-line_maps::~line_maps ()
+-{
+-  if (m_location_adhoc_data_map.htab)
+-    htab_delete (m_location_adhoc_data_map.htab);
+-}
+-
+-/* Hash function for location_adhoc_data hashtable.  */
+-
+-static hashval_t
+-location_adhoc_data_hash (const void *l)
+-{
+-  const struct location_adhoc_data *lb =
+-      (const struct location_adhoc_data *) l;
+-  return lb->locus
+-    + lb->src_range.m_start
+-    + lb->src_range.m_finish
+-    + (size_t) lb->data
+-    + lb->discriminator;
+-}
+-
+@@ -93,13 +70,5 @@
+-/* Update the hashtable when location_adhoc_data_map::data is reallocated.
+-   The param is an array of two pointers, the previous value of the data
+-   pointer, and then the new value.  The pointers stored in the hash map
+-   are then rebased to be relative to the new data pointer instead of the
+-   old one.  */
+-
+-static int
+-location_adhoc_data_update (void **slot_v, void *param_v)
+-{
+-  const auto slot = reinterpret_cast<location_adhoc_data **> (slot_v);
+-  const auto param = static_cast<location_adhoc_data **> (param_v);
+-  *slot = (*slot - param[0]) + param[1];
+-  return 1;
++#include "igcc-location-index.inc"
++
++line_maps::~line_maps ()
++{
++  delete m_location_adhoc_data_map.index;
+@@ -115,10 +84,5 @@
+-  set->m_location_adhoc_data_map.htab =
+-      htab_create (100, location_adhoc_data_hash, location_adhoc_data_eq, NULL);
+-  for (auto p = set->m_location_adhoc_data_map.data,
+-	    end = p + set->m_location_adhoc_data_map.curr_loc;
+-      p != end; ++p)
+-    {
+-      const auto slot = reinterpret_cast<location_adhoc_data **>
+-	(htab_find_slot (set->m_location_adhoc_data_map.htab, p, INSERT));
+-      *slot = p;
+-    }
++  auto &map = set->m_location_adhoc_data_map;
++  auto *index = new igcc_location_index (map.curr_loc);
++  map.index = index;
++  for (location_t i = 0; i < map.curr_loc; ++i)
++    index->intern (map.data, map.data[i], i);
+@@ -182 +145,0 @@
+-  struct location_adhoc_data **slot;
+@@ -227,35 +190,15 @@
+-  slot = (struct location_adhoc_data **)
+-      htab_find_slot (m_location_adhoc_data_map.htab, &lb, INSERT);
+-  if (*slot == NULL)
+-    {
+-      if (m_location_adhoc_data_map.curr_loc >=
+-	  m_location_adhoc_data_map.allocated)
+-	{
+-	  const auto orig_data = m_location_adhoc_data_map.data;
+-	  /* Cast away extern "C" from the type of xrealloc.  */
+-	  line_map_realloc reallocator = (m_reallocator
+-					  ? m_reallocator
+-					  : (line_map_realloc) xrealloc);
+-
+-	  if (m_location_adhoc_data_map.allocated == 0)
+-	    m_location_adhoc_data_map.allocated = 128;
+-	  else
+-	    m_location_adhoc_data_map.allocated *= 2;
+-	  m_location_adhoc_data_map.data = (struct location_adhoc_data *)
+-	      reallocator (m_location_adhoc_data_map.data,
+-			   m_location_adhoc_data_map.allocated
+-			   * sizeof (struct location_adhoc_data));
+-	  if (m_location_adhoc_data_map.allocated > 128)
+-	    {
+-	      location_adhoc_data *param[2]
+-		= {orig_data, m_location_adhoc_data_map.data};
+-	      htab_traverse (m_location_adhoc_data_map.htab,
+-			     location_adhoc_data_update, param);
+-	    }
+-	}
+-      *slot = m_location_adhoc_data_map.data
+-	      + m_location_adhoc_data_map.curr_loc;
+-      m_location_adhoc_data_map.data[m_location_adhoc_data_map.curr_loc++]
+-	= lb;
+-    }
+-  return ((*slot) - m_location_adhoc_data_map.data) | (1 + MAX_LOCATION_T);
++  auto &map = m_location_adhoc_data_map;
++  location_t pos = map.index->intern (map.data, lb, map.curr_loc);
++  if (pos == map.curr_loc)
++    {
++      if (map.curr_loc >= map.allocated)
++        {
++          line_map_realloc reallocator
++            = m_reallocator ? m_reallocator : (line_map_realloc) xrealloc;
++          map.allocated = map.allocated ? map.allocated * 2 : 128;
++          map.data = (location_adhoc_data *)
++            reallocator (map.data, map.allocated * sizeof (*map.data));
++        }
++      map.data[map.curr_loc++] = lb;
++    }
++  return pos | (1 + MAX_LOCATION_T);
+@@ -439,2 +382 @@
+-  set->m_location_adhoc_data_map.htab =
+-      htab_create (100, location_adhoc_data_hash, location_adhoc_data_eq, NULL);
++  set->m_location_adhoc_data_map.index = new igcc_location_index;
+--- a/libcpp/include/line-map.h
++++ b/libcpp/include/line-map.h
+@@ -788 +788 @@
+-struct htab;
++struct igcc_location_index;
+@@ -801 +801 @@
+-  struct htab * GTY((skip)) htab;
++  struct igcc_location_index * GTY((skip)) index;
