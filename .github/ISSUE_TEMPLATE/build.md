@@ -11,7 +11,8 @@ about: A reproducible result with GCC and igcc / Сравнение GCC и igcc
 ### Small public example and commands / Пример и команды
 
 ### Host and compiler / Окружение
-<!-- dpkg-query -W igcc gcc-14 g++-14, CPU, RAM, build type, -j, linker -->
+<!-- dpkg-query -W igcc, ig++ -dumpfullversion, control compiler and version,
+CPU, RAM, build type, -j, linker, -std, IGCC_GCC. Оба компилятора и их версии. -->
 
 ### Evidence / Замеры или диагностика
 <!-- Timings for both compilers, execution order, edit type, PCH, unity, ccache.
