@@ -5,6 +5,11 @@ set -euo pipefail
 umask 077
 export LC_ALL=C PYTHONDONTWRITEBYTECODE=1
 here=$(dirname "$(realpath "$0")")
+case ${3:-specializations} in
+    specializations) unit=pt; generator="$here/generate.py" ;;
+    lookup) unit=name-lookup; generator="$here/../lookup/generate.py" ;;
+    *) exit 2 ;;
+esac
 work=$(realpath "$1")
 out=$(realpath -m "$2")
 native="$work/native"
@@ -14,7 +19,7 @@ test "$EUID" -ne 0
 test -x "$prefix/bin/g++"
 test -x "$gcc/cc1plus"
 test -s "$native/compiler.profdata"
-test -f "$work/src-igcc/gcc/cp/pt.cc"
+test -f "$work/src-igcc/gcc/cp/$unit.cc"
 [[ $work =~ ^/[[:alnum:]_./-]+$ && $out =~ ^/[[:alnum:]_./-]+$ ]]
 test ! -e "$out"
 mkdir "$out"
@@ -25,8 +30,8 @@ link="-fuse-ld=lld-19 -Wl,--emit-relocs,--threads=6,--thinlto-jobs=4,--thinlto-c
 for mode in control early count; do
     dir="$out/$mode"
     mkdir "$dir"
-    python3 -B "$here/generate.py" "$mode" "$work/src-igcc/gcc/cp/pt.cc" "$dir/pt.cc"
-    make -C "$gcc" -f Makefile -f "$here/trial.mk" igcc-trial OUT="$dir" \
+    python3 -B "$generator" "$mode" "$work/src-igcc/gcc/cp/$unit.cc" "$dir/$unit.cc"
+    make -C "$gcc" -f Makefile -f "$here/trial.mk" igcc-trial OUT="$dir" UNIT="$unit" \
         CXX=clang++-19 CC=clang-19 CFLAGS="$flags" CXXFLAGS="$flags" LDFLAGS="$link" \
         >"$dir/build.log" 2>&1 || { tail -12 "$dir/build.log" | cut -c1-200; exit 1; }
     printf '#!/bin/sh\nexec %s/bin/g++ -B%s/ "$@"\n' "$prefix" "$dir" >"$dir/cxx"
