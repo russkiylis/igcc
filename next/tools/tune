@@ -34,7 +34,11 @@ configure_stage() {
     local name=$1
     cd "$dir/$name"
     if [[ ! -s Makefile ]]; then
-        phase configure-$name "$src/configure" --prefix="$prefix" --with-gcc-major-version-only \
+        # GCC embeds this spelling in the public plugin interface. Keep build
+        # directories out of both the tool and the installed configargs.h.
+        local input
+        input=$(realpath --relative-to="$PWD" "$src")
+        phase configure-$name "$input/configure" --prefix="$prefix" --with-gcc-major-version-only \
             --build="$target" --host="$target" --target="$target" \
             --enable-languages=c,c++ --disable-bootstrap --disable-multilib \
             --enable-multiarch --enable-threads=posix --enable-clocale=gnu \
@@ -68,6 +72,14 @@ grep -Fxq '#define BACKTRACE_ELF_SIZE 64' libbacktrace/config.h
 flags="$host -fprofile-use=$dir/compiler.profdata -flto=thin -ffunction-sections -fdata-sections"
 link="-fuse-ld=lld-19 -Wl,--emit-relocs,--threads=$jobs,--thinlto-jobs=$thin,--thinlto-cache-dir=$dir/thin-cache"
 phase optimize make -j"$jobs" all-gcc CFLAGS="$flags" CXXFLAGS="$flags" LDFLAGS="$link"
+# The default plugin check compares the complete configuration string.
+# Install the SDK from the same build as cc1, cc1plus and lto1.
+phase plugin-sdk make -C gcc install-plugin DESTDIR="$dir/sdk" \
+    CFLAGS="$flags" CXXFLAGS="$flags" LDFLAGS="$link"
 cd "$dir"
-sha256sum optimized/gcc/cc1 optimized/gcc/cc1plus compiler.profdata > optimized.sha256
+headers="sdk$prefix/lib/gcc/$target/16/plugin/include"
+cmp optimized/gcc/configargs.h "$headers/configargs.h"
+cmp optimized/gcc/plugin-version.h "$headers/plugin-version.h"
+sha256sum optimized/gcc/{cc1,cc1plus,lto1} "$headers"/{configargs.h,plugin-version.h} \
+    compiler.profdata > optimized.sha256
 echo "$(date -u +%T) optimized" |tee -a progress.log

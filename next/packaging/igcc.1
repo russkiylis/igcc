@@ -44,7 +44,9 @@ other eligible compilations. Default auto.
 .TP
 .B IGCC_LD
 auto and system keep GCC's linker. Explicit values include bfd, lld, gold
-and mold. Some old linkers cannot read the GCC 16 runtime linker scripts.
+and mold. With mold, the private GCC 16 driver uses linker options for
+conditional libgcc_s and libatomic dependencies. Other linkers keep the
+original GNU linker scripts.
 .TP
 .B IGCC_TRACE
 Set to 1 to print the selected driver and acceleration options to stderr.

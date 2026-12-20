@@ -1,0 +1,23 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# mold 2.37 cannot parse GCC 16 *asneeded.so scripts. Use the
+# equivalent GNU driver sequence for explicit mold, at the original position.
+set -euo pipefail
+export LC_ALL=C
+compiler=$1
+out=$2
+test ! -e "$out"
+spec=$("$compiler" -dumpspecs | awk '
+    /^\*(link_gcc_c_sequence|libgcc):$/ {
+        print
+        if (getline <= 0) exit 1
+        entries++
+        libs += gsub(/-lgcc_s_asneeded/, "%{fuse-ld=mold:--push-state --as-needed -lgcc_s --pop-state;:-lgcc_s_asneeded}")
+        count += gsub(/-latomic_asneeded/, "%{fuse-ld=mold:--push-state --as-needed -latomic --pop-state;:-latomic_asneeded}")
+        print
+        print ""
+    }
+    END {if (entries != 2 || count != 1 || libs < 1) exit 1}
+')
+[[ $spec == *'%{!fno-link-libatomic:'* ]]
+printf '%s\n\n' "$spec" >"$out"

@@ -1,0 +1,73 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Exercise GCC 16 implicit libatomic with a real unresolved symbol, and
+# ensure that the linker drops the library when it is not used.
+set -euo pipefail
+export LC_ALL=C IGCC_CACHE=0 IGCC_PIPE=0 IGCC_LD=system
+bin=${IGCC_BINDIR:-/usr/bin}
+cc=$bin/igcc
+cxx=$bin/ig++
+test "$("$cc" -dumpfullversion)" = 16.2.0
+work=$(mktemp -d)
+trap 'rm -rf -- "$work"' EXIT
+cd "$work"
+specs=()
+if [[ $# == 1 ]]; then
+    # For testing the rule against an older, isolated stage before packaging.
+    bash "$1" /usr/lib/igcc/toolchains/16/bin/gcc "$work/specs"
+    specs=(-specs="$work/specs")
+fi
+export LD_LIBRARY_PATH=$(dirname "$("$cxx" -print-file-name=libstdc++.so)")
+echo 'int main() {return 0;}' > empty.c
+cat > needs.c <<'SRC'
+/* Use the generic ABI so this check exercises the library even on CPUs
+   where the compiler supports lock-free 16-byte loads. */
+struct Large { long values[5]; };
+struct Large snapshot;
+int main(void) {
+    struct Large a = {{42}}, b;
+    __atomic_store(&snapshot, &a, __ATOMIC_SEQ_CST);
+    __atomic_load(&snapshot, &b, __ATOMIC_SEQ_CST);
+    return b.values[0] != 42;
+}
+SRC
+for f in empty needs; do
+    "$cc" -O2 -c "$f.c" -o "$f.o"
+done
+nm -u needs.o |grep -q '__atomic_load$'
+for ld in bfd mold; do
+    if ! command -v "ld.$ld" >/dev/null; then
+        echo "$ld unavailable"
+        continue
+    fi
+    flags=("-fuse-ld=$ld" "${specs[@]}")
+    for compiler in "$cc" "$cxx"; do
+        for obj in empty needs; do
+            "$compiler" "${flags[@]}" "$obj.o" -Wl,-v -o app >out 2>&1 || { tail -7 out; exit 1; }
+            case $ld in
+                bfd) grep -q 'GNU ld ' out ;;
+                mold) grep -iq 'mold ' out ;;
+            esac
+            ./app
+            readelf -d app >dynamic
+            if [[ $obj == needs ]]; then
+                grep -q 'NEEDED.*libatomic.so.1' dynamic
+            elif grep -q 'NEEDED.*libatomic' dynamic; then
+                echo "unexpected libatomic"
+                exit 1
+            fi
+        done
+    done
+    "$cc" "${flags[@]}" -fno-link-libatomic -### needs.o >out 2>&1
+    if grep -q -- '-latomic' out; then exit 1; fi
+    "$cc" "${flags[@]}" -nostdlib -### needs.o >out 2>&1
+    if grep -q -- '-latomic' out; then exit 1; fi
+    "$cc" "${flags[@]}" -fno-link-libatomic needs.o -latomic -o explicit
+    ./explicit
+    echo "-fuse-ld=$ld needs.o -o fromfile" > response
+    "$cc" "${specs[@]}" @response
+    ./fromfile
+    "$cc" "${flags[@]}" -static needs.o -o standalone
+    ./standalone
+    echo "$ld OK, dynamic, unused, suppressed, explicit, response, static"
+done

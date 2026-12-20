@@ -1,0 +1,86 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Check a local GNU 16 binary + corresponding-source pair without installing it.
+set -euo pipefail
+export LC_ALL=C
+repo=$(realpath "$(dirname "$(realpath "$0")")/../..")
+deb=$(realpath "${1:?supply the .deb, checksums and matching source in one directory}")
+cd "$(dirname "$deb")"
+name=$(basename "$deb")
+version=$(dpkg-deb -f "$name" Version)
+arch=$(dpkg-deb -f "$name" Architecture)
+[[ $version =~ ^0\.5\.0~exp[0-9]+$ && $name = "igcc_${version}_$arch.deb" ]]
+case $arch in
+    amd64) target=x86_64-linux-gnu; machine='Advanced Micro Devices X86-64' ;;
+    arm64) target=aarch64-linux-gnu; machine=AArch64 ;;
+    *) exit 2 ;;
+esac
+test "$(dpkg-deb -f "$name" Package)" = igcc
+root=${name%.deb}_source
+for f in "$name" "$root.tar.xz"; do
+    sha256sum "$f" | cmp - "$f.sha256"
+done
+tmp=$(mktemp -d)
+trap 'rm -rf -- "$tmp"' EXIT
+dpkg-deb -R "$name" "$tmp/deb"
+tar -xJf "$root.tar.xz" --no-same-owner -C "$tmp"
+src=$tmp/$root
+cmp "$name.sha256" "$src/binary.sha256"
+cd "$src"
+sha256sum --quiet -c SHA256SUMS
+find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum | cmp - SHA256SUMS
+test -x rebuild
+bash -n rebuild
+test "$(cat next/VERSION)" = "$version"
+for f in LICENSE COPYING NOTICE.md src/* next/{patches,packaging,tools}/*; do
+    cmp "$f" "$repo/$f"
+done
+for f in gcc-16.2.0.tar.xz libpng1.6_1.6.48.orig.tar.gz libjsoncpp_1.9.6.orig.tar.gz; do
+    grep -Fq "$(sha256sum "distfiles/$f" | cut -d' ' -f1)" next/tools/materials
+done
+test -s profiles/compiler.profdata
+if grep -q '^frontends .* bolt$' build-info; then
+    test -s profiles/cc1.fdata && test -s profiles/cc1plus.fdata || exit 1
+fi
+cd "$tmp/deb"
+test "$(ls DEBIAN)" = $'control\nmd5sums'
+if find usr \( -perm /6000 -o -perm /0022 -not -type l -o -lname '/*' -o -xtype l -o -name '*.la' \) |grep .; then exit 1; fi
+if find usr ! -type d ! -path 'usr/lib/igcc/*' ! -path 'usr/share/doc/igcc/*' \
+        ! -path 'usr/bin/*' ! -path 'usr/share/man/man1/*' | grep .; then exit 1; fi
+md5sum --quiet -c DEBIAN/md5sums
+find usr -type f -print0 | sort -z | xargs -0 md5sum | cmp - DEBIAN/md5sums
+info=$PWD/usr/share/doc/igcc/build-info
+cmp "$info" "$src/build-info"
+grep -Fxq "igcc $version" "$info"
+grep -Fxq 'GNU GCC 16.2.0' "$info"
+grep -Fxq "target $target" "$info"
+prefix=usr/lib/igcc/toolchains/16
+front=$prefix/libexec/gcc/$target/16
+lib=$prefix/lib/gcc/$target/16
+for f in libgcc_s.so.1 libstdc++.so.6 libasan.so libubsan.so libgomp.so libatomic.so; do
+    test -s "$lib/$f"
+done
+for alias in usr/bin/ig++ usr/bin/ig{cc,++}-{13..16} usr/lib/igcc/bin/{gcc,g++,cc,c++}; do
+    test -L "$alias" && test "$alias" -ef usr/bin/igcc || exit 1
+done
+printf '%s\n' usr/bin/ig{cc,++} usr/bin/ig{cc,++}-{13..16} usr/bin/igcc-run | sort | cmp - <(find usr/bin -mindepth 1 | sort)
+test -x usr/bin/igcc-run
+for f in usr/bin/igcc "$prefix"/bin/{gcc,g++} "$front"/{cc1,cc1plus,lto1}; do
+    test -x "$f"
+    grep -Fxq "$(sha256sum "$f" |cut -d' ' -f1)  ${f##*/}" "$info"
+    readelf -h "$f" |grep -F "$machine" >/dev/null
+    if readelf -d "$f" |grep -E 'RPATH|RUNPATH|NEEDED.*(libgcov|libasan)'; then exit 1; fi
+    if readelf -SW "$f" |grep -F '__llvm_prf_'; then exit 1; fi
+done
+(cd "$lib" && sha256sum specs plugin/include/configargs.h) | while read -r hash file; do
+    grep -Fxq "$hash  $file" "$info"
+done
+grep -Fq 'fuse-ld=mold:--push-state --as-needed -latomic --pop-state' "$lib/specs"
+# The plugin loader checks this literal in addition to the GCC release number.
+configuration=$(sed -n 's/^static const char configuration_arguments\[\] = "\(.*\)";$/\1/p' "$lib/plugin/include/configargs.h")
+[[ $configuration = ../* ]]
+for f in cc1 cc1plus lto1; do grep -aFq "$configuration" "$front/$f"; done
+cache_key=$(cd "$front" && sha256sum cc1 cc1plus | sha256sum | cut -d' ' -f1)
+grep -Fxq "cache key $cache_key" "$info"
+grep -aFq "igcc-$cache_key:" usr/bin/igcc
+echo "$name and $root.tar.xz verified, $(wc -l <DEBIAN/md5sums) package files"

@@ -7,7 +7,7 @@ The reference for this branch is the [released GNU compiler](https://gcc.gnu.org
 1. Build an unmodified C and C++ compiler from the pinned GNU source. Install into a private staging directory.
 2. Check the [original file digests](patches/before.sha256), then patch a second source tree with zero fuzz and check the [resulting digests](patches/after.sha256). Keep the original as the control. The script refuses to patch an existing tree.
 3. Compile the compiler with Clang 19 instrumentation. Collect independent training profiles from libpng, jsoncpp and [a small STL workload](tools/standard.cc). The measured Qt, Eigen, fmt, zlib and Ninja files are excluded.
-4. Recompile the compiler using those execution frequencies and ThinLTO. When enabled, BOLT instruments and reorders the host executables. The program being built still goes through GNU's C or C++ front end, optimizer and code generator.
+4. Recompile the compiler using those execution frequencies and ThinLTO. Package the matching plugin SDK and all three hosts (`cc1`, `cc1plus`, `lto1`) together. GCC compares the full configure string when a plugin uses `plugin_default_version_check`. When enabled, BOLT instruments and reorders the host executables. The program being built still goes through GNU's C or C++ front end, optimizer and code generator.
 5. Package the original driver, runtime, plugin and LTO tools with the selected cc1/cc1plus. Verify the package, diagnostics, compiler identification and produced code separately. The compiler's PGO and BOLT training does not enable either feature in applications.
 
 ## Source review

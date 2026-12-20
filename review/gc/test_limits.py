@@ -8,15 +8,18 @@ import tempfile
 import unittest
 
 HERE = Path(__file__).resolve().parent
-ADDED = "\n".join(line[1:] for line in (HERE.parents[1]/"patches/amd64-memory.patch").read_text().splitlines()
-                  if line.startswith("+") and not line.startswith("+++ "))
+LEGACY = HERE.parents[1]/"patches/amd64-memory.patch"
+NATIVE = HERE.parents[1]/"next/patches/memory.patch"
 
 
-def harness():
-    start = ADDED.index("/* Read one short line")
-    reader = ADDED[start:ADDED.index("#endif", start)]
-    reject = ADDED[ADDED.index("  int saved_errno = errno;"):ADDED.index("\n}", ADDED.index("  if (madvise"))]
-    fallback = ADDED[ADDED.index("  size_t initial_heap"):ADDED.index("#if defined (__linux__)")]
+def harness(patch=LEGACY):
+    added = "\n".join(line[1:] for line in patch.read_text().splitlines()
+                      if line.startswith("+") and not line.startswith("+++ "))
+    start = added.index("/* Read one short line")
+    reader = added[start:added.index("#endif", start)]
+    advise = added.index("  if (madvise")
+    reject = added[added.rindex("  int saved_errno = errno;", 0, advise):added.index("\n}", advise)]
+    fallback = added[added.index("  size_t initial_heap"):added.index(";", added.index("  float allocated_last_gc"))+1]
     return r"""
 #include <algorithm>
 #include <cerrno>
@@ -69,13 +72,15 @@ GiB = 1024**3
 
 
 class Cgroup(unittest.TestCase):
+    patch = LEGACY
+
     @classmethod
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory()
         cls.binary = Path(cls.tmp.name)/"test"
         cc = os.environ.get("CXX") or shutil.which("c++")
         sp.run([cc,"-std=c++17","-Werror","-Wall","-Wextra","-O2","-x","c++","-","-o",cls.binary],
-               text=True, input=harness(), check=True)
+               text=True, input=harness(cls.patch), check=True)
 
     @classmethod
     def tearDownClass(cls):
@@ -163,6 +168,10 @@ class Cgroup(unittest.TestCase):
         p.unlink()
         os.mkfifo(p)
         self.assertEqual(self.budget()[0], 0)
+
+
+class GCC16Cgroup(Cgroup):
+    patch = NATIVE
 
 
 if __name__=="__main__":

@@ -18,9 +18,34 @@ p.add_argument("--count", type=int, default=400, help="samples per language")
 p.add_argument("--suite", type=Path, default=Path("/var/tmp/igcc/pgo/src/gcc/testsuite"))
 p.add_argument("--jobs", type=int, default=4)
 p.add_argument("--candidate", type=Path, help="override GCC's COMPILER_PATH instead of using igcc")
+p.add_argument("--reference", type=Path, help="use original cc1/cc1plus with the installed igcc driver")
+p.add_argument("--bindir", type=Path, default=Path("/usr/bin"), help="installed igcc/ig++ for --reference")
+p.add_argument("--cxx", default="gnu++20", choices=["gnu++98", "gnu++11", "gnu++14", "gnu++17",
+                                                 "gnu++20", "gnu++23", "gnu++26"])
 args = p.parse_args()
+if args.reference and args.candidate:
+    p.error("use either --reference or --candidate")
+if args.count <= 0 or args.jobs <= 0:
+    p.error("use positive counts")
+args.suite = args.suite.resolve(strict=True)
 rng = random.Random(14020)
 env = dict(PATH="/usr/bin:/bin", LC_ALL="C", SOURCE_DATE_EPOCH="1760000000", IGCC_CACHE="0")
+if args.reference:
+    args.bindir = args.bindir.absolute()
+    baseline = tempfile.TemporaryDirectory(prefix="igcc-control-")
+    fingerprints = {}
+    for tool, program in (("igcc", "cc1"), ("ig++", "cc1plus")):
+        control = (args.reference/program).resolve(strict=True)
+        (Path(baseline.name)/program).symlink_to(control)
+        def frontend(extra):
+            result = sp.check_output([args.bindir/tool, *extra, "-print-prog-name="+program],
+                                     env=env, text=True)
+            return Path(result.strip()).resolve(strict=True)
+        trial = frontend([])
+        if frontend(["-B"+baseline.name+"/"]) != control or trial.samefile(control):
+            p.error("reference and candidate must select different front ends")
+        fingerprints[program] = {k: hashlib.sha256(f.read_bytes()).hexdigest()
+                                 for k, f in (("reference", control), ("trial", trial))}
 if args.candidate:
     isolated = tempfile.TemporaryDirectory()
     for program in ("cc1", "cc1plus"):
@@ -28,7 +53,7 @@ if args.candidate:
     mapper = sp.check_output(["g++", "-print-prog-name=g++-mapper-server"], env=env, text=True)
     (Path(isolated.name)/"g++-mapper-server").symlink_to(Path(mapper.strip()).resolve(strict=True))
 groups = [("gcc", "gnu89", "gcc.c-torture/execute/*.c"),
-          ("g++", "gnu++20", "g++.dg/**/*.C")]
+          ("g++", args.cxx, "g++.dg/**/*.C")]
 cases = []
 for driver, standard, pattern in groups:
     sources = sorted(f.relative_to(args.suite) for f in args.suite.glob(pattern)
@@ -43,14 +68,19 @@ def check(case):
         out = Path(d) / "test.o"
         flags = ["-std=" + standard, opt, "-frandom-seed=igcc", "-fdiagnostics-color=never",
                  "-fmax-errors=5", "-c", str(args.suite / path), "-o", str(out)]
-        def result(cc, env):
+        def result(cc, env, extra=()):
             out.unlink(missing_ok=True)
-            run = sp.run([cc, *flags], cwd=d, capture_output=True, env=env, timeout=45)
+            run = sp.run([cc, *extra, *flags], cwd=d, capture_output=True, env=env, timeout=45)
             obj = hashlib.sha256(out.read_bytes()).hexdigest() if out.exists() else None
             return run.returncode, obj, run.stdout, run.stderr
-        base = result(driver, env)
-        trial = (result(driver, env | {"COMPILER_PATH": isolated.name})
-                 if args.candidate else result("i"+driver, env))
+        if args.reference:
+            installed = args.bindir/("i"+driver)
+            base = result(installed, env, ["-B"+baseline.name+"/"])
+            trial = result(installed, env)
+        else:
+            base = result(driver, env)
+            trial = (result(driver, env | {"COMPILER_PATH": isolated.name})
+                     if args.candidate else result("i"+driver, env))
         ice = b"internal compiler error"
         if base != trial or base[0] not in (0, 1) or ice in base[3]:
             def describe(r):
@@ -97,6 +127,9 @@ if args.candidate:
 summary = dict(seed=14020, cases_sha256=hashlib.sha256(json.dumps(cases).encode()).hexdigest(),
                groups=groups, candidate=str(args.candidate or "installed"), results=counts,
                upstream_crashes=upstream, assembler_temp_names=temp_names, differences=errors)
+if args.reference:
+    baseline.cleanup()
+    summary["frontends"] = fingerprints
 Path(args.output).write_text(json.dumps(summary, indent=2) + "\n")
 print(counts)
 if errors:

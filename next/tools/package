@@ -19,7 +19,7 @@ prefix=/usr/lib/igcc/toolchains/16
 tools=${IGCC_STAGE:-$base/vanilla-stage}
 case "$flavor" in
     bolt)
-        (cd "$label" && sha256sum --quiet -c bolt.sha256)
+        (cd "$label" && sha256sum --quiet -c bolt.sha256 && sha256sum --quiet -c optimized.sha256)
         exe=$base/$label/bolt/final ;;
     thin)
         (cd "$label" && sha256sum --quiet -c optimized.sha256)
@@ -47,6 +47,17 @@ mkdir "$stage"
 install -d "$pkg/DEBIAN" "$pkg/usr/bin" "$pkg/usr/lib/igcc/bin" "$doc" "$man" "$stage/debian"
 install -d "$pkg/usr/lib/igcc/toolchains"
 cp -a "$tools$prefix" "$pkg$prefix"
+lib=$prefix/lib/gcc/$target/16
+if [[ $flavor != plain ]]; then
+    # Keep all three plugin hosts and the installed SDK on the identical
+    # configure record. Plugin versions are still checked by upstream GCC.
+    sdk=$base/$label/sdk
+    cmp "$label/optimized/gcc/configargs.h" "$sdk$lib/plugin/include/configargs.h"
+    cp -a "$sdk$prefix/." "$pkg$prefix/"
+    install -m755 -s "$label/optimized/gcc/lto1" "$front/lto1"
+    cmp "$label/optimized/gcc/configargs.h" "$pkg$lib/plugin/include/configargs.h"
+fi
+bash "$repo/next/tools/mold-specs" "$tools$prefix/bin/gcc" "$pkg$lib/specs"
 # libtool metadata can contain build paths, and is not needed to link.
 find "$pkg$prefix" -type f -name '*.la' -delete
 for name in cc1 cc1plus; do
@@ -87,7 +98,8 @@ done
     echo "target $target"
     echo "frontends $label $flavor"
     echo "cache key $key"
-    (cd "$front" && sha256sum cc1 cc1plus)
+    (cd "$front" && sha256sum cc1 cc1plus lto1)
+    (cd "$pkg$lib" && sha256sum specs plugin/include/configargs.h)
     (cd "$pkg/usr/bin" && sha256sum igcc)
     (cd "$pkg$prefix/bin" && sha256sum gcc g++)
     sha256sum gcc-16.2.0.tar.xz

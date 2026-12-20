@@ -21,7 +21,7 @@ for f in LICENSE COPYING NOTICE.md; do cp "$repo/$f" "$root/"; done
 cp "$repo/src/igcc.c" "$repo/src/native.h" "$root/src/"
 mkdir -p "$root/next/tools"
 cp -a "$repo/next/packaging" "$repo/next/patches" "$root/next/"
-cp "$repo"/next/tools/{build,materials,vanilla,port,train,tune,bolt,standard.cc,package,source} "$root/next/tools/"
+cp "$repo"/next/tools/{build,materials,vanilla,port,train,tune,bolt,standard.cc,package,mold-specs,source} "$root/next/tools/"
 cp "$repo"/next/{BUILD.md,PORTING.md,VERSION} "$root/next/"
 cp gcc-16.2.0.tar.xz libpng1.6_1.6.48.orig.tar.gz libjsoncpp_1.9.6.orig.tar.gz "$root/distfiles/"
 cp "$label/compiler.profdata" "$root/profiles/"
