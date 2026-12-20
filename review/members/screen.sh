@@ -9,7 +9,7 @@ archive=$(realpath -e "$2")
 target=$3
 rounds=${4:-4}
 variant=${5:-pivot}
-case "$variant" in pivot|filter) ;; *) echo 'Unknown variant' >&2; exit 2;; esac
+case "$variant" in pivot|filter|fold4|foldstore|locindex|locorder) ;; *) echo 'Unknown variant' >&2; exit 2;; esac
 test ! -e "$target"
 tmp=$(mktemp -d)
 trap 'rm -f -- "$tmp/control" "$tmp/$variant" && rmdir -- "$tmp"' EXIT

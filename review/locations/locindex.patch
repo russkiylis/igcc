@@ -1,0 +1,175 @@
+--- a/libcpp/line-map.cc
++++ b/libcpp/line-map.cc
+@@ -51,9 +50,0 @@
+-/* Destructor for class line_maps.
+-   Ensure non-GC-managed memory is released.  */
+-
+-line_maps::~line_maps ()
+-{
+-  if (m_location_adhoc_data_map.htab)
+-    htab_delete (m_location_adhoc_data_map.htab);
+-}
+-
+@@ -90,14 +81,70 @@
+-/* Update the hashtable when location_adhoc_data_map::data is reallocated.
+-   The param is an array of two pointers, the previous value of the data
+-   pointer, and then the new value.  The pointers stored in the hash map
+-   are then rebased to be relative to the new data pointer instead of the
+-   old one.  */
+-
+-static int
+-location_adhoc_data_update (void **slot_v, void *param_v)
+-{
+-  const auto slot = reinterpret_cast<location_adhoc_data **> (slot_v);
+-  const auto param = static_cast<location_adhoc_data **> (param_v);
+-  *slot = (*slot - param[0]) + param[1];
+-  return 1;
+-}
++/* Private experiment.  Preserve the existing GTY-skipped pointer type
++   and the layout seen by the other objects of the laboratory compiler.
++   Only this file owns the index.  Never pass it to a libiberty routine.  */
++struct igcc_location_index final : htab
++{
++  struct bucket
++  {
++    hashval_t hash;
++    unsigned plus_one;
++  };
++
++  size_t capacity;
++  bucket *slots;
++
++  explicit igcc_location_index (unsigned count = 0)
++    : htab (), capacity (256)
++  {
++    while (count >= capacity - capacity / 4)
++      capacity *= 2;
++    slots = XCNEWVEC (bucket, capacity);
++  }
++
++  ~igcc_location_index ()
++  {
++    free (slots);
++  }
++
++  void grow ()
++  {
++    bucket *old = slots;
++    const size_t n = capacity;
++    capacity *= 2;
++    slots = XCNEWVEC (bucket, capacity);
++    const size_t mask = capacity - 1;
++    for (size_t i = 0; i < n; ++i)
++      if (old[i].plus_one)
++        {
++          size_t j = old[i].hash & mask;
++          while (slots[j].plus_one)
++            j = (j + 1) & mask;
++          slots[j] = old[i];
++        }
++    free (old);
++  }
++
++  bucket &find (const location_adhoc_data *data, const location_adhoc_data &key)
++  {
++    /* Fold in the high bits.  Ordinary ranges often have aligned starts.  */
++    hashval_t h = location_adhoc_data_hash (&key);
++    h ^= h >> 16;
++    h *= 0x9e3779b1u;
++    h ^= h >> 16;
++    const size_t mask = capacity - 1;
++    size_t i = h & mask;
++    while (slots[i].plus_one)
++      {
++        if (slots[i].hash == h
++            && location_adhoc_data_eq (data + (slots[i].plus_one - 1), &key))
++          return slots[i];
++        i = (i + 1) & mask;
++      }
++    slots[i].hash = h;
++    return slots[i];
++  }
++};
++
++line_maps::~line_maps ()
++{
++  delete static_cast<igcc_location_index *> (m_location_adhoc_data_map.htab);
++}
+@@ -112,10 +159,5 @@
+-  set->m_location_adhoc_data_map.htab =
+-      htab_create (100, location_adhoc_data_hash, location_adhoc_data_eq, NULL);
+-  for (auto p = set->m_location_adhoc_data_map.data,
+-	    end = p + set->m_location_adhoc_data_map.curr_loc;
+-      p != end; ++p)
+-    {
+-      const auto slot = reinterpret_cast<location_adhoc_data **>
+-	(htab_find_slot (set->m_location_adhoc_data_map.htab, p, INSERT));
+-      *slot = p;
+-    }
++  auto &map = set->m_location_adhoc_data_map;
++  auto *index = new igcc_location_index (map.curr_loc);
++  map.htab = index;
++  for (unsigned i = 0; i < map.curr_loc; ++i)
++    index->find (map.data, map.data[i]).plus_one = i + 1;
+@@ -179,1 +220,0 @@
+-  struct location_adhoc_data **slot;
+@@ -224,35 +265,20 @@
+-  slot = (struct location_adhoc_data **)
+-      htab_find_slot (m_location_adhoc_data_map.htab, &lb, INSERT);
+-  if (*slot == NULL)
+-    {
+-      if (m_location_adhoc_data_map.curr_loc >=
+-	  m_location_adhoc_data_map.allocated)
+-	{
+-	  const auto orig_data = m_location_adhoc_data_map.data;
+-	  /* Cast away extern "C" from the type of xrealloc.  */
+-	  line_map_realloc reallocator = (m_reallocator
+-					  ? m_reallocator
+-					  : (line_map_realloc) xrealloc);
+-
+-	  if (m_location_adhoc_data_map.allocated == 0)
+-	    m_location_adhoc_data_map.allocated = 128;
+-	  else
+-	    m_location_adhoc_data_map.allocated *= 2;
+-	  m_location_adhoc_data_map.data = (struct location_adhoc_data *)
+-	      reallocator (m_location_adhoc_data_map.data,
+-			   m_location_adhoc_data_map.allocated
+-			   * sizeof (struct location_adhoc_data));
+-	  if (m_location_adhoc_data_map.allocated > 128)
+-	    {
+-	      location_adhoc_data *param[2]
+-		= {orig_data, m_location_adhoc_data_map.data};
+-	      htab_traverse (m_location_adhoc_data_map.htab,
+-			     location_adhoc_data_update, param);
+-	    }
+-	}
+-      *slot = m_location_adhoc_data_map.data
+-	      + m_location_adhoc_data_map.curr_loc;
+-      m_location_adhoc_data_map.data[m_location_adhoc_data_map.curr_loc++]
+-	= lb;
+-    }
+-  return ((*slot) - m_location_adhoc_data_map.data) | 0x80000000;
++  auto &map = m_location_adhoc_data_map;
++  auto *index = static_cast<igcc_location_index *> (map.htab);
++  if (map.curr_loc >= index->capacity - index->capacity / 4)
++    index->grow ();
++  auto &entry = index->find (map.data, lb);
++  if (!entry.plus_one)
++    {
++      if (map.curr_loc >= map.allocated)
++        {
++          line_map_realloc reallocator = (m_reallocator
++                                          ? m_reallocator
++                                          : (line_map_realloc) xrealloc);
++          map.allocated = map.allocated ? map.allocated * 2 : 128;
++          map.data = (location_adhoc_data *)
++            reallocator (map.data, map.allocated * sizeof (location_adhoc_data));
++        }
++      map.data[map.curr_loc++] = lb;
++      entry.plus_one = map.curr_loc;
++    }
++  return (entry.plus_one - 1) | 0x80000000;
+@@ -436,2 +462,1 @@
+-  set->m_location_adhoc_data_map.htab =
+-      htab_create (100, location_adhoc_data_hash, location_adhoc_data_eq, NULL);
++  set->m_location_adhoc_data_map.htab = new igcc_location_index;

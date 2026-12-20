@@ -1,0 +1,642 @@
+{
+  "archive_sha256": "8f462c9d575128205428b5ef922c816bf20774ea8a8b03ba176ab93ea3e33ee0",
+  "cases_sha256": "1b3259779121f0f89ab0b53c8513d206f4a52f0bd1ddf753daf2d0997fc181c5",
+  "dependencies": 1357,
+  "drivers": {
+    "base": {
+      "cc1plus_sha256": "b054a8847c7a4b0cd9ccc2e7813cd992e248e2d2e53e5ec8b93b2b2b95fb7e53",
+      "driver_sha256": "79d097aa0727cf18044ddc7a78b31f533a0a8299b3e5a5581f3f746a5e10ee8d",
+      "name": "control"
+    },
+    "candidate": {
+      "cc1plus_sha256": "9c4ef864cb5d744c8dff3ddaa9152f225bc794c3185b653468ad65dc5a232990",
+      "driver_sha256": "4ff8b58b66b2fce29b91b84eb606a5466acc4fd9fa5d0f7ef1b6f5854265c917",
+      "name": "foldstore"
+    }
+  },
+  "input_sha256": "a554904bac4c5a746e765a15cf2be6e582bb565f90ad69b8c97e3a1b63d0b885",
+  "rebased_headers": 605,
+  "rounds": 4,
+  "runs": [
+    {
+      "round": 0,
+      "samples": [
+        {
+          "id": "core",
+          "ns": 1264344418,
+          "object_sha256": "b28bd498ceedafd3840b79b53d97b140fd22c9dceaf5e976b2db23bf694f1599",
+          "rss_kib": 377112,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "id": "metatype",
+          "ns": 2568190923,
+          "object_sha256": "6a3b0af7907b661e09102740d72f78f0a3ffc7e8151f6e47b90bc2b28765e77d",
+          "rss_kib": 441316,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "id": "qml",
+          "ns": 2429430103,
+          "object_sha256": "92552e1173f2b8560c66eb04afcb62eec86be701a0826cacdd07e5b8551fa3a3",
+          "rss_kib": 596920,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "id": "quick",
+          "ns": 2910100431,
+          "object_sha256": "65487d8f74c2d29bd246ff8a246a4d9af856137c5e7d9b6be4eb7ddb0d72cfa4",
+          "rss_kib": 764220,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "id": "qml-test",
+          "ns": 8840144114,
+          "object_sha256": "00ec1db21ec348a6dae4ea9e49e893f6211e656c19cd4a756edcb51f8f48019c",
+          "rss_kib": 1051632,
+          "stderr_sha256": "6b8dbb74b3d71252f45fe2ee48daa643756f0b1cfa3aed2f02411fbf68fac5ed"
+        },
+        {
+          "id": "qmlcache",
+          "ns": 803263252,
+          "object_sha256": "b35980e3efff4513b2a52906b6ddc91d8827c0f7b8e200a171b84972c3c11fa8",
+          "rss_kib": 244504,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "id": "moc",
+          "ns": 1202850339,
+          "object_sha256": "4f44149152bd4d707eb28cb5255fc927fd9cfb618dd2e92ffb2813575c1ca976",
+          "rss_kib": 318164,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "id": "resources",
+          "ns": 17143971,
+          "object_sha256": "b263cef77cbebb1a8b441964eddf7c3874e1d277a6fd4daecc5f20ee7bad01f8",
+          "rss_kib": 37584,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "side": "base"
+    },
+    {
+      "round": 0,
+      "samples": [
+        {
+          "id": "core",
+          "ns": 1262389259,
+          "object_sha256": "b28bd498ceedafd3840b79b53d97b140fd22c9dceaf5e976b2db23bf694f1599",
+          "rss_kib": 377500,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "id": "metatype",
+          "ns": 2557610511,
+          "object_sha256": "6a3b0af7907b661e09102740d72f78f0a3ffc7e8151f6e47b90bc2b28765e77d",
+          "rss_kib": 442036,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "id": "qml",
+          "ns": 2427162632,
+          "object_sha256": "92552e1173f2b8560c66eb04afcb62eec86be701a0826cacdd07e5b8551fa3a3",
+          "rss_kib": 596708,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "id": "quick",
+          "ns": 2896169554,
+          "object_sha256": "65487d8f74c2d29bd246ff8a246a4d9af856137c5e7d9b6be4eb7ddb0d72cfa4",
+          "rss_kib": 764432,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "id": "qml-test",
+          "ns": 8836293874,
+          "object_sha256": "00ec1db21ec348a6dae4ea9e49e893f6211e656c19cd4a756edcb51f8f48019c",
+          "rss_kib": 1057280,
+          "stderr_sha256": "6b8dbb74b3d71252f45fe2ee48daa643756f0b1cfa3aed2f02411fbf68fac5ed"
+        },
+        {
+          "id": "qmlcache",
+          "ns": 801141006,
+          "object_sha256": "b35980e3efff4513b2a52906b6ddc91d8827c0f7b8e200a171b84972c3c11fa8",
+          "rss_kib": 244880,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "id": "moc",
+          "ns": 1209801202,
+          "object_sha256": "4f44149152bd4d707eb28cb5255fc927fd9cfb618dd2e92ffb2813575c1ca976",
+          "rss_kib": 318196,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "id": "resources",
+          "ns": 17415719,
+          "object_sha256": "b263cef77cbebb1a8b441964eddf7c3874e1d277a6fd4daecc5f20ee7bad01f8",
+          "rss_kib": 37908,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "side": "candidate"
+    },
+    {
+      "round": 1,
+      "samples": [
+        {
+          "id": "core",
+          "ns": 1262425335,
+          "object_sha256": "b28bd498ceedafd3840b79b53d97b140fd22c9dceaf5e976b2db23bf694f1599",
+          "rss_kib": 377480,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "id": "metatype",
+          "ns": 2565724322,
+          "object_sha256": "6a3b0af7907b661e09102740d72f78f0a3ffc7e8151f6e47b90bc2b28765e77d",
+          "rss_kib": 441172,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "id": "qml",
+          "ns": 2425258574,
+          "object_sha256": "92552e1173f2b8560c66eb04afcb62eec86be701a0826cacdd07e5b8551fa3a3",
+          "rss_kib": 596836,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "id": "quick",
+          "ns": 2896245203,
+          "object_sha256": "65487d8f74c2d29bd246ff8a246a4d9af856137c5e7d9b6be4eb7ddb0d72cfa4",
+          "rss_kib": 764112,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "id": "qml-test",
+          "ns": 8845258192,
+          "object_sha256": "00ec1db21ec348a6dae4ea9e49e893f6211e656c19cd4a756edcb51f8f48019c",
+          "rss_kib": 1056268,
+          "stderr_sha256": "6b8dbb74b3d71252f45fe2ee48daa643756f0b1cfa3aed2f02411fbf68fac5ed"
+        },
+        {
+          "id": "qmlcache",
+          "ns": 800104922,
+          "object_sha256": "b35980e3efff4513b2a52906b6ddc91d8827c0f7b8e200a171b84972c3c11fa8",
+          "rss_kib": 245092,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "id": "moc",
+          "ns": 1201259193,
+          "object_sha256": "4f44149152bd4d707eb28cb5255fc927fd9cfb618dd2e92ffb2813575c1ca976",
+          "rss_kib": 318416,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "id": "resources",
+          "ns": 17343580,
+          "object_sha256": "b263cef77cbebb1a8b441964eddf7c3874e1d277a6fd4daecc5f20ee7bad01f8",
+          "rss_kib": 38080,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "side": "candidate"
+    },
+    {
+      "round": 1,
+      "samples": [
+        {
+          "id": "core",
+          "ns": 1266686168,
+          "object_sha256": "b28bd498ceedafd3840b79b53d97b140fd22c9dceaf5e976b2db23bf694f1599",
+          "rss_kib": 376848,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "id": "metatype",
+          "ns": 2564229810,
+          "object_sha256": "6a3b0af7907b661e09102740d72f78f0a3ffc7e8151f6e47b90bc2b28765e77d",
+          "rss_kib": 440940,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "id": "qml",
+          "ns": 2433289208,
+          "object_sha256": "92552e1173f2b8560c66eb04afcb62eec86be701a0826cacdd07e5b8551fa3a3",
+          "rss_kib": 604664,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "id": "quick",
+          "ns": 2893012775,
+          "object_sha256": "65487d8f74c2d29bd246ff8a246a4d9af856137c5e7d9b6be4eb7ddb0d72cfa4",
+          "rss_kib": 764044,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "id": "qml-test",
+          "ns": 8840270718,
+          "object_sha256": "00ec1db21ec348a6dae4ea9e49e893f6211e656c19cd4a756edcb51f8f48019c",
+          "rss_kib": 1056120,
+          "stderr_sha256": "6b8dbb74b3d71252f45fe2ee48daa643756f0b1cfa3aed2f02411fbf68fac5ed"
+        },
+        {
+          "id": "qmlcache",
+          "ns": 800031610,
+          "object_sha256": "b35980e3efff4513b2a52906b6ddc91d8827c0f7b8e200a171b84972c3c11fa8",
+          "rss_kib": 244544,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "id": "moc",
+          "ns": 1198757366,
+          "object_sha256": "4f44149152bd4d707eb28cb5255fc927fd9cfb618dd2e92ffb2813575c1ca976",
+          "rss_kib": 318144,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "id": "resources",
+          "ns": 17412487,
+          "object_sha256": "b263cef77cbebb1a8b441964eddf7c3874e1d277a6fd4daecc5f20ee7bad01f8",
+          "rss_kib": 37344,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "side": "base"
+    },
+    {
+      "round": 2,
+      "samples": [
+        {
+          "id": "core",
+          "ns": 1268087124,
+          "object_sha256": "b28bd498ceedafd3840b79b53d97b140fd22c9dceaf5e976b2db23bf694f1599",
+          "rss_kib": 376644,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "id": "metatype",
+          "ns": 2557018726,
+          "object_sha256": "6a3b0af7907b661e09102740d72f78f0a3ffc7e8151f6e47b90bc2b28765e77d",
+          "rss_kib": 440444,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "id": "qml",
+          "ns": 2424137098,
+          "object_sha256": "92552e1173f2b8560c66eb04afcb62eec86be701a0826cacdd07e5b8551fa3a3",
+          "rss_kib": 604820,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "id": "quick",
+          "ns": 2891565032,
+          "object_sha256": "65487d8f74c2d29bd246ff8a246a4d9af856137c5e7d9b6be4eb7ddb0d72cfa4",
+          "rss_kib": 764104,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "id": "qml-test",
+          "ns": 8830306480,
+          "object_sha256": "00ec1db21ec348a6dae4ea9e49e893f6211e656c19cd4a756edcb51f8f48019c",
+          "rss_kib": 1051608,
+          "stderr_sha256": "6b8dbb74b3d71252f45fe2ee48daa643756f0b1cfa3aed2f02411fbf68fac5ed"
+        },
+        {
+          "id": "qmlcache",
+          "ns": 799929106,
+          "object_sha256": "b35980e3efff4513b2a52906b6ddc91d8827c0f7b8e200a171b84972c3c11fa8",
+          "rss_kib": 244340,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "id": "moc",
+          "ns": 1206057996,
+          "object_sha256": "4f44149152bd4d707eb28cb5255fc927fd9cfb618dd2e92ffb2813575c1ca976",
+          "rss_kib": 318256,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "id": "resources",
+          "ns": 16975018,
+          "object_sha256": "b263cef77cbebb1a8b441964eddf7c3874e1d277a6fd4daecc5f20ee7bad01f8",
+          "rss_kib": 37532,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "side": "base"
+    },
+    {
+      "round": 2,
+      "samples": [
+        {
+          "id": "core",
+          "ns": 1263533051,
+          "object_sha256": "b28bd498ceedafd3840b79b53d97b140fd22c9dceaf5e976b2db23bf694f1599",
+          "rss_kib": 377568,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "id": "metatype",
+          "ns": 2565304253,
+          "object_sha256": "6a3b0af7907b661e09102740d72f78f0a3ffc7e8151f6e47b90bc2b28765e77d",
+          "rss_kib": 441208,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "id": "qml",
+          "ns": 2426367232,
+          "object_sha256": "92552e1173f2b8560c66eb04afcb62eec86be701a0826cacdd07e5b8551fa3a3",
+          "rss_kib": 596572,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "id": "quick",
+          "ns": 2896988908,
+          "object_sha256": "65487d8f74c2d29bd246ff8a246a4d9af856137c5e7d9b6be4eb7ddb0d72cfa4",
+          "rss_kib": 764556,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "id": "qml-test",
+          "ns": 8871733685,
+          "object_sha256": "00ec1db21ec348a6dae4ea9e49e893f6211e656c19cd4a756edcb51f8f48019c",
+          "rss_kib": 1049408,
+          "stderr_sha256": "6b8dbb74b3d71252f45fe2ee48daa643756f0b1cfa3aed2f02411fbf68fac5ed"
+        },
+        {
+          "id": "qmlcache",
+          "ns": 800268473,
+          "object_sha256": "b35980e3efff4513b2a52906b6ddc91d8827c0f7b8e200a171b84972c3c11fa8",
+          "rss_kib": 244864,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "id": "moc",
+          "ns": 1201259717,
+          "object_sha256": "4f44149152bd4d707eb28cb5255fc927fd9cfb618dd2e92ffb2813575c1ca976",
+          "rss_kib": 318532,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "id": "resources",
+          "ns": 17006676,
+          "object_sha256": "b263cef77cbebb1a8b441964eddf7c3874e1d277a6fd4daecc5f20ee7bad01f8",
+          "rss_kib": 38004,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "side": "candidate"
+    },
+    {
+      "round": 3,
+      "samples": [
+        {
+          "id": "core",
+          "ns": 1262413845,
+          "object_sha256": "b28bd498ceedafd3840b79b53d97b140fd22c9dceaf5e976b2db23bf694f1599",
+          "rss_kib": 377464,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "id": "metatype",
+          "ns": 2563820327,
+          "object_sha256": "6a3b0af7907b661e09102740d72f78f0a3ffc7e8151f6e47b90bc2b28765e77d",
+          "rss_kib": 441440,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "id": "qml",
+          "ns": 2430487506,
+          "object_sha256": "92552e1173f2b8560c66eb04afcb62eec86be701a0826cacdd07e5b8551fa3a3",
+          "rss_kib": 596556,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "id": "quick",
+          "ns": 2907707948,
+          "object_sha256": "65487d8f74c2d29bd246ff8a246a4d9af856137c5e7d9b6be4eb7ddb0d72cfa4",
+          "rss_kib": 764340,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "id": "qml-test",
+          "ns": 8860673310,
+          "object_sha256": "00ec1db21ec348a6dae4ea9e49e893f6211e656c19cd4a756edcb51f8f48019c",
+          "rss_kib": 1051492,
+          "stderr_sha256": "6b8dbb74b3d71252f45fe2ee48daa643756f0b1cfa3aed2f02411fbf68fac5ed"
+        },
+        {
+          "id": "qmlcache",
+          "ns": 801958186,
+          "object_sha256": "b35980e3efff4513b2a52906b6ddc91d8827c0f7b8e200a171b84972c3c11fa8",
+          "rss_kib": 245208,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "id": "moc",
+          "ns": 1202256287,
+          "object_sha256": "4f44149152bd4d707eb28cb5255fc927fd9cfb618dd2e92ffb2813575c1ca976",
+          "rss_kib": 318244,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "id": "resources",
+          "ns": 16899791,
+          "object_sha256": "b263cef77cbebb1a8b441964eddf7c3874e1d277a6fd4daecc5f20ee7bad01f8",
+          "rss_kib": 37988,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "side": "candidate"
+    },
+    {
+      "round": 3,
+      "samples": [
+        {
+          "id": "core",
+          "ns": 1263603245,
+          "object_sha256": "b28bd498ceedafd3840b79b53d97b140fd22c9dceaf5e976b2db23bf694f1599",
+          "rss_kib": 376756,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "id": "metatype",
+          "ns": 2571967449,
+          "object_sha256": "6a3b0af7907b661e09102740d72f78f0a3ffc7e8151f6e47b90bc2b28765e77d",
+          "rss_kib": 440964,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "id": "qml",
+          "ns": 2448103431,
+          "object_sha256": "92552e1173f2b8560c66eb04afcb62eec86be701a0826cacdd07e5b8551fa3a3",
+          "rss_kib": 604636,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "id": "quick",
+          "ns": 2915461351,
+          "object_sha256": "65487d8f74c2d29bd246ff8a246a4d9af856137c5e7d9b6be4eb7ddb0d72cfa4",
+          "rss_kib": 764260,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "id": "qml-test",
+          "ns": 8863601044,
+          "object_sha256": "00ec1db21ec348a6dae4ea9e49e893f6211e656c19cd4a756edcb51f8f48019c",
+          "rss_kib": 1057040,
+          "stderr_sha256": "6b8dbb74b3d71252f45fe2ee48daa643756f0b1cfa3aed2f02411fbf68fac5ed"
+        },
+        {
+          "id": "qmlcache",
+          "ns": 798530525,
+          "object_sha256": "b35980e3efff4513b2a52906b6ddc91d8827c0f7b8e200a171b84972c3c11fa8",
+          "rss_kib": 244556,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "id": "moc",
+          "ns": 1199869095,
+          "object_sha256": "4f44149152bd4d707eb28cb5255fc927fd9cfb618dd2e92ffb2813575c1ca976",
+          "rss_kib": 318220,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "id": "resources",
+          "ns": 17129323,
+          "object_sha256": "b263cef77cbebb1a8b441964eddf7c3874e1d277a6fd4daecc5f20ee7bad01f8",
+          "rss_kib": 37608,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "side": "base"
+    },
+    {
+      "round": 4,
+      "samples": [
+        {
+          "id": "core",
+          "ns": 1268874252,
+          "object_sha256": "b28bd498ceedafd3840b79b53d97b140fd22c9dceaf5e976b2db23bf694f1599",
+          "rss_kib": 376484,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "id": "metatype",
+          "ns": 2563100666,
+          "object_sha256": "6a3b0af7907b661e09102740d72f78f0a3ffc7e8151f6e47b90bc2b28765e77d",
+          "rss_kib": 440872,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "id": "qml",
+          "ns": 2443964223,
+          "object_sha256": "92552e1173f2b8560c66eb04afcb62eec86be701a0826cacdd07e5b8551fa3a3",
+          "rss_kib": 596500,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "id": "quick",
+          "ns": 2916197495,
+          "object_sha256": "65487d8f74c2d29bd246ff8a246a4d9af856137c5e7d9b6be4eb7ddb0d72cfa4",
+          "rss_kib": 764300,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "id": "qml-test",
+          "ns": 8856137409,
+          "object_sha256": "00ec1db21ec348a6dae4ea9e49e893f6211e656c19cd4a756edcb51f8f48019c",
+          "rss_kib": 1049240,
+          "stderr_sha256": "6b8dbb74b3d71252f45fe2ee48daa643756f0b1cfa3aed2f02411fbf68fac5ed"
+        },
+        {
+          "id": "qmlcache",
+          "ns": 803398616,
+          "object_sha256": "b35980e3efff4513b2a52906b6ddc91d8827c0f7b8e200a171b84972c3c11fa8",
+          "rss_kib": 244612,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "id": "moc",
+          "ns": 1200342262,
+          "object_sha256": "4f44149152bd4d707eb28cb5255fc927fd9cfb618dd2e92ffb2813575c1ca976",
+          "rss_kib": 318060,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "id": "resources",
+          "ns": 17577649,
+          "object_sha256": "b263cef77cbebb1a8b441964eddf7c3874e1d277a6fd4daecc5f20ee7bad01f8",
+          "rss_kib": 37376,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "side": "base"
+    },
+    {
+      "round": 4,
+      "samples": [
+        {
+          "id": "core",
+          "ns": 1269421945,
+          "object_sha256": "b28bd498ceedafd3840b79b53d97b140fd22c9dceaf5e976b2db23bf694f1599",
+          "rss_kib": 377572,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "id": "metatype",
+          "ns": 2556066189,
+          "object_sha256": "6a3b0af7907b661e09102740d72f78f0a3ffc7e8151f6e47b90bc2b28765e77d",
+          "rss_kib": 441596,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "id": "qml",
+          "ns": 2434237283,
+          "object_sha256": "92552e1173f2b8560c66eb04afcb62eec86be701a0826cacdd07e5b8551fa3a3",
+          "rss_kib": 596616,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "id": "quick",
+          "ns": 2893215941,
+          "object_sha256": "65487d8f74c2d29bd246ff8a246a4d9af856137c5e7d9b6be4eb7ddb0d72cfa4",
+          "rss_kib": 764340,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "id": "qml-test",
+          "ns": 8877811216,
+          "object_sha256": "00ec1db21ec348a6dae4ea9e49e893f6211e656c19cd4a756edcb51f8f48019c",
+          "rss_kib": 1049592,
+          "stderr_sha256": "6b8dbb74b3d71252f45fe2ee48daa643756f0b1cfa3aed2f02411fbf68fac5ed"
+        },
+        {
+          "id": "qmlcache",
+          "ns": 798016233,
+          "object_sha256": "b35980e3efff4513b2a52906b6ddc91d8827c0f7b8e200a171b84972c3c11fa8",
+          "rss_kib": 245216,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "id": "moc",
+          "ns": 1201081515,
+          "object_sha256": "4f44149152bd4d707eb28cb5255fc927fd9cfb618dd2e92ffb2813575c1ca976",
+          "rss_kib": 318348,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "id": "resources",
+          "ns": 17030143,
+          "object_sha256": "b263cef77cbebb1a8b441964eddf7c3874e1d277a6fd4daecc5f20ee7bad01f8",
+          "rss_kib": 38016,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "side": "candidate"
+    }
+  ]
+}

@@ -29,6 +29,11 @@ jobs:
           python3 -B review/members/check_filter.py
           python3 -B review/members/test_filter.py
           python3 -B review/fold/stats.py review/fold/fold.json
+          python3 -B review/fold/test_probe.py
+          python3 -B review/fold/evidence.py
+          python3 -B review/locations/evidence.py
+          python3 -B review/locations/test_evidence.py
+          bash -n review/locations/paired.sh
           python3 -B review/profiles/qt.py review/profiles/data/qt-040.json.gz
           python3 -B review/scopes/test_screen.py
           python3 -B review/walk/test_offline.py

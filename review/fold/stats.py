@@ -52,14 +52,19 @@ def parse(data):
     return records, b"".join(warnings)
 
 
-def check_build(control, other, name):
+def check_variant(control, other, name):
     require(control == load(HERE.parent / "members/result.json")["builds"]["control"], "wrong control")
-    require(other["variant"] == name == "fold" and other["cc1plus"] != control["cc1plus"]
-            and other["patch"] == quick.digest(HERE / "fold.patch"), "wrong instrument")
+    require(other["variant"] == name and other["cc1plus"] != control["cc1plus"]
+            and other["patch"] == quick.digest(HERE / (name + ".patch")), "wrong patch")
     require(other["jobs"] == control["jobs"] and other["manifest"] == control["manifest"]
             and all(other["base"][k] == v for k, v in control["base"].items()), "different base")
     require(other["base"]["src/gcc/cp/cp-gimplify.cc"] ==
             "5a7da934f8d31e41adcf40017012d502c1701ed459d3e0a7acee8d98b2cb5cc3", "GCC source")
+
+
+def check_build(control, other, name):
+    require(name == "fold", "wrong instrument")
+    check_variant(control, other, name)
 
 
 def verify(data):

@@ -1,0 +1,1079 @@
+{
+  "archive_sha256": "8f462c9d575128205428b5ef922c816bf20774ea8a8b03ba176ab93ea3e33ee0",
+  "control": {
+    "base": {
+      "build/gcc/cc1plus": "b054a8847c7a4b0cd9ccc2e7813cd992e248e2d2e53e5ec8b93b2b2b95fb7e53",
+      "build/gcc/cc1plus-checksum.cc": "b49d12f9752002d227e59fba5ec64560b7b19d5f11e7b1da24eb8c7090b7394d",
+      "build/gcc/cc1plus-checksum.o": "78d200a274fd2e1934c61b2f3075791ad2a5fa44242254449e9364fe055d8768",
+      "build/gcc/cp/name-lookup.o": "c79bb0f230b5cd2c6cb329bce4d7ce9bfad4a3865e6d7c96d52642b50b789bd6",
+      "compiler.profdata": "23a5fa8d24af3427aabd27c4e6b930e5e192d76785796109d4a70748b62443d2",
+      "optimize.log": "27d4bd223e6b7794b9cba6d192b68cccf604f387472a74ea0874fa1790301c35",
+      "src/gcc/cp/name-lookup.cc": "f644f413d4d7a85b3050b1ced8e1adead603c6a970cfc314f894db778acd9325"
+    },
+    "cc1plus": "b054a8847c7a4b0cd9ccc2e7813cd992e248e2d2e53e5ec8b93b2b2b95fb7e53",
+    "jobs": 4,
+    "manifest": "a975610d8dfbd2a50f56b49ec9ec72bcb67ff18c7ad7b1aee8a5d351c03a26c1",
+    "patch": null,
+    "variant": "control"
+  },
+  "foldprobe": {
+    "base": {
+      "build/gcc/cc1plus": "b054a8847c7a4b0cd9ccc2e7813cd992e248e2d2e53e5ec8b93b2b2b95fb7e53",
+      "build/gcc/cc1plus-checksum.cc": "b49d12f9752002d227e59fba5ec64560b7b19d5f11e7b1da24eb8c7090b7394d",
+      "build/gcc/cc1plus-checksum.o": "78d200a274fd2e1934c61b2f3075791ad2a5fa44242254449e9364fe055d8768",
+      "build/gcc/cp/cp-gimplify.o": "e345256294a691ea70bb24ad9cc1c5c66f3457b93648b4368018e1ece23ab62c",
+      "build/gcc/cp/name-lookup.o": "c79bb0f230b5cd2c6cb329bce4d7ce9bfad4a3865e6d7c96d52642b50b789bd6",
+      "compiler.profdata": "23a5fa8d24af3427aabd27c4e6b930e5e192d76785796109d4a70748b62443d2",
+      "optimize.log": "27d4bd223e6b7794b9cba6d192b68cccf604f387472a74ea0874fa1790301c35",
+      "src/gcc/cp/cp-gimplify.cc": "5a7da934f8d31e41adcf40017012d502c1701ed459d3e0a7acee8d98b2cb5cc3",
+      "src/gcc/cp/name-lookup.cc": "f644f413d4d7a85b3050b1ced8e1adead603c6a970cfc314f894db778acd9325"
+    },
+    "cc1plus": "501d98b1465353a27e0eb59cf9504d9a72c78bcbb59dc549c8e32fe58e6fb293",
+    "jobs": 4,
+    "manifest": "a975610d8dfbd2a50f56b49ec9ec72bcb67ff18c7ad7b1aee8a5d351c03a26c1",
+    "patch": "2ca4049e4ffa7b196a636f025ee8f900f587876eafe7b955890493a9dc0ecbb2",
+    "variant": "foldprobe"
+  },
+  "rows": {
+    "core": {
+      "control": "b28bd498ceedafd3840b79b53d97b140fd22c9dceaf5e976b2db23bf694f1599",
+      "counters": {
+        "mce_false": {
+          "component_ref": {
+            "changed": 0,
+            "defaults": 9209,
+            "different": 0,
+            "hits": 13,
+            "identities": 19,
+            "overwrites": 0,
+            "probes": 9222,
+            "stores": 0
+          },
+          "decl_constant": {
+            "changed": 0,
+            "defaults": 0,
+            "different": 0,
+            "hits": 0,
+            "identities": 43300,
+            "overwrites": 12147,
+            "probes": 0,
+            "stores": 0
+          },
+          "expr_stmt": {
+            "changed": 0,
+            "defaults": 14840,
+            "different": 0,
+            "hits": 0,
+            "identities": 0,
+            "overwrites": 0,
+            "probes": 14840,
+            "stores": 0
+          },
+          "rest": {
+            "changed": 115130,
+            "defaults": 23865,
+            "different": 2512,
+            "hits": 87374,
+            "identities": 71811,
+            "overwrites": 2596,
+            "probes": 306863,
+            "stores": 195624
+          },
+          "return_expr": {
+            "changed": 0,
+            "defaults": 18624,
+            "different": 0,
+            "hits": 0,
+            "identities": 0,
+            "overwrites": 0,
+            "probes": 18624,
+            "stores": 0
+          },
+          "target_expr": {
+            "changed": 0,
+            "defaults": 7794,
+            "different": 0,
+            "hits": 0,
+            "identities": 0,
+            "overwrites": 0,
+            "probes": 7794,
+            "stores": 0
+          }
+        },
+        "other": {
+          "component_ref": {
+            "changed": 0,
+            "defaults": 3366,
+            "different": 0,
+            "hits": 0,
+            "identities": 27,
+            "overwrites": 0,
+            "probes": 3366,
+            "stores": 0
+          },
+          "decl_constant": {
+            "changed": 0,
+            "defaults": 0,
+            "different": 0,
+            "hits": 0,
+            "identities": 58598,
+            "overwrites": 30810,
+            "probes": 0,
+            "stores": 0
+          },
+          "expr_stmt": {
+            "changed": 0,
+            "defaults": 0,
+            "different": 0,
+            "hits": 0,
+            "identities": 0,
+            "overwrites": 0,
+            "probes": 0,
+            "stores": 0
+          },
+          "rest": {
+            "changed": 135515,
+            "defaults": 12,
+            "different": 6110,
+            "hits": 10981,
+            "identities": 76890,
+            "overwrites": 2274,
+            "probes": 175235,
+            "stores": 164033
+          },
+          "return_expr": {
+            "changed": 0,
+            "defaults": 0,
+            "different": 0,
+            "hits": 0,
+            "identities": 0,
+            "overwrites": 0,
+            "probes": 0,
+            "stores": 0
+          },
+          "target_expr": {
+            "changed": 0,
+            "defaults": 4883,
+            "different": 0,
+            "hits": 0,
+            "identities": 0,
+            "overwrites": 0,
+            "probes": 4883,
+            "stores": 0
+          }
+        }
+      },
+      "foldprobe": "b28bd498ceedafd3840b79b53d97b140fd22c9dceaf5e976b2db23bf694f1599"
+    },
+    "metatype": {
+      "control": "6a3b0af7907b661e09102740d72f78f0a3ffc7e8151f6e47b90bc2b28765e77d",
+      "counters": {
+        "mce_false": {
+          "component_ref": {
+            "changed": 0,
+            "defaults": 22098,
+            "different": 0,
+            "hits": 23,
+            "identities": 33,
+            "overwrites": 2,
+            "probes": 22121,
+            "stores": 0
+          },
+          "decl_constant": {
+            "changed": 0,
+            "defaults": 0,
+            "different": 0,
+            "hits": 0,
+            "identities": 27929,
+            "overwrites": 11896,
+            "probes": 0,
+            "stores": 0
+          },
+          "expr_stmt": {
+            "changed": 0,
+            "defaults": 24211,
+            "different": 0,
+            "hits": 0,
+            "identities": 0,
+            "overwrites": 0,
+            "probes": 24211,
+            "stores": 0
+          },
+          "rest": {
+            "changed": 82157,
+            "defaults": 36481,
+            "different": 4408,
+            "hits": 85752,
+            "identities": 54190,
+            "overwrites": 5013,
+            "probes": 323163,
+            "stores": 200929
+          },
+          "return_expr": {
+            "changed": 0,
+            "defaults": 16907,
+            "different": 0,
+            "hits": 0,
+            "identities": 0,
+            "overwrites": 0,
+            "probes": 16907,
+            "stores": 0
+          },
+          "target_expr": {
+            "changed": 0,
+            "defaults": 13623,
+            "different": 0,
+            "hits": 5,
+            "identities": 5,
+            "overwrites": 0,
+            "probes": 13628,
+            "stores": 0
+          }
+        },
+        "other": {
+          "component_ref": {
+            "changed": 0,
+            "defaults": 7843,
+            "different": 0,
+            "hits": 0,
+            "identities": 36,
+            "overwrites": 2,
+            "probes": 7843,
+            "stores": 0
+          },
+          "decl_constant": {
+            "changed": 0,
+            "defaults": 0,
+            "different": 0,
+            "hits": 0,
+            "identities": 24109,
+            "overwrites": 12557,
+            "probes": 0,
+            "stores": 0
+          },
+          "expr_stmt": {
+            "changed": 0,
+            "defaults": 0,
+            "different": 0,
+            "hits": 0,
+            "identities": 0,
+            "overwrites": 0,
+            "probes": 0,
+            "stores": 0
+          },
+          "rest": {
+            "changed": 58917,
+            "defaults": 29,
+            "different": 7368,
+            "hits": 16675,
+            "identities": 34772,
+            "overwrites": 3891,
+            "probes": 116497,
+            "stores": 99306
+          },
+          "return_expr": {
+            "changed": 0,
+            "defaults": 0,
+            "different": 0,
+            "hits": 0,
+            "identities": 0,
+            "overwrites": 0,
+            "probes": 0,
+            "stores": 0
+          },
+          "target_expr": {
+            "changed": 0,
+            "defaults": 7631,
+            "different": 0,
+            "hits": 0,
+            "identities": 0,
+            "overwrites": 0,
+            "probes": 7631,
+            "stores": 0
+          }
+        }
+      },
+      "foldprobe": "6a3b0af7907b661e09102740d72f78f0a3ffc7e8151f6e47b90bc2b28765e77d"
+    },
+    "moc": {
+      "control": "4f44149152bd4d707eb28cb5255fc927fd9cfb618dd2e92ffb2813575c1ca976",
+      "counters": {
+        "mce_false": {
+          "component_ref": {
+            "changed": 0,
+            "defaults": 14442,
+            "different": 0,
+            "hits": 11,
+            "identities": 15,
+            "overwrites": 0,
+            "probes": 14453,
+            "stores": 0
+          },
+          "decl_constant": {
+            "changed": 0,
+            "defaults": 0,
+            "different": 0,
+            "hits": 0,
+            "identities": 22745,
+            "overwrites": 9247,
+            "probes": 0,
+            "stores": 0
+          },
+          "expr_stmt": {
+            "changed": 0,
+            "defaults": 16379,
+            "different": 0,
+            "hits": 0,
+            "identities": 0,
+            "overwrites": 0,
+            "probes": 16379,
+            "stores": 0
+          },
+          "rest": {
+            "changed": 59907,
+            "defaults": 20842,
+            "different": 2897,
+            "hits": 59568,
+            "identities": 37147,
+            "overwrites": 3399,
+            "probes": 222140,
+            "stores": 141730
+          },
+          "return_expr": {
+            "changed": 0,
+            "defaults": 12200,
+            "different": 0,
+            "hits": 0,
+            "identities": 0,
+            "overwrites": 0,
+            "probes": 12200,
+            "stores": 0
+          },
+          "target_expr": {
+            "changed": 0,
+            "defaults": 8527,
+            "different": 0,
+            "hits": 0,
+            "identities": 0,
+            "overwrites": 0,
+            "probes": 8527,
+            "stores": 0
+          }
+        },
+        "other": {
+          "component_ref": {
+            "changed": 0,
+            "defaults": 5563,
+            "different": 0,
+            "hits": 0,
+            "identities": 23,
+            "overwrites": 0,
+            "probes": 5563,
+            "stores": 0
+          },
+          "decl_constant": {
+            "changed": 0,
+            "defaults": 0,
+            "different": 0,
+            "hits": 0,
+            "identities": 21425,
+            "overwrites": 11595,
+            "probes": 0,
+            "stores": 0
+          },
+          "expr_stmt": {
+            "changed": 0,
+            "defaults": 0,
+            "different": 0,
+            "hits": 0,
+            "identities": 0,
+            "overwrites": 0,
+            "probes": 0,
+            "stores": 0
+          },
+          "rest": {
+            "changed": 47314,
+            "defaults": 8,
+            "different": 6691,
+            "hits": 12976,
+            "identities": 25866,
+            "overwrites": 2656,
+            "probes": 89414,
+            "stores": 76137
+          },
+          "return_expr": {
+            "changed": 0,
+            "defaults": 0,
+            "different": 0,
+            "hits": 0,
+            "identities": 0,
+            "overwrites": 0,
+            "probes": 0,
+            "stores": 0
+          },
+          "target_expr": {
+            "changed": 0,
+            "defaults": 5215,
+            "different": 0,
+            "hits": 0,
+            "identities": 0,
+            "overwrites": 0,
+            "probes": 5215,
+            "stores": 0
+          }
+        }
+      },
+      "foldprobe": "4f44149152bd4d707eb28cb5255fc927fd9cfb618dd2e92ffb2813575c1ca976"
+    },
+    "qml": {
+      "control": "92552e1173f2b8560c66eb04afcb62eec86be701a0826cacdd07e5b8551fa3a3",
+      "counters": {
+        "mce_false": {
+          "component_ref": {
+            "changed": 0,
+            "defaults": 37252,
+            "different": 0,
+            "hits": 70,
+            "identities": 92,
+            "overwrites": 0,
+            "probes": 37322,
+            "stores": 0
+          },
+          "decl_constant": {
+            "changed": 0,
+            "defaults": 0,
+            "different": 0,
+            "hits": 0,
+            "identities": 56008,
+            "overwrites": 17149,
+            "probes": 0,
+            "stores": 0
+          },
+          "expr_stmt": {
+            "changed": 0,
+            "defaults": 35191,
+            "different": 0,
+            "hits": 0,
+            "identities": 0,
+            "overwrites": 0,
+            "probes": 35191,
+            "stores": 0
+          },
+          "rest": {
+            "changed": 159850,
+            "defaults": 42314,
+            "different": 4952,
+            "hits": 155146,
+            "identities": 103746,
+            "overwrites": 7321,
+            "probes": 540537,
+            "stores": 343077
+          },
+          "return_expr": {
+            "changed": 0,
+            "defaults": 27493,
+            "different": 0,
+            "hits": 0,
+            "identities": 0,
+            "overwrites": 0,
+            "probes": 27493,
+            "stores": 0
+          },
+          "target_expr": {
+            "changed": 0,
+            "defaults": 15343,
+            "different": 0,
+            "hits": 4,
+            "identities": 4,
+            "overwrites": 0,
+            "probes": 15347,
+            "stores": 0
+          }
+        },
+        "other": {
+          "component_ref": {
+            "changed": 0,
+            "defaults": 13780,
+            "different": 0,
+            "hits": 0,
+            "identities": 95,
+            "overwrites": 0,
+            "probes": 13780,
+            "stores": 0
+          },
+          "decl_constant": {
+            "changed": 0,
+            "defaults": 0,
+            "different": 0,
+            "hits": 0,
+            "identities": 69098,
+            "overwrites": 36121,
+            "probes": 0,
+            "stores": 0
+          },
+          "expr_stmt": {
+            "changed": 0,
+            "defaults": 0,
+            "different": 0,
+            "hits": 0,
+            "identities": 0,
+            "overwrites": 0,
+            "probes": 0,
+            "stores": 0
+          },
+          "rest": {
+            "changed": 166812,
+            "defaults": 44,
+            "different": 9623,
+            "hits": 25177,
+            "identities": 97619,
+            "overwrites": 6691,
+            "probes": 254323,
+            "stores": 228456
+          },
+          "return_expr": {
+            "changed": 0,
+            "defaults": 0,
+            "different": 0,
+            "hits": 0,
+            "identities": 0,
+            "overwrites": 0,
+            "probes": 0,
+            "stores": 0
+          },
+          "target_expr": {
+            "changed": 0,
+            "defaults": 8672,
+            "different": 0,
+            "hits": 0,
+            "identities": 0,
+            "overwrites": 0,
+            "probes": 8672,
+            "stores": 0
+          }
+        }
+      },
+      "foldprobe": "92552e1173f2b8560c66eb04afcb62eec86be701a0826cacdd07e5b8551fa3a3"
+    },
+    "qml-test": {
+      "control": "00ec1db21ec348a6dae4ea9e49e893f6211e656c19cd4a756edcb51f8f48019c",
+      "counters": {
+        "mce_false": {
+          "component_ref": {
+            "changed": 0,
+            "defaults": 68917,
+            "different": 0,
+            "hits": 90,
+            "identities": 121,
+            "overwrites": 3,
+            "probes": 69007,
+            "stores": 0
+          },
+          "decl_constant": {
+            "changed": 0,
+            "defaults": 0,
+            "different": 0,
+            "hits": 0,
+            "identities": 82142,
+            "overwrites": 26290,
+            "probes": 0,
+            "stores": 0
+          },
+          "expr_stmt": {
+            "changed": 0,
+            "defaults": 74638,
+            "different": 0,
+            "hits": 0,
+            "identities": 0,
+            "overwrites": 0,
+            "probes": 74638,
+            "stores": 0
+          },
+          "rest": {
+            "changed": 267095,
+            "defaults": 110240,
+            "different": 11544,
+            "hits": 301897,
+            "identities": 184828,
+            "overwrites": 20505,
+            "probes": 1076654,
+            "stores": 664517
+          },
+          "return_expr": {
+            "changed": 0,
+            "defaults": 47277,
+            "different": 0,
+            "hits": 0,
+            "identities": 0,
+            "overwrites": 0,
+            "probes": 47277,
+            "stores": 0
+          },
+          "target_expr": {
+            "changed": 0,
+            "defaults": 43853,
+            "different": 0,
+            "hits": 4,
+            "identities": 4,
+            "overwrites": 0,
+            "probes": 43857,
+            "stores": 0
+          }
+        },
+        "other": {
+          "component_ref": {
+            "changed": 0,
+            "defaults": 22674,
+            "different": 0,
+            "hits": 0,
+            "identities": 109,
+            "overwrites": 3,
+            "probes": 22674,
+            "stores": 0
+          },
+          "decl_constant": {
+            "changed": 0,
+            "defaults": 0,
+            "different": 0,
+            "hits": 0,
+            "identities": 90974,
+            "overwrites": 46082,
+            "probes": 0,
+            "stores": 0
+          },
+          "expr_stmt": {
+            "changed": 0,
+            "defaults": 0,
+            "different": 0,
+            "hits": 0,
+            "identities": 0,
+            "overwrites": 0,
+            "probes": 0,
+            "stores": 0
+          },
+          "rest": {
+            "changed": 245032,
+            "defaults": 236,
+            "different": 15525,
+            "hits": 54942,
+            "identities": 153949,
+            "overwrites": 18938,
+            "probes": 455371,
+            "stores": 398272
+          },
+          "return_expr": {
+            "changed": 0,
+            "defaults": 0,
+            "different": 0,
+            "hits": 0,
+            "identities": 0,
+            "overwrites": 0,
+            "probes": 0,
+            "stores": 0
+          },
+          "target_expr": {
+            "changed": 0,
+            "defaults": 24168,
+            "different": 0,
+            "hits": 0,
+            "identities": 0,
+            "overwrites": 0,
+            "probes": 24168,
+            "stores": 0
+          }
+        }
+      },
+      "foldprobe": "00ec1db21ec348a6dae4ea9e49e893f6211e656c19cd4a756edcb51f8f48019c"
+    },
+    "qmlcache": {
+      "control": "b35980e3efff4513b2a52906b6ddc91d8827c0f7b8e200a171b84972c3c11fa8",
+      "counters": {
+        "mce_false": {
+          "component_ref": {
+            "changed": 0,
+            "defaults": 7603,
+            "different": 0,
+            "hits": 12,
+            "identities": 18,
+            "overwrites": 0,
+            "probes": 7615,
+            "stores": 0
+          },
+          "decl_constant": {
+            "changed": 0,
+            "defaults": 0,
+            "different": 0,
+            "hits": 0,
+            "identities": 17002,
+            "overwrites": 6833,
+            "probes": 0,
+            "stores": 0
+          },
+          "expr_stmt": {
+            "changed": 0,
+            "defaults": 11351,
+            "different": 0,
+            "hits": 0,
+            "identities": 0,
+            "overwrites": 0,
+            "probes": 11351,
+            "stores": 0
+          },
+          "rest": {
+            "changed": 44773,
+            "defaults": 20147,
+            "different": 2107,
+            "hits": 42374,
+            "identities": 27753,
+            "overwrites": 2507,
+            "probes": 166054,
+            "stores": 103533
+          },
+          "return_expr": {
+            "changed": 0,
+            "defaults": 9488,
+            "different": 0,
+            "hits": 0,
+            "identities": 0,
+            "overwrites": 0,
+            "probes": 9488,
+            "stores": 0
+          },
+          "target_expr": {
+            "changed": 0,
+            "defaults": 7371,
+            "different": 0,
+            "hits": 0,
+            "identities": 0,
+            "overwrites": 0,
+            "probes": 7371,
+            "stores": 0
+          }
+        },
+        "other": {
+          "component_ref": {
+            "changed": 0,
+            "defaults": 2830,
+            "different": 0,
+            "hits": 0,
+            "identities": 24,
+            "overwrites": 0,
+            "probes": 2830,
+            "stores": 0
+          },
+          "decl_constant": {
+            "changed": 0,
+            "defaults": 0,
+            "different": 0,
+            "hits": 0,
+            "identities": 14979,
+            "overwrites": 7410,
+            "probes": 0,
+            "stores": 0
+          },
+          "expr_stmt": {
+            "changed": 0,
+            "defaults": 0,
+            "different": 0,
+            "hits": 0,
+            "identities": 0,
+            "overwrites": 0,
+            "probes": 0,
+            "stores": 0
+          },
+          "rest": {
+            "changed": 33516,
+            "defaults": 18,
+            "different": 4437,
+            "hits": 8855,
+            "identities": 18513,
+            "overwrites": 2121,
+            "probes": 63526,
+            "stores": 54506
+          },
+          "return_expr": {
+            "changed": 0,
+            "defaults": 0,
+            "different": 0,
+            "hits": 0,
+            "identities": 0,
+            "overwrites": 0,
+            "probes": 0,
+            "stores": 0
+          },
+          "target_expr": {
+            "changed": 0,
+            "defaults": 4649,
+            "different": 0,
+            "hits": 0,
+            "identities": 0,
+            "overwrites": 0,
+            "probes": 4649,
+            "stores": 0
+          }
+        }
+      },
+      "foldprobe": "b35980e3efff4513b2a52906b6ddc91d8827c0f7b8e200a171b84972c3c11fa8"
+    },
+    "quick": {
+      "control": "65487d8f74c2d29bd246ff8a246a4d9af856137c5e7d9b6be4eb7ddb0d72cfa4",
+      "counters": {
+        "mce_false": {
+          "component_ref": {
+            "changed": 0,
+            "defaults": 54207,
+            "different": 0,
+            "hits": 99,
+            "identities": 129,
+            "overwrites": 0,
+            "probes": 54306,
+            "stores": 0
+          },
+          "decl_constant": {
+            "changed": 0,
+            "defaults": 0,
+            "different": 0,
+            "hits": 0,
+            "identities": 64605,
+            "overwrites": 20148,
+            "probes": 0,
+            "stores": 0
+          },
+          "expr_stmt": {
+            "changed": 0,
+            "defaults": 46408,
+            "different": 0,
+            "hits": 0,
+            "identities": 0,
+            "overwrites": 0,
+            "probes": 46408,
+            "stores": 0
+          },
+          "rest": {
+            "changed": 183074,
+            "defaults": 50985,
+            "different": 6529,
+            "hits": 192419,
+            "identities": 118337,
+            "overwrites": 8712,
+            "probes": 664884,
+            "stores": 421480
+          },
+          "return_expr": {
+            "changed": 0,
+            "defaults": 33581,
+            "different": 0,
+            "hits": 0,
+            "identities": 0,
+            "overwrites": 0,
+            "probes": 33581,
+            "stores": 0
+          },
+          "target_expr": {
+            "changed": 0,
+            "defaults": 19012,
+            "different": 0,
+            "hits": 3,
+            "identities": 3,
+            "overwrites": 0,
+            "probes": 19015,
+            "stores": 0
+          }
+        },
+        "other": {
+          "component_ref": {
+            "changed": 0,
+            "defaults": 20110,
+            "different": 0,
+            "hits": 0,
+            "identities": 124,
+            "overwrites": 0,
+            "probes": 20110,
+            "stores": 0
+          },
+          "decl_constant": {
+            "changed": 0,
+            "defaults": 0,
+            "different": 0,
+            "hits": 0,
+            "identities": 76186,
+            "overwrites": 39221,
+            "probes": 0,
+            "stores": 0
+          },
+          "expr_stmt": {
+            "changed": 0,
+            "defaults": 0,
+            "different": 0,
+            "hits": 0,
+            "identities": 0,
+            "overwrites": 0,
+            "probes": 0,
+            "stores": 0
+          },
+          "rest": {
+            "changed": 182966,
+            "defaults": 63,
+            "different": 11066,
+            "hits": 31116,
+            "identities": 106656,
+            "overwrites": 7583,
+            "probes": 294255,
+            "stores": 261823
+          },
+          "return_expr": {
+            "changed": 0,
+            "defaults": 0,
+            "different": 0,
+            "hits": 0,
+            "identities": 0,
+            "overwrites": 0,
+            "probes": 0,
+            "stores": 0
+          },
+          "target_expr": {
+            "changed": 0,
+            "defaults": 10718,
+            "different": 0,
+            "hits": 0,
+            "identities": 0,
+            "overwrites": 0,
+            "probes": 10718,
+            "stores": 0
+          }
+        }
+      },
+      "foldprobe": "65487d8f74c2d29bd246ff8a246a4d9af856137c5e7d9b6be4eb7ddb0d72cfa4"
+    },
+    "resources": {
+      "control": "b263cef77cbebb1a8b441964eddf7c3874e1d277a6fd4daecc5f20ee7bad01f8",
+      "counters": {
+        "mce_false": {
+          "component_ref": {
+            "changed": 0,
+            "defaults": 0,
+            "different": 0,
+            "hits": 0,
+            "identities": 0,
+            "overwrites": 0,
+            "probes": 0,
+            "stores": 0
+          },
+          "decl_constant": {
+            "changed": 0,
+            "defaults": 0,
+            "different": 0,
+            "hits": 0,
+            "identities": 4,
+            "overwrites": 0,
+            "probes": 0,
+            "stores": 0
+          },
+          "expr_stmt": {
+            "changed": 0,
+            "defaults": 18,
+            "different": 0,
+            "hits": 0,
+            "identities": 0,
+            "overwrites": 0,
+            "probes": 18,
+            "stores": 0
+          },
+          "rest": {
+            "changed": 8,
+            "defaults": 17,
+            "different": 2,
+            "hits": 26,
+            "identities": 4,
+            "overwrites": 0,
+            "probes": 104,
+            "stores": 61
+          },
+          "return_expr": {
+            "changed": 0,
+            "defaults": 2,
+            "different": 0,
+            "hits": 0,
+            "identities": 0,
+            "overwrites": 0,
+            "probes": 2,
+            "stores": 0
+          },
+          "target_expr": {
+            "changed": 0,
+            "defaults": 0,
+            "different": 0,
+            "hits": 0,
+            "identities": 0,
+            "overwrites": 0,
+            "probes": 0,
+            "stores": 0
+          }
+        },
+        "other": {
+          "component_ref": {
+            "changed": 0,
+            "defaults": 0,
+            "different": 0,
+            "hits": 0,
+            "identities": 0,
+            "overwrites": 0,
+            "probes": 0,
+            "stores": 0
+          },
+          "decl_constant": {
+            "changed": 0,
+            "defaults": 0,
+            "different": 0,
+            "hits": 0,
+            "identities": 2,
+            "overwrites": 0,
+            "probes": 0,
+            "stores": 0
+          },
+          "expr_stmt": {
+            "changed": 0,
+            "defaults": 0,
+            "different": 0,
+            "hits": 0,
+            "identities": 0,
+            "overwrites": 0,
+            "probes": 0,
+            "stores": 0
+          },
+          "rest": {
+            "changed": 2,
+            "defaults": 0,
+            "different": 0,
+            "hits": 1,
+            "identities": 0,
+            "overwrites": 0,
+            "probes": 22,
+            "stores": 21
+          },
+          "return_expr": {
+            "changed": 0,
+            "defaults": 0,
+            "different": 0,
+            "hits": 0,
+            "identities": 0,
+            "overwrites": 0,
+            "probes": 0,
+            "stores": 0
+          },
+          "target_expr": {
+            "changed": 0,
+            "defaults": 0,
+            "different": 0,
+            "hits": 0,
+            "identities": 0,
+            "overwrites": 0,
+            "probes": 0,
+            "stores": 0
+          }
+        }
+      },
+      "foldprobe": "b263cef77cbebb1a8b441964eddf7c3874e1d277a6fd4daecc5f20ee7bad01f8"
+    }
+  }
+}

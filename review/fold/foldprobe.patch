@@ -1,0 +1,62 @@
+--- a/gcc/cp/cp-gimplify.cc
++++ b/gcc/cp/cp-gimplify.cc
+@@ -2920,0 +2921,41 @@
++/* Separate instrumented frontend.  Never used for timings.  */
++struct igcc_fold_bucket
++{
++  unsigned long long probes, hits, different, defaults;
++  unsigned long long stores, changed, identities, overwrites;
++};
++
++static igcc_fold_bucket igcc_buckets[2][6];
++
++static igcc_fold_bucket &
++igcc_bucket (tree x, fold_flags_t flags)
++{
++  auto *row = igcc_buckets[(flags & ff_mce_false) != 0];
++  switch (TREE_CODE (x))
++    {
++    case COMPONENT_REF: return row[0];
++    case EXPR_STMT: return row[1];
++    case TARGET_EXPR: return row[2];
++    case RETURN_EXPR: return row[3];
++    default: return row[DECL_P (x) || CONSTANT_CLASS_P (x) ? 4 : 5];
++    }
++}
++
++static struct igcc_bucket_report
++{
++  ~igcc_bucket_report ()
++  {
++    if (!getenv ("IGCC_BUCKET_STATS"))
++      return;
++    for (unsigned i = 0; i != 2; ++i)
++      for (unsigned j = 0; j != 6; ++j)
++        {
++          const auto &b = igcc_buckets[i][j];
++          fprintf (stderr, "igcc-bucket-v1 %u %u %llu %llu %llu %llu"
++                   " %llu %llu %llu %llu\n", i, j, b.probes, b.hits,
++                   b.different, b.defaults, b.stores, b.changed,
++                   b.identities, b.overwrites);
++        }
++  }
++} igcc_bucket_report_at_exit;
++
+@@ -2946,0 +2988,2 @@
++  auto &igcc_b = igcc_bucket (x, flags);
++  ++igcc_b.probes;
+@@ -2952,0 +2996,2 @@
++      ++igcc_b.hits;
++      igcc_b.different += *cached != x;
+@@ -3548,0 +3594,1 @@
++      ++igcc_b.defaults;
+@@ -3559,0 +3606,2 @@
++      ++igcc_b.stores;
++      igcc_b.changed += x != org_x;
+@@ -3563,1 +3611,5 @@
+-	fold_cache->put (x, x);
++        {
++          auto &dst = igcc_bucket (x, flags);
++          ++dst.identities;
++          dst.overwrites += fold_cache->put (x, x);
++        }

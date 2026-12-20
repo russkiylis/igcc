@@ -6,6 +6,7 @@ The compiler shipped in igcc is built from the Debian GCC source package. The [p
 
 - [Build igcc on amd64](../docs/AMD64-BUILD.md) or [arm64](../docs/BUILD.md).
 - [Read the measured results](../README.md) or [try a small Qt project](../bench/edit/).
+- [Source location indexing](locations/) reduced the time for eight Qt objects by 1.82% in a pre-BOLT experiment. [Expression folding](fold/) saved less than 0.1% on the same workload.
 - [Check the function index](STATUS.md) against GCC 14.2.0-19. The notes are in Russian.
 
 ## Исследования GCC
@@ -16,6 +17,7 @@ The compiler shipped in igcc is built from the Debian GCC source package. The [p
 |---|---|
 | Сколько времени занимает разбор C++ | [Профили отдельных файлов и Qt](profiles/) |
 | Поиск имён и управление областями видимости | [Области видимости](scopes/) и [члены класса](members/) |
+| Позиции в исходниках и диагностика | [Номера вместо указателей в libcpp](locations/) |
 | Анализ выражений и шаблонов | [Свёртка выражений](fold/) и [подстановка типов](substitution/) |
 | Строки исходника и диагностика | [Разбор строк](line-scan/), [лексер](lexer/) и [заметки о файловом буфере](notes/storage.tsv) |
 | Страницы памяти и ограничения | [Сборка мусора](gc/) |
@@ -27,4 +29,6 @@ The compiler shipped in igcc is built from the Debian GCC source package. The [p
 python3 -B review/ledger.py
 python3 -B review/members/check_filter.py
 python3 -B review/fold/stats.py review/fold/fold.json
+python3 -B review/fold/evidence.py
+python3 -B review/locations/evidence.py
 ~~~

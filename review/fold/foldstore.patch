@@ -1,0 +1,7 @@
+--- a/gcc/cp/cp-gimplify.cc
++++ b/gcc/cp/cp-gimplify.cc
+@@ -3562,1 +3562,3 @@
+-      if (x != org_x)
++      /* Lookups already bypass declarations and constants.  Keep the
++         original mapping, but omit the unread second entry.  */
++      if (x != org_x && !DECL_P (x) && !CONSTANT_CLASS_P (x))

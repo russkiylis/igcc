@@ -1,0 +1,9 @@
+--- a/gcc/cp/cp-gimplify.cc
++++ b/gcc/cp/cp-gimplify.cc
+@@ -2946,0 +2947,6 @@
++  /* These four codes reach default below.  The only entries for such
++     keys should be identity mappings written for another result.  */
++  if (TREE_CODE (x) == COMPONENT_REF || TREE_CODE (x) == EXPR_STMT
++      || TREE_CODE (x) == TARGET_EXPR || TREE_CODE (x) == RETURN_EXPR)
++    return x;
++

@@ -1,0 +1,38 @@
+--- a/libcpp/line-map.cc
++++ b/libcpp/line-map.cc
+@@ -50,0 +51,14 @@
++/* Counters only.  Not a timing candidate.  */
++static struct igcc_locations
++{
++  unsigned long long probes, inserted, hashes, comparisons, grown, scanned;
++  unsigned long long blocks, visited, rebuilds;
++  ~igcc_locations ()
++  {
++    if (getenv ("IGCC_LOC_STATS"))
++      fprintf (stderr, "igcc-loc-v1 %llu %llu %llu %llu %llu %llu"
++               " %llu %llu %llu\n", probes, inserted, hashes, comparisons,
++               grown, scanned, blocks, visited, rebuilds);
++  }
++} igcc_loc;
++
+@@ -64,0 +79,1 @@
++  ++igcc_loc.hashes;
+@@ -78,0 +94,1 @@
++  ++igcc_loc.comparisons;
+@@ -98,0 +115,1 @@
++  ++igcc_loc.visited;
+@@ -111,0 +129,1 @@
++  ++igcc_loc.rebuilds;
+@@ -223,0 +242,2 @@
++  ++igcc_loc.probes;
++  const size_t previous_size = htab_size (m_location_adhoc_data_map.htab);
+@@ -225,0 +246,5 @@
++  if (previous_size != htab_size (m_location_adhoc_data_map.htab))
++    {
++      ++igcc_loc.grown;
++      igcc_loc.scanned += previous_size;
++    }
+@@ -227,0 +253,1 @@
++      ++igcc_loc.inserted;
+@@ -230,0 +257,1 @@
++          ++igcc_loc.blocks;

@@ -1,0 +1,20 @@
+--- a/libcpp/line-map.cc
++++ b/libcpp/line-map.cc
+@@ -92,0 +93,1 @@
++  unsigned shift = sizeof (hashval_t) * CHAR_BIT - 8;
+@@ -99,1 +100,4 @@
+-      capacity *= 2;
++      {
++        capacity *= 2;
++        --shift;
++      }
+@@ -112,0 +117,1 @@
++    --shift;
+@@ -118,1 +123,3 @@
+-          size_t j = old[i].hash & mask;
++          /* One more high bit splits home slot k into 2*k and 2*k+1.
++             Scanning the old table now fills nearby memory together.  */
++          size_t j = old[i].hash >> shift;
+@@ -134,1 +141,1 @@
+-    size_t i = h & mask;
++    size_t i = h >> shift;
