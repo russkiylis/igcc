@@ -36,6 +36,8 @@ jobs:
           bash -n review/locations/paired.sh
           python3 -B review/locations/packages.py
           python3 -B review/locations/edits.py
+          python3 -B review/cache/test_switch.py
+          python3 -B review/cache/test_qt.py
           python3 -B review/macro/objects.py
           python3 -B review/cp-lexer/measure.py review/cp-lexer/data/probe.json --screen token8 token32
           python3 -B review/options/amd64.py review/options/data/amd64/probe.json --screen default optbytes

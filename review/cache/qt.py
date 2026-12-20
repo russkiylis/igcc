@@ -82,8 +82,8 @@ public slots:""")
     def change(self, step, serial):
         if step == "body":
             self.edit("local", serial)
-        elif step == "conditional":
-            self.factor = serial+1
+        elif step in ("conditional", "again"):
+            self.factor = serial + (1 if step == "conditional" else 2)
             self.shared()
         elif step == "all":
             self.extra = serial
@@ -164,9 +164,11 @@ def timed(out, env, jobs):
     return dict(ms=round(elapsed, 4), cpu_ms=round(cpu_ms, 4), link_ms=link, executed=actual)
 
 
-def trial(case, out, env, jobs, mode, serial):
+def trial(case, out, env, jobs, mode, serial, *, plan=None):
     rows, previous = {}, {}
-    for step in STEPS:
+    for step in (STEPS if plan is None else plan):
+        if plan is not None:
+            env = env | {"IGCC_CACHE": plan[step]}
         case.change(step, serial)
         before = e.stats(out, env)
         if step == "cold":
@@ -193,8 +195,8 @@ def trial(case, out, env, jobs, mode, serial):
     return rows
 
 
-def check_trial(mode, rows, case):
-    require(tuple(rows) == STEPS, "step order")
+def check_trial(mode, rows, case, *, plan=None):
+    require(tuple(rows) == (STEPS if plan is None else tuple(plan)), "step order")
     objects = target_objects(case)
     local = {channel(case.local)}
     active = {channel(i) for i in range(case.selected)}
@@ -202,7 +204,8 @@ def check_trial(mode, rows, case):
     for step, row in rows.items():
         name = f"{mode}/{step}"
         attempted = local if step == "body" else objects
-        changed = active if step == "conditional" else attempted
+        conditional = step in ("conditional", "again")
+        changed = active if conditional else attempted
         require(row["executed"] == sorted(attempted), name+": wrong build scope")
         require(row["output"] == row["expected"], name+": wrong output")
         for field in ("objects", "dependencies"):
@@ -213,10 +216,11 @@ def check_trial(mode, rows, case):
         previous = row["objects"]
         require(all(math.isfinite(row[k]) and row[k] > 0 for k in ("ms", "cpu_ms")), "invalid time")
         miss, direct, cpp = (row["counters"][k] for k in e.COUNTERS)
-        n = len(attempted) if mode in ("depend", "cpp") else 0
+        policy = MODES[mode] if plan is None else plan[step]
+        n = len(attempted) if policy != "0" else 0
         require(min(miss, direct, cpp) >= 0 and miss+direct+cpp == n and direct == 0,
                 name+": unexpected cache accounting")
-        if step == "conditional" and mode == "cpp":
+        if conditional and policy == "cpp":
             require(miss >= len(active), "changed objects reused")
         else:
             require(miss == n, name+": unexpected reuse")
@@ -240,7 +244,8 @@ def check(report):
         require(len({r["output"] for r in group["gcc"].values()}) == len(STEPS), "ineffective edit")
 
 
-def run(root, args):
+def run(root, args, *, plans=None):
+    modes = MODES if plans is None else plans
     env = e.private_env(root) | {"IGCC_PIPE": "0"}
     driver, compiler = e.build_driver(root, env)
     cxx = driver.with_name("ig++")
@@ -259,16 +264,18 @@ def run(root, args):
         compiler["qcustomplot"] = digest((plot/"qcustomplot.h").read_bytes())
     tools = {t: call(root, env, t, "--version").splitlines()[0] for t in ("g++", "cmake", "ninja", "ccache", "mold")}
     tools.update({p: call(root, env, "pkg-config", "--modversion", p) for p in ("Qt5Core", "eigen3")})
-    result = dict(schema="igcc-qt-cache-1", machine=os.uname().machine, jobs=args.jobs, cpus=os.cpu_count(),
+    result = dict(schema="igcc-qt-cache-1" if plans is None else "igcc-qt-switch-1",
+                  machine=os.uname().machine, jobs=args.jobs, cpus=os.cpu_count(),
                   config=args.config, time=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
                   rounds=args.rounds, warmup=1, units=args.units, selected=args.selected, pch=False, unity=False,
-                  modes=MODES, drivers={"gcc": "$USR/bin/g++", "igcc": "$LAB/driver/build/ig++"},
+                  modes=modes, drivers={"gcc": "$USR/bin/g++", "igcc": "$LAB/driver/build/ig++"},
                   tools=tools, compiler=compiler, script=digest(Path(__file__).read_bytes()), trials=[])
-    for serial, order in enumerate(e.schedule(MODES, args.rounds), 1):
+    for serial, order in enumerate(e.schedule(modes, args.rounds), 1):
         group = {}
         for mode in order:
             with tempfile.TemporaryDirectory(dir=root) as storage:
-                local = e.fresh_cache(env, storage) | {"IGCC_CACHE": MODES[mode]}
+                plan = None if plans is None else plans[mode]
+                local = e.fresh_cache(env, storage) | {"IGCC_CACHE": modes[mode] if plan is None else plan["cold"]}
                 case = Case(root/"source", args.units, args.selected)
                 initial = case.create()
                 require(initial == result.setdefault("initial", initial), "inputs differ")
@@ -276,13 +283,14 @@ def run(root, args):
                 commands = configure(root, case, out, gcc if mode == "gcc" else cxx, local, args.config, plot)
                 commands["ninja"] = [*NINJA, "-j", str(args.jobs), "edit"]
                 require(commands == result.setdefault("commands", commands), "compiler commands differ")
-                rows = trial(case, out, local, args.jobs, mode, serial)
-                check_trial(mode, rows, case)
+                rows = trial(case, out, local, args.jobs, mode, serial, plan=plan)
+                check_trial(mode, rows, case, plan=plan)
                 group[mode] = rows
                 shutil.rmtree(out)
                 shutil.rmtree(case.path)
         result["trials"].append(group)
-    check(result)
+    if plans is None:
+        check(result)
     return result
 
 
