@@ -96,6 +96,7 @@ class Build:
         self.jobs = args.jobs
         self.hash_objects = getattr(args, 'hash_objects', False)
         self.mold = args.linker == "mold"
+        self.expected_mold = getattr(args, "expected_mold", None)
         self.qt = project.kind == "qt"
         compiler = "ig++" if mode.startswith("igcc") else "g++"
         if mode == "clang":
@@ -166,6 +167,10 @@ class Build:
         if step in RESET:
             comments = run("readelf", "-p", ".comment", target, read=True)
             self.record["elf_mold"] = "mold " in comments
+            if getattr(self, "expected_mold", None):
+                if "mold " + self.expected_mold + " " not in comments:
+                    raise RuntimeError("unexpected mold version " + comments[:300])
+                self.record["mold_version"] = self.expected_mold
             if self.mold and not self.record["elf_mold"]:
                 raise RuntimeError("missing mold signature "+comments[:500])
         if any(out.rglob("*.gch")) or any(out.rglob("*.pch")):

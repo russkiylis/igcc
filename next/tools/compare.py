@@ -4,8 +4,10 @@
 from argparse import ArgumentParser
 from hashlib import file_digest
 import json
+import platform
 from pathlib import Path
 import re
+import shutil
 from statistics import median
 from subprocess import check_output
 import sys
@@ -16,12 +18,21 @@ sys.path.insert(0, str(ROOT/"bench/edit"))
 from run import ENV, STEPS, benchmark
 
 
+def triple():
+    return platform.machine()+"-linux-gnu"
+
+
 def toolchains(base, runtime, extra):
     lib = str(runtime.parent)
     # Debian 13 Qt requires CXXABI_1.3.15. Select the same shared runtime
     # for linking all versions, including the older 13 compiler.
     common = {"IGCC_CACHE": "0", "IGCC_PIPE": "0", "LD_LIBRARY_PATH": lib,
               "LDFLAGS": "-L" + str(base/"shared")}
+    if (base/"binutils/assembler/as").exists():
+        # Debian GCC 16 arm64 emits .aeabi_subsection. Use the same capable
+        # assembler for every compiler in this comparison, including igcc.
+        common["PATH"] = str(base/"binutils/assembler")+":"+ENV["PATH"]
+        common["LD_LIBRARY_PATH"] = str(base/"binutils/usr/lib"/triple())+":"+lib
     llvm = str(base/"llvm/usr/lib/x86_64-linux-gnu")
     tools = {f"gcc{n}": (str(base/folder/"usr/bin"/f"g++-{n}"), "GNU",
                          common)
@@ -37,7 +48,7 @@ def toolchains(base, runtime, extra):
                 or not Path(path).is_absolute() or not Path(path).is_file()):
             raise ValueError(arg)
         tools[label] = (path, "Clang" if label.startswith("clang") else "GNU", common)
-    return tools
+    return {key: (exe, kind, env.copy()) for key, (exe, kind, env) in tools.items()}
 
 
 def identify(label, tool):
@@ -61,7 +72,20 @@ def identify(label, tool):
         program = query("-print-prog-name=cc1plus")
     if version.split(".")[0] != label[-2:] or not Path(program).is_absolute():
         raise ValueError(f"{label} expected version {label[-2:]}, got {version!r} from {path}")
-    return dict(version=version, driver_sha256=sha(path), program_sha256=sha(program))
+    result = dict(version=version, driver_sha256=sha(path), program_sha256=sha(program))
+    if kind == "GNU" and "PATH" in settings:
+        assembler = Path(settings["PATH"].split(":")[0])/"as"
+        as_name = query("-print-prog-name=as")
+        # Debian's versioned compiler may select an absolute cross-prefixed
+        # assembler even for a native target. The GNU build just uses PATH.
+        if not Path(shutil.which(as_name, path=settings["PATH"]) or "/").samefile(assembler):
+            flag = "-B"+str(assembler.parent)+"/"
+            actual = check_output([path, flag, "-print-prog-name=as"], env=env, text=True).strip()
+            if not Path(actual).samefile(assembler):
+                raise ValueError("failed to select the same GNU assembler")
+            settings["CXXFLAGS"] = flag
+        result["assembler_sha256"] = sha(assembler)
+    return result
 
 
 def verify(data):
@@ -69,7 +93,7 @@ def verify(data):
     if (not modes or not steps or steps[0] != "clean" or rounds <= 0 or rounds % 2
             or len(set(steps)) != len(steps) or set(steps) - set(STEPS)
             or data["units"] != 17 or data["jobs"] < 1 or data["config"] not in ("Debug", "Release")
-            or data["linker"] != "system" or data["kind"] != "qt"
+            or data["linker"] not in ("system", "mold") or data["kind"] != "qt"
             or len(data["trials"]) != len(steps) * rounds):
         raise ValueError("incomplete comparison")
     orders = {}
@@ -87,10 +111,18 @@ def verify(data):
             orders[step] = order
         elif order != orders[step][::-1]:
             raise ValueError(("unbalanced sample order", i))
+    assemblers = {v.get("identity", {}).get("assembler_sha256") for v in modes.values()
+                  if v["compiler_id"] == "GNU"}
+    if len(assemblers) > 1:
+        raise ValueError("different GNU assemblers")
     for label, item in data["modes"].items():
         required = {"-DCMAKE_DISABLE_PRECOMPILE_HEADERS=ON", "-DCMAKE_UNITY_BUILD=OFF",
                     "-DEDIT_PCH=OFF", "-DEDIT_BATCH=0"}
-        if (not required.issubset(item["options"]) or item["elf_mold"]
+        if data["linker"] == "mold":
+            required.add("-DCMAKE_LINKER_TYPE=MOLD")
+            if item.get("mold_version") != "3.0.0":
+                raise ValueError(("wrong mold", label))
+        if (not required.issubset(item["options"]) or item["elf_mold"] != (data["linker"] == "mold")
                 or item["compiler_id"] != ("Clang" if label.startswith("clang") else "GNU")):
             raise ValueError(("unexpected build options", label))
         if "identity" in item:
@@ -131,6 +163,8 @@ if __name__ == "__main__":
     p = ArgumentParser(description=__doc__)
     p.add_argument("output", type=Path)
     p.add_argument("--run", type=Path, help="local compiler root, otherwise replay")
+    p.add_argument("--linker", choices=["system", "mold"], default="system",
+                   help="use the default linker or the isolated mold 3.0 from --with-mold")
     p.add_argument("--tool", action="append", default=[], metavar="LABEL16=/absolute/path/to/g++")
     p.add_argument("--runtime", type=Path, help="libstdc++.so.6 shared by all compilers")
     p.add_argument("--ccache", nargs="+", default=[], help="use ccache as a CMake launcher")
@@ -148,7 +182,7 @@ if __name__ == "__main__":
             p.error("fresh file, even rounds and distinct tools required")
         shared = args.run.resolve()/"shared"
         shared.mkdir(exist_ok=True)
-        runtime = (args.runtime or args.run/"new16/usr/lib/x86_64-linux-gnu/libstdc++.so.6").absolute()
+        runtime = (args.runtime or args.run/"new16/usr/lib"/triple()/"libstdc++.so.6").absolute()
         if not runtime.is_file():
             p.error("missing common runtime " + str(runtime))
         link = shared/"libstdc++.so"
@@ -164,13 +198,26 @@ if __name__ == "__main__":
         for label in args.auto:
             exe, kind, env = args.toolchains[label]
             args.toolchains[label] = (exe, kind, env | {"IGCC_CACHE": "auto", "IGCC_PIPE": "auto"})
+        if args.linker == "mold":
+            mold = args.run.resolve()/"mold/usr"
+            args.expected_mold = "3.0.0"
+            for label in args.modes:
+                exe, kind, env = args.toolchains[label]
+                env = env | {"LDFLAGS": env["LDFLAGS"]+" -B"+str(mold/"bin")+"/",
+                             "LD_LIBRARY_PATH": str(mold/"lib"/triple())+":"+env["LD_LIBRARY_PATH"]}
+                version = check_output([mold/"bin/ld.mold", "--version"], env=ENV | env, text=True)
+                if not version.startswith("mold "+args.expected_mold+" "):
+                    p.error("missing pinned mold 3.0.0")
+                args.toolchains[label] = (exe, kind, env)
         identities = {m: identify(m, args.toolchains[m]) for m in args.modes}
-        args.kind, args.batch, args.linker = "qt", 4, "system"
+        args.kind, args.batch = "qt", 4
         args.units, args.no_plot = 17, False
         with TemporaryDirectory() as temp:
             benchmark(Path(temp), args)
         text = args.output.read_text().replace(str(args.run.resolve()), "$TOOLCHAINS")
         saved = json.loads(text)
+        if args.linker == "mold":
+            saved["tools"]["mold"] = version.strip()
         for name, details in saved["modes"].items():
             details["identity"] = identities[name]
             details["cache"] = "driver" if name in args.auto else "ccache" if name in args.ccache else "off"
