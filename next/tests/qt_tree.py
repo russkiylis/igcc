@@ -9,7 +9,7 @@ import json
 import os
 from pathlib import Path
 import re
-from subprocess import run
+from subprocess import PIPE, Popen, run
 import sys
 from tempfile import TemporaryDirectory
 
@@ -24,6 +24,32 @@ CORE = "qtbase/lib/libQt6Core.so.6"
 def output(folder, *command):
     return run(command, check=True, cwd=folder, env=dict(PATH="/usr/bin:/bin", LC_ALL="C"),
                capture_output=True).stdout
+
+
+def listing(work):
+    folder, name = work
+    # GCC can produce hundreds of thousands of symbols in one template-heavy
+    # file. Do not keep the listing in memory for each concurrent worker.
+    h = sha256()
+    with Popen(["objdump", "-drw", name], cwd=folder, stdout=PIPE,
+               env=dict(PATH="/usr/bin:/bin", LC_ALL="C")) as proc:
+        with proc.stdout:
+            for chunk in iter(lambda: proc.stdout.read(256 * 1024), b""):
+                h.update(chunk)
+        require(proc.wait() == 0, ("objdump failed", name))
+    return h.digest()
+
+
+def finish_classification(pool, folders, initial):
+    # Start the largest jobs first, including both halves of a pair. Keep
+    # the original order for the audit digest, independent of scheduling.
+    names = [name for name, stage, _ in initial if stage is None]
+    names.sort(key=lambda name: -(folders[0]/name).stat().st_size)
+    tasks = [(folder, name) for name in names for folder in folders]
+    codes = dict(zip(tasks, pool.map(listing, tasks), strict=True))
+    a, b = folders
+    resolved = {name: 2 if codes[a, name] == codes[b, name] else 3 for name in names}
+    return [(name, resolved.get(name, stage), raw) for name, stage, raw in initial]
 
 
 def exports(folder):
@@ -76,11 +102,13 @@ def sample(root, summaries, jobs):
                 path.unlink()
             if clean[0] == clean[1]:
                 return name, 1, raw
-            code = [sha256(output(d, "objdump", "-drw", name)).hexdigest() for d in folders]
-            return name, (2 if code[0] == code[1] else 3), raw
+            return name, None, raw
 
     with ThreadPoolExecutor(max_workers=jobs) as pool:
-        rows = list(pool.map(classify, objects[0]))
+        initial = list(pool.map(classify, objects[0]))
+        print("raw and normalized objects checked", len(initial), "need listings",
+              sum(level is None for _, level, _ in initial), flush=True)
+        rows = finish_classification(pool, folders, initial)
     hist = Counter(level for _, level, _ in rows)
     symbols = [exports(d) for d in folders]
     return dict(schema=2, differences={name: hashes for name, level, hashes in rows if level == 3},

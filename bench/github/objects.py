@@ -20,9 +20,11 @@ def digest(path):
         return file_digest(f, "sha256").hexdigest()
 
 
-def invocation(row, root, obj):
+def invocation(row, root, obj, compilers=None):
     exe, *args = shlex.split(row["command"])
-    compiler = {"/usr/bin/igcc": "/usr/bin/gcc", "/usr/bin/ig++": "/usr/bin/g++"}[exe]
+    if compilers is None:
+        compilers = {"/usr/bin/igcc": "/usr/bin/gcc", "/usr/bin/ig++": "/usr/bin/g++"}
+    compiler = compilers[exe]
     check.require(row["directory"] == str(root), "unexpected directory")
     check.require(args[-4:] == ["-o", row["output"], "-c", row["file"]], obj)
     check.require(re.fullmatch(r"[\w./+-]+\.o", row["output"])

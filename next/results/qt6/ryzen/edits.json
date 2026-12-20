@@ -1,0 +1,517 @@
+{
+  "project": "real",
+  "rounds": 4,
+  "target": "all",
+  "pairs": [
+    {
+      "round": 0,
+      "step": "idle",
+      "samples": [
+        {
+          "driver": "gcc",
+          "ms": 1023.466,
+          "objects": [],
+          "links": [],
+          "sha256": "288d63a0b6e7f53a513e38c30f19967528bb734fb61c8ebe332a089c5d934894"
+        },
+        {
+          "driver": "igcc",
+          "ms": 1013.203,
+          "objects": [],
+          "links": [],
+          "sha256": "2180d5b67b3546d2ff8cf957e5149b8b3f693227446ece13c319a548306f6447"
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "step": "cpp",
+      "samples": [
+        {
+          "driver": "igcc",
+          "ms": 2070.636,
+          "objects": [
+            "qtdeclarative/examples/quickcontrols/gallery/CMakeFiles/galleryexample.dir/gallery.cpp.o"
+          ],
+          "links": [
+            "CXX executable qtdeclarative/examples/quickcontrols/gallery/galleryexample"
+          ],
+          "sha256": "461637e0ff30ee90a17ea47bfd555d950570152021629aa456c98d2ac6b8697d"
+        },
+        {
+          "driver": "gcc",
+          "ms": 2184.744,
+          "objects": [
+            "qtdeclarative/examples/quickcontrols/gallery/CMakeFiles/galleryexample.dir/gallery.cpp.o"
+          ],
+          "links": [
+            "CXX executable qtdeclarative/examples/quickcontrols/gallery/galleryexample"
+          ],
+          "sha256": "bc07582713ee710bec1528d76e69bea3e23ee1dcf6f82c224b5a7afb3943da2b"
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "step": "qml",
+      "samples": [
+        {
+          "driver": "gcc",
+          "ms": 2304.021,
+          "objects": [
+            "qtdeclarative/examples/quickcontrols/gallery/CMakeFiles/galleryexample.dir/.qt/rcc/qrc_galleryexample_raw_qml_0.cpp.o",
+            "qtdeclarative/examples/quickcontrols/gallery/CMakeFiles/galleryexample.dir/.rcc/qmlcache/galleryexample_gallery_qml.cpp.o"
+          ],
+          "links": [
+            "CXX executable qtdeclarative/examples/quickcontrols/gallery/galleryexample"
+          ],
+          "sha256": "02e08613c18650d59318f090d7cb9045841a14b4843881b9f0733f47c6dacbc8"
+        },
+        {
+          "driver": "igcc",
+          "ms": 2207.859,
+          "objects": [
+            "qtdeclarative/examples/quickcontrols/gallery/CMakeFiles/galleryexample.dir/.qt/rcc/qrc_galleryexample_raw_qml_0.cpp.o",
+            "qtdeclarative/examples/quickcontrols/gallery/CMakeFiles/galleryexample.dir/.rcc/qmlcache/galleryexample_gallery_qml.cpp.o"
+          ],
+          "links": [
+            "CXX executable qtdeclarative/examples/quickcontrols/gallery/galleryexample"
+          ],
+          "sha256": "e6be002f0d88af6da7cbc7c1e768aad8e8d880ac903ac4ddb7132c5c43de38d5"
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "step": "header",
+      "samples": [
+        {
+          "driver": "igcc",
+          "ms": 3348.647,
+          "objects": [
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/.rcc/qmlcache/contactlistexample_ContactDelegate.ui_qml.cpp.o",
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/.rcc/qmlcache/contactlistexample_ContactDialog_qml.cpp.o",
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/.rcc/qmlcache/contactlistexample_ContactForm.ui_qml.cpp.o",
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/.rcc/qmlcache/contactlistexample_ContactList_qml.cpp.o",
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/.rcc/qmlcache/contactlistexample_ContactView.ui_qml.cpp.o",
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/.rcc/qmlcache/contactlistexample_SectionDelegate.ui_qml.cpp.o",
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/.rcc/qmlcache/contactlistexample_designer/Backend/ContactModel_qml.cpp.o",
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/contactlistexample_autogen/mocs_compilation.cpp.o",
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/contactlistexample_qmltyperegistrations.cpp.o",
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/contactmodel.cpp.o"
+          ],
+          "links": [
+            "CXX executable qtdeclarative/examples/quickcontrols/contactlist/contactlistexample"
+          ],
+          "sha256": "d5e4d77e13769fce86b87382b5efacdcbafcfc71305e6eaf83a685f4ff9f87d3"
+        },
+        {
+          "driver": "gcc",
+          "ms": 3360.442,
+          "objects": [
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/.rcc/qmlcache/contactlistexample_ContactDelegate.ui_qml.cpp.o",
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/.rcc/qmlcache/contactlistexample_ContactDialog_qml.cpp.o",
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/.rcc/qmlcache/contactlistexample_ContactForm.ui_qml.cpp.o",
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/.rcc/qmlcache/contactlistexample_ContactList_qml.cpp.o",
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/.rcc/qmlcache/contactlistexample_ContactView.ui_qml.cpp.o",
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/.rcc/qmlcache/contactlistexample_SectionDelegate.ui_qml.cpp.o",
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/.rcc/qmlcache/contactlistexample_designer/Backend/ContactModel_qml.cpp.o",
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/contactlistexample_autogen/mocs_compilation.cpp.o",
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/contactlistexample_qmltyperegistrations.cpp.o",
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/contactmodel.cpp.o"
+          ],
+          "links": [
+            "CXX executable qtdeclarative/examples/quickcontrols/contactlist/contactlistexample"
+          ],
+          "sha256": "e0ba2ca83060e2b62a7bd7e00833e2e34c2c99886a7121167969890b5c924490"
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "step": "cpp",
+      "samples": [
+        {
+          "driver": "gcc",
+          "ms": 2185.554,
+          "objects": [
+            "qtdeclarative/examples/quickcontrols/gallery/CMakeFiles/galleryexample.dir/gallery.cpp.o"
+          ],
+          "links": [
+            "CXX executable qtdeclarative/examples/quickcontrols/gallery/galleryexample"
+          ],
+          "sha256": "e5ba42f5b5d796aae5ef8382f6f9288130add88e7d99d63156242ad73edd3db4"
+        },
+        {
+          "driver": "igcc",
+          "ms": 2068.829,
+          "objects": [
+            "qtdeclarative/examples/quickcontrols/gallery/CMakeFiles/galleryexample.dir/gallery.cpp.o"
+          ],
+          "links": [
+            "CXX executable qtdeclarative/examples/quickcontrols/gallery/galleryexample"
+          ],
+          "sha256": "f26b5b293b0935eeb901186938da4e10159c58ea92aaf9283f76923596389e55"
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "step": "qml",
+      "samples": [
+        {
+          "driver": "igcc",
+          "ms": 2207.875,
+          "objects": [
+            "qtdeclarative/examples/quickcontrols/gallery/CMakeFiles/galleryexample.dir/.qt/rcc/qrc_galleryexample_raw_qml_0.cpp.o",
+            "qtdeclarative/examples/quickcontrols/gallery/CMakeFiles/galleryexample.dir/.rcc/qmlcache/galleryexample_gallery_qml.cpp.o"
+          ],
+          "links": [
+            "CXX executable qtdeclarative/examples/quickcontrols/gallery/galleryexample"
+          ],
+          "sha256": "1e4249fbd8fc1b01a20e0b801dc7bc65c2a346f02070144ecbca5785aeb82c3d"
+        },
+        {
+          "driver": "gcc",
+          "ms": 2315.012,
+          "objects": [
+            "qtdeclarative/examples/quickcontrols/gallery/CMakeFiles/galleryexample.dir/.qt/rcc/qrc_galleryexample_raw_qml_0.cpp.o",
+            "qtdeclarative/examples/quickcontrols/gallery/CMakeFiles/galleryexample.dir/.rcc/qmlcache/galleryexample_gallery_qml.cpp.o"
+          ],
+          "links": [
+            "CXX executable qtdeclarative/examples/quickcontrols/gallery/galleryexample"
+          ],
+          "sha256": "8cf5e6dcdd9a67d942794d40ed65fb479aacbdce25888acb6f2724ebba536f73"
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "step": "header",
+      "samples": [
+        {
+          "driver": "gcc",
+          "ms": 3384.823,
+          "objects": [
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/.rcc/qmlcache/contactlistexample_ContactDelegate.ui_qml.cpp.o",
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/.rcc/qmlcache/contactlistexample_ContactDialog_qml.cpp.o",
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/.rcc/qmlcache/contactlistexample_ContactForm.ui_qml.cpp.o",
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/.rcc/qmlcache/contactlistexample_ContactList_qml.cpp.o",
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/.rcc/qmlcache/contactlistexample_ContactView.ui_qml.cpp.o",
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/.rcc/qmlcache/contactlistexample_SectionDelegate.ui_qml.cpp.o",
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/.rcc/qmlcache/contactlistexample_designer/Backend/ContactModel_qml.cpp.o",
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/contactlistexample_autogen/mocs_compilation.cpp.o",
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/contactlistexample_qmltyperegistrations.cpp.o",
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/contactmodel.cpp.o"
+          ],
+          "links": [
+            "CXX executable qtdeclarative/examples/quickcontrols/contactlist/contactlistexample"
+          ],
+          "sha256": "a894d4c255e26c3cebd5b3fc56efbc3eef96079ed4e7453491d412d571ba2e34"
+        },
+        {
+          "driver": "igcc",
+          "ms": 3282.714,
+          "objects": [
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/.rcc/qmlcache/contactlistexample_ContactDelegate.ui_qml.cpp.o",
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/.rcc/qmlcache/contactlistexample_ContactDialog_qml.cpp.o",
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/.rcc/qmlcache/contactlistexample_ContactForm.ui_qml.cpp.o",
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/.rcc/qmlcache/contactlistexample_ContactList_qml.cpp.o",
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/.rcc/qmlcache/contactlistexample_ContactView.ui_qml.cpp.o",
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/.rcc/qmlcache/contactlistexample_SectionDelegate.ui_qml.cpp.o",
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/.rcc/qmlcache/contactlistexample_designer/Backend/ContactModel_qml.cpp.o",
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/contactlistexample_autogen/mocs_compilation.cpp.o",
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/contactlistexample_qmltyperegistrations.cpp.o",
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/contactmodel.cpp.o"
+          ],
+          "links": [
+            "CXX executable qtdeclarative/examples/quickcontrols/contactlist/contactlistexample"
+          ],
+          "sha256": "89137b225d830d78b40cc5a8d14127749d5118951b00c25cd70c3d0002ea0d1b"
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "step": "cpp",
+      "samples": [
+        {
+          "driver": "igcc",
+          "ms": 2089.811,
+          "objects": [
+            "qtdeclarative/examples/quickcontrols/gallery/CMakeFiles/galleryexample.dir/gallery.cpp.o"
+          ],
+          "links": [
+            "CXX executable qtdeclarative/examples/quickcontrols/gallery/galleryexample"
+          ],
+          "sha256": "187879ce1588d348fdff571d33d8ce7c4ae9e52284907c1a1cfe5216471ae845"
+        },
+        {
+          "driver": "gcc",
+          "ms": 2190.837,
+          "objects": [
+            "qtdeclarative/examples/quickcontrols/gallery/CMakeFiles/galleryexample.dir/gallery.cpp.o"
+          ],
+          "links": [
+            "CXX executable qtdeclarative/examples/quickcontrols/gallery/galleryexample"
+          ],
+          "sha256": "de83b543fda4023230784f9e593bc02de573e39d0a9f4700159b17768f49565d"
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "step": "qml",
+      "samples": [
+        {
+          "driver": "gcc",
+          "ms": 2310.639,
+          "objects": [
+            "qtdeclarative/examples/quickcontrols/gallery/CMakeFiles/galleryexample.dir/.qt/rcc/qrc_galleryexample_raw_qml_0.cpp.o",
+            "qtdeclarative/examples/quickcontrols/gallery/CMakeFiles/galleryexample.dir/.rcc/qmlcache/galleryexample_gallery_qml.cpp.o"
+          ],
+          "links": [
+            "CXX executable qtdeclarative/examples/quickcontrols/gallery/galleryexample"
+          ],
+          "sha256": "24c746922a8c87ba286879fbe6121deb840d03c8dbf671d7c28a1eb4ab2a30ca"
+        },
+        {
+          "driver": "igcc",
+          "ms": 2207.511,
+          "objects": [
+            "qtdeclarative/examples/quickcontrols/gallery/CMakeFiles/galleryexample.dir/.qt/rcc/qrc_galleryexample_raw_qml_0.cpp.o",
+            "qtdeclarative/examples/quickcontrols/gallery/CMakeFiles/galleryexample.dir/.rcc/qmlcache/galleryexample_gallery_qml.cpp.o"
+          ],
+          "links": [
+            "CXX executable qtdeclarative/examples/quickcontrols/gallery/galleryexample"
+          ],
+          "sha256": "c57aae54aeca2c267f0bf7b6279269c83585188797cf0931ac7b7f4910f1aabf"
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "step": "header",
+      "samples": [
+        {
+          "driver": "igcc",
+          "ms": 3253.318,
+          "objects": [
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/.rcc/qmlcache/contactlistexample_ContactDelegate.ui_qml.cpp.o",
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/.rcc/qmlcache/contactlistexample_ContactDialog_qml.cpp.o",
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/.rcc/qmlcache/contactlistexample_ContactForm.ui_qml.cpp.o",
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/.rcc/qmlcache/contactlistexample_ContactList_qml.cpp.o",
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/.rcc/qmlcache/contactlistexample_ContactView.ui_qml.cpp.o",
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/.rcc/qmlcache/contactlistexample_SectionDelegate.ui_qml.cpp.o",
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/.rcc/qmlcache/contactlistexample_designer/Backend/ContactModel_qml.cpp.o",
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/contactlistexample_autogen/mocs_compilation.cpp.o",
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/contactlistexample_qmltyperegistrations.cpp.o",
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/contactmodel.cpp.o"
+          ],
+          "links": [
+            "CXX executable qtdeclarative/examples/quickcontrols/contactlist/contactlistexample"
+          ],
+          "sha256": "fc6784c16d94abcc91b2a2a9c57904f6506a970790a79a5b2e544ab781f8ecd6"
+        },
+        {
+          "driver": "gcc",
+          "ms": 3407.779,
+          "objects": [
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/.rcc/qmlcache/contactlistexample_ContactDelegate.ui_qml.cpp.o",
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/.rcc/qmlcache/contactlistexample_ContactDialog_qml.cpp.o",
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/.rcc/qmlcache/contactlistexample_ContactForm.ui_qml.cpp.o",
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/.rcc/qmlcache/contactlistexample_ContactList_qml.cpp.o",
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/.rcc/qmlcache/contactlistexample_ContactView.ui_qml.cpp.o",
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/.rcc/qmlcache/contactlistexample_SectionDelegate.ui_qml.cpp.o",
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/.rcc/qmlcache/contactlistexample_designer/Backend/ContactModel_qml.cpp.o",
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/contactlistexample_autogen/mocs_compilation.cpp.o",
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/contactlistexample_qmltyperegistrations.cpp.o",
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/contactmodel.cpp.o"
+          ],
+          "links": [
+            "CXX executable qtdeclarative/examples/quickcontrols/contactlist/contactlistexample"
+          ],
+          "sha256": "bace7cbfdd875f84b832b534121ad4e77b62a92aec1ceecdba823c13e0618987"
+        }
+      ]
+    },
+    {
+      "round": 4,
+      "step": "cpp",
+      "samples": [
+        {
+          "driver": "gcc",
+          "ms": 2195.315,
+          "objects": [
+            "qtdeclarative/examples/quickcontrols/gallery/CMakeFiles/galleryexample.dir/gallery.cpp.o"
+          ],
+          "links": [
+            "CXX executable qtdeclarative/examples/quickcontrols/gallery/galleryexample"
+          ],
+          "sha256": "eb2617612c06c87da2a38559fa11e9f42092e927e7b4511f5ae7e238a6521142"
+        },
+        {
+          "driver": "igcc",
+          "ms": 2080.272,
+          "objects": [
+            "qtdeclarative/examples/quickcontrols/gallery/CMakeFiles/galleryexample.dir/gallery.cpp.o"
+          ],
+          "links": [
+            "CXX executable qtdeclarative/examples/quickcontrols/gallery/galleryexample"
+          ],
+          "sha256": "0d279d7c7b9b572714d2c876aef05af1a61f5d8771ea264a4d9b8ebb84fc1eff"
+        }
+      ]
+    },
+    {
+      "round": 4,
+      "step": "qml",
+      "samples": [
+        {
+          "driver": "igcc",
+          "ms": 2201.991,
+          "objects": [
+            "qtdeclarative/examples/quickcontrols/gallery/CMakeFiles/galleryexample.dir/.qt/rcc/qrc_galleryexample_raw_qml_0.cpp.o",
+            "qtdeclarative/examples/quickcontrols/gallery/CMakeFiles/galleryexample.dir/.rcc/qmlcache/galleryexample_gallery_qml.cpp.o"
+          ],
+          "links": [
+            "CXX executable qtdeclarative/examples/quickcontrols/gallery/galleryexample"
+          ],
+          "sha256": "cd403cc3481109a21dd788d1810391ffd7c6a2fe36c86a308f3f15bc0b7255f0"
+        },
+        {
+          "driver": "gcc",
+          "ms": 2318.007,
+          "objects": [
+            "qtdeclarative/examples/quickcontrols/gallery/CMakeFiles/galleryexample.dir/.qt/rcc/qrc_galleryexample_raw_qml_0.cpp.o",
+            "qtdeclarative/examples/quickcontrols/gallery/CMakeFiles/galleryexample.dir/.rcc/qmlcache/galleryexample_gallery_qml.cpp.o"
+          ],
+          "links": [
+            "CXX executable qtdeclarative/examples/quickcontrols/gallery/galleryexample"
+          ],
+          "sha256": "bde26c5b8edabb2874341604d704960130bc998e502c71beaf93132363e188a7"
+        }
+      ]
+    },
+    {
+      "round": 4,
+      "step": "header",
+      "samples": [
+        {
+          "driver": "gcc",
+          "ms": 3534.024,
+          "objects": [
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/.rcc/qmlcache/contactlistexample_ContactDelegate.ui_qml.cpp.o",
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/.rcc/qmlcache/contactlistexample_ContactDialog_qml.cpp.o",
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/.rcc/qmlcache/contactlistexample_ContactForm.ui_qml.cpp.o",
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/.rcc/qmlcache/contactlistexample_ContactList_qml.cpp.o",
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/.rcc/qmlcache/contactlistexample_ContactView.ui_qml.cpp.o",
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/.rcc/qmlcache/contactlistexample_SectionDelegate.ui_qml.cpp.o",
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/.rcc/qmlcache/contactlistexample_designer/Backend/ContactModel_qml.cpp.o",
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/contactlistexample_autogen/mocs_compilation.cpp.o",
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/contactlistexample_qmltyperegistrations.cpp.o",
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/contactmodel.cpp.o"
+          ],
+          "links": [
+            "CXX executable qtdeclarative/examples/quickcontrols/contactlist/contactlistexample"
+          ],
+          "sha256": "d1d0cbbb992625145ab74edc712e27ef0fa492a4b8d72d24b9ac5142857a34fc"
+        },
+        {
+          "driver": "igcc",
+          "ms": 3359.503,
+          "objects": [
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/.rcc/qmlcache/contactlistexample_ContactDelegate.ui_qml.cpp.o",
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/.rcc/qmlcache/contactlistexample_ContactDialog_qml.cpp.o",
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/.rcc/qmlcache/contactlistexample_ContactForm.ui_qml.cpp.o",
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/.rcc/qmlcache/contactlistexample_ContactList_qml.cpp.o",
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/.rcc/qmlcache/contactlistexample_ContactView.ui_qml.cpp.o",
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/.rcc/qmlcache/contactlistexample_SectionDelegate.ui_qml.cpp.o",
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/.rcc/qmlcache/contactlistexample_designer/Backend/ContactModel_qml.cpp.o",
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/contactlistexample_autogen/mocs_compilation.cpp.o",
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/contactlistexample_qmltyperegistrations.cpp.o",
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/contactmodel.cpp.o"
+          ],
+          "links": [
+            "CXX executable qtdeclarative/examples/quickcontrols/contactlist/contactlistexample"
+          ],
+          "sha256": "55edfbc1068091d1e38be5b088609be1ca18cd6657ac946808cfe75aac951de6"
+        }
+      ]
+    },
+    {
+      "round": 0,
+      "step": "restore",
+      "samples": [
+        {
+          "driver": "igcc",
+          "ms": 3644.178,
+          "objects": [
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/.rcc/qmlcache/contactlistexample_ContactDelegate.ui_qml.cpp.o",
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/.rcc/qmlcache/contactlistexample_ContactDialog_qml.cpp.o",
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/.rcc/qmlcache/contactlistexample_ContactForm.ui_qml.cpp.o",
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/.rcc/qmlcache/contactlistexample_ContactList_qml.cpp.o",
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/.rcc/qmlcache/contactlistexample_ContactView.ui_qml.cpp.o",
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/.rcc/qmlcache/contactlistexample_SectionDelegate.ui_qml.cpp.o",
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/.rcc/qmlcache/contactlistexample_designer/Backend/ContactModel_qml.cpp.o",
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/contactlistexample_autogen/mocs_compilation.cpp.o",
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/contactlistexample_qmltyperegistrations.cpp.o",
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/contactmodel.cpp.o",
+            "qtdeclarative/examples/quickcontrols/gallery/CMakeFiles/galleryexample.dir/.qt/rcc/qrc_galleryexample_raw_qml_0.cpp.o",
+            "qtdeclarative/examples/quickcontrols/gallery/CMakeFiles/galleryexample.dir/.rcc/qmlcache/galleryexample_gallery_qml.cpp.o",
+            "qtdeclarative/examples/quickcontrols/gallery/CMakeFiles/galleryexample.dir/gallery.cpp.o"
+          ],
+          "links": [
+            "CXX executable qtdeclarative/examples/quickcontrols/gallery/galleryexample",
+            "CXX executable qtdeclarative/examples/quickcontrols/contactlist/contactlistexample"
+          ],
+          "sha256": "c0ee92dcf08498342b9b32baa8ef873da806935c2cc8a0d46c48aaff7ee00a4e"
+        },
+        {
+          "driver": "gcc",
+          "ms": 4052.583,
+          "objects": [
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/.rcc/qmlcache/contactlistexample_ContactDelegate.ui_qml.cpp.o",
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/.rcc/qmlcache/contactlistexample_ContactDialog_qml.cpp.o",
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/.rcc/qmlcache/contactlistexample_ContactForm.ui_qml.cpp.o",
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/.rcc/qmlcache/contactlistexample_ContactList_qml.cpp.o",
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/.rcc/qmlcache/contactlistexample_ContactView.ui_qml.cpp.o",
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/.rcc/qmlcache/contactlistexample_SectionDelegate.ui_qml.cpp.o",
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/.rcc/qmlcache/contactlistexample_designer/Backend/ContactModel_qml.cpp.o",
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/contactlistexample_autogen/mocs_compilation.cpp.o",
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/contactlistexample_qmltyperegistrations.cpp.o",
+            "qtdeclarative/examples/quickcontrols/contactlist/CMakeFiles/contactlistexample.dir/contactmodel.cpp.o",
+            "qtdeclarative/examples/quickcontrols/gallery/CMakeFiles/galleryexample.dir/.qt/rcc/qrc_galleryexample_raw_qml_0.cpp.o",
+            "qtdeclarative/examples/quickcontrols/gallery/CMakeFiles/galleryexample.dir/.rcc/qmlcache/galleryexample_gallery_qml.cpp.o",
+            "qtdeclarative/examples/quickcontrols/gallery/CMakeFiles/galleryexample.dir/gallery.cpp.o"
+          ],
+          "links": [
+            "CXX executable qtdeclarative/examples/quickcontrols/gallery/galleryexample",
+            "CXX executable qtdeclarative/examples/quickcontrols/contactlist/contactlistexample"
+          ],
+          "sha256": "188b5d99f9d7f1faf91ea719d8951313dc7c1c873d8cd992b2aaaad3bfddb44c"
+        }
+      ]
+    },
+    {
+      "round": 0,
+      "step": "end",
+      "samples": [
+        {
+          "driver": "gcc",
+          "ms": 1013.672,
+          "objects": [],
+          "links": [],
+          "sha256": "a339946505d441caeccb183e307e1d026bc2fb92f25310b43ed38addfa5107de"
+        },
+        {
+          "driver": "igcc",
+          "ms": 1012.22,
+          "objects": [],
+          "links": [],
+          "sha256": "47f37fd476c0bd92173a056185c863e09e2d3c7490a8738c51d4cbacbd2988c7"
+        }
+      ]
+    }
+  ]
+}

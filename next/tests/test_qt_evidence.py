@@ -19,6 +19,27 @@ class QtEvidence(unittest.TestCase):
         self.addCleanup(self.work.cleanup)
         self.path = Path(self.work.name)
 
+    def test_ordered_audit(self):
+        a, b = [self.path/name for name in ("gcc", "igcc")]
+        for folder in (a, b):
+            folder.mkdir()
+            (folder/"small.o").write_bytes(b"same")
+            (folder/"large.o").write_bytes(folder.name.encode()*100)
+
+        class Listings:
+            def map(self, fn, tasks):
+                self.tasks = tasks
+                return ((folder/name).read_bytes() for folder, name in tasks)
+
+        pool = Listings()
+        initial = [("small.o", None, ["a", "b"]), ("unchanged.o", 0, ["c", "c"]),
+                   ("normalized.o", 1, ["d", "e"]), ("large.o", None, ["f", "g"])]
+        result = qt_tree.finish_classification(pool, (a, b), initial)
+        self.assertEqual([r[1] for r in result], [2, 0, 1, 3])
+        self.assertEqual([(r[0], r[2]) for r in result], [(r[0], r[2]) for r in initial])
+        self.assertEqual(pool.tasks, [(a, "large.o"), (b, "large.o"), (a, "small.o"), (b, "small.o")])
+        self.assertEqual(qt_tree.finish_classification(pool, (a, b), []), [])
+
     def test_suite(self):
         names = qt_ctest.selected()
         xml = '<testsuite tests="24" failures="0">' + ''.join(

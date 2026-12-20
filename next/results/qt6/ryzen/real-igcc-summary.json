@@ -1,0 +1,132 @@
+{
+  "cache": false,
+  "core_sha256": "c4554881d3437c6c32c934e7126a0209f6f908c4940391f904894a4c6b7b15ec",
+  "database": "cc13fc619afc0ec739e0dbf559d0ed890aee04ee604daa184a077990785c14c1",
+  "diagnostics": {
+    "c": 114,
+    "cxx": 8577,
+    "link_steps": 1573,
+    "locale_messages": 2810,
+    "spirv_messages": 25,
+    "warnings": 10758
+  },
+  "flags": "a5e23f9cdfe44c997e36e22fcd7b2731735dbf9f30ec29a8d910d515ca62dc87",
+  "glslang": "d15a2b2d903d5062d76e157967222b7065a58f90c356b5f6c756e2dee8fd2a7e",
+  "jobs": 10,
+  "link_steps": 1573,
+  "linked_with": "mold 3.0.0",
+  "logs": {
+    "-build.log": "27e99f9ce986cf5578488d816bacfc6bb02b4595a4a5f7c220e3f012e8851e35",
+    "-build.time": "c5774084e575d945a8cc6754a6d741623e169d89621254c803ae9e177dfb178e",
+    ".ninja_log": "f5f27c0f904b8e87b838e9eaefd2c2cbe1f1064f72d3398b2bddda908d1618cc"
+  },
+  "mode": "Debug",
+  "objects": {
+    "C": 114,
+    "CXX": 8577
+  },
+  "package": {
+    "cc": "022eeb6a1e860f0ef327c536ed8141250a770c6559a5a474022a18b9caa71d6d",
+    "cc1": "b76607d3f62f89797180f806fa79de5243e2cd22e254d8317a135b26d7f787d1",
+    "cc1plus": "ab9964d15bd4456932677cda84ece4db71acb7e898d151610fdbc2aab0d1413c",
+    "compiler_id": "GNU",
+    "cxx": "022eeb6a1e860f0ef327c536ed8141250a770c6559a5a474022a18b9caa71d6d",
+    "driver": "igcc",
+    "libstdcpp": "19f81de9ec7aa504126b1f217a4e72f23ec95484e89852b90a29d5f8d0f34de7",
+    "linker": "mold 3.0.0 (compatible with GNU ld)",
+    "mold": "80884498251e14c91c4d749d5719bb27d197c143ceb5eee0849bdf3b4aa10ec8",
+    "version": "16.2.0"
+  },
+  "pch": false,
+  "plan": {
+    "classes": {
+      "moc": 1712,
+      "other_generated": 494,
+      "qmlcache": 1305,
+      "resources": 673,
+      "source": 4507
+    },
+    "commands": 8691,
+    "distinct_files": 8468,
+    "languages": {
+      "C": 114,
+      "C++": 8577
+    },
+    "modules": {
+      "qtbase": 3642,
+      "qtdeclarative": 3990,
+      "qtmultimedia": 450,
+      "qtquicktimeline": 20,
+      "qtshadertools": 86,
+      "qtsvg": 41,
+      "qttools": 462
+    },
+    "normalized_sha256": "a5e23f9cdfe44c997e36e22fcd7b2731735dbf9f30ec29a8d910d515ca62dc87",
+    "optimization": {
+      "-O0": 4,
+      "-O3": 1,
+      "-Og": 8686
+    }
+  },
+  "project": "Qt 6.8.2",
+  "schema": 1,
+  "sources": "cce34e4deced1939561b5cf621afb19a315d375b835b2589d6b9b0864bccea45",
+  "system": "x86_64",
+  "target": "all",
+  "timing": {
+    "last_edge_ms": 1934325,
+    "object_count": 8691,
+    "seconds": 1934.33,
+    "slowest": [
+      [
+        38815,
+        "qtbase/tests/auto/corelib/kernel/qmetatype/CMakeFiles/tst_qmetatype.dir/tst_qmetatype3.cpp.o"
+      ],
+      [
+        28017,
+        "qtbase/tests/auto/corelib/kernel/qmetatype/CMakeFiles/tst_qmetatype.dir/tst_qmetatype.cpp.o"
+      ],
+      [
+        24349,
+        "qtbase/tests/auto/corelib/kernel/qvariant/CMakeFiles/tst_qvariant.dir/tst_qvariant.cpp.o"
+      ],
+      [
+        23293,
+        "qtbase/tests/auto/corelib/thread/qfuture/CMakeFiles/tst_qfuture.dir/tst_qfuture.cpp.o"
+      ],
+      [
+        23110,
+        "qtdeclarative/src/qmldom/CMakeFiles/QmlDomPrivate.dir/qqmldomtop.cpp.o"
+      ],
+      [
+        22476,
+        "qtdeclarative/tests/auto/qmldom/combined/CMakeFiles/tst_dom_all.dir/tst_dom_all_autogen/mocs_compilation.cpp.o"
+      ],
+      [
+        21126,
+        "qtdeclarative/tests/auto/qmldom/domitem/CMakeFiles/tst_qmldomitem.dir/tst_qmldomitem_autogen/mocs_compilation.cpp.o"
+      ],
+      [
+        20548,
+        "qtdeclarative/src/qmldom/CMakeFiles/QmlDomPrivate.dir/qqmldomastcreator.cpp.o"
+      ],
+      [
+        20288,
+        "qtdeclarative/src/quicklayouts/CMakeFiles/QuickLayouts.dir/qquickstacklayout.cpp.o"
+      ],
+      [
+        20092,
+        "qtdeclarative/src/qmldom/CMakeFiles/QmlDomPrivate.dir/qqmldomitem.cpp.o"
+      ]
+    ],
+    "sum_object_ms": {
+      "moc": 1090039,
+      "other_generated": 1028800,
+      "qmlcache": 1945645,
+      "resources": 23478,
+      "source": 11924851
+    }
+  },
+  "unity": false,
+  "warning_set": "081a51539958d8bf7b84dbb6b05ebdae2b1116a615f4afe2367f5592bd12c4f6"
+}

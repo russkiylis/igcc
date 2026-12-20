@@ -36,6 +36,9 @@ qt_run tests gcc
 qt_run tests igcc
 python3 -B "$repo/next/tests/qt_ctest.py" results/ctest.json --results results
 qt_run edits gcc
+python3 -B "$repo/next/tools/qt_costs.py" results --logs results
+python3 -B "$repo/next/tests/qt_svg.py" results/svg.json --build . --tools "$lab/tools"
+python3 -B "$repo/next/tests/qt_svg.py" results/svg.json
 ~~~
 
 - The timer covers the Ninja build including code generators and linking. Configuration, testing, object inspection and source extraction are separate. A clean build starts without objects. Filesystem caches can still be warm. Use a new directory for every repetition and reverse the compiler order.
@@ -43,7 +46,8 @@ qt_run edits gcc
 - Qt tests whether the compiler can produce a precompiled header during configuration. The plan checker rejects its use in the build and checks the timed Ninja log. The only permitted PCH artifact belongs to that configuration probe.
 - `edits gcc` runs **both** GNU builds. It alternates their order across four rounds. The [three edits](../../../bench/github/edits.py) affect the Gallery example's application name, a QML width and metadata in Contact List's model header. The runner checks rebuilt objects, links, an idle run before and after, and restores the sources. Results go to `results/edits/edits.json`. Use this only on the disposable Qt tree.
 - For a separate Clang run use `qt_run configure clang`, `qt_run build clang` and `qt_run tests clang`. Pass all three summaries to `verify` and use a fresh CTest summary with `--clang`. Qt can choose different flags for Clang. GNU and Clang plans are checked separately.
-- For the laptop replace `--target all --jobs 10` with `--target Core --jobs 4`. Omit `tests` and `edits`, which require the full targets. A configured project with over 8,000 commands does not mean all those objects were built.
+- The optional SVG replay uses the compilation database without invoking Ninja or linking. It runs each group of 41 objects four times per compiler and verifies each new object against the same compiler’s original object after stopping the timer.
+- For the laptop replace `--target all --jobs 10` with `--target Core --jobs 4`. Omit `tests`, `edits` and the two `qt_svg.py` commands, which require the full targets. A configured project with over 8,000 commands does not mean all those objects were built.
 
 ## Compare code on identical inputs
 
@@ -62,6 +66,8 @@ The default is a full replay. To restrict it to **every** object with a differen
 
 Собирай в отдельном каталоге Debian 13. Первый блок загружает зафиксированные версии инструментов и исходников. Перед полной сборкой `prepare` добавляет один заголовок в общую тестовую копию Qt. Исходный архив остаётся прежним. Для одной QtCore этот шаг пропусти.
 
-Во втором блоке сначала проверь планы. Должны совпасть команды GNU после замены путей, число объектов и флаги. Время считаем от запуска Ninja до завершения, вместе с генерацией кода и линковкой. Настройка CMake и тесты в него не входят. Для повторения бери свежий каталог и меняй порядок компиляторов. Если доступен только ноутбук, замени цель на `Core` и число задач на 4. Полные тесты и правки примеров тогда пропусти.
+Во втором блоке сначала проверь планы. Должны совпасть команды GNU после замены путей, число объектов и флаги. Время считаем от запуска Ninja до завершения, вместе с генерацией кода и линковкой. Настройка CMake и тесты в него не входят. Для повторения бери свежий каталог и меняй порядок компиляторов. Если доступен только ноутбук, замени цель на `Core` и число задач на 4. Полные тесты, правки примеров и оба вызова `qt_svg.py` тогда пропусти.
+
+Дополнительный запуск `qt_svg.py` повторяет каждую из 41 компиляции Qt SVG четыре раза на каждом компиляторе без линковки. После каждого замера он проверяет байты объектов по исходной сборке тем же компилятором.
 
 Команда `edits gcc` меняет три файла примеров и запускает обе сборки после каждой правки. Сценарий проверяет список затронутых объектов и линковок, затем возвращает исходники на место. Встроенные тесты отдельно проверяют поведение Qt. Третий блок нужен, чтобы разобраться с отличиями объектных файлов. Он подставляет исходные программы GNU GCC 16.2.0 при тех же заголовках, что у igcc. Параметр `--differences` ограничивает выборку объектами с отличающимся дизассемблированным кодом.
