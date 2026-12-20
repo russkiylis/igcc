@@ -55,17 +55,33 @@ X86_LOG = f"""igcc ({X86_VERSION}) unstable; urgency=medium
 """
 
 
-def transform(name, data, *, options=False, x86=False):
+VIS_PATCH = "15e5f7ed38c8d1e292ea52c3a05e3666cbb4282ea8f1fb496c369ca275c25f37"
+VIS_SOURCE = "47d70067cb2cec1b5a5efc9f6660e72786d39b92bfcbfe5c3850e0007a2d1e55"
+VIS_VERSION = "0.4.1~exp6"
+VIS_LOG = f"""igcc ({VIS_VERSION}) unstable; urgency=medium
+
+  * Add an amd64 experiment with visibility of simple C++ types and signatures.
+  * Keep exp5 target validation, location indexing and ELF backtraces.
+
+ -- igcc local builds <igcc@localhost.invalid>  Sun, 20 Dec 2026 19:07:00 +0300
+
+"""
+
+
+def transform(name, data, *, options=False, x86=False, visibility=False):
     if name == "VERSION":
-        return ((X86_VERSION if x86 else OPT_VERSION if options else VERSION) + "\n").encode()
+        version = X86_VERSION if x86 else OPT_VERSION if options else VERSION
+        return ((VIS_VERSION if visibility else version) + "\n").encode()
     if name == "packaging/changelog":
-        return ((X86_LOG if x86 else OPT_LOG if options else "") + CHANGELOG).encode() + data
+        log = X86_LOG if x86 else OPT_LOG if options else ""
+        return ((VIS_LOG if visibility else "") + log + CHANGELOG).encode() + data
     if name == "tools/build-gcc":
         if x86:
             anchor = b"for change in amd64-scanner amd64-memory;"
             if data.count(anchor) != 1:
                 raise ValueError("unexpected amd64 build recipe")
-            data = data.replace(anchor, anchor[:-1] + b" ixreuse;")
+            layer = b" simple-type-visibility" if visibility else b""
+            data = data.replace(anchor, anchor[:-1] + b" ixreuse" + layer + b";")
         extra = b"location-index optbytes" if options else b"location-index"
         need = b" || ! -e stamps/igcc-optbytes" if options else b""
         for before, after in (
@@ -81,6 +97,8 @@ def transform(name, data, *, options=False, x86=False):
         rows = data.splitlines()
         if x86 and name == "patches/gcc14-amd64.sha256":
             rows.append(f"{X86_SOURCE}  gcc/config/i386/i386-options.cc".encode())
+            if visibility:
+                rows.append(f"{VIS_SOURCE}  gcc/cp/decl2.cc".encode())
         if options:
             rows.append(f"{OPT_SOURCE}  gcc/tree.cc".encode())
         rows.extend(f"{digest}  {path}".encode() for path, digest in UPDATED.items())
@@ -88,7 +106,8 @@ def transform(name, data, *, options=False, x86=False):
     return data
 
 
-def stage(dest, *, options=False, x86=False):
+def stage(dest, *, options=False, x86=False, visibility=False):
+    x86 = x86 or visibility
     if options and x86:
         raise ValueError("use one GCC change per experiment")
     patch = (HERE / "location-index.patch").read_bytes()
@@ -105,6 +124,11 @@ def stage(dest, *, options=False, x86=False):
         if sha256(body).hexdigest() != X86_PATCH:
             raise ValueError("unexpected target reuse patch")
         extra_patches["ixreuse"] = body
+    if visibility:
+        body = (HERE.parent / "walk/visibility2.patch").read_bytes()
+        if sha256(body).hexdigest() != VIS_PATCH:
+            raise ValueError("unexpected visibility patch")
+        extra_patches["simple-type-visibility"] = body
     snapshot = subprocess.check_output(["git", "archive", "--format=tar", BASE], cwd=HERE.parents[1])
     with tarfile.open(fileobj=io.BytesIO(snapshot)) as src, tarfile.open(dest, "x:gz", compresslevel=1) as out:
         changed = set()
@@ -113,7 +137,7 @@ def stage(dest, *, options=False, x86=False):
                 out.addfile(entry)
                 continue
             original = src.extractfile(entry).read()
-            data = transform(entry.name, original, options=options, x86=x86)
+            data = transform(entry.name, original, options=options, x86=x86, visibility=visibility)
             if data != original:
                 changed.add(entry.name)
             entry.size = len(data)
@@ -132,7 +156,8 @@ if __name__ == "__main__":
     p = ArgumentParser(description=__doc__)
     p.add_argument("dest", type=Path)
     g = p.add_mutually_exclusive_group()
+    g.add_argument("--visibility", action="store_true", help="add C++ visibility shortcut on exp5 (exp6)")
     g.add_argument("--x86", action="store_true", help="reuse x86 target pragma validation on exp3 (exp5)")
     g.add_argument("--options", action="store_true", help="include exact optimization state lookup (exp4)")
     args = p.parse_args()
-    stage(args.dest, options=args.options, x86=args.x86)
+    stage(args.dest, options=args.options, x86=args.x86, visibility=args.visibility)

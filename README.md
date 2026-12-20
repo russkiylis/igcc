@@ -83,7 +83,7 @@ igcc ships its own patched GCC `cc1` and `cc1plus`. We build those executables w
 
 **Known limits.** OpenMP, OpenACC, plugins, custom specs and response files take the system path. Heavy Debug compiles can use more memory. A Ryzen test reached 702 MiB per process versus 595 MiB. Pilot crash backtraces may omit function names. We isolated [one three-byte code generation difference](review/qt-codegen/hb-blob.md) in bundled HarfBuzz. The experimental fix is separate from v0.4.0.
 
-**In the lab · amd64.** [Reusing x86 target checks](review/options/) saved **2.11%** on eight Qt 6 objects relative to the same compiler without this change. The full experimental build took 9.87 s vs 13.01 s with GCC on a small Qt 5 Debug project. A one-file edit took 2.50 s vs 3.37 s, with no PCH or cache hits. [See all three compilers](review/options/qt.svg) · [Previous experiment](review/locations/).
+**In the lab · amd64.** The latest [experimental build](review/options/) took **18.83% less time** than Debian GCC 14.2 to compile eight Qt 6 files (23.25 → 18.87 s), and 3.08% less than igcc 0.4.0 in a separate comparison. On a small Qt 5 Debug project it took 9.87 s vs 13.06 s for a clean build and 2.49 s vs 3.37 s for a one-file edit. No PCH or cache hits. [Three-compiler chart](review/options/visibility/qt.svg) · [Compatibility checks](review/options/visibility/dejagnu/).
 
 [Build on amd64](docs/AMD64-BUILD.md) · [Build on ARM64](docs/BUILD.md) · [GCC source review](review/STATUS.md) · [Roadmap](ROADMAP.md) · [Contribute](CONTRIBUTING.md) · [GPL-3.0-or-later and third-party notices](NOTICE.md)
 
@@ -168,6 +168,6 @@ ctest --test-dir build-igcc --output-on-failure
 
 **Цель 1.0** — ускорение вдвое с нуля и впятеро после свежих правок без PCH. До неё ещё есть работа.
 
-**В лаборатории · amd64.** [Повторное использование проверок x86](review/options/) сократило время сборки восьми объектов Qt 6 на **2,11%** относительно igcc без этой правки. Весь экспериментальный компилятор собрал небольшой проект Qt 5 в Debug за 9,87 с против 13,01 с у GCC. После правки одного файла вышло 2,50 с против 3,37 с, без PCH и попаданий в кеш. [Сравнение трёх компиляторов](review/options/qt-ru.svg) · [Предыдущий опыт](review/locations/).
+**В лаборатории · amd64.** [Экспериментальная сборка](review/options/) сократила время компиляции восьми файлов Qt 6 на **18,83%** относительно GCC 14.2 в Debian (23,25 → 18,87 с). В отдельном сравнении с igcc 0.4.0 экономия составила 3,08%. Небольшой проект Qt 5 в Debug собрался за 9,87 с против 13,06 с у GCC, после правки одного файла — за 2,49 с против 3,37 с. Без PCH и попаданий в кеш. [Сравнение трёх компиляторов](review/options/visibility/qt-ru.svg) · [Проверки совместимости](review/options/visibility/dejagnu/).
 
 [Сборка amd64](docs/AMD64-BUILD.md) · [Сборка ARM64](docs/BUILD.md) · [Дорожная карта](ROADMAP.md) · [Ревью GCC](review/STATUS.md) · [Как помочь](CONTRIBUTING.md) · [Лицензии](NOTICE.md)

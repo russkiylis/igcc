@@ -25,10 +25,12 @@ def render(steps, ru, version="0.4.1~exp3"):
 if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--write", action="store_true")
-    parser.add_argument("--version", choices=["exp3", "exp5"], default="exp3")
+    parser.add_argument("--version", choices=["exp3", "exp5", "exp6"], default="exp3")
     args = parser.parse_args()
     folder = HERE if args.version == "exp3" else HERE.parent / "options"
     subdir = "full" if args.version == "exp3" else "x86"
+    if args.version == "exp6":
+        folder, subdir = folder / "visibility", "."
     data = json.loads((folder / subdir / "qt-edit-Debug.json").read_text())
     version = "0.4.1~" + args.version
     results = summarize(data, "ryzen", version=version)

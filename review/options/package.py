@@ -32,7 +32,7 @@ def package(directory, candidate, parent, parent_dir, timing_only=False):
             for exe, pair in baseline["compilers"].items()), "different GCC or option cases")
     from evidence import check_diagnostics
     check_diagnostics(load(directory / "diagnostics.json"), hashes[parent], candidate, hashes[candidate])
-    if candidate == "exp5":
+    if candidate in ("exp5", "exp6"):
         system_data = load(directory / "system.json")
         system.check(system_data, data["compilers"])
         pre = load(HERE / "data/amd64/ix-system.json")
@@ -47,11 +47,12 @@ if __name__ == "__main__":
     p = ArgumentParser(description=__doc__)
     p.add_argument("--run-diagnostics", type=Path, metavar="FRONTENDS")
     p.add_argument("--directory", type=Path)
-    p.add_argument("--version", choices=["exp4", "exp5"], default="exp4")
+    p.add_argument("--version", choices=["exp4", "exp5", "exp6"], default="exp4")
     p.add_argument("--timing-only", action="store_true")
     args = p.parse_args()
-    directory = args.directory or HERE / ("full" if args.version == "exp4" else "x86")
+    directory = args.directory or HERE / {"exp4": "full", "exp5": "x86", "exp6": "visibility"}[args.version]
+    parent, folder = ("exp5", HERE / "x86") if args.version == "exp6" else ("exp3", LOC / "full")
     if args.run_diagnostics:
-        run_diagnostics(args.run_diagnostics, directory / "diagnostics.json", "exp3", args.version)
+        run_diagnostics(args.run_diagnostics, directory / "diagnostics.json", parent, args.version)
     else:
-        package(directory, args.version, "exp3", LOC / "full", args.timing_only)
+        package(directory, args.version, parent, folder, args.timing_only)

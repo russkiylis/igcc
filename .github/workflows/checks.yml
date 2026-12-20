@@ -45,9 +45,12 @@ jobs:
           python3 -B review/options/x86.py review/options/data/amd64/ix-count.json --screen
           python3 -B review/options/package.py
           python3 -B review/options/package.py --version exp5
+          python3 -B review/options/package.py --version exp6
+          python3 -B review/options/dejagnu.py review/options/visibility
           python3 -B tests/x86_targets.py review/options/x86/targets --hashes review/options/x86/exp5.sha256
           python3 -B review/options/intrinsics.py review/options/x86/intrinsic.json
           python3 -B review/locations/edits.py --version exp5
+          python3 -B review/locations/edits.py --version exp6
           python3 -B review/profiles/qt.py review/profiles/data/qt-040.json.gz
           python3 -B review/scopes/test_screen.py
           python3 -B review/walk/test_offline.py
