@@ -100,6 +100,19 @@ class Logging(unittest.TestCase):
         self.assertEqual(self.events.stat().st_mode & 0o777, 0o700)
         self.assertEqual(next(self.events.glob("*.json")).stat().st_mode & 0o777, 0o600)
 
+    def test_versioned_driver_and_dialect_allowlist(self):
+        name = self.dir/"ig++-16"
+        name.symlink_to("/usr/bin/false")
+        r = self.call(str(name), "-std=c++03", "-std=gnu++2c", "-std=c++26",
+                      "-std=secret", "-DPRIVATE=1", "project.cpp")
+        self.assertNotEqual(r.returncode, 0)
+        event, = self.records()
+        self.assertEqual(event["tool"], "ig++-16")
+        self.assertEqual(event["options"], ["-std=c++03", "-std=gnu++2c", "-std=c++26"])
+        self.assertIsNone(event["build"])
+        for secret in ("secret", "PRIVATE", "project.cpp", str(self.dir)):
+            self.assertNotIn(secret, json.dumps(event))
+
     def test_success(self):
         self.assertEqual(self.call("/bin/echo", "hi").stdout, b"hi\n")
         self.assertFalse(self.events.exists())

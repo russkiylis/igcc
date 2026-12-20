@@ -24,19 +24,23 @@ FRAME = re.compile(rb"0x[0-9a-fA-F]{1,16}[ \t]+"
                    rb"([A-Za-z_][A-Za-z0-9_]*(?:::[~A-Za-z_][A-Za-z0-9_]*)*)"
                    rb"(?:[ \t]*\(.*\))?(?: \[clone [A-Za-z0-9_.]+\])?[ \t]*")
 WRAPPERS = {b"internal_error", b"internal_error_no_backtrace", b"fancy_abort", b"crash_signal"}
-TOOLS = {"gcc", "g++", "gcc-14", "g++-14", "cc", "c++", "igcc", "ig++", "igcc-rs",
-         "clang", "clang++", "clang-19", "clang++-19"}
+TOOLS = {"gcc", "g++", "cc", "c++", "igcc", "ig++", "igcc-rs", "clang", "clang++"}
+TOOLS.update(f"{tool}-{major}" for tool in ("gcc", "g++", "igcc", "ig++")
+             for major in (13, 14, 15, 16))
+TOOLS.update(f"{tool}-{major}" for tool in ("clang", "clang++") for major in (19, 23))
 STAGES = {"-c": "object", "-S": "assembly", "-E": "preprocess", "-fsyntax-only": "syntax"}
 KINDS = {"signal", "internal", "diagnostic", "linker", "resource", "missing-file",
          "option", "failed", "diagnostic-abort", "silent-failure", "diagnostic-file"}
 FILE_OUTPUT = {"-fdiagnostics-format=json-file", "-fdiagnostics-format=sarif-file"}
 OPTIONS = {"-O0", "-O1", "-O2", "-O3", "-Os", "-Ofast", "-Og", "-Oz", "-g", "-flto",
-           "-fopenmp", "-pthread", "-std=c11", "-std=c17", "-std=c23", "-std=c++11",
-           "-std=c++14", "-std=c++17", "-std=c++20", "-std=c++23", "-std=gnu++17",
-           "-std=gnu++20", "-std=gnu++23", "-Wall", "-Werror", "-Wextra", "-fPIC",
+           "-fopenmp", "-pthread", "-std=c11", "-std=c17", "-std=c23", "-Wall", "-Werror", "-Wextra", "-fPIC",
            "-pipe", "-fuse-ld=mold", "-fuse-ld=bfd", "-fuse-ld=lld", "-MD", "-MMD",
            "-fdiagnostics-format=json", "-fdiagnostics-format=json-stderr",
            "-fdiagnostics-format=sarif-stderr"} | FILE_OUTPUT
+# Keep this list closed. Never record arbitrary values passed to -std=.
+OPTIONS.update(f"-std={prefix}++{dialect}" for prefix in ("c", "gnu")
+               for dialect in ("98", "03", "11", "0x", "1y", "14", "1z", "17",
+                               "2a", "20", "2b", "23", "2c", "26"))
 
 
 def directory():
