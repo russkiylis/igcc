@@ -1,0 +1,40 @@
+{
+  "seed": 14020,
+  "cases_sha256": "28b4f4d09f8a492b68b0f1c255d5e0c4f71358c1ee3c8ff5fa3ca21e6f10a3ae",
+  "groups": [
+    [
+      "gcc",
+      "gnu89",
+      "gcc.c-torture/execute/*.c"
+    ],
+    [
+      "g++",
+      "gnu++20",
+      "g++.dg/**/*.C"
+    ]
+  ],
+  "candidate": "installed",
+  "results": {
+    "gcc": {
+      "same_object": 1464,
+      "same_rejection": 36
+    },
+    "g++": {
+      "same_rejection": 525,
+      "same_object": 975
+    }
+  },
+  "upstream_crashes": [],
+  "assembler_temp_names": [],
+  "differences": [],
+  "frontends": {
+    "cc1": {
+      "reference": "f78b2789e2afca56445719acc6ae844e35561befa6538eafe2c1c951973bd3c2",
+      "trial": "90f70953fea38df32834004f5dc1d979f3b2cebbba515848a7aadc5138b36d69"
+    },
+    "cc1plus": {
+      "reference": "41fccf15c457ec6c64cb22d72b370c5a0157548a5e3c3b96a47d3fb05d3c8cbb",
+      "trial": "7564a16f56892f527cc482c76de2e1973b69351577d571c4794e8c93b67f0bbf"
+    }
+  }
+}

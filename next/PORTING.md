@@ -33,3 +33,9 @@ The reference for this branch is the [released GNU compiler](https://gcc.gnu.org
 В GCC 16 уже вошли два полезных изменения по поиску имён и освобождению памяти PCH. Их повторный перенос исключён. Для семи файлов проверяем точную исходную и конечную версию. Шесть групп правок затрагивают чтение длинных строк, закрытие файла PCH, видимость типов C++, сборщик мусора, поиск специальных символов и обработку атрибутов функций на x86.
 
 Старый индекс позиций в исходниках нельзя переносить целиком. В GCC 16 номер позиции имеет 64 бита. Его замена пока живёт отдельно. Влияние правок на скорость проверяем раньше длинных тестов совместимости. Сравнение с новой версией обычного GCC проводим на тех же заголовках, библиотеках и настройках проекта.
+
+## Native linker settings in the Debian package
+
+GCC 16.2 chooses between reading a primary `specs` file and calling `init_spec` in `gcc/gcc.cc`. Installing only two sections for the mold fallback in the first experimental package suppressed target defaults, including `--eh-frame-hdr` and `--build-id`. On arm64 the same object code linked into an executable that terminated on a caught C++ exception. Never use the earlier exp1 package for deployment.
+
+Starting with exp2, [the generator](tools/mold-specs) preserves the complete pristine driver dump, checking both linker settings, and substitutes two library patterns only in the existing mold-specific branches. [The regression test](tests/unwind) checks the produced executable and unwinding across a shared library boundary. No code-generation flags or front ends changed in this fix.

@@ -1,0 +1,56 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# A successful compile cannot detect a missing PT_GNU_EH_FRAME at link time.
+set -euo pipefail
+export LC_ALL=C IGCC_CACHE=0 IGCC_PIPE=0 IGCC_LD=system
+ulimit -c 0
+bin=${IGCC_BINDIR:-/usr/bin}
+cxx="$bin/ig++"
+test "$("$cxx" -dumpfullversion)" = 16.2.0
+tmp=$(mktemp -d)
+trap 'rm -rf -- "$tmp"' EXIT
+cd "$tmp"
+export LD_LIBRARY_PATH="$tmp:$(dirname "$("$cxx" -print-file-name=libstdc++.so.6)")${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+cat >throw.cc <<'EOF'
+struct Guard {
+    int *p;
+    ~Guard() { ++*p; }
+};
+extern "C" void raise_value(int *unwound) {
+    Guard guard = {unwound};
+    throw 42;
+}
+EOF
+cat >catch.cc <<'EOF'
+extern "C" void raise_value(int *);
+int main() {
+    int unwound = 0;
+    try { raise_value(&unwound); }
+    catch (int value) { return value == 42 && unwound == 1 ? 0 : 1; }
+    return 2;
+}
+EOF
+check_elf() {
+    readelf -lW "$1" > program.txt
+    grep -q 'GNU_EH_FRAME' program.txt
+    readelf -nW "$1" > notes.txt
+    grep -q 'Build ID:' notes.txt
+}
+for mode in default mold; do
+    flags=()
+    if [[ $mode == mold ]]; then
+        command -v ld.mold >/dev/null || continue
+        flags+=(-fuse-ld=mold)
+    fi
+    for dialect in c++98 c++20; do
+        "$cxx" "${flags[@]}" -std="$dialect" throw.cc catch.cc -o single
+        check_elf single
+        ./single
+        "$cxx" "${flags[@]}" -std="$dialect" -fPIC -shared throw.cc -o libthrow.so
+        "$cxx" "${flags[@]}" -std="$dialect" catch.cc -L. -lthrow -o cross
+        check_elf libthrow.so
+        check_elf cross
+        ./cross
+        echo "$mode $dialect executable and shared unwinding OK"
+    done
+done

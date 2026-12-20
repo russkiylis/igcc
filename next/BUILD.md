@@ -32,7 +32,7 @@ Extract the matching source archive, enter its top directory and run `sha256sum 
 Choose the file for your architecture. Keep a copy of any earlier igcc package you may want to restore. Installing the development package upgrades the `igcc` package.
 
 ```sh
-sudo apt install "./dist/igcc_0.5.0~exp1_$(dpkg --print-architecture).deb"
+sudo apt install "./dist/igcc_0.5.0~exp2_$(dpkg --print-architecture).deb"
 ig++ -dumpfullversion
 ig++ -std=c++17 program.cpp -o program
 igcc-run ./program

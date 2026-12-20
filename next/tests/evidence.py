@@ -20,7 +20,7 @@ def load(path):
 
 def programs(info):
     lines = info.read_text().splitlines()
-    require(lines[:2] == ["igcc 0.5.0~exp1", "GNU GCC 16.2.0"] and
+    require(lines[0] in ("igcc 0.5.0~exp1", "igcc 0.5.0~exp2") and lines[1] == "GNU GCC 16.2.0" and
             lines[2] in ("target x86_64-linux-gnu", "target aarch64-linux-gnu")
             and lines[3] == "frontends native bolt", "unexpected package")
     rows = [line.split("  ") for line in lines if re.fullmatch("[0-9a-f]{64}  [^ ]+", line)]

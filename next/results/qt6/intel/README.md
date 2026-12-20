@@ -1,6 +1,6 @@
 # QtCore 6.8.2 · Intel Core i3 M 380
 
-**62.45 seconds saved in one clean build.** The 0.5.0 preview installed from the same amd64 package as on Ryzen ran on this older CPU without AVX. Both GNU drivers built 358 objects from the same normalized commands. The normalized compiler warning lines matched including multiplicities.
+**62.45 seconds saved in one clean build.** This historical run used exp1 on a CPU without AVX. Its linker settings broke C++ exception handling. The [corrected settings](../../../PORTING.md) were checked separately on Intel. The complete exp2 run is on [Ryzen](../). Both GNU drivers built 358 objects from the same normalized commands. The normalized compiler warning lines matched including multiplicities.
 
 ![QtCore build time on a Core i3](qt-en.svg)
 
@@ -23,6 +23,8 @@
 [Reproduction commands](../REPRODUCE.md) · [Package identity](../../validation/amd64/build-info) · [Linker results](../../link-intel.json)
 
 ## По-русски
+
+Замер относится к exp1. В нём обнаружили ошибку компоновки, из-за которой программа могла аварийно завершиться при обработке исключения. На Intel отдельно проверили [исправление](../../../PORTING.md). Полный прогон exp2 выполнен на [Ryzen](../#по-русски).
 
 **На старом двухъядерном Intel без AVX выиграли 62,45 с, или 12,68% времени одной чистой сборки QtCore.** В конфигурации Qt есть 8 697 команд, но для цели Core выполнились только 358 компиляций. Полный Qt по этой цифре оценивать нельзя.
 

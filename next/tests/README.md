@@ -4,7 +4,7 @@ Use Debian 13 and a regular user account. Run the short timing comparison before
 
 ```sh
 arch=$(dpkg --print-architecture)
-bash next/tests/release "dist/igcc_0.5.0~exp1_${arch}.deb"
+bash next/tests/release "dist/igcc_0.5.0~exp2_${arch}.deb"
 make test-driver
 ```
 

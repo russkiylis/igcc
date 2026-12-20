@@ -76,6 +76,9 @@ done
     grep -Fxq "$hash  $file" "$info"
 done
 grep -Fq 'fuse-ld=mold:--push-state --as-needed -latomic --pop-state' "$lib/specs"
+# A partial primary specs file suppresses the driver's default unwind header.
+awk '/^\*link:$/ {if (getline > 0 && /--eh-frame-hdr/ && /--build-id/) found++}
+     END {exit found != 1}' "$lib/specs"
 # The plugin loader checks this literal in addition to the GCC release number.
 configuration=$(sed -n 's/^static const char configuration_arguments\[\] = "\(.*\)";$/\1/p' "$lib/plugin/include/configargs.h")
 [[ $configuration = ../* ]]
