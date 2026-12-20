@@ -11,7 +11,7 @@ if (( $# > 1 )) || [[ $# == 1 && $1 != --cmake ]]; then
 fi
 [[ $SOURCE_DATE_EPOCH =~ ^[0-9]+$ ]]
 pkg=igcc-log
-version=0.3.0
+version=0.3.1
 arch=$(dpkg --print-architecture)
 cc=/usr/bin/gcc-14
 case "$arch:$("$cc" -dumpmachine)" in

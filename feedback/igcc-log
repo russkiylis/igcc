@@ -63,16 +63,27 @@ def protect(create=False):
     return path
 
 
-def package_id(command):
-    """Identify the installed driver, not an unrelated executable with the same basename."""
+def identity(command):
+    """Only attribute native runs to the installed package. Never store arbitrary env values."""
+    name = Path(command).name
     try:
         resolved = shutil.which(command)
         if resolved and os.path.samefile(resolved, "/usr/bin/igcc"):
-            info = Path("/usr/share/doc/igcc/build-info")
-            return hashlib.sha256(info.read_bytes()).hexdigest()[:16]
+            info = Path("/usr/share/doc/igcc/build-info").read_bytes()
+            base, _, suffix = name.rpartition("-")
+            lang = "g++" if (base or name).endswith("++") else "gcc"
+            if os.getenv("IGCC_DISABLE") == "1":
+                return lang, None
+            if b"GNU GCC 16." in info:
+                major = suffix if base else os.getenv("IGCC_GCC")
+                if major == "system":
+                    return lang, None
+                if major in ("13", "14", "15"):
+                    return "i"+lang+"-"+major, None
+            return name, hashlib.sha256(info).hexdigest()[:16]
     except OSError:
         pass
-    return None
+    return name, None
 
 
 def failure_kind(cmd, code, raw, overflow):
@@ -136,9 +147,8 @@ def record(cmd, code, elapsed, data, count, overflow):
                  lines[0] if lines else b"")
     first = re.sub(rb"^.*?:[0-9]+(?::[0-9]+)?:\s*", b"", first)
     first = re.sub(rb"(?:0x[0-9a-f]+|/[^ \t:]+|\d+)", b"?", first)
-    tool = Path(cmd[0]).name
+    tool, version = identity(cmd[0])
     stage = next((STAGES[f] for f in cmd[1:] if f in STAGES), "driver")
-    version = package_id(cmd[0])
     if kind in {"diagnostic-abort", "silent-failure", "diagnostic-file"}:
         # The remaining text often only identifies a source file, not a cause.
         first = b""

@@ -5,7 +5,7 @@ export LC_ALL=C
 export SOURCE_DATE_EPOCH=${SOURCE_DATE_EPOCH:-1797414000}
 umask 022
 cd "$(dirname "$(realpath "$0")")/.."
-version=0.1.0
+version=0.2.0
 pkg=igcc-pilot
 mkdir -p build dist
 stage=$(mktemp -d "$PWD/build/pilot.XXXXXXXX")

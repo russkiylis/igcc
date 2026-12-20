@@ -73,7 +73,7 @@ def check(archive, cmake=False):
                 require(key not in fields, "repeated control field")
                 fields[key] = value.strip()
         require((fields["Package"], fields["Version"], fields["Architecture"]) ==
-                ("igcc-log", "0.3.0", arch), "unexpected package identity")
+                ("igcc-log", "0.3.1", arch), "unexpected package identity")
         require(not {"Breaks", "Conflicts", "Replaces"} & fields.keys(), "unsafe package migration")
         require(fields["Depends"].startswith("python3 (>= 3.9), libc6") and
                 not any(s in fields["Depends"].lower() for s in ("igcc", "rust", "qt")),
@@ -97,7 +97,7 @@ def check(archive, cmake=False):
         subprocess.run([sys.executable, "-B", HERE / "test.py"], cwd=tmp, env=env, check=True)
         if cmake:
             subprocess.run(["bash", HERE / "cmake-check", "--system"], cwd=tmp, env=env, check=True)
-        print("PASS igcc-log 0.3.0", arch, "native package and relocated launcher")
+        print("PASS igcc-log 0.3.1", arch, "native package and relocated launcher")
 
 
 if __name__ == "__main__":

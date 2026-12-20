@@ -347,10 +347,24 @@ class Logging(unittest.TestCase):
     @unittest.skipUnless(Path("/usr/bin/igcc").exists(), "requires igcc installed on Debian")
     def test_real_diagnostic_file(self):
         (self.dir / "problem.cc").write_text("int variable = ;\n")
-        result = self.call("ig++", "-fsyntax-only", "-fdiagnostics-format=json-file", "problem.cc")
+        result = self.call("ig++", "-fsyntax-only", "-fdiagnostics-format=sarif-file", "problem.cc")
         self.assertEqual((result.returncode, result.stderr), (1, b""))
         self.assertEqual(self.records()[0]["kind"], "diagnostic-file")
-        self.assertTrue(list(self.dir.glob("*.gcc.json")))
+        self.assertTrue(list(self.dir.glob("*.sarif")))
+
+    @unittest.skipUnless(Path("/usr/bin/ig++-16").exists(), "requires native igcc 16 on Debian")
+    def test_compatibility_identity(self):
+        (self.dir/"private.cc").write_text("int answer = missing_private_name;\n")
+        for compiler, setting, disabled in (("ig++-14", "16", "0"), ("ig++", "14", "0"),
+                                             ("ig++", "system", "0"), ("ig++-14", "14", "1"),
+                                             ("ig++-16", "14", "0")):
+            result = self.call(compiler, "-std=c++20", "-fsyntax-only", "private.cc",
+                               IGCC_GCC=setting, IGCC_DISABLE=disabled)
+            self.assertNotEqual(result.returncode, 0)
+        records = self.records()
+        self.assertEqual(sorted(r["tool"] for r in records), ["g++", "g++", "ig++-14", "ig++-14", "ig++-16"])
+        self.assertEqual([r["tool"] for r in records if r["build"]], ["ig++-16"])
+        self.assertNotIn("private", json.dumps(records))
 
 
 if __name__ == "__main__":

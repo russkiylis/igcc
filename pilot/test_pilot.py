@@ -40,7 +40,9 @@ me = P(sys.argv[0])
 name = me.name
 argv = sys.argv[1:]
 marks = me.parent
-if "--version" in argv:
+if "-dumpfullversion" in argv:
+    print("14.2.0")
+elif "--version" in argv:
     print(name, "14.2.0 CustomerName")
 elif argv[0].startswith("-print-prog-name"):
     print(marks/("candidate" if name[0]=="i" else "stock"))
@@ -284,6 +286,51 @@ class Project(unittest.TestCase):
         self.invoke("run", self.pilot, "--kind", "public")
         self.assertEqual(self.shared()["pairs"][-1]["scenario"], "no_object")
         self.assertEqual(self.shared()["pairs"][-1]["kind"], "public")
+
+    def test_automatic_major_and_mismatch(self):
+        work = self.root/"preflight"
+        work.mkdir()
+        paths = {}
+        for d in ("gcc", "g++"):
+            paths[d] = self.bin/(d+"-16")
+            for path in (paths[d], self.bin/("i"+d)):
+                path.write_text((self.bin/d).read_text().replace("14.2.0", "16.2.0"))
+                path.chmod(0o700)
+        opts = dict(linker="mold", no_cache=True, gcc_cache=False)
+        with redirect_stdout(StringIO()):
+            pilot.choose_reference(work, opts, None)
+        self.assertEqual(opts["linker"], "mold")
+        self.assertEqual(pilot.binary("g++", opts), paths["g++"])
+        paths["gcc"].write_text(paths["gcc"].read_text().replace("16.2.0", "16.1.0"))
+        with self.assertRaisesRegex(pilot.PilotError, "--gcc-bin"):
+            pilot.choose_reference(work, opts, None)
+
+    def test_versioned_gcc16(self):
+        ref = self.root/"private-compiler"
+        ref.mkdir()
+        for name in ("gcc", "g++"):
+            (self.bin/("i"+name)).write_text((self.bin/("i"+name)).read_text().replace("14.2.0", "16.2.0"))
+            path = ref/(name+"-16")
+            path.write_text((self.bin/name).read_text().replace("14.2.0", "16.2.0"))
+            path.chmod(0o700)
+        (ref/"stock").write_text("versioned")
+        (self.bin/"build-info").write_text("igcc 0.5.0~exp1\n")
+        (self.src/"CMakeLists.txt").write_text(PROJECT.replace("14.2.0", "16.2.0"))
+        self.assertIn("--gcc-bin", self.invoke("init", self.src, self.pilot, status=1))
+        self.assertFalse(self.pilot.exists())
+        self.invoke("init", self.src, self.pilot, "--gcc-bin", ref, "--no-cache")
+        info = self.shared()
+        self.assertEqual(info["linker"], "system")
+        self.assertTrue(info["pairs"][0]["same_commands"])
+        self.assertEqual(info["versions"]["package"], "0.5.0~exp1")
+        for name in ("gcc", "g++", "igcc", "ig++"):
+            self.assertEqual(info["versions"][name], "16.2.0")
+        self.assertNotIn("private-compiler", json.dumps(info))
+        self.source.write_text("edit")
+        self.invoke("run", self.pilot)
+        self.assertEqual(self.shared()["pairs"][-1]["scenario"], "new")
+        (ref/"stock").write_text("changed")
+        self.assertIn("Сменились инструменты", self.invoke("run", self.pilot, status=1))
 
     def test_missing_mold(self):
         (self.bin/"bad-linker").touch()
