@@ -1,0 +1,638 @@
+{
+  "schema": 1,
+  "version": "16.2.0",
+  "target": "x86_64-linux-gnu",
+  "tools": {
+    "plain": {
+      "cc1": "dfb0d1ca1ce1761c0fc68a66c8535d98a45a5aa9721bc00063202188201d9478",
+      "cc1plus": "0024e493f4b783daaf7e3baa75832690a3bda6b51380b407cf1c73a605049d9a"
+    },
+    "control": {
+      "cc1": "7effb2c2c7661d855a289416721bd580336517b8a21cb16cad6b54159f46a0ea",
+      "cc1plus": "2489f91a823d43406ae48d14d76f4949e1f470570dadc8c801633a1887718802"
+    },
+    "prev": {
+      "cc1": "5bc160a92272869ffb92ff89f9168adcbe8b92e37e3ba005923a3e1170fecb18",
+      "cc1plus": "f5dcd1b694dea4168479c4bfb7594e0c1609af75c187f0953966e5ccb50f66a3"
+    },
+    "native": {
+      "cc1": "a3ab67c7cce67ce0ca1af0548b801e5cfb7d9725825be270c9b3f5bb3b4dda86",
+      "cc1plus": "3aa6c2296ad02b0df750ce95140657f298ab4a3c76fb84354b798bcbf73c6f6e"
+    }
+  },
+  "rounds": 4,
+  "cases": {
+    "zlib": {
+      "source": "3b956337350f94c34987750f785587ef33d9c89ceaebb7c2afb189c956360cbe",
+      "file": "deflate.c",
+      "flags": [
+        "-std=gnu17",
+        "-O2"
+      ],
+      "rows": [
+        [
+          {
+            "tool": "native",
+            "ms": 313.604,
+            "object": "640b54e58dc336ff3e98da5e7d00a6720e7c4d24a0d00a21e01eb0a12891bccb"
+          },
+          {
+            "tool": "prev",
+            "ms": 326.984,
+            "object": "640b54e58dc336ff3e98da5e7d00a6720e7c4d24a0d00a21e01eb0a12891bccb"
+          },
+          {
+            "tool": "plain",
+            "ms": 412.486,
+            "object": "640b54e58dc336ff3e98da5e7d00a6720e7c4d24a0d00a21e01eb0a12891bccb"
+          },
+          {
+            "tool": "control",
+            "ms": 315.364,
+            "object": "640b54e58dc336ff3e98da5e7d00a6720e7c4d24a0d00a21e01eb0a12891bccb"
+          }
+        ],
+        [
+          {
+            "tool": "control",
+            "ms": 315.146,
+            "object": "640b54e58dc336ff3e98da5e7d00a6720e7c4d24a0d00a21e01eb0a12891bccb"
+          },
+          {
+            "tool": "plain",
+            "ms": 412.073,
+            "object": "640b54e58dc336ff3e98da5e7d00a6720e7c4d24a0d00a21e01eb0a12891bccb"
+          },
+          {
+            "tool": "prev",
+            "ms": 327.692,
+            "object": "640b54e58dc336ff3e98da5e7d00a6720e7c4d24a0d00a21e01eb0a12891bccb"
+          },
+          {
+            "tool": "native",
+            "ms": 313.419,
+            "object": "640b54e58dc336ff3e98da5e7d00a6720e7c4d24a0d00a21e01eb0a12891bccb"
+          }
+        ],
+        [
+          {
+            "tool": "control",
+            "ms": 315.25,
+            "object": "640b54e58dc336ff3e98da5e7d00a6720e7c4d24a0d00a21e01eb0a12891bccb"
+          },
+          {
+            "tool": "native",
+            "ms": 314.543,
+            "object": "640b54e58dc336ff3e98da5e7d00a6720e7c4d24a0d00a21e01eb0a12891bccb"
+          },
+          {
+            "tool": "prev",
+            "ms": 327.539,
+            "object": "640b54e58dc336ff3e98da5e7d00a6720e7c4d24a0d00a21e01eb0a12891bccb"
+          },
+          {
+            "tool": "plain",
+            "ms": 415.174,
+            "object": "640b54e58dc336ff3e98da5e7d00a6720e7c4d24a0d00a21e01eb0a12891bccb"
+          }
+        ],
+        [
+          {
+            "tool": "plain",
+            "ms": 412.562,
+            "object": "640b54e58dc336ff3e98da5e7d00a6720e7c4d24a0d00a21e01eb0a12891bccb"
+          },
+          {
+            "tool": "prev",
+            "ms": 326.788,
+            "object": "640b54e58dc336ff3e98da5e7d00a6720e7c4d24a0d00a21e01eb0a12891bccb"
+          },
+          {
+            "tool": "native",
+            "ms": 312.851,
+            "object": "640b54e58dc336ff3e98da5e7d00a6720e7c4d24a0d00a21e01eb0a12891bccb"
+          },
+          {
+            "tool": "control",
+            "ms": 315.405,
+            "object": "640b54e58dc336ff3e98da5e7d00a6720e7c4d24a0d00a21e01eb0a12891bccb"
+          }
+        ]
+      ]
+    },
+    "ninja": {
+      "source": "8cd8210aa7cccdc882167437fba8ab74863bc03c8e8686981c7c674ae3b42f9c",
+      "file": "build.cc",
+      "flags": [
+        "-std=c++17",
+        "-O2"
+      ],
+      "rows": [
+        [
+          {
+            "tool": "control",
+            "ms": 1194.874,
+            "object": "3b79efce9e66d5545b99bdb1e0b66e4ac3f468c9a90b73bed30a281c18efa45e"
+          },
+          {
+            "tool": "prev",
+            "ms": 1237.116,
+            "object": "3b79efce9e66d5545b99bdb1e0b66e4ac3f468c9a90b73bed30a281c18efa45e"
+          },
+          {
+            "tool": "native",
+            "ms": 1184.933,
+            "object": "3b79efce9e66d5545b99bdb1e0b66e4ac3f468c9a90b73bed30a281c18efa45e"
+          },
+          {
+            "tool": "plain",
+            "ms": 1638.101,
+            "object": "3b79efce9e66d5545b99bdb1e0b66e4ac3f468c9a90b73bed30a281c18efa45e"
+          }
+        ],
+        [
+          {
+            "tool": "plain",
+            "ms": 1649.174,
+            "object": "3b79efce9e66d5545b99bdb1e0b66e4ac3f468c9a90b73bed30a281c18efa45e"
+          },
+          {
+            "tool": "native",
+            "ms": 1187.029,
+            "object": "3b79efce9e66d5545b99bdb1e0b66e4ac3f468c9a90b73bed30a281c18efa45e"
+          },
+          {
+            "tool": "prev",
+            "ms": 1246.235,
+            "object": "3b79efce9e66d5545b99bdb1e0b66e4ac3f468c9a90b73bed30a281c18efa45e"
+          },
+          {
+            "tool": "control",
+            "ms": 1198.792,
+            "object": "3b79efce9e66d5545b99bdb1e0b66e4ac3f468c9a90b73bed30a281c18efa45e"
+          }
+        ],
+        [
+          {
+            "tool": "control",
+            "ms": 1198.739,
+            "object": "3b79efce9e66d5545b99bdb1e0b66e4ac3f468c9a90b73bed30a281c18efa45e"
+          },
+          {
+            "tool": "native",
+            "ms": 1187.008,
+            "object": "3b79efce9e66d5545b99bdb1e0b66e4ac3f468c9a90b73bed30a281c18efa45e"
+          },
+          {
+            "tool": "prev",
+            "ms": 1238.725,
+            "object": "3b79efce9e66d5545b99bdb1e0b66e4ac3f468c9a90b73bed30a281c18efa45e"
+          },
+          {
+            "tool": "plain",
+            "ms": 1640.351,
+            "object": "3b79efce9e66d5545b99bdb1e0b66e4ac3f468c9a90b73bed30a281c18efa45e"
+          }
+        ],
+        [
+          {
+            "tool": "plain",
+            "ms": 1639.272,
+            "object": "3b79efce9e66d5545b99bdb1e0b66e4ac3f468c9a90b73bed30a281c18efa45e"
+          },
+          {
+            "tool": "prev",
+            "ms": 1236.725,
+            "object": "3b79efce9e66d5545b99bdb1e0b66e4ac3f468c9a90b73bed30a281c18efa45e"
+          },
+          {
+            "tool": "native",
+            "ms": 1188.909,
+            "object": "3b79efce9e66d5545b99bdb1e0b66e4ac3f468c9a90b73bed30a281c18efa45e"
+          },
+          {
+            "tool": "control",
+            "ms": 1199.851,
+            "object": "3b79efce9e66d5545b99bdb1e0b66e4ac3f468c9a90b73bed30a281c18efa45e"
+          }
+        ]
+      ]
+    },
+    "fmt": {
+      "source": "b57f3cba7860115d82218d1539eba8126ccbda16be83f0231dc1fd996f1a22b2",
+      "file": "format.cc",
+      "flags": [
+        "-std=c++20",
+        "-O0",
+        "-g",
+        "-I$UPSTREAM/fmtlib-10.1.1+ds1/include"
+      ],
+      "rows": [
+        [
+          {
+            "tool": "control",
+            "ms": 1106.603,
+            "object": "5d13e230f962733a16a1c3db4de330ec41ab9f2d2aa6dcd70ceda4ba22b38e43"
+          },
+          {
+            "tool": "native",
+            "ms": 1095.07,
+            "object": "5d13e230f962733a16a1c3db4de330ec41ab9f2d2aa6dcd70ceda4ba22b38e43"
+          },
+          {
+            "tool": "plain",
+            "ms": 1528.443,
+            "object": "5d13e230f962733a16a1c3db4de330ec41ab9f2d2aa6dcd70ceda4ba22b38e43"
+          },
+          {
+            "tool": "prev",
+            "ms": 1159.216,
+            "object": "5d13e230f962733a16a1c3db4de330ec41ab9f2d2aa6dcd70ceda4ba22b38e43"
+          }
+        ],
+        [
+          {
+            "tool": "prev",
+            "ms": 1159.02,
+            "object": "5d13e230f962733a16a1c3db4de330ec41ab9f2d2aa6dcd70ceda4ba22b38e43"
+          },
+          {
+            "tool": "plain",
+            "ms": 1531.287,
+            "object": "5d13e230f962733a16a1c3db4de330ec41ab9f2d2aa6dcd70ceda4ba22b38e43"
+          },
+          {
+            "tool": "native",
+            "ms": 1096.378,
+            "object": "5d13e230f962733a16a1c3db4de330ec41ab9f2d2aa6dcd70ceda4ba22b38e43"
+          },
+          {
+            "tool": "control",
+            "ms": 1107.762,
+            "object": "5d13e230f962733a16a1c3db4de330ec41ab9f2d2aa6dcd70ceda4ba22b38e43"
+          }
+        ],
+        [
+          {
+            "tool": "plain",
+            "ms": 1529.338,
+            "object": "5d13e230f962733a16a1c3db4de330ec41ab9f2d2aa6dcd70ceda4ba22b38e43"
+          },
+          {
+            "tool": "prev",
+            "ms": 1165.395,
+            "object": "5d13e230f962733a16a1c3db4de330ec41ab9f2d2aa6dcd70ceda4ba22b38e43"
+          },
+          {
+            "tool": "control",
+            "ms": 1108.859,
+            "object": "5d13e230f962733a16a1c3db4de330ec41ab9f2d2aa6dcd70ceda4ba22b38e43"
+          },
+          {
+            "tool": "native",
+            "ms": 1097.963,
+            "object": "5d13e230f962733a16a1c3db4de330ec41ab9f2d2aa6dcd70ceda4ba22b38e43"
+          }
+        ],
+        [
+          {
+            "tool": "native",
+            "ms": 1097.802,
+            "object": "5d13e230f962733a16a1c3db4de330ec41ab9f2d2aa6dcd70ceda4ba22b38e43"
+          },
+          {
+            "tool": "control",
+            "ms": 1109.436,
+            "object": "5d13e230f962733a16a1c3db4de330ec41ab9f2d2aa6dcd70ceda4ba22b38e43"
+          },
+          {
+            "tool": "prev",
+            "ms": 1161.178,
+            "object": "5d13e230f962733a16a1c3db4de330ec41ab9f2d2aa6dcd70ceda4ba22b38e43"
+          },
+          {
+            "tool": "plain",
+            "ms": 1527.196,
+            "object": "5d13e230f962733a16a1c3db4de330ec41ab9f2d2aa6dcd70ceda4ba22b38e43"
+          }
+        ]
+      ]
+    },
+    "qt": {
+      "source": "eb731d91cecd73af36f2d6bd1b39c4a13f83730943521558ec498fd60a57e2b7",
+      "file": "qcustomplot.cpp",
+      "flags": [
+        "-std=c++20",
+        "-O0",
+        "-g",
+        "-I$UPSTREAM/qcustomplot-2.1.0+dfsg1",
+        "-I/usr/include/x86_64-linux-gnu/qt5/QtWidgets",
+        "-I/usr/include/x86_64-linux-gnu/qt5",
+        "-I/usr/include/x86_64-linux-gnu/qt5/QtCore",
+        "-I/usr/include/x86_64-linux-gnu/qt5/QtGui",
+        "-DQT_PRINTSUPPORT_LIB",
+        "-I/usr/include/x86_64-linux-gnu/qt5/QtPrintSupport",
+        "-DQT_WIDGETS_LIB",
+        "-DQT_GUI_LIB",
+        "-DQT_CORE_LIB"
+      ],
+      "rows": [
+        [
+          {
+            "tool": "prev",
+            "ms": 2045.662,
+            "object": "30644751f3139cc326299160d6e633da1e2a2e27009d89e2ddc11f1a7ecf9f5a"
+          },
+          {
+            "tool": "control",
+            "ms": 2073.626,
+            "object": "30644751f3139cc326299160d6e633da1e2a2e27009d89e2ddc11f1a7ecf9f5a"
+          },
+          {
+            "tool": "native",
+            "ms": 1937.142,
+            "object": "30644751f3139cc326299160d6e633da1e2a2e27009d89e2ddc11f1a7ecf9f5a"
+          },
+          {
+            "tool": "plain",
+            "ms": 3000.352,
+            "object": "30644751f3139cc326299160d6e633da1e2a2e27009d89e2ddc11f1a7ecf9f5a"
+          }
+        ],
+        [
+          {
+            "tool": "plain",
+            "ms": 2997.081,
+            "object": "30644751f3139cc326299160d6e633da1e2a2e27009d89e2ddc11f1a7ecf9f5a"
+          },
+          {
+            "tool": "native",
+            "ms": 1966.561,
+            "object": "30644751f3139cc326299160d6e633da1e2a2e27009d89e2ddc11f1a7ecf9f5a"
+          },
+          {
+            "tool": "control",
+            "ms": 2079.897,
+            "object": "30644751f3139cc326299160d6e633da1e2a2e27009d89e2ddc11f1a7ecf9f5a"
+          },
+          {
+            "tool": "prev",
+            "ms": 2046.055,
+            "object": "30644751f3139cc326299160d6e633da1e2a2e27009d89e2ddc11f1a7ecf9f5a"
+          }
+        ],
+        [
+          {
+            "tool": "native",
+            "ms": 1940.921,
+            "object": "30644751f3139cc326299160d6e633da1e2a2e27009d89e2ddc11f1a7ecf9f5a"
+          },
+          {
+            "tool": "prev",
+            "ms": 2046.388,
+            "object": "30644751f3139cc326299160d6e633da1e2a2e27009d89e2ddc11f1a7ecf9f5a"
+          },
+          {
+            "tool": "control",
+            "ms": 2079.422,
+            "object": "30644751f3139cc326299160d6e633da1e2a2e27009d89e2ddc11f1a7ecf9f5a"
+          },
+          {
+            "tool": "plain",
+            "ms": 3002.813,
+            "object": "30644751f3139cc326299160d6e633da1e2a2e27009d89e2ddc11f1a7ecf9f5a"
+          }
+        ],
+        [
+          {
+            "tool": "plain",
+            "ms": 3008.532,
+            "object": "30644751f3139cc326299160d6e633da1e2a2e27009d89e2ddc11f1a7ecf9f5a"
+          },
+          {
+            "tool": "control",
+            "ms": 2076.49,
+            "object": "30644751f3139cc326299160d6e633da1e2a2e27009d89e2ddc11f1a7ecf9f5a"
+          },
+          {
+            "tool": "prev",
+            "ms": 2045.405,
+            "object": "30644751f3139cc326299160d6e633da1e2a2e27009d89e2ddc11f1a7ecf9f5a"
+          },
+          {
+            "tool": "native",
+            "ms": 1939.254,
+            "object": "30644751f3139cc326299160d6e633da1e2a2e27009d89e2ddc11f1a7ecf9f5a"
+          }
+        ]
+      ]
+    },
+    "eigen": {
+      "source": "d4f6e80d725dc95480f36574ee80d7962a330cc2f2ee5b4a46d5d950e44a2cb1",
+      "file": "eigen.cpp",
+      "flags": [
+        "-std=c++20",
+        "-O2",
+        "-I/usr/include/eigen3"
+      ],
+      "rows": [
+        [
+          {
+            "tool": "prev",
+            "ms": 1563.591,
+            "object": "391e687c9034aa9c5b4ef5c56f26cea65bdfe58a670ad9a937b34c4305e23d7a"
+          },
+          {
+            "tool": "native",
+            "ms": 1494.705,
+            "object": "391e687c9034aa9c5b4ef5c56f26cea65bdfe58a670ad9a937b34c4305e23d7a"
+          },
+          {
+            "tool": "control",
+            "ms": 1510.477,
+            "object": "391e687c9034aa9c5b4ef5c56f26cea65bdfe58a670ad9a937b34c4305e23d7a"
+          },
+          {
+            "tool": "plain",
+            "ms": 2173.516,
+            "object": "391e687c9034aa9c5b4ef5c56f26cea65bdfe58a670ad9a937b34c4305e23d7a"
+          }
+        ],
+        [
+          {
+            "tool": "plain",
+            "ms": 2171.894,
+            "object": "391e687c9034aa9c5b4ef5c56f26cea65bdfe58a670ad9a937b34c4305e23d7a"
+          },
+          {
+            "tool": "control",
+            "ms": 1512.048,
+            "object": "391e687c9034aa9c5b4ef5c56f26cea65bdfe58a670ad9a937b34c4305e23d7a"
+          },
+          {
+            "tool": "native",
+            "ms": 1495.255,
+            "object": "391e687c9034aa9c5b4ef5c56f26cea65bdfe58a670ad9a937b34c4305e23d7a"
+          },
+          {
+            "tool": "prev",
+            "ms": 1565.369,
+            "object": "391e687c9034aa9c5b4ef5c56f26cea65bdfe58a670ad9a937b34c4305e23d7a"
+          }
+        ],
+        [
+          {
+            "tool": "plain",
+            "ms": 2179.004,
+            "object": "391e687c9034aa9c5b4ef5c56f26cea65bdfe58a670ad9a937b34c4305e23d7a"
+          },
+          {
+            "tool": "control",
+            "ms": 1510.929,
+            "object": "391e687c9034aa9c5b4ef5c56f26cea65bdfe58a670ad9a937b34c4305e23d7a"
+          },
+          {
+            "tool": "native",
+            "ms": 1494.963,
+            "object": "391e687c9034aa9c5b4ef5c56f26cea65bdfe58a670ad9a937b34c4305e23d7a"
+          },
+          {
+            "tool": "prev",
+            "ms": 1563.148,
+            "object": "391e687c9034aa9c5b4ef5c56f26cea65bdfe58a670ad9a937b34c4305e23d7a"
+          }
+        ],
+        [
+          {
+            "tool": "prev",
+            "ms": 1566.115,
+            "object": "391e687c9034aa9c5b4ef5c56f26cea65bdfe58a670ad9a937b34c4305e23d7a"
+          },
+          {
+            "tool": "native",
+            "ms": 1494.817,
+            "object": "391e687c9034aa9c5b4ef5c56f26cea65bdfe58a670ad9a937b34c4305e23d7a"
+          },
+          {
+            "tool": "control",
+            "ms": 1510.248,
+            "object": "391e687c9034aa9c5b4ef5c56f26cea65bdfe58a670ad9a937b34c4305e23d7a"
+          },
+          {
+            "tool": "plain",
+            "ms": 2173.687,
+            "object": "391e687c9034aa9c5b4ef5c56f26cea65bdfe58a670ad9a937b34c4305e23d7a"
+          }
+        ]
+      ]
+    },
+    "plot": {
+      "source": "ac923c987a114b3f845fc995adc82e104ebe358f3a50869e98a8c3f4258c13e6",
+      "file": "qcustomplot.cpp",
+      "flags": [
+        "-std=c++20",
+        "-fsyntax-only",
+        "-DQCUSTOMPLOT_COMPILE_LIBRARY",
+        "-I/usr/include/x86_64-linux-gnu/qt5/QtWidgets",
+        "-I/usr/include/x86_64-linux-gnu/qt5",
+        "-I/usr/include/x86_64-linux-gnu/qt5/QtCore",
+        "-I/usr/include/x86_64-linux-gnu/qt5/QtGui",
+        "-DQT_PRINTSUPPORT_LIB",
+        "-I/usr/include/x86_64-linux-gnu/qt5/QtPrintSupport",
+        "-DQT_WIDGETS_LIB",
+        "-DQT_GUI_LIB",
+        "-DQT_CORE_LIB"
+      ],
+      "rows": [
+        [
+          {
+            "tool": "control",
+            "ms": 2855.066,
+            "object": null
+          },
+          {
+            "tool": "native",
+            "ms": 2468.088,
+            "object": null
+          },
+          {
+            "tool": "prev",
+            "ms": 2586.273,
+            "object": null
+          },
+          {
+            "tool": "plain",
+            "ms": 4077.893,
+            "object": null
+          }
+        ],
+        [
+          {
+            "tool": "plain",
+            "ms": 4073.988,
+            "object": null
+          },
+          {
+            "tool": "prev",
+            "ms": 2588.838,
+            "object": null
+          },
+          {
+            "tool": "native",
+            "ms": 2474.44,
+            "object": null
+          },
+          {
+            "tool": "control",
+            "ms": 2854.612,
+            "object": null
+          }
+        ],
+        [
+          {
+            "tool": "control",
+            "ms": 2853.947,
+            "object": null
+          },
+          {
+            "tool": "native",
+            "ms": 2472.928,
+            "object": null
+          },
+          {
+            "tool": "plain",
+            "ms": 4080.524,
+            "object": null
+          },
+          {
+            "tool": "prev",
+            "ms": 2585.788,
+            "object": null
+          }
+        ],
+        [
+          {
+            "tool": "prev",
+            "ms": 2585.2,
+            "object": null
+          },
+          {
+            "tool": "plain",
+            "ms": 4091.307,
+            "object": null
+          },
+          {
+            "tool": "native",
+            "ms": 2467.221,
+            "object": null
+          },
+          {
+            "tool": "control",
+            "ms": 2860.205,
+            "object": null
+          }
+        ]
+      ]
+    }
+  }
+}

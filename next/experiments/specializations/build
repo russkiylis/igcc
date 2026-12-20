@@ -1,0 +1,36 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Relink four files per variant. Reuse the preceding, trusted native ThinLTO build.
+set -euo pipefail
+umask 077
+export LC_ALL=C PYTHONDONTWRITEBYTECODE=1
+here=$(dirname "$(realpath "$0")")
+work=$(realpath "$1")
+out=$(realpath -m "$2")
+native="$work/native"
+gcc="$native/optimized/gcc"
+prefix=/usr/lib/igcc/toolchains/16
+test "$EUID" -ne 0
+test -x "$prefix/bin/g++"
+test -x "$gcc/cc1plus"
+test -s "$native/compiler.profdata"
+test -f "$work/src-igcc/gcc/cp/pt.cc"
+[[ $work =~ ^/[[:alnum:]_./-]+$ && $out =~ ^/[[:alnum:]_./-]+$ ]]
+test ! -e "$out"
+mkdir "$out"
+arch="-mtune=generic"
+if [[ $(gcc-14 -dumpmachine) == x86_64-linux-gnu ]]; then arch="-march=x86-64 -mtune=generic"; fi
+flags="-O3 -g0 $arch -fno-semantic-interposition -fprofile-use=$native/compiler.profdata -flto=thin -ffunction-sections -fdata-sections"
+link="-fuse-ld=lld-19 -Wl,--emit-relocs,--threads=6,--thinlto-jobs=4,--thinlto-cache-dir=$native/thin-cache"
+for mode in control early count; do
+    dir="$out/$mode"
+    mkdir "$dir"
+    python3 -B "$here/generate.py" "$mode" "$work/src-igcc/gcc/cp/pt.cc" "$dir/pt.cc"
+    make -C "$gcc" -f Makefile -f "$here/trial.mk" igcc-trial OUT="$dir" \
+        CXX=clang++-19 CC=clang-19 CFLAGS="$flags" CXXFLAGS="$flags" LDFLAGS="$link" \
+        >"$dir/build.log" 2>&1 || { tail -12 "$dir/build.log" | cut -c1-200; exit 1; }
+    printf '#!/bin/sh\nexec %s/bin/g++ -B%s/ "$@"\n' "$prefix" "$dir" >"$dir/cxx"
+    chmod 700 "$dir/cxx"
+    test "$("$dir/cxx" -print-prog-name=cc1plus)" = "$dir/cc1plus"
+    sha256sum "$dir/cc1plus"
+done
