@@ -8,6 +8,7 @@ here=$(dirname "$(realpath "$0")")
 case ${3:-specializations} in
     specializations) unit=pt; generator="$here/generate.py" ;;
     lookup) unit=name-lookup; generator="$here/../lookup/generate.py" ;;
+    constraints) unit=constraint; generator="$here/../constraints/generate.py" ;;
     *) exit 2 ;;
 esac
 work=$(realpath "$1")
