@@ -101,8 +101,12 @@ class Build:
         if mode == "clang":
             compiler = "clang++-19"
         compiler_id = "Clang" if mode == "clang" else "GNU"
+        compiler = "/usr/bin/" + compiler
+        if mode in getattr(args, "toolchains", {}):
+            compiler, compiler_id, settings = args.toolchains[mode]
+            self.env.update(settings)
         flags = ["-G", "Ninja", "-DCMAKE_BUILD_TYPE="+args.config,
-                 "-DCMAKE_CXX_COMPILER=/usr/bin/"+compiler, "-DEDIT_BATCH="+str(self.batch),
+                 "-DCMAKE_CXX_COMPILER="+compiler, "-DEDIT_BATCH="+str(self.batch),
                  "-DCMAKE_DISABLE_PRECOMPILE_HEADERS=ON", "-DCMAKE_UNITY_BUILD=OFF",
                  "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON"]
         if self.mold:
