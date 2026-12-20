@@ -83,6 +83,8 @@ igcc ships its own patched GCC `cc1` and `cc1plus`. We build those executables w
 
 **Known limits.** OpenMP, OpenACC, plugins, custom specs and response files take the system path. Heavy Debug compiles can use more memory. A Ryzen test reached 702 MiB per process versus 595 MiB. Pilot crash backtraces may omit function names. We isolated [one three-byte code generation difference](review/qt-codegen/hb-blob.md) in bundled HarfBuzz. The experimental fix is separate from v0.4.0.
 
+**In the lab · amd64.** With the [experimental location index](review/locations/), a small Qt 5 Debug build took 9.76 s vs 12.89 s with GCC. A one-file edit took 2.47 s vs 3.32 s. These figures measure the whole experimental compiler against stock GCC. [See the times for all three compilers](review/locations/qt.svg).
+
 [Build on amd64](docs/AMD64-BUILD.md) · [Build on ARM64](docs/BUILD.md) · [GCC source review](review/STATUS.md) · [Roadmap](ROADMAP.md) · [Contribute](CONTRIBUTING.md) · [GPL-3.0-or-later and third-party notices](NOTICE.md)
 
 ---
@@ -165,5 +167,7 @@ ctest --test-dir build-igcc --output-on-failure
 В тяжёлом Debug-тесте на Ryzen пик памяти одного процесса вырос с 595 до 702 МиБ. При внутреннем сбое в пилоте могут пропадать имена функций в стеке. В HarfBuzz нашли [одно расхождение в три байта](review/qt-codegen/hb-blob.md). Опытное исправление в 0.4.0 не входит.
 
 **Цель 1.0** — ускорение вдвое с нуля и впятеро после свежих правок без PCH. До неё ещё есть работа.
+
+**В лаборатории · amd64.** С [новым индексом позиций](review/locations/) небольшой проект Qt 5 в Debug собрался за 9,76 с против 12,89 с у GCC. После правки одного файла вышло 2,47 с против 3,32 с. Это выигрыш всей экспериментальной версии относительно штатного GCC. [Сравнение трёх компиляторов](review/locations/qt-ru.svg).
 
 [Сборка amd64](docs/AMD64-BUILD.md) · [Сборка ARM64](docs/BUILD.md) · [Дорожная карта](ROADMAP.md) · [Ревью GCC](review/STATUS.md) · [Как помочь](CONTRIBUTING.md) · [Лицензии](NOTICE.md)

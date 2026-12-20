@@ -26,7 +26,7 @@ LABELS = (("Clean build", "С нуля"), ("One .cpp", "Один .cpp"), ("Four 
           ("Sum of four edit medians", "Сумма медиан четырёх правок"))
 
 
-def summarize(data, host):
+def summarize(data, host, *, version="0.4.0"):
     if host == "arm-j2":
         arch, jobs = "aarch64", 2
     else:
@@ -37,7 +37,7 @@ def summarize(data, host):
             and data["units"] == 17 and data["linker"] == "mold" and list(data["steps"]) == list(STEPS)
             and list(data["modes"]) == list(MODES), "different experiment")
     tools = data["tools"]
-    require(tools["package"].split() == ["igcc", "0.4.0"] and tools["Qt5Core"].startswith("5.15.")
+    require(tools["package"].split() == ["igcc", version] and tools["Qt5Core"].startswith("5.15.")
             and tools["Eigen"] and tools["QCustomPlot"].startswith("qcustomplot-"), "versions")
     release = json.loads((HERE.parents[1] / "releases/0.4.0/amd64/qt-direct040.json").read_text())
     require(tools["qcustomplot.h"] == release["tools"]["qcustomplot.h"]

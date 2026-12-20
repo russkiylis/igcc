@@ -1,0 +1,12 @@
+--- a/libcpp/files.cc
++++ b/libcpp/files.cc
+@@ -422,0 +423,2 @@
++	  /* Only the obstack copy belongs to the negative cache.  */
++	  free (path);
+@@ -1282,2 +1284,4 @@
+-  free ((void *) file->name);
+-  free ((void *) file->path);
++  /* An unsuccessful search can leave path pointing at name.  */
++  if (file->path != file->name)
++    free ((void *) file->path);
++  free ((void *) file->name);
