@@ -12,7 +12,7 @@ Run `dpkg --print-architecture`. From [v0.5.0-exp2](https://github.com/russkiyli
 
 ~~~sh
 cd "$HOME/Downloads"
-deb="igcc_0.5.0~exp2_$(dpkg --print-architecture).deb"
+deb="igcc_0.5.0.exp2_$(dpkg --print-architecture).deb"
 sha256sum -c "$deb.sha256" &&
   sudo apt install "./$deb" cmake ninja-build mold ccache time git python3 curl
 igcc -dumpfullversion
@@ -278,7 +278,7 @@ It records failures locally under `$XDG_STATE_HOME/igcc/events` or `~/.local/sta
 
 ~~~sh
 cd "$HOME/Downloads"
-deb="igcc_0.5.0~exp2_$(dpkg --print-architecture).deb"
+deb="igcc_0.5.0.exp2_$(dpkg --print-architecture).deb"
 sha256sum -c "$deb.sha256" &&
   sudo apt install "./$deb" cmake ninja-build mold ccache time git python3 curl
 igcc -dumpfullversion

@@ -8,6 +8,8 @@ bash next/tests/release "dist/igcc_0.5.0~exp2_${arch}.deb"
 make test-driver
 ```
 
+A local build uses `igcc_0.5.0~exp2_…` filenames. Use `igcc_0.5.0.exp2_…` for GitHub downloads and the matching checksum files. The version inside both packages is `0.5.0~exp2`.
+
 `release` checks Debian files, aliases, permissions, runtime libraries, ELF architecture, program hashes, the cache key, profile data and source checksums. It compares the corresponding source to the checkout that built the package. `test-driver` uses stand-ins to check argument and version selection. After [installation](../BUILD.md#try-the-package), install CMake, Ninja and ccache for the remaining checks.
 
 ```sh

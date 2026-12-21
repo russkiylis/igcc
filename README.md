@@ -17,14 +17,14 @@
 
 | CPU | Debian package | Matching source |
 |---|---|---|
-| Intel / AMD x86-64 | [amd64.deb](https://github.com/russkiylis/igcc/releases/download/v0.5.0-exp2/igcc_0.5.0~exp2_amd64.deb) | [amd64_source.tar.xz](https://github.com/russkiylis/igcc/releases/download/v0.5.0-exp2/igcc_0.5.0~exp2_amd64_source.tar.xz) |
-| ARM64 | [arm64.deb](https://github.com/russkiylis/igcc/releases/download/v0.5.0-exp2/igcc_0.5.0~exp2_arm64.deb) | [arm64_source.tar.xz](https://github.com/russkiylis/igcc/releases/download/v0.5.0-exp2/igcc_0.5.0~exp2_arm64_source.tar.xz) |
+| Intel / AMD x86-64 | [amd64.deb](https://github.com/russkiylis/igcc/releases/download/v0.5.0-exp2/igcc_0.5.0.exp2_amd64.deb) | [amd64_source.tar.xz](https://github.com/russkiylis/igcc/releases/download/v0.5.0-exp2/igcc_0.5.0.exp2_amd64_source.tar.xz) |
+| ARM64 | [arm64.deb](https://github.com/russkiylis/igcc/releases/download/v0.5.0-exp2/igcc_0.5.0.exp2_arm64.deb) | [arm64_source.tar.xz](https://github.com/russkiylis/igcc/releases/download/v0.5.0-exp2/igcc_0.5.0.exp2_arm64_source.tar.xz) |
 
 ~~~sh
 (
   set -eu
   base=https://github.com/russkiylis/igcc/releases/download/v0.5.0-exp2
-  deb="igcc_0.5.0~exp2_$(dpkg --print-architecture).deb"
+  deb="igcc_0.5.0.exp2_$(dpkg --print-architecture).deb"
   curl -fLO "$base/$deb"
   curl -fLO "$base/$deb.sha256"
   sha256sum -c "$deb.sha256"
@@ -88,14 +88,14 @@ This preview targets native 64-bit C and C++ on Linux. Rebuild PCH, C++ modules,
 
 | Процессор | Пакет Debian | Соответствующие исходники |
 |---|---|---|
-| Intel / AMD x86-64 | [amd64.deb](https://github.com/russkiylis/igcc/releases/download/v0.5.0-exp2/igcc_0.5.0~exp2_amd64.deb) | [amd64_source.tar.xz](https://github.com/russkiylis/igcc/releases/download/v0.5.0-exp2/igcc_0.5.0~exp2_amd64_source.tar.xz) |
-| ARM64 | [arm64.deb](https://github.com/russkiylis/igcc/releases/download/v0.5.0-exp2/igcc_0.5.0~exp2_arm64.deb) | [arm64_source.tar.xz](https://github.com/russkiylis/igcc/releases/download/v0.5.0-exp2/igcc_0.5.0~exp2_arm64_source.tar.xz) |
+| Intel / AMD x86-64 | [amd64.deb](https://github.com/russkiylis/igcc/releases/download/v0.5.0-exp2/igcc_0.5.0.exp2_amd64.deb) | [amd64_source.tar.xz](https://github.com/russkiylis/igcc/releases/download/v0.5.0-exp2/igcc_0.5.0.exp2_amd64_source.tar.xz) |
+| ARM64 | [arm64.deb](https://github.com/russkiylis/igcc/releases/download/v0.5.0-exp2/igcc_0.5.0.exp2_arm64.deb) | [arm64_source.tar.xz](https://github.com/russkiylis/igcc/releases/download/v0.5.0-exp2/igcc_0.5.0.exp2_arm64_source.tar.xz) |
 
 ~~~sh
 (
   set -eu
   base=https://github.com/russkiylis/igcc/releases/download/v0.5.0-exp2
-  deb="igcc_0.5.0~exp2_$(dpkg --print-architecture).deb"
+  deb="igcc_0.5.0.exp2_$(dpkg --print-architecture).deb"
   curl -fLO "$base/$deb"
   curl -fLO "$base/$deb.sha256"
   sha256sum -c "$deb.sha256"

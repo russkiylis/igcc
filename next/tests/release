@@ -9,7 +9,10 @@ cd "$(dirname "$deb")"
 name=$(basename "$deb")
 version=$(dpkg-deb -f "$name" Version)
 arch=$(dpkg-deb -f "$name" Architecture)
-[[ $version =~ ^0\.5\.0~exp[0-9]+$ && $name = "igcc_${version}_$arch.deb" ]]
+[[ $version =~ ^0\.5\.0~exp[0-9]+$ ]]
+# GitHub normalizes a tilde in asset names. The Debian version stays unchanged.
+internal="igcc_${version}_$arch.deb"
+[[ $name == "$internal" || $name == "${internal/\~/.}" ]]
 case $arch in
     amd64) target=x86_64-linux-gnu; machine='Advanced Micro Devices X86-64' ;;
     arm64) target=aarch64-linux-gnu; machine=AArch64 ;;
@@ -24,8 +27,8 @@ tmp=$(mktemp -d)
 trap 'rm -rf -- "$tmp"' EXIT
 dpkg-deb -R "$name" "$tmp/deb"
 tar -xJf "$root.tar.xz" --no-same-owner -C "$tmp"
-src=$tmp/$root
-cmp "$name.sha256" "$src/binary.sha256"
+src=$tmp/${internal%.deb}_source
+printf '%s  %s\n' "$(sha256sum "$name" | cut -d' ' -f1)" "$internal" | cmp - "$src/binary.sha256"
 cd "$src"
 sha256sum --quiet -c SHA256SUMS
 find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum | cmp - SHA256SUMS
