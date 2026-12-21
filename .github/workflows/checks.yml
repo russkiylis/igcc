@@ -59,7 +59,8 @@ jobs:
           python3 -B next/tools/qt_costs.py "$ryzen"
           python3 -B next/tools/qt_warnings.py "$ryzen"
           python3 -B next/tests/qt_tree.py "$ryzen/real-core.json" --results "$ryzen"
-          python3 -B next/tests/qt_ctest.py "$ryzen/ctest.json"
+          python3 -B next/tests/qt_ctest.py "$ryzen/ctest.json" --clang
+          python3 -B next/tools/qt_scope.py "$ryzen/scope.json" --clang
           python3 -B next/tests/qt_svg.py "$ryzen/svg.json"
           python3 -B next/tests/qt_reference.py "$ryzen/differences.json" "$ryzen/real-igcc-summary.json" --differences "$ryzen/real-core.json"
           python3 -B next/tests/evidence.py next/results/validation/amd64 --suites next/results/validation/amd64/upstream --qt "$ryzen/real-igcc-summary.json" --timing next/results/{debug,release,cache,mold}-amd64.json

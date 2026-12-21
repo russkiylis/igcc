@@ -49,6 +49,17 @@ python3 -B "$repo/next/tests/qt_svg.py" results/svg.json
 - The optional SVG replay uses the compilation database without invoking Ninja or linking. It runs each group of 41 objects four times per compiler and verifies each new object against the same compiler’s original object after stopping the timer.
 - For the laptop replace `--target all --jobs 10` with `--target Core --jobs 4`. Omit `tests`, `edits` and the two `qt_svg.py` commands, which require the full targets. A configured project with over 8,000 commands does not mean all those objects were built.
 
+## Repeat edits for all targets and two applications
+
+Once all three clean builds have finished, keep the same `lab` and `repo` variables. Run this only in the disposable source tree. The script temporarily edits three pinned Qt example files and restores them after each block.
+
+~~~sh
+python3 -B "$repo/next/tools/qt_scope.py" results/scope.json --tools "$lab/tools" --clang
+python3 -B "$repo/next/tools/qt_scope.py" results/scope.json --clang
+~~~
+
+The four columns give median seconds without edits, after a C++ edit, after a QML edit and after a header edit. The two goals are Gallery and Contact List. The checker rejects a different set of compiled objects or linked applications for any edit. Leave out `--clang` on both lines for a GNU-only experiment.
+
 ## Compare code on identical inputs
 
 The distribution compiler has different headers, paths and configuration. For a second control use the original GNU front ends from [the same compiler build](../../BUILD.md). This uses the measured igcc tree and the same driver, headers, generated files and output flags, changing only the front ends. Run before the edit replay, or after confirming the restored objects still have their original digests.
@@ -71,3 +82,5 @@ The default is a full replay. To restrict it to **every** object with a differen
 Дополнительный запуск `qt_svg.py` повторяет каждую из 41 компиляции Qt SVG четыре раза на каждом компиляторе без линковки. После каждого замера он проверяет байты объектов по исходной сборке тем же компилятором.
 
 Команда `edits gcc` меняет три файла примеров и запускает обе сборки после каждой правки. Сценарий проверяет список затронутых объектов и линковок, затем возвращает исходники на место. Встроенные тесты отдельно проверяют поведение Qt. Третий блок нужен, чтобы разобраться с отличиями объектных файлов. Он подставляет исходные программы GNU GCC 16.2.0 при тех же заголовках, что у igcc. Параметр `--differences` ограничивает выборку объектами с отличающимся дизассемблированным кодом.
+
+Для проверки выбора целей после трёх полных сборок выполни обе команды с `qt_scope.py` выше. Первая меняет три зафиксированных файла в тестовой копии Qt и возвращает их содержимое после каждого блока. Вторая проверяет сохранённые результаты. Столбцы показывают медианы в секундах без изменений, после правки C++, QML и заголовка. Сборка двух примеров подходит для локальной проверки. Перед поставкой проекта проверь все цели.

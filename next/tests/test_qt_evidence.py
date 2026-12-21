@@ -11,6 +11,7 @@ import qt_ctest
 import qt_build
 import qt_reference
 import qt_tree
+import qt_scope
 
 
 class QtEvidence(unittest.TestCase):
@@ -84,6 +85,26 @@ class QtEvidence(unittest.TestCase):
                 replay["objects"]["core.o"] = pair
                 with self.assertRaises(ValueError):
                     qt_reference.verify(replay, reports[1])
+
+    def test_same_jobs_in_both_target_scopes(self):
+        path = Path(__file__).parents[1]/"results/qt6/ryzen/scope.json"
+        blocks = json.loads(path.read_bytes())["blocks"]
+        with redirect_stdout(io.StringIO()):
+            summary = qt_scope.summarize(blocks, qt_scope.edits.ALL)
+        self.assertEqual(len(summary["selected", "igcc", "header"]), 12)
+        for change in ("order", "targets", "work"):
+            bad = deepcopy(blocks)
+            if change == "order":
+                bad[0]["triples"][2]["samples"].reverse()
+            elif change == "targets":
+                bad[2]["target"] = "all"
+            else:
+                for row in bad[1]["triples"]:
+                    if row["step"] == "cpp":
+                        for sample in row["samples"]:
+                            sample["objects"] = [qt_scope.ROOT+"unrelated.o"]
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                qt_scope.summarize(bad, qt_scope.edits.ALL)
 
     def test_invalid_plans(self):
         src = Path(__file__).resolve().parents[1]/"results/qt6/intel"

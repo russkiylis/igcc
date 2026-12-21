@@ -1,0 +1,130 @@
+{
+  "cache": false,
+  "core_sha256": "445a04d424e345d15691c205005a97cfd1480de57b0333b358316c76310725d3",
+  "database": "5a4754ffb35f3b3e94c06c30676f304dddebd219a18b44103f37e879b5250293",
+  "diagnostics": {
+    "c": 114,
+    "cxx": 8577,
+    "link_steps": 1573,
+    "locale_messages": 2810,
+    "spirv_messages": 25,
+    "warnings": 544
+  },
+  "flags": "03d035fb4f888fc412f6f15bca46e68b90a902111dd069734e3211efbfe69078",
+  "glslang": "d15a2b2d903d5062d76e157967222b7065a58f90c356b5f6c756e2dee8fd2a7e",
+  "jobs": 10,
+  "link_steps": 1573,
+  "linked_with": "mold 3.0.0",
+  "logs": {
+    "-build.log": "4ecc452330d4faac136a52e331181dca3f5e570483990e76866f52485d7fbf80",
+    "-build.time": "9b642e0586a0de3d0f94fe323ce9b1890030766983b5a22d48ca93fbc150af20",
+    ".ninja_log": "1b39cbd3a351c2a7059bedbbc2c88170ffb575cf0fa80c10a91de34b4476a270"
+  },
+  "mode": "Debug",
+  "objects": {
+    "C": 114,
+    "CXX": 8577
+  },
+  "package": {
+    "cc": "b4c1800e7df6b3a4f9a7b5f6a17f7b16ab487b796eb2aac420f8e92ddc6344e6",
+    "compiler_id": "Clang",
+    "cxx": "b4c1800e7df6b3a4f9a7b5f6a17f7b16ab487b796eb2aac420f8e92ddc6344e6",
+    "driver": "clang",
+    "libstdcpp": "19f81de9ec7aa504126b1f217a4e72f23ec95484e89852b90a29d5f8d0f34de7",
+    "linker": "mold 3.0.0 (compatible with GNU ld)",
+    "mold": "80884498251e14c91c4d749d5719bb27d197c143ceb5eee0849bdf3b4aa10ec8",
+    "version": "23.1.8"
+  },
+  "pch": false,
+  "plan": {
+    "classes": {
+      "moc": 1712,
+      "other_generated": 494,
+      "qmlcache": 1305,
+      "resources": 673,
+      "source": 4507
+    },
+    "commands": 8691,
+    "distinct_files": 8468,
+    "languages": {
+      "C": 114,
+      "C++": 8577
+    },
+    "modules": {
+      "qtbase": 3642,
+      "qtdeclarative": 3990,
+      "qtmultimedia": 450,
+      "qtquicktimeline": 20,
+      "qtshadertools": 86,
+      "qtsvg": 41,
+      "qttools": 462
+    },
+    "normalized_sha256": "03d035fb4f888fc412f6f15bca46e68b90a902111dd069734e3211efbfe69078",
+    "optimization": {
+      "-O0": 4,
+      "-O3": 1,
+      "default": 8686
+    }
+  },
+  "project": "Qt 6.8.2",
+  "schema": 1,
+  "sources": "cce34e4deced1939561b5cf621afb19a315d375b835b2589d6b9b0864bccea45",
+  "system": "x86_64",
+  "target": "all",
+  "timing": {
+    "last_edge_ms": 3174924,
+    "object_count": 8691,
+    "seconds": 3174.93,
+    "slowest": [
+      [
+        32042,
+        "qtbase/tests/auto/corelib/kernel/qmetatype/CMakeFiles/tst_qmetatype.dir/tst_qmetatype3.cpp.o"
+      ],
+      [
+        23987,
+        "qtbase/tests/auto/corelib/kernel/qmetatype/CMakeFiles/tst_qmetatype.dir/tst_qmetatype.cpp.o"
+      ],
+      [
+        22792,
+        "qtdeclarative/tests/auto/qmldom/combined/CMakeFiles/tst_dom_all.dir/tst_dom_all_autogen/mocs_compilation.cpp.o"
+      ],
+      [
+        21605,
+        "qtdeclarative/src/qmldom/CMakeFiles/QmlDomPrivate.dir/qqmldomitem.cpp.o"
+      ],
+      [
+        21464,
+        "qtdeclarative/src/quick/CMakeFiles/Quick.dir/quick_qmltyperegistrations.cpp.o"
+      ],
+      [
+        21017,
+        "qtdeclarative/src/qmldom/CMakeFiles/QmlDomPrivate.dir/qqmldomastcreator.cpp.o"
+      ],
+      [
+        20495,
+        "qtdeclarative/src/qmldom/CMakeFiles/QmlDomPrivate.dir/qqmldomelements.cpp.o"
+      ],
+      [
+        19532,
+        "qtdeclarative/src/qmldom/CMakeFiles/QmlDomPrivate.dir/qqmldomtop.cpp.o"
+      ],
+      [
+        18675,
+        "qtdeclarative/tests/auto/qmldom/domitem/CMakeFiles/tst_qmldomitem.dir/tst_qmldomitem_autogen/mocs_compilation.cpp.o"
+      ],
+      [
+        18498,
+        "qtdeclarative/tests/auto/qmldom/combined/CMakeFiles/tst_dom_all.dir/tst_dom_all.cpp.o"
+      ]
+    ],
+    "sum_object_ms": {
+      "moc": 1914558,
+      "other_generated": 1770132,
+      "qmlcache": 3484462,
+      "resources": 66663,
+      "source": 19158181
+    }
+  },
+  "unity": false,
+  "warning_set": "4eb91510bedeb868891e3a09be85d4bfc9f07a4bb6a9062c3ba6c6d329fd8ee8"
+}

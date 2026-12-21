@@ -7,6 +7,8 @@ from pathlib import Path
 import sys
 
 import qt_build
+import qt_scope
+from statistics import median
 
 HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE.parent/"tools"))
@@ -35,6 +37,11 @@ def data(folder):
         for key in ("cpp", "qml", "header"):
             changes.append([summary[key][d+"_ms"]/1000 for d in edits.GNU])
         print("new edits", summary["new_edits"])
+    scope = folder/"scope.json"
+    if scope.is_file():
+        require(names == list(edits.ALL) and changes, "scope trial requires all three builds")
+        groups = qt_scope.summarize(json.loads(scope.read_bytes())["blocks"], edits.ALL)
+        changes = [[median(groups["all", driver, key])/1000 for driver in names] for key in qt_scope.STEPS]
     return core, clean, changes
 
 
@@ -52,7 +59,9 @@ def render(core, clean, changes, ru):
     groups = [(heading, detail, clean)]
     for (en, local), elapsed in zip((("C++ edit", "Правка C++"), ("QML edit", "Правка QML"),
                                      ("Shared header edit", "Правка заголовка")), changes):
-        groups.append((local if ru else en, "Медиана 4 прогонов" if ru else "Median of four runs", elapsed))
+        trials = 12 if len(elapsed) == 3 else 4
+        groups.append((local if ru else en, f"Медиана {trials} прогонов" if ru else
+                       f"Median of {trials} runs", elapsed))
     if changes:
         note = ("Одна чистая сборка. Без PCH, Unity и кеша. У каждой группы своя шкала." if ru else
                 "One clean build per compiler. No PCH, unity or cache. Separate elapsed-time scales.")
