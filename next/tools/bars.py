@@ -33,7 +33,7 @@ def render(data, ru):
         times = [median(s["ms"] for s in samples if s["mode"] == label)/1000 for label in labels]
         detail = f"{count} из 18 объектов" if ru else f"{count} of 18 objects"
         groups.append((rus if ru else eng, detail, times))
-    return chart("Qt 5.15   ·   GCC 16.2 / igcc 0.5 exp1 / Clang 23.1",
+    return chart("Qt 5.15   ·   GCC 16.2 / igcc 0.5 exp2 / Clang 23.1",
                  ("C++20   ·   Debug   ·   6 задач   ·   без PCH, unity и кеша   ·   Ryzen" if ru else
                   "C++20   ·   Debug   ·   6 jobs   ·   no PCH, unity or cache   ·   Ryzen"),
                  groups,

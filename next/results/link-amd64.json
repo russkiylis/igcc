@@ -1,0 +1,114 @@
+{
+  "schema": 1,
+  "compiler": "022eeb6a1e860f0ef327c536ed8141250a770c6559a5a474022a18b9caa71d6d",
+  "arch": "x86_64-linux-gnu",
+  "rounds": 12,
+  "source": "ef7707173ed05a036ab8caa82357d49dd0f34320f8bf9e5e88d34af7ccff2e60",
+  "objects": 18,
+  "object_bytes": 31708640,
+  "result": "30326",
+  "options": {
+    "bfd": {
+      "status": "ok",
+      "version": "2.44",
+      "size": 8884232,
+      "output": "6e388e2bcd986c904ca7642bb870cc5a70548eb281c6dd6a9e0c2f86be9d8774"
+    },
+    "mold": {
+      "status": "ok",
+      "version": "2.37.1",
+      "size": 9190344,
+      "output": "eac8b9711ef077d4a2e1db91d211d5fe35e541a958824fcbeb97218cd07b84cc"
+    },
+    "lld": {
+      "status": "ok",
+      "version": "19.1.7",
+      "size": 8997248,
+      "output": "355b00e71097d8b82b861358e9c8eca6f4b1a2945c9292027556add8e96fde7c"
+    },
+    "gold": {
+      "status": "unavailable"
+    },
+    "baseline-bfd": {
+      "status": "ok",
+      "version": "2.44",
+      "size": 8884256,
+      "output": "f6026b195aa22d47a7e1ade3cdd3503d18cf57627f23c08fbe6f4b8260d707e6"
+    }
+  },
+  "times": [
+    {
+      "lld": 69.7721,
+      "mold": 45.5741,
+      "baseline-bfd": 277.5136,
+      "bfd": 309.1795
+    },
+    {
+      "bfd": 308.1465,
+      "baseline-bfd": 273.963,
+      "mold": 43.6519,
+      "lld": 68.6651
+    },
+    {
+      "lld": 70.4196,
+      "mold": 43.3743,
+      "bfd": 309.1742,
+      "baseline-bfd": 278.7791
+    },
+    {
+      "baseline-bfd": 276.4569,
+      "bfd": 308.7247,
+      "mold": 44.1172,
+      "lld": 70.9734
+    },
+    {
+      "bfd": 310.4667,
+      "lld": 69.6998,
+      "mold": 44.4935,
+      "baseline-bfd": 276.3428
+    },
+    {
+      "baseline-bfd": 277.2545,
+      "mold": 42.8771,
+      "lld": 69.9056,
+      "bfd": 308.6271
+    },
+    {
+      "mold": 43.9892,
+      "lld": 70.0538,
+      "baseline-bfd": 275.8936,
+      "bfd": 307.437
+    },
+    {
+      "bfd": 307.3827,
+      "baseline-bfd": 276.8672,
+      "lld": 70.0508,
+      "mold": 45.0876
+    },
+    {
+      "baseline-bfd": 274.488,
+      "lld": 68.3028,
+      "mold": 44.069,
+      "bfd": 307.9692
+    },
+    {
+      "bfd": 307.4553,
+      "mold": 42.24,
+      "lld": 68.4791,
+      "baseline-bfd": 273.968
+    },
+    {
+      "mold": 44.1649,
+      "baseline-bfd": 274.5933,
+      "lld": 69.1985,
+      "bfd": 308.3536
+    },
+    {
+      "bfd": 305.236,
+      "lld": 69.0657,
+      "baseline-bfd": 275.561,
+      "mold": 44.8188
+    }
+  ],
+  "baseline": "a941831ec03f0284f235e7290af2d7ce5560581d0686651abfae2718cf7faedb"
+}

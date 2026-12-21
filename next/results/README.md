@@ -1,30 +1,95 @@
 # GCC 16.2 measurements
 
-## Installed igcc 0.5.0~exp1 on Ryzen
+[**Full Qt 6.8.2 builds and real edits**](qt6/) · [How to build](../BUILD.md) · [Source changes](../PORTING.md) · [Validation](validation/) · [По-русски](#как-читать-эти-результаты)
 
-[Raw observations](debug-amd64.json) · [How to build](../BUILD.md) · [Compiler changes](../PORTING.md)
+## Installed igcc 0.5.0~exp2 on Ryzen
 
-**16.0% less time for a clean Debug build** compared to Debian GCC 16.2.0, a 1.19× speedup. One source edit took 15.8% less time, a shared header edit 16.1% less. All 12 paired runs favored igcc. The elapsed time reduction in each pair ranged from 15.4% to 16.4%. The fixture has 18 object files, including moc output. This is a small CMake project, independent of the older 8,691-command Qt build.
+These repeated tests use the [Qt 5.15 / Eigen / QCustomPlot fixture](../../bench/edit/qt). C++20, Ninja with six jobs, four balanced rounds per compiler, no PCH or unity. A clean build has 18 objects including generated code. A local edit rebuilds one, a public header edit rebuilds 16. Elapsed time includes linking. Every executable runs separately for verification. Configuration is outside the timer.
 
-![Qt 5.15 elapsed time for GCC 16, igcc and Clang](debug-en.svg)
+![Debug elapsed seconds for GCC 16, igcc and Clang](debug-en.svg)
 
-| Debug, median seconds | Clean | One source | Public header |
-|---|---:|---:|---:|
-| Debian G++ 16.2.0 | 11.488 | 3.177 | 10.375 |
-| GNU G++ 16.2.0 built locally with G++ 14 at -O2 | 14.661 | 4.115 | 13.259 |
-| igcc 0.5.0~exp1 based on GNU 16.2.0 | **9.648** | **2.676** | **8.707** |
-| Clang 23.1.8 | 16.828 | 4.647 | 14.802 |
+The first two comparisons turn off ccache and automatic pipe. The percentage row measures igcc against Debian GCC 16.2. A negative percentage is a slowdown. All GNU tools use the same assembler, linker and shared C++ runtime. Clang selects its own header paths. Compared with Debian GCC, igcc finished sooner in 12 of 12 paired Debug steps and 12 of 12 Release steps.
 
-The Debian build is a stronger baseline than the locally built original. Both are useful. One measures the benefit over an existing distribution compiler, the other controls GNU source and configure options. The Clang trial keeps its default GCC header discovery. All use a shared GCC 16 runtime, the same GNU linker, Ninja with six jobs and the same workload. CMake configuration is outside the timer. No PCH, unity, object cache or automatic pipe. The order is reversed for each pair of rounds. Every program ran and its output matched after every change.
+[**Debug**](debug-amd64.json)
 
-[Release, same fixture and procedure](release-amd64.json). Elapsed time fell **12.7%** for a clean build compared to Debian G++ 16.2.0. All 12 pairs also favored igcc here.
+| Median seconds | Clean | Source edit | Header edit |
+| --- | ---: | ---: | ---: |
+| Debian G++ 16.2.0 | 11.419 | 3.181 | 10.353 |
+| Original GNU 16.2.0 built at -O2 | 14.619 | 4.123 | 13.209 |
+| igcc 0.5.0~exp2 | 9.564 | 2.654 | 8.622 |
+| Clang 23.1.8 | 16.695 | 4.648 | 14.677 |
+| Time saved, % | 16.2 | 16.6 | 16.7 |
 
-| Release, median seconds | Clean | One source | Public header |
-|---|---:|---:|---:|
-| Debian G++ 16.2.0 | 9.481 | 2.571 | 8.487 |
-| GNU G++ 16.2.0 built locally with G++ 14 at -O2 | 12.452 | 3.439 | 11.144 |
-| igcc 0.5.0~exp1 based on GNU 16.2.0 | **8.277** | **2.254** | **7.424** |
-| Clang 23.1.8 | 16.500 | 4.533 | 14.481 |
+[**Release**](release-amd64.json)
+
+| Median seconds | Clean | Source edit | Header edit |
+| --- | ---: | ---: | ---: |
+| Debian G++ 16.2.0 | 9.413 | 2.566 | 8.437 |
+| Original GNU 16.2.0 built at -O2 | 12.396 | 3.451 | 11.119 |
+| igcc 0.5.0~exp2 | 8.202 | 2.238 | 7.361 |
+| Clang 23.1.8 | 16.380 | 4.520 | 14.356 |
+| Time saved, % | 12.9 | 12.8 | 12.7 |
+
+## Cache and linker effects
+
+Here the percentage row compares the driver's automatic ccache and pipe mode with Debian GCC plus ccache. Both use the same linker within each table. The first build fills the cache. A source edit and a shared header edit introduce new work. Undo returns to the previous input. The warm step recompiles a known set after removing the outputs. It is different from asking Ninja to do nothing.
+
+**Default linker** · [**Debug**](cache-amd64.json)
+
+| Median seconds | Clean | Source edit | Undo | Header edit | Warm cache |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Debian G++ 16.2.0 | 11.425 | 3.192 | 3.181 | 10.364 | 11.398 |
+| Debian G++ 16.2.0 + ccache | 11.550 | 3.225 | 0.300 | 10.492 | 0.379 |
+| igcc 0.5.0~exp2 + auto | 9.568 | 2.648 | 0.329 | 8.605 | 0.413 |
+| Time saved, % | 17.2 | 17.9 | -9.7 | 18.0 | -8.9 |
+
+**mold 3.0** · [**Debug**](mold-amd64.json)
+
+| Median seconds | Clean | Source edit | Undo | Header edit | Warm cache |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Debian G++ 16.2.0 | 11.169 | 2.946 | 2.961 | 10.115 | 11.161 |
+| Debian G++ 16.2.0 + ccache | 11.324 | 2.986 | 0.059 | 10.199 | 0.138 |
+| igcc 0.5.0~exp2 + auto | 9.294 | 2.388 | 0.060 | 8.342 | 0.140 |
+| Time saved, % | 17.9 | 20.0 | -1.5 | 18.2 | -1.7 |
+
+[Same test on the laptop](qt6/intel/#маленькая-пересборка-с-кешем) · [Ryzen link-only trial](link-amd64.json) · [Intel link-only trial](link-intel.json)
+
+## Debian arm64 guest
+
+**Six rounds with exp2**. Release, three parallel jobs. The third row uses the packaged C++ front end. The second row substitutes the same build before BOLT. In the clean pairs the packaged version varied between 17.7% slower and 16.2% faster than Debian, winning four of six. The pre-BOLT median was better on this workload. The spread makes a general speed claim unsafe.
+
+[**Release**](repeat-arm64.json)
+
+| Median seconds | Clean | Source edit | Header edit |
+| --- | ---: | ---: | ---: |
+| Debian G++ 16.2.0 | 32.485 | 3.370 | 33.523 |
+| igcc before BOLT | 28.197 | 3.417 | 30.757 |
+| igcc 0.5.0~exp2 | 31.553 | 3.268 | 31.182 |
+| Time saved, % | 2.9 | 3.0 | 7.0 |
+
+**Archived exp1 timings.** These early measurements predate the [exception handling fix](validation/). We retained them to show how the results varied. Four rounds per compiler. The ARM guest has different resources and scheduling. Compare compilers within the guest. The percentage row uses Debian GCC 16.2 as the reference. The same compatible GNU assembler is used for each driver.
+
+[**Debug**](debug-arm64.json)
+
+| Median seconds | Clean | Source edit | Header edit |
+| --- | ---: | ---: | ---: |
+| Debian G++ 16.2.0 | 44.421 | 4.342 | 38.661 |
+| Original GNU 16.2.0 built at -O2 | 57.193 | 4.948 | 43.598 |
+| igcc 0.5.0~exp1 | 35.605 | 3.894 | 34.929 |
+| Time saved, % | 19.8 | 10.3 | 9.7 |
+
+[**Release**](release-arm64.json)
+
+| Median seconds | Clean | Source edit | Header edit |
+| --- | ---: | ---: | ---: |
+| Debian G++ 16.2.0 | 42.874 | 3.815 | 38.762 |
+| Original GNU 16.2.0 built at -O2 | 53.267 | 4.772 | 43.246 |
+| igcc 0.5.0~exp1 | 44.386 | 4.097 | 42.485 |
+| Time saved, % | -3.5 | -7.4 | -9.6 |
+
+## Final host builds
+
+[Six inputs on Ryzen](rebuilt-amd64.json). Sums of four-run medians were 12.836 s for locally built GNU, 9.066 s for optimized GNU without the source patches, 8.922 s for the earlier candidate and 8.503 s for the final native host. The corresponding [ARM run](rebuilt-arm64.json) gave 14.632 s for GNU, 12.214 s for the optimized original, 11.529 s with patches before BOLT and 11.925 s with BOLT. The ARM results varied appreciably between repetitions. BOLT did not win that particular comparison. These are sequential compiler tasks, including a syntax-only task. They do not measure the speed of an application or a parallel build. Below are the earlier generation and optimization studies.
 
 ## Compiler generations
 
@@ -101,10 +166,10 @@ python3 -B next/tools/screen.py next/results/control-arm64.json
 python3 -B next/tools/screen.py next/results/port-amd64.json
 ```
 
-The first comparison requires Debian 13 amd64, system GCC 14.2, Clang 19, the original 0.4.1~exp6 package and the dependencies of [the build-and-edit tests](../../bench/edit/). [The manifest](../tools/versions-amd64.json) pins the additional Debian and LLVM packages. The extractor unpacks them without installing them or changing system repositories. Set `UPSTREAM` to the directory with the unpacked Debian benchmark sources.
+For the installed package trial use Debian 13 amd64, igcc 0.5.0~exp2 and the dependencies of [the build-and-edit tests](../../bench/edit/). [The manifest](../tools/versions-amd64.json) pins the additional Debian and LLVM packages. The extractor unpacks them without installing them or changing system repositories. Set `UPSTREAM` to the directory with the unpacked Debian benchmark sources.
 
 ```sh
-python3 -B next/tools/extract.py --into "$PWD/build/comparison"
+python3 -B next/tools/extract.py --with-mold --into "$PWD/build/comparison"
 p="$PWD/build/gcc16/vanilla-stage/usr/lib/igcc/toolchains/16"
 python3 -B next/tools/compare.py build/new.json --run "$PWD/build/comparison" \
   --modes gcc16 vanilla16 igcc16 clang23 --tool "vanilla16=$p/bin/g++" --config Debug
@@ -123,12 +188,74 @@ python3 -B next/tools/screen.py build/host-comparison.json --root "$p" --compile
 
 ## Как читать эти результаты
 
-![Время сборок GCC 16, igcc и Clang](debug-ru.svg)
+[Большой Qt и реальные правки](qt6/#по-русски) · [Установка и IDE](../../GUIDE.ru.md) · [Что меняли в GCC](../PORTING.md)
 
-На Ryzen готовый пакет собрал небольшой проект Qt 5.15 в режиме Debug за 9,648 с против 11,488 с у Debian GCC 16.2. Это ускорение в 1,19 раза. Правка одного исходника заняла 2,676 с против 3,177 с. Правка общего заголовка вызвала пересборку 16 объектов за 8,707 с против 10,375 с. Линковка входит во время. Выполнение проверяется отдельно. Показаны медианы четырёх проходов. Кеш, PCH и unity отключены.
+![Время небольших сборок GCC 16, igcc и Clang](debug-ru.svg)
 
-Для Release условия те же. С нуля получилось 8,277 с против 9,481 с у готового GCC 16.2 из Debian. Это экономия 12,7% времени. Для проверки оптимизаций компилятора отдельно показана исходная сборка GNU через G++ 14. Она заметно медленнее версии из Debian, поэтому для основной цифры взят готовый дистрибутивный компилятор.
+На небольшом проекте Qt 5.15, Eigen и QCustomPlot сравнивали один и тот же код с Debian GCC 16.2. Четыре прохода в чередующемся порядке, без PCH и unity. Собираются 18 объектов, после локальной правки один, после правки общего заголовка 16. Линковка включена во время. Запуск для проверки результата измеряется отдельно. Отрицательный процент означает, что igcc медленнее.
 
-Раздел Compiler generations сравнивает поколения компиляторов на одном небольшом проекте. В строке igcc стоит экспериментальная сборка на GCC 14. На этой задаче новый обычный GCC 16 уже сокращает время чистой сборки относительно GCC 14 примерно на 14%. Общее время большого рабочего проекта из этих цифр вывести нельзя.
+**Ryzen без кеша**. За основу сравнения взят Debian GCC. Исходный GNU, собранный локально через G++ 14 с -O2, показывает, насколько результат зависит от способа сборки самого компилятора.
 
-Раздел What optimizing the compiler alone buys показывает эффект оптимизации программ самого компилятора. У всех трёх вариантов одни и те же исходники GCC 16.2. По сумме медиан выигрыш составил 29,5% относительно нашей сборки обычным G++ 14 с `-O2`. Основной эффект уже есть до BOLT. Все пять сгенерированных объектов совпали. В шестой задаче измерялся только разбор исходника QCustomPlot. В повторном опыте с шестью группами изменений сумма медиан снизилась ещё на 6,0% с 9,115 до 8,572 с. Главный вклад дал разбор исходника QCustomPlot. Оценивать эффект для пользователя лучше по сравнению с готовым GCC 16 из Debian.
+[**Debug**](debug-amd64.json)
+
+| Медиана, с | С нуля | Новая правка | Общий заголовок |
+| --- | ---: | ---: | ---: |
+| Debian G++ 16.2.0 | 11,419 | 3,181 | 10,353 |
+| Исходный GNU 16.2.0, сборка с -O2 | 14,619 | 4,123 | 13,209 |
+| igcc 0.5.0~exp2 | 9,564 | 2,654 | 8,622 |
+| Clang 23.1.8 | 16,695 | 4,648 | 14,677 |
+| Сокращение времени, % | 16,2 | 16,6 | 16,7 |
+
+[**Release**](release-amd64.json)
+
+| Медиана, с | С нуля | Новая правка | Общий заголовок |
+| --- | ---: | ---: | ---: |
+| Debian G++ 16.2.0 | 9,413 | 2,566 | 8,437 |
+| Исходный GNU 16.2.0, сборка с -O2 | 12,396 | 3,451 | 11,119 |
+| igcc 0.5.0~exp2 | 8,202 | 2,238 | 7,361 |
+| Clang 23.1.8 | 16,380 | 4,520 | 14,356 |
+| Сокращение времени, % | 12,9 | 12,8 | 12,7 |
+
+**Ryzen с mold и кешем**. В последней строке igcc с автоматическими ccache и -pipe сравнивается с Debian GCC, у которого тоже подключён ccache. Правки создают новые входные данные, а откат и повтор из кеша возвращают уже известные. Повтор с удалёнными выходными файлами отличается от запуска Ninja без изменений.
+
+[**Debug**](mold-amd64.json)
+
+| Медиана, с | С нуля | Новая правка | Откат | Общий заголовок | Повтор из кеша |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Debian G++ 16.2.0 | 11,169 | 2,946 | 2,961 | 10,115 | 11,161 |
+| Debian G++ 16.2.0 + ccache | 11,324 | 2,986 | 0,059 | 10,199 | 0,138 |
+| igcc 0.5.0~exp2 + auto | 9,294 | 2,388 | 0,060 | 8,342 | 0,140 |
+| Сокращение времени, % | 17,9 | 20,0 | -1,5 | 18,2 | -1,7 |
+
+**Виртуальная машина ARM64**. Шесть проходов Release без кеша, по три задачи одновременно. В чистой сборке exp2 выиграл четыре пары из шести. Разброс от проигрыша в 17,7% до выигрыша в 16,2% не позволяет обещать ускорение на ARM. Медиана варианта до BOLT лучше, настройки ARM стоит перепроверить отдельно.
+
+[**Release**](repeat-arm64.json)
+
+| Медиана, с | С нуля | Новая правка | Общий заголовок |
+| --- | ---: | ---: | ---: |
+| Debian G++ 16.2.0 | 32,485 | 3,370 | 33,523 |
+| igcc до BOLT | 28,197 | 3,417 | 30,757 |
+| igcc 0.5.0~exp2 | 31,553 | 3,268 | 31,182 |
+| Сокращение времени, % | 2,9 | 3,0 | 7,0 |
+
+**Архивные замеры exp1**. Следующие две таблицы относятся к раннему пакету до [исправления обработки исключений](validation/#по-русски). Четыре прохода на компилятор.
+
+[**Debug**](debug-arm64.json)
+
+| Медиана, с | С нуля | Новая правка | Общий заголовок |
+| --- | ---: | ---: | ---: |
+| Debian G++ 16.2.0 | 44,421 | 4,342 | 38,661 |
+| Исходный GNU 16.2.0, сборка с -O2 | 57,193 | 4,948 | 43,598 |
+| igcc 0.5.0~exp1 | 35,605 | 3,894 | 34,929 |
+| Сокращение времени, % | 19,8 | 10,3 | 9,7 |
+
+[**Release**](release-arm64.json)
+
+| Медиана, с | С нуля | Новая правка | Общий заголовок |
+| --- | ---: | ---: | ---: |
+| Debian G++ 16.2.0 | 42,874 | 3,815 | 38,762 |
+| Исходный GNU 16.2.0, сборка с -O2 | 53,267 | 4,772 | 43,246 |
+| igcc 0.5.0~exp1 | 44,386 | 4,097 | 42,485 |
+| Сокращение времени, % | -3,5 | -7,4 | -9,6 |
+
+Раздел Compiler generations сохраняет опыт с GCC 13–16 и двумя версиями Clang. В нём igcc ещё основан на GCC 14.2. Для текущего пакета смотри таблицы выше. В опыте с шестью входами на ARM версия до BOLT оказалась быстрее варианта с BOLT по сумме медиан. Нужны повторные замеры, чтобы выбрать настройки следующей сборки.

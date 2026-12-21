@@ -21,6 +21,60 @@ jobs:
       - name: Check source records
         run: |
           cmp LICENSE COPYING
+          cmp VERSION next/VERSION
+          python3 -B review/host/check.py
+          python3 -B next/tests/driver.py
+          python3 -B next/tools/extract.py
+          python3 -B next/tools/extract.py --only-gcc16
+          python3 -B next/tools/extract.py --arch arm64 --with-mold
+          python3 -B next/tools/extract.py --arch amd64 --compat 13 15
+          python3 -B -m unittest discover -s pilot
+          bash -n pilot/package
+          python3 -B next/tools/compare.py next/results/first-amd64.json
+          python3 -B next/tools/compare.py next/results/versions-intel.json
+          python3 -B next/tools/bars.py
+          python3 -B next/tools/compare.py next/results/release-amd64.json
+          python3 -B next/tools/screen.py next/results/control-amd64.json
+          python3 -B next/tools/screen.py next/results/port-amd64.json
+          python3 -B next/tools/screen.py next/results/control-arm64.json
+          python3 -B next/review/inventory.py
+          python3 -B next/review/phases.py next/review/qt6-phases-intel.json
+          python3 -B next/review/test_overlap.py
+          python3 -B next/review/test_reads.py
+          python3 -B next/review/reads.py next/review/qt6-reads-intel.json.gz next/review/qt6-overlap-intel.json.gz --info next/results/validation/amd64/build-info
+          python3 -B next/review/overlap.py next/review/qt6-overlap-intel.json.gz --info next/results/validation/amd64/build-info
+          python3 -B next/tools/screen.py next/results/rebuilt-amd64.json
+          python3 -B next/tools/screen.py next/results/rebuilt-arm64.json
+          python3 -B next/tools/linkers.py next/results/link-intel.json --info next/results/validation/amd64/build-info
+          python3 -B next/tests/evidence.py next/results/validation/intel --timing next/results/mold-intel.json --qt next/results/qt6/intel/real-igcc-summary.json
+          python3 -B next/tests/test_qt_evidence.py
+          intel=next/results/qt6/intel
+          python3 -B next/tools/qt_chart.py "$intel"
+          python3 -B next/tools/qt_costs.py "$intel"
+          python3 -B next/tools/qt_warnings.py "$intel"
+          python3 -B next/tests/qt_tree.py "$intel/real-core.json" --results "$intel"
+          python3 -B next/tests/qt_reference.py "$intel/reference.json" "$intel/real-igcc-summary.json"
+          ryzen=next/results/qt6/ryzen
+          python3 -B next/tools/qt_chart.py "$ryzen"
+          python3 -B next/tools/qt_costs.py "$ryzen"
+          python3 -B next/tools/qt_warnings.py "$ryzen"
+          python3 -B next/tests/qt_tree.py "$ryzen/real-core.json" --results "$ryzen"
+          python3 -B next/tests/qt_ctest.py "$ryzen/ctest.json"
+          python3 -B next/tests/qt_svg.py "$ryzen/svg.json"
+          python3 -B next/tests/qt_reference.py "$ryzen/differences.json" "$ryzen/real-igcc-summary.json" --differences "$ryzen/real-core.json"
+          python3 -B next/tests/evidence.py next/results/validation/amd64 --suites next/results/validation/amd64/upstream --qt "$ryzen/real-igcc-summary.json" --timing next/results/{debug,release,cache,mold}-amd64.json
+          python3 -B next/tests/evidence.py next/results/validation/arm64 --suites next/results/validation/arm64/upstream --timing next/results/repeat-arm64.json
+          python3 -B next/tests/evidence.py next/results/validation/arm64/before-unwind --count 0 --timing next/results/{debug,release}-arm64.json
+          python3 -B next/tests/unwind_history.py next/results/validation/{amd64,arm64}
+          python3 -B next/tools/linkers.py next/results/link-amd64.json --info next/results/validation/amd64/build-info
+          bash -n next/experiments/specializations/build
+          python3 -B review/gc/test_limits.py
+          python3 -B feedback/test.py Logging.test_versioned_driver_and_dialect_allowlist
+          for tool in next/tools/{build,materials,vanilla,tune,train,bolt,port,package,mold-specs,source} next/tests/{atomic,smoke,release,unwind,unwind-stl} next/experiments/locations/apply; do bash -n "$tool"; done
+          sh -n next/packaging/igcc-run
+          mkdir -p build/next
+          c++ -std=c++17 -Wall -Wextra -Werror -O2 next/experiments/locations/check.cc -o build/next/index-check
+          build/next/index-check
           test -z "$(git ls-files --cached --ignored --exclude-per-directory=.gitignore)"
           python3 -B review/ledger.py
           python3 -B review/members/verify.py --exercise
