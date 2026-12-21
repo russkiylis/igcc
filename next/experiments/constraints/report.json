@@ -1,0 +1,197 @@
+{
+  "counts": {
+    "mapped": [
+      3604,
+      3604,
+      3604,
+      1803,
+      901
+    ],
+    "ranges": [
+      1672,
+      1672,
+      1647,
+      758,
+      58
+    ]
+  },
+  "flags": [
+    "-std=c++20",
+    "-g0",
+    "-O0",
+    "-fconcepts-diagnostics-depth=3",
+    "-c"
+  ],
+  "outputs": {
+    "invalid-c++20": {
+      "diagnostics": "2c322f983affd3bcea7e8e935bd5763bc5a59276163ec97c36421ffe561398b1",
+      "output": null
+    },
+    "invalid-c++23": {
+      "diagnostics": "2c322f983affd3bcea7e8e935bd5763bc5a59276163ec97c36421ffe561398b1",
+      "output": null
+    },
+    "invalid-c++26": {
+      "diagnostics": "2c322f983affd3bcea7e8e935bd5763bc5a59276163ec97c36421ffe561398b1",
+      "output": null
+    },
+    "mapped": {
+      "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "b836cd51473067cec86a625e4822f20e134f26bda07eb72457ef697d80424817"
+    },
+    "mapped-c++20": {
+      "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "b836cd51473067cec86a625e4822f20e134f26bda07eb72457ef697d80424817"
+    },
+    "mapped-c++23": {
+      "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "b836cd51473067cec86a625e4822f20e134f26bda07eb72457ef697d80424817"
+    },
+    "mapped-c++26": {
+      "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "b836cd51473067cec86a625e4822f20e134f26bda07eb72457ef697d80424817"
+    },
+    "ranges": {
+      "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "db574f21a0a29b28c39b3c91f26a45476a4899739f39c123906a7b350bb0e33d"
+    }
+  },
+  "programs": {
+    "control": "0c766a3c20170796f5676b4e52b806a587f7ce891304ffdee6ab29cd16c29969",
+    "count": "e1693dd3493b7ce4b996ee17724c2f9701eead414996969854b26bcba2d79b08",
+    "early": "9f9066cd73c1ea38ab274e26c46a7406fcee13d1b2b1c839437b0a73b60b4a32"
+  },
+  "schema": 1,
+  "sources": {
+    "generate.py": "7bb11c83d539cf621745a77afe9a183c32160c9081a771fe7f60831af1dd5b39",
+    "invalid.cc": "c7feab22031208ed0a229408f340c9e4083a4e081e1fe5d51a89a525d80719eb",
+    "mapped.cc": "5e3ccb7620fd34c94e334a6c87b3cf9a9f2b9471402b805b79fbd77975540253",
+    "ranges.cc": "4c7428d83f65b7c691af12515c01f7e4d8b484cf753923a42263519b1abcef5b"
+  },
+  "timings": {
+    "mapped": [
+      [
+        [
+          "control",
+          115833904
+        ],
+        [
+          "early",
+          112486159
+        ]
+      ],
+      [
+        [
+          "early",
+          112252414
+        ],
+        [
+          "control",
+          115769432
+        ]
+      ],
+      [
+        [
+          "early",
+          113074917
+        ],
+        [
+          "control",
+          115509568
+        ]
+      ],
+      [
+        [
+          "control",
+          115820598
+        ],
+        [
+          "early",
+          112866922
+        ]
+      ],
+      [
+        [
+          "control",
+          114937980
+        ],
+        [
+          "early",
+          112995347
+        ]
+      ],
+      [
+        [
+          "early",
+          112202209
+        ],
+        [
+          "control",
+          115055324
+        ]
+      ]
+    ],
+    "ranges": [
+      [
+        [
+          "control",
+          386916709
+        ],
+        [
+          "early",
+          384345682
+        ]
+      ],
+      [
+        [
+          "early",
+          382826783
+        ],
+        [
+          "control",
+          387390691
+        ]
+      ],
+      [
+        [
+          "early",
+          384378333
+        ],
+        [
+          "control",
+          386666715
+        ]
+      ],
+      [
+        [
+          "control",
+          386293105
+        ],
+        [
+          "early",
+          383065689
+        ]
+      ],
+      [
+        [
+          "control",
+          385686421
+        ],
+        [
+          "early",
+          385608653
+        ]
+      ],
+      [
+        [
+          "early",
+          383021384
+        ],
+        [
+          "control",
+          386272355
+        ]
+      ]
+    ]
+  }
+}

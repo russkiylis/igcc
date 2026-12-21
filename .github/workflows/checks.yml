@@ -39,6 +39,21 @@ jobs:
           python3 -B next/tools/screen.py next/results/control-arm64.json
           python3 -B next/review/inventory.py
           python3 -B next/review/phases.py next/review/qt6-phases-intel.json
+          python3 -B bench/github/quick.py verify next/review/qt6-ryzen.json
+          python3 -B bench/github/quick.py verify next/review/qt6-debian-ryzen.json
+          python3 -B next/tests/qt_objects.py next/review/qt6-objects-ryzen.json --report next/review/qt6-debian-ryzen.json
+          python3 -B next/tests/qt_inputs.py next/review/qt6-inputs-ryzen.json
+          python3 -B next/review/phases.py next/review/qt6-phases-ryzen.json --report next/review/qt6-ryzen.json
+          python3 -B next/review/qt16.py next/review/qt6-profile-ryzen.json.gz --report next/review/qt6-ryzen.json --screen next/results/rebuilt-amd64.json
+          python3 -B bench/github/quick.py verify next/experiments/specializations/time.json
+          python3 -B next/experiments/specializations/counts.py next/experiments/specializations/counts.json next/experiments/specializations/time.json
+          python3 -B bench/github/quick.py verify next/experiments/lookup/time.json
+          python3 -B next/experiments/specializations/counts.py next/experiments/lookup/counts.json next/experiments/lookup/time.json --experiment lookup
+          python3 -B next/experiments/constraints/screen.py next/experiments/constraints/report.json
+          python3 -B bench/github/quick.py verify next/experiments/constraints/gnu17.json
+          python3 -B bench/github/quick.py verify next/experiments/constraints/gnu20.json --gnu20
+          python3 -B next/experiments/specializations/counts.py next/experiments/constraints/counts.json next/experiments/constraints/gnu20.json --experiment constraints
+          python3 -B next/experiments/specializations/counts.py next/experiments/constraints/count17.json next/experiments/constraints/gnu17.json --experiment constraints17
           python3 -B next/review/test_overlap.py
           python3 -B next/review/test_reads.py
           python3 -B next/review/reads.py next/review/qt6-reads-intel.json.gz next/review/qt6-overlap-intel.json.gz --info next/results/validation/amd64/build-info

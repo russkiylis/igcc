@@ -61,6 +61,13 @@ def select():
     return dict(database_sha256=db, ninja_sha256=sha256(log).hexdigest(), cases=chosen)
 
 
+def workload(gnu20=False):
+    manifest = json.loads(LIST.read_text())
+    if gnu20:
+        manifest["std_override"] = "gnu++20"
+    return manifest
+
+
 def compiler_rows(manifest, database):
     blob = check.read(database)
     require(sha256(blob).hexdigest() == manifest["database_sha256"], "different Qt plan")
@@ -73,6 +80,10 @@ def compiler_rows(manifest, database):
         require(row["file"].startswith(ORIGINAL + "/") and
                 all(not x.startswith(("@", "-o", "-fplugin", "-B", "-specs", "-M", "-X", "-Wp,", "-Wa,"))
                     for x in cmd[1:-4]), "unexpected command")
+        if "std_override" in manifest:
+            require(manifest["std_override"] == "gnu++20" and
+                    [arg for arg in cmd if arg.startswith("-std=")] == ["-std=gnu++17"], "unknown dialect")
+            cmd[cmd.index("-std=gnu++17")] = "-std=gnu++20"
         yield case, cmd[1:-4], row["file"]
 
 
@@ -272,6 +283,8 @@ if __name__ == "__main__":
     replay.add_argument("--rounds", type=int, choices=(2, 4, 6, 8), default=4)
     replay.add_argument("--base", type=Path, default=Path("/usr/bin/g++"))
     replay.add_argument("--candidate", type=Path, default=Path("/usr/bin/ig++"))
+    for sub in (replay, verify):
+        sub.add_argument("--gnu20", action="store_true", help="override -std=gnu++17 for a separate C++20 experiment")
     opts = parser.parse_args()
     if opts.mode == "select":
         selection = select()
@@ -282,11 +295,12 @@ if __name__ == "__main__":
             print(case["id"], case["pool"], case["reference_ms"], Path(case["source"]).name)
     elif opts.mode == "verify":
         routine = check_reference if opts.reference else summarize
-        print(routine(json.loads(LIST.read_text()), json.loads(opts.result.read_text())))
+        require(not (opts.reference and opts.gnu20), "the 0.4.0 reference uses GNU++17")
+        print(routine(workload(opts.gnu20), json.loads(opts.result.read_text())))
     else:
         require(os.getuid() != 0, "use an unprivileged account")
         if opts.mode == "capture":
             capture(json.loads(LIST.read_text()), opts.archive)
         else:
             with tempfile.TemporaryDirectory(prefix="qt-sample-") as td:
-                run(json.loads(LIST.read_text()), opts, Path(td).resolve())
+                run(workload(opts.gnu20), opts, Path(td).resolve())
