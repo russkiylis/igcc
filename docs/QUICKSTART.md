@@ -1,6 +1,6 @@
 # Your first build with igcc
 
-**GNU GCC 16.2 • Debian 13 • amd64 and arm64.** This guide targets the [v0.5.0-exp1](https://github.com/russkiylis/igcc/releases/tag/v0.5.0-exp1) preview. For the GCC 14 package use the [v0.4.0](https://github.com/russkiylis/igcc/blob/v0.4.0/docs/QUICKSTART.md) guide.
+**GNU GCC 16.2 • Debian 13 • amd64 and arm64.** This guide targets the [v0.5.0-exp2](https://github.com/russkiylis/igcc/releases/tag/v0.5.0-exp2) preview. For the GCC 14 package use the [v0.4.0](https://github.com/russkiylis/igcc/blob/v0.4.0/docs/QUICKSTART.md) guide.
 
 [**По-русски ↓**](#по-русски) · [Install](#install-on-debian) · [Terminal](#terminal) · [CMake](#cmake) · [CLion](#clion) · [Qt Creator](#qt-creator) · [VS Code](#vs-code) · [Options](#options) · [Timing and charts](#timing-and-charts) · [Troubleshooting](#troubleshooting)
 
@@ -8,11 +8,11 @@
 
 ## Install on Debian
 
-Run `dpkg --print-architecture`. From [v0.5.0-exp1](https://github.com/russkiylis/igcc/releases/tag/v0.5.0-exp1), download the matching `igcc` package and its `.deb.sha256` file into `~/Downloads`. Use a fresh download directory if you have an earlier preview there. This replaces a previous igcc package. GCC and the system libraries stay in place. The examples also install Ninja, mold and ccache.
+Run `dpkg --print-architecture`. From [v0.5.0-exp2](https://github.com/russkiylis/igcc/releases/tag/v0.5.0-exp2), download the matching `igcc` package and its `.deb.sha256` file into `~/Downloads`. Use a fresh download directory if you have an earlier preview there. This replaces a previous igcc package. GCC and the system libraries stay in place. The examples also install Ninja, mold and ccache.
 
 ~~~sh
 cd "$HOME/Downloads"
-deb="igcc_0.5.0~exp1_$(dpkg --print-architecture).deb"
+deb="igcc_0.5.0~exp2_$(dpkg --print-architecture).deb"
 sha256sum -c "$deb.sha256" &&
   sudo apt install "./$deb" cmake ninja-build mold ccache time git python3 curl
 igcc -dumpfullversion
@@ -266,7 +266,7 @@ It records failures locally under `$XDG_STATE_HOME/igcc/events` or `~/.local/sta
 
 # По-русски
 
-**GNU GCC 16.2 • Debian 13 • amd64 и arm64.** Здесь описана предварительная версия [v0.5.0-exp1](https://github.com/russkiylis/igcc/releases/tag/v0.5.0-exp1). Если у тебя пакет на GCC 14, открой руководство [v0.4.0](https://github.com/russkiylis/igcc/blob/v0.4.0/docs/QUICKSTART.md).
+**GNU GCC 16.2 • Debian 13 • amd64 и arm64.** Здесь описана предварительная версия [v0.5.0-exp2](https://github.com/russkiylis/igcc/releases/tag/v0.5.0-exp2). Если у тебя пакет на GCC 14, открой руководство [v0.4.0](https://github.com/russkiylis/igcc/blob/v0.4.0/docs/QUICKSTART.md).
 
 [English ↑](#your-first-build-with-igcc) · [Установка](#установка-на-debian) · [Терминал](#терминал) · [CMake](#настройка-cmake) · [CLion](#настройка-clion) · [Qt Creator](#настройка-qt-creator) · [VS Code](#настройка-vs-code) · [Флаги](#флаги-и-переменные) · [Время и графики](#замеры-и-графики) · [Ошибки и откат](#ошибки-и-откат)
 
@@ -274,11 +274,11 @@ It records failures locally under `$XDG_STATE_HOME/igcc/events` or `~/.local/sta
 
 ## Установка на Debian
 
-Выполни `dpkg --print-architecture`. На странице [v0.5.0-exp1](https://github.com/russkiylis/igcc/releases/tag/v0.5.0-exp1) скачай в `~/Downloads` пакет `igcc` для своей архитектуры и соседний файл `.deb.sha256`. Если там уже есть старый пакет с тем же именем, выбери чистую папку. Установка обновляет предыдущий igcc. Системный GCC и его библиотеки остаются на месте. Для примеров понадобятся также Ninja, mold и ccache.
+Выполни `dpkg --print-architecture`. На странице [v0.5.0-exp2](https://github.com/russkiylis/igcc/releases/tag/v0.5.0-exp2) скачай в `~/Downloads` пакет `igcc` для своей архитектуры и соседний файл `.deb.sha256`. Если там уже есть старый пакет с тем же именем, выбери чистую папку. Установка обновляет предыдущий igcc. Системный GCC и его библиотеки остаются на месте. Для примеров понадобятся также Ninja, mold и ccache.
 
 ~~~sh
 cd "$HOME/Downloads"
-deb="igcc_0.5.0~exp1_$(dpkg --print-architecture).deb"
+deb="igcc_0.5.0~exp2_$(dpkg --print-architecture).deb"
 sha256sum -c "$deb.sha256" &&
   sudo apt install "./$deb" cmake ninja-build mold ccache time git python3 curl
 igcc -dumpfullversion
