@@ -1,0 +1,129 @@
+{
+  "schema": 1,
+  "version": "16.2.0",
+  "target": "x86_64-linux-gnu",
+  "groups": {
+    "abi": [
+      "g++",
+      "dg.exp=abi/*.C"
+    ],
+    "exceptions": [
+      "g++",
+      "dg.exp=eh/*.C"
+    ],
+    "cpp1y": [
+      "g++",
+      "dg.exp=cpp1y/*.C"
+    ],
+    "cpp1z": [
+      "g++",
+      "dg.exp=cpp1z/*.C"
+    ],
+    "cpp26": [
+      "g++",
+      "dg.exp=cpp26/*.C"
+    ],
+    "lookup": [
+      "g++",
+      "dg.exp=lookup/*.C"
+    ]
+  },
+  "tools": {
+    "reference": {
+      "cc1": "5284390f1e6c649b8c34d6dc2999cffe0cd1c9b4531c60ea9a80b963f5cf31f7",
+      "cc1plus": "23ee99bd47606689a0737c70b8a590d880ac1ce1cdb1af6da93821515998b331"
+    },
+    "candidate": {
+      "cc1": "b76607d3f62f89797180f806fa79de5243e2cd22e254d8317a135b26d7f787d1",
+      "cc1plus": "ab9964d15bd4456932677cda84ece4db71acb7e898d151610fdbc2aab0d1413c"
+    }
+  },
+  "files": {
+    "reference": "e9aab28db32ad95e57e01f8c619fb368b31986192269def0f6003e21bb6f7c0c",
+    "candidate": "340326c36b698ea8d32b14872992573412ddc0bd4b4c23b918e89fbd28e4062c"
+  },
+  "counts": {
+    "reference": {
+      "abi": {
+        "PASS": 3092,
+        "UNSUPPORTED": 104
+      },
+      "exceptions": {
+        "PASS": 884,
+        "UNSUPPORTED": 41
+      },
+      "cpp1y": {
+        "PASS": 4180,
+        "UNSUPPORTED": 18,
+        "XFAIL": 6
+      },
+      "cpp1z": {
+        "PASS": 5125,
+        "UNSUPPORTED": 31,
+        "XFAIL": 3
+      },
+      "cpp26": {
+        "PASS": 7721,
+        "XFAIL": 2,
+        "UNSUPPORTED": 4
+      },
+      "lookup": {
+        "PASS": 3437,
+        "UNSUPPORTED": 2,
+        "XFAIL": 6
+      }
+    },
+    "candidate": {
+      "abi": {
+        "PASS": 3092,
+        "UNSUPPORTED": 104
+      },
+      "exceptions": {
+        "PASS": 706,
+        "FAIL": 178,
+        "UNSUPPORTED": 41
+      },
+      "cpp1y": {
+        "PASS": 4177,
+        "UNSUPPORTED": 18,
+        "XFAIL": 6,
+        "FAIL": 3
+      },
+      "cpp1z": {
+        "PASS": 5119,
+        "UNSUPPORTED": 31,
+        "FAIL": 6,
+        "XFAIL": 3
+      },
+      "cpp26": {
+        "PASS": 7702,
+        "FAIL": 19,
+        "XFAIL": 2,
+        "UNSUPPORTED": 4
+      },
+      "lookup": {
+        "PASS": 3437,
+        "UNSUPPORTED": 2,
+        "XFAIL": 6
+      }
+    }
+  },
+  "exit_codes": {
+    "reference": {
+      "abi": 0,
+      "exceptions": 0,
+      "cpp1y": 0,
+      "cpp1z": 0,
+      "cpp26": 0,
+      "lookup": 0
+    },
+    "candidate": {
+      "abi": 0,
+      "exceptions": 1,
+      "cpp1y": 1,
+      "cpp1z": 1,
+      "cpp26": 1,
+      "lookup": 0
+    }
+  }
+}

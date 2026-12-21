@@ -28,8 +28,8 @@ qt_run() {
 qt_run configure gcc
 qt_run configure igcc
 python3 -B "$q" verify results/real-gcc-plan.json results/real-igcc-plan.json
-qt_run build igcc
 qt_run build gcc
+qt_run build igcc
 python3 -B "$q" verify results/real-gcc-summary.json results/real-igcc-summary.json
 python3 -B "$repo/next/tests/qt_tree.py" results/audit.json --build . --jobs 4
 qt_run tests gcc

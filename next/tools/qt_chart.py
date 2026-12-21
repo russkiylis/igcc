@@ -47,7 +47,7 @@ def render(core, clean, changes, ru):
         title = "Qt 6.8.2   ·   AMD Ryzen 5 3600"
         heading = "Сборка с нуля" if ru else "Clean build"
         detail = "8 691 объект" if ru else "8,691 objects"
-    subtitle = f"GCC 16.2 / igcc 0.5 exp1{' / Clang 23.1' if len(clean) == 3 else ''}   ·   " \
+    subtitle = f"GCC 16.2 / igcc 0.5 exp{1 if core else 2}{' / Clang 23.1' if len(clean) == 3 else ''}   ·   " \
                f"Debug   ·   mold 3.0   ·   Ninja -j{4 if core else 10}"
     groups = [(heading, detail, clean)]
     for (en, local), elapsed in zip((("C++ edit", "Правка C++"), ("QML edit", "Правка QML"),
