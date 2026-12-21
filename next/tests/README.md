@@ -13,6 +13,8 @@ make test-driver
 ```sh
 make test
 bash next/tests/atomic
+bash next/tests/unwind
+bash next/tests/unwind-stl
 work="$PWD/build/gcc16"
 control="$work/vanilla-stage/usr/lib/igcc/toolchains/16"
 original="$control/libexec/gcc/$(gcc -dumpmachine)/16"

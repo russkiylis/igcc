@@ -88,6 +88,18 @@ def identify(label, tool):
     return result
 
 
+def portable_paths(data):
+    """Keep role and filename for explicit compilers outside the benchmark root."""
+    prefix = "-DCMAKE_CXX_COMPILER="
+    for label, mode in data["modes"].items():
+        opts = mode["options"]
+        for i, option in enumerate(opts):
+            path = option.removeprefix(prefix)
+            if path != option and path.startswith("/") and not path.startswith("/usr/bin/"):
+                opts[i] = prefix+"$COMPILERS/"+label+"/"+Path(path).name
+    return data
+
+
 def verify(data):
     modes, steps, rounds = data["modes"], data["steps"], data["rounds"]
     if (not modes or not steps or steps[0] != "clean" or rounds <= 0 or rounds % 2
@@ -215,7 +227,7 @@ if __name__ == "__main__":
         with TemporaryDirectory() as temp:
             benchmark(Path(temp), args)
         text = args.output.read_text().replace(str(args.run.resolve()), "$TOOLCHAINS")
-        saved = json.loads(text)
+        saved = portable_paths(json.loads(text))
         if args.linker == "mold":
             saved["tools"]["mold"] = version.strip()
         for name, details in saved["modes"].items():

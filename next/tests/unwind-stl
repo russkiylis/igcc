@@ -1,0 +1,29 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# An exception raised by libstdc++ must cross the boundary back to user code.
+set -euo pipefail
+export LC_ALL=C IGCC_CACHE=0 IGCC_PIPE=0 IGCC_LD=system
+ulimit -c 0
+bin=${IGCC_BINDIR:-/usr/bin}
+cxx="$bin/ig++"
+test "$("$cxx" -dumpfullversion)" = 16.2.0
+tmp=$(mktemp -d)
+trap 'rm -rf -- "$tmp"' EXIT
+cd "$tmp"
+export LD_LIBRARY_PATH="$(dirname "$("$cxx" -print-file-name=libstdc++.so.6)")${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+cat >stl.cc <<'EOF'
+#include <stdexcept>
+#include <string>
+#include <vector>
+int main() {
+  std::vector<std::string> values(2, "igcc");
+  try { (void) values.at(2); }
+  catch (const std::out_of_range &err) { return *err.what() && values[0]=="igcc" ? 0 : 1; }
+  return 2;
+}
+EOF
+for mode in c++98 c++11 c++14 c++17 c++20 c++23 c++26;do
+ "$cxx" -O2 -std=$mode stl.cc -o stl
+ ./stl
+ echo "$mode vector throw OK"
+done
