@@ -60,6 +60,17 @@ jobs:
           python3 -B next/experiments/resume/test_harness.py
           python3 -B next/experiments/resume/verify.py
           python3 -B next/experiments/resume/chart.py
+          bash -n next/experiments/siblings/build
+          bash -n next/experiments/siblings/tune
+          python3 -B next/experiments/siblings/test_check.py
+          python3 -B next/experiments/siblings/verify_family.py
+          python3 -B next/experiments/siblings/verify_creator.py
+          python3 -B next/experiments/siblings/bars.py
+          python3 -B next/experiments/nested/test_scan.py
+          python3 -B next/experiments/nested/test_evidence.py
+          python3 -B next/experiments/nested/verify_nested.py
+          python3 -B next/experiments/nested/chart.py
+          python3 -B next/experiments/nested/opportunities.py next/experiments/nested/qtcreator.json
           python3 -B next/review/test_reads.py
           python3 -B next/review/reads.py next/review/qt6-reads-intel.json.gz next/review/qt6-overlap-intel.json.gz --info next/results/validation/amd64/build-info
           python3 -B next/review/overlap.py next/review/qt6-overlap-intel.json.gz --info next/results/validation/amd64/build-info

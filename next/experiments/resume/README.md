@@ -8,6 +8,8 @@
 
 ![Initial, edited and header-change builds with the same compiler](cmake-en.svg)
 
+[Clean builds with a shared header](../siblings/) extend this idea to different files. That experiment has its own compiler, safeguards and measurements.
+
 ### What changed
 
 GCC 16.2 normally lexes the entire C++ translation unit before parsing it. Keeping only the parser alive would retain tokens from the old source. [The generator](generate.py) changes two translation units in a private copy of the reviewed compiler.

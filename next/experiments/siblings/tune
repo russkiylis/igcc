@@ -1,0 +1,55 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Instrument only the experimental C++ engine. Never replace a system binary.
+set -euo pipefail
+umask 077
+export LC_ALL=C
+unset IGCC_EXPERIMENT_CUT COMPILER_PATH GCC_EXEC_PREFIX LIBRARY_PATH
+here=$(dirname "$(realpath "$0")")
+base=$(realpath "$1")
+data=$(realpath "$2")
+out=$(realpath -m "$3")
+driver=/usr/lib/igcc/toolchains/16/bin/g++
+bolt=/usr/lib/llvm-19/bin/llvm-bolt
+json="$data/libjsoncpp_1.9.6.orig.tar.gz"
+mode=${4:-train}
+[[ $mode == train || $mode == prior ]]
+test "$EUID" -ne 0
+test -x "$bolt"
+test -x "$base/cc1plus"
+test "$("$driver" -dumpfullversion)" = 16.2.0
+[[ $out =~ ^/[[:alnum:]_./-]+$ ]]
+echo "f93b6dd7ce796b13d02c108bc9f79812245a82e577581c4c9aabe57075c90ea2  $json" | sha256sum --quiet -c -
+mkdir "$out"
+cd "$out"
+if [[ "$mode" == train ]]; then
+    mkdir instrument profiles json
+    tar -xzf "$json" --no-same-owner --strip-components=1 -C json
+    echo "$(date -u +%T) instrument"
+    "$bolt" "$base/cc1plus" -o "$out/instrument/cc1plus" --thread-count=2 \
+        --instrument --instrumentation-file="$out/profiles/cc1plus.fdata" \
+        --instrumentation-file-append-pid >instrument.log 2>&1
+    echo "$(date -u +%T) train"
+    test "$("$driver" -B"$out/instrument/" -print-prog-name=cc1plus)" -ef instrument/cc1plus
+    for level in -O0 -O2; do
+        for source in json/src/lib_json/json_reader.cpp "$here/../../tools/standard.cc"; do
+            "$driver" -B"$out/instrument/" -std=c++20 -Ijson/include -fPIC "$level" -c "$source" -o test.o
+        done
+    done
+    set -- profiles/cc1plus.fdata*
+    test $# = 4
+    merge-fdata-19 "$@" >cpp.fdata 2>merge.log
+else
+    cp "$data/../profiles/cc1plus.fdata" cpp.fdata
+fi
+echo "$(date -u +%T) optimize"
+"$bolt" "$base/cc1plus" -o "$out/cc1plus" --thread-count=2 \
+    --lite --data="$out/cpp.fdata" --reorder-blocks=ext-tsp --reorder-functions=cdsort \
+    --split-functions --split-all-cold --dyno-stats >optimize.log 2>&1
+test -x cc1plus
+printf '#!/bin/sh\nexec %s -B%s/ "$@"\n' "$driver" "$out" >cxx
+chmod 700 cxx
+test "$(./cxx -print-prog-name=cc1plus)" -ef cc1plus
+sha256sum "$base/cc1plus" cpp.fdata cc1plus "$here/../../tools/standard.cc" >tuned.sha256
+echo "$(date -u +%T) complete"
+cat tuned.sha256
