@@ -2,7 +2,7 @@
 
 **GNU GCC 16.2 • Debian 13 • amd64 and arm64.** This guide targets the [v0.5.0-exp2](https://github.com/russkiylis/igcc/releases/tag/v0.5.0-exp2) preview. For the GCC 14 package use the [v0.4.0](https://github.com/russkiylis/igcc/blob/v0.4.0/docs/QUICKSTART.md) guide.
 
-[**По-русски ↓**](#по-русски) · [Install](#install-on-debian) · [Terminal](#terminal) · [CMake](#cmake) · [CLion](#clion) · [Qt Creator](#qt-creator) · [VS Code](#vs-code) · [Options](#options) · [Timing and charts](#timing-and-charts) · [Troubleshooting](#troubleshooting)
+[**По-русски ↓**](#по-русски) · [Install](#install-on-debian) · [Terminal](#terminal) · [CMake](#cmake) · [igcc-lab](#faster-rebuilds-with-igcc-lab) · [CLion](#clion) · [Qt Creator](#qt-creator) · [VS Code](#vs-code) · [Options](#options) · [Timing and charts](#timing-and-charts) · [Troubleshooting](#troubleshooting)
 
 **Start with the [tiny example](../examples/first-build/).** It calls C from C++, prints `Hello from C and C++: 42` and runs a test. You can try the same presets in your own project. Your existing GCC build stays usable.
 
@@ -105,6 +105,47 @@ igcc-run ./out/igcc-check/hello
 In your own project replace `hello` with the name before the first colon. With a manual directory use `IGCC_CACHE=0 cmake --build out/manual --target MyApp -j4`. [CMake also accepts multiple names](https://cmake.org/cmake/help/v3.31/manual/cmake.1.html#build-a-project). Dependencies are built automatically. Other tests, tools and plugins may be separate targets. Run the usual full build and tests before delivery.
 
 On our [Qt graph](../releases/0.4.0/github/README.md#выбор-цели-ninja), asking for two example programs saved another 0.95 s across three igcc edits. GCC and Clang also benefited. This is a build setting. Keep the target identical on both sides of a compiler comparison.
+
+### Faster rebuilds with igcc-lab
+
+On **Debian 13 amd64**, the optional [lab2 preview](https://github.com/russkiylis/igcc/releases/tag/v0.5.1-lab2) can keep common C++ headers parsed while you edit. It requires the matching **igcc 0.5.0 exp2** package above. Use a trusted local project with CMake and Ninja. Download both the lab deb and its matching checksum to `~/Downloads`. Lab2 replaces lab1 and keeps its `scan`, `bench` and `demo` commands.
+
+~~~sh
+(
+  cd ~/Downloads &&
+  sha256sum -c igcc-lab_0.5.1.lab2_amd64.deb.sha256 &&
+  sudo apt install ./igcc-lab_0.5.1.lab2_amd64.deb
+)
+igcc-lab --version
+igcc-lab demo --pairs 2
+~~~
+
+Start in the directory containing your top-level `CMakeLists.txt`. Use a fresh tree. Keep your normal Qt path and dependency settings. This example uses mold and CMake 3.29 or newer. Avoid chaining compiler launchers. Start with a checked build and run your tests.
+
+~~~sh
+cmake -S . -B out/live -G Ninja \
+  -DCMAKE_C_COMPILER=/usr/bin/igcc \
+  -DCMAKE_CXX_COMPILER=/usr/bin/ig++ \
+  -DCMAKE_CXX_COMPILER_LAUNCHER=/usr/bin/igcc-lab-launch \
+  -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
+  -DCMAKE_DISABLE_PRECOMPILE_HEADERS=ON -DCMAKE_UNITY_BUILD=OFF \
+  -DCMAKE_BUILD_TYPE=Release -DCMAKE_LINKER_TYPE=MOLD
+IGCC_CACHE=0 IGCC_PIPE=0 igcc-lab build out/live -j2 --check --verbose --report out/check.json
+igcc-run ctest --test-dir out/live --output-on-failure
+~~~
+
+`--check` pays for an additional compile to check the object, dependencies and diagnostics for each accepted trial. Stop and examine any differences before timing. The first line below cleans only the disposable build. The second builds it and stays in the terminal.
+
+~~~sh
+cmake --build out/live --target clean -j2
+IGCC_CACHE=0 IGCC_PIPE=0 igcc-lab build out/live -j2 --interactive --report out/live.json
+~~~
+
+Save a change to a `.cpp` or QML file and press **Enter**. Wait for the next prompt. Use **r** then Enter after changing build settings to drop the current state. Use **q** then Enter to release memory and finish the report. Use a new report name each time. `served` counts accelerated objects including parser startup, `reused` counts those with an existing parser. With `served = 0`, check the launcher path, common includes and flags. Debug information, PCH, LTO and unsupported commands go to the configured compiler. Each slot may take several hundred MiB. `-j2` keeps two slots.
+
+**In CLion, Qt Creator or VS Code**, use a separate Release profile, kit or preset with the same CMake options. Run the interactive command in a terminal on the build host. A normal IDE Build runs the configured compiler outside the session. Keep one build process in charge of that directory at a time. To switch back, exit with **q** and select your regular profile. Before uninstalling the package, remove the launcher setting and reconfigure any profiles that use it. Run `sudo apt remove igcc-lab` to remove just the companion.
+
+Compare against an equivalent tree without the launcher. Match options, linkers, targets, parallelism and edits. Include parser startup when reporting a full session. [More flags and limitations](../next/launch/) · [Measured builds and edit timings](../next/launch/RESULTS.md)
 
 ## CLion
 
@@ -268,7 +309,7 @@ It records failures locally under `$XDG_STATE_HOME/igcc/events` or `~/.local/sta
 
 **GNU GCC 16.2 • Debian 13 • amd64 и arm64.** Здесь описана предварительная версия [v0.5.0-exp2](https://github.com/russkiylis/igcc/releases/tag/v0.5.0-exp2). Если у тебя пакет на GCC 14, открой руководство [v0.4.0](https://github.com/russkiylis/igcc/blob/v0.4.0/docs/QUICKSTART.md).
 
-[English ↑](#your-first-build-with-igcc) · [Установка](#установка-на-debian) · [Терминал](#терминал) · [CMake](#настройка-cmake) · [CLion](#настройка-clion) · [Qt Creator](#настройка-qt-creator) · [VS Code](#настройка-vs-code) · [Флаги](#флаги-и-переменные) · [Время и графики](#замеры-и-графики) · [Ошибки и откат](#ошибки-и-откат)
+[English ↑](#your-first-build-with-igcc) · [Установка](#установка-на-debian) · [Терминал](#терминал) · [CMake](#настройка-cmake) · [igcc-lab](#быстрая-пересборка-с-igcc-lab) · [CLion](#настройка-clion) · [Qt Creator](#настройка-qt-creator) · [VS Code](#настройка-vs-code) · [Флаги](#флаги-и-переменные) · [Время и графики](#замеры-и-графики) · [Ошибки и откат](#ошибки-и-откат)
 
 **Начни с [маленького проекта](../examples/first-build/).** Он вызывает функцию на C из C++, печатает `Hello from C and C++: 42` и проверяет ответ тестом. Можно пройти весь путь без Qt, а потом перенести настройки в свой проект. Старая сборка на GCC останется рабочей.
 
@@ -371,6 +412,47 @@ igcc-run ./out/igcc-check/hello
 В своём проекте подставь вместо `hello` имя до двоеточия. При ручной настройке используй `IGCC_CACHE=0 cmake --build out/manual --target MyApp -j4`. [CMake принимает и несколько имён](https://cmake.org/cmake/help/v3.31/manual/cmake.1.html#build-a-project) через пробел. Зависимости цели соберутся автоматически. Тесты, плагины и вспомогательные программы могут быть отдельными целями. Перед сдачей изменений выполни привычную полную сборку и тесты.
 
 На [нашем примере с Qt](../releases/0.4.0/github/README.md#выбор-цели-ninja) выбор двух программ сэкономил ещё 0,95 с в сумме трёх правок на igcc. GCC и Clang тоже получили выигрыш. Это эффект настройки сборки. При сравнении компиляторов указывай одну и ту же цель с обеих сторон.
+
+### Быстрая пересборка с igcc-lab
+
+На **Debian 13 amd64** пакет [lab2](https://github.com/russkiylis/igcc/releases/tag/v0.5.1-lab2) позволяет один раз разобрать общую часть заголовков C++ и сохранить её в памяти между правками. Нужен **igcc 0.5.0 exp2** из начала инструкции. Возьми знакомый локальный проект на CMake с Ninja. Скачай в `~/Downloads` deb и соответствующий файл с контрольной суммой. Если был установлен lab1, этот пакет обновит его. Команды `scan`, `bench` и `demo` сохранятся.
+
+~~~sh
+(
+  cd ~/Downloads &&
+  sha256sum -c igcc-lab_0.5.1.lab2_amd64.deb.sha256 &&
+  sudo apt install ./igcc-lab_0.5.1.lab2_amd64.deb
+)
+igcc-lab --version
+igcc-lab demo --pairs 2
+~~~
+
+Открой терминал в папке с главным `CMakeLists.txt`. Ниже используется новая папка сборки, mold и CMake 3.29 или новее. Оставь свои настройки Qt и зависимостей. В поле запуска компилятора укажи только `igcc-lab-launch`. Сначала проверь совпадение и запусти тесты проекта.
+
+~~~sh
+cmake -S . -B out/live -G Ninja \
+  -DCMAKE_C_COMPILER=/usr/bin/igcc \
+  -DCMAKE_CXX_COMPILER=/usr/bin/ig++ \
+  -DCMAKE_CXX_COMPILER_LAUNCHER=/usr/bin/igcc-lab-launch \
+  -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
+  -DCMAKE_DISABLE_PRECOMPILE_HEADERS=ON -DCMAKE_UNITY_BUILD=OFF \
+  -DCMAKE_BUILD_TYPE=Release -DCMAKE_LINKER_TYPE=MOLD
+IGCC_CACHE=0 IGCC_PIPE=0 igcc-lab build out/live -j2 --check --verbose --report out/check.json
+igcc-run ctest --test-dir out/live --output-on-failure
+~~~
+
+С `--check` каждый успешно ускоренный файл компилируется ещё раз. Сравниваются объектный файл, зависимости и диагностика. Если обнаружились различия, разберись с ними до замеров. Первая команда ниже чистит только отдельную сборку. Вторая собирает проект и оставляет компилятор в памяти.
+
+~~~sh
+cmake --build out/live --target clean -j2
+IGCC_CACHE=0 IGCC_PIPE=0 igcc-lab build out/live -j2 --interactive --report out/live.json
+~~~
+
+Сохрани правку в `.cpp` или QML, нажми **Enter** и дождись следующего приглашения. После изменения настроек сборки нажми **r** и Enter для сброса состояния. **q** и Enter освобождают память и завершают запись отчёта. Каждый раз выбирай новое имя отчёта. Поле `served` показывает, сколько объектных файлов обработал экспериментальный режим. В `reused` видны файлы, для которых разбор заголовков уже был готов. Если `served = 0`, проверь путь к запускателю, общие заголовки и флаги. Отладочная информация, PCH, LTO и неподдерживаемые команды уходят обычному компилятору. При `-j2` в памяти могут оставаться два процесса по несколько сотен МиБ.
+
+**Для CLion, Qt Creator и VS Code** заведи отдельный профиль Release, комплект или пресет с такими же параметрами CMake. Интерактивную команду запускай в терминале на машине, где собирается проект. Обычная кнопка сборки IDE вне сеанса вызывает настроенный компилятор. Две сборки в одной папке одновременно не запускай. Для возврата выйди через **q** и выбери прежний профиль. Перед удалением пакета убери из настроек путь к `igcc-lab-launch` и заново настрой CMake в затронутых папках. Команда `sudo apt remove igcc-lab` удаляет дополнение.
+
+Для сравнения создай вторую папку без `igcc-lab-launch`. Оставь те же флаги, линковщик, цели, число потоков и последовательность правок. Для времени всей сессии учитывай первый запуск. [Остальные флаги и ограничения](../next/launch/#по-русски) · [Замеры сборок и правок](../next/launch/RESULTS.md#по-русски)
 
 ## Настройка CLion
 

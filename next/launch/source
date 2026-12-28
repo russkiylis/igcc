@@ -1,0 +1,55 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Reuse the verified source archive and profiles of the matching released engine.
+set -euo pipefail
+umask 022
+export LC_ALL=C
+here=$(dirname "$(realpath "$0")")
+repo=$(realpath "$here/../..")
+bundle=$(realpath "$1")
+dist=$(realpath "$2")
+version=$(python3 -I -B "$here/entry.py" --version | cut -d' ' -f2)
+[[ $version =~ ^0[.]5[.]1~lab[0-9]+$ ]]
+name="igcc-lab_${version}_amd64"
+# The Debian version uses a tilde. Keep the default extraction directory
+# compatible with the path checks used by the native Make and BOLT recipes.
+root="$(printf '%s' "$name" | tr '~' '.')_source"
+test ! -e "$dist/$root.tar.xz"
+test ! -e "$dist/$root.tar.xz.sha256"
+(cd "$bundle" && sha256sum --quiet -c SHA256SUMS)
+(cd "$dist" && sha256sum --quiet -c "$name.deb.sha256")
+work=$(mktemp -d "$dist/igcc-source.XXXXXXXX")
+trap 'rm -rf -- "$work"' EXIT
+mkdir "$work/$root"
+cd "$work/$root"
+cp "$repo"/{COPYING,LICENSE,NOTICE.md} .
+cp -r "$bundle"/{distfiles,profiles,src} .
+cp "$bundle/versions.txt" base-versions.txt
+mkdir -p next/{tools,lab,experiments}
+cp "$repo"/next/{BUILD.md,PORTING.md,VERSION} next/
+cp -r "$repo"/next/{packaging,patches} next/
+cp "$repo"/next/tools/{build,materials,vanilla,port,train,tune,bolt,standard.cc,package,mold-specs,source} next/tools/
+cp "$repo"/next/lab/{prepare,compiler.py,main.py,plan.py,measure.py,cxx,nested,README.md,test_plan.py} next/lab/
+mkdir next/launch next/experiments/{watch,qml}
+cp "$here"/{build,engine.py,session.py,workers.py,routes.py,client.c,environment.inc,entry.py,package,source,igcc-lab,README.md,test_routes.py,smoke.py} next/launch/
+cp "$repo"/next/experiments/watch/{build,watch.mk,generate.py,inputs.inc,request.inc,deeper.inc,branch.py} next/experiments/watch/
+cp "$repo"/next/experiments/qml/{header.inc,link.mk,patch.py} next/experiments/qml/
+mkdir next/experiments/{resume,siblings,nested}
+cp "$repo"/next/experiments/resume/{boundary,session}.inc next/experiments/resume/
+cp "$repo"/next/experiments/siblings/{banner,files,identity,mkdeps,prefix}.inc next/experiments/siblings/
+cp "$repo"/next/experiments/nested/{cut,dependency,detach,header}.inc next/experiments/nested/
+cp "$repo"/next/experiments/resume/{driver.py,generate.py,trial.mk} next/experiments/resume/
+cp "$repo"/next/experiments/siblings/{generate.py,build,members.mk,tune} next/experiments/siblings/
+cp "$repo"/next/experiments/nested/rewrite.py next/experiments/nested/
+cp "$dist/$name.deb.sha256" binary.sha256
+recipe="$here/rebuild"
+test -f "$recipe" || recipe="$repo/rebuild"
+cp "$recipe" rebuild
+chmod 755 rebuild
+find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum >SHA256SUMS
+sha256sum --quiet -c SHA256SUMS
+cd "$work"
+tar --sort=name --owner=0 --group=0 --numeric-owner --mtime=@1797724800 \
+    -I 'xz -T2 -2' -cf "$work/$root.tar.xz" "$root"
+mv "$work/$root.tar.xz" "$dist/"
+(cd "$dist" && sha256sum "$root.tar.xz" > "$root.tar.xz.sha256" && cat "$root.tar.xz.sha256")
