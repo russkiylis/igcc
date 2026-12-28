@@ -28,6 +28,16 @@ class BuildCharts(unittest.TestCase):
             self.assertEqual(len(xml.findall(".//{*}path")), 2)
             self.assertIsNotNone(xml.find("{*}desc"))
 
+    def test_custom_comparison(self):
+        groups = [("one", "", [2, 1])]
+        xml = bars.chart("Title", "", groups, "", labels=["A&B", "<new>"], comparison="B < A")
+        shown = "".join(ElementTree.fromstring(xml).itertext())
+        for phrase in ("A&B", "<new>", "B < A  −50.0%"):
+            self.assertIn(phrase, shown)
+        for labels, prefix in [(["base"], "a"), (["base", ""], "x"), (["a", "b"], None)]:
+            with self.assertRaises(ValueError):
+                bars.chart("", "", groups, "", labels=labels, comparison=prefix)
+
     def test_ignore_idle_and_private_fields(self):
         self.data["private"] = "<script>irrelevant</script>"
         self.data["pairs"][-1]["igcc"]["wall_ms"] = 123456789
