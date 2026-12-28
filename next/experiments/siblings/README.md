@@ -32,6 +32,8 @@ A separate [GCC time report](results/costs.json.gz) for the published exp2 engin
 | `messagemanager.cpp` | 1.320 | 0.395 | 0.120 | 1.830 |
 | `settings.cpp` | 1.770 | 5.405 | 11.620 | 18.880 |
 
+[Measuring individual functions](../functions/) revealed how often a changed source alters the assembly even when GCC prints identical GIMPLE.
+
 The `settings.cpp` object has 30,010 weak symbols reported as `W` by `nm -S`, versus 244 for `messagemanager.cpp`. These counts include aliases and are not a count of independent functions. The nested timers for instantiation and register allocation overlap the phases above. Do not add them to the total.
 
 ### What ran
@@ -78,6 +80,8 @@ For scale, only [102 of 3,039 source commands](../../review/#как-часто-�
 ### Куда уходит оставшееся время
 
 [Два отдельных замера](results/costs.json.gz) опубликованным exp2 показали, что на разбор `settings.cpp` уходит 1,77 с из 18,88 с. Ещё 5,405 с занимает отложенная обработка C++, а 11,62 с уходят на оптимизацию и генерацию. Время крупной функции или шаблона может входить в несколько вложенных счётчиков. Внешний ассемблер работает уже за пределами этого отчёта. Объекты с профилированием совпали с обычными внутри каждого замера.
+
+[Сравнение отдельных функций](../functions/) показывает, как часто при правке исходника меняется ассемблер даже при совпадении текстовых дампов GIMPLE.
 
 У `settings.cpp` утилита `nm -S` нашла 30 010 слабых символов типа `W`, у `messagemanager.cpp` их 244. Среди них могут быть разные имена одной функции. Нельзя считать это числом независимых функций.
 
