@@ -147,6 +147,8 @@ Save a change to a `.cpp` or QML file and press **Enter**. Wait for the next pro
 
 Compare against an equivalent tree without the launcher. Match options, linkers, targets, parallelism and edits. Include parser startup when reporting a full session. [More flags and limitations](../next/launch/) · [Measured builds and edit timings](../next/launch/RESULTS.md)
 
+**One file has its own headers, or you build with `-g`?** Try the [single-file experiment](../next/experiments/focus/) with the same CMake launcher. Keep the script in a separate folder and specify the exact `.cpp` you want to edit. The script is separate from the lab2 download. Its first edit pays for reading the headers.
+
 ### Repack static libraries faster
 
 If Ninja rebuilds a large `.a` after a local edit, check how much time goes to `ar` and `ranlib`. In [16 linked sdktool edits](../next/experiments/archives/) the complete series fell from **9.43 s to 7.95 s** with LLVM's archive tools. The compiler, linker and all 17 versions of the library matched. This is an optional CMake setting. It also works independently of lab sessions.
@@ -465,6 +467,8 @@ IGCC_CACHE=0 IGCC_PIPE=0 igcc-lab build out/live -j2 --interactive --report out/
 **Для CLion, Qt Creator и VS Code** заведи отдельный профиль Release, комплект или пресет с такими же параметрами CMake. Интерактивную команду запускай в терминале на машине, где собирается проект. Обычная кнопка сборки IDE вне сеанса вызывает настроенный компилятор. Две сборки в одной папке одновременно не запускай. Для возврата выйди через **q** и выбери прежний профиль. Перед удалением пакета убери из настроек путь к `igcc-lab-launch` и заново настрой CMake в затронутых папках. Команда `sudo apt remove igcc-lab` удаляет дополнение.
 
 Для сравнения создай вторую папку без `igcc-lab-launch`. Оставь те же флаги, линковщик, цели, число потоков и последовательность правок. Для времени всей сессии учитывай первый запуск. [Остальные флаги и ограничения](../next/launch/#по-русски) · [Замеры сборок и правок](../next/launch/RESULTS.md#по-русски)
+
+**Если у файла свой набор заголовков или тебе нужен `-g`**, посмотри [опыт с одним файлом](../next/experiments/focus/#по-русски). Настройка CMake та же. Для этой проверки отдельно скачай скрипт и укажи конкретный `.cpp`, который будешь править. На первой правке компилятор потратит время на заголовки.
 
 ### Как ускорить пересборку статических библиотек
 
