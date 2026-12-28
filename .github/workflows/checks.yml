@@ -63,6 +63,12 @@ jobs:
           python3 -B next/experiments/watch/test_branch.py
           python3 -B next/experiments/watch/audit.py
           python3 -B next/experiments/watch/chart.py
+          bash -n next/experiments/qml/build
+          python3 -B next/experiments/qml/audit.py
+          python3 -B next/experiments/qml/chart.py
+          mkdir -p build/next
+          c++ -std=c++17 -O2 -Wall -Wextra -Werror next/experiments/qml/test_header.cc -o build/next/qml-header
+          build/next/qml-header
           bash -n next/experiments/resume/build
           python3 -B next/experiments/resume/test_harness.py
           python3 -B next/experiments/resume/verify.py
@@ -123,7 +129,6 @@ jobs:
           python3 -B feedback/test.py Logging.test_versioned_driver_and_dialect_allowlist
           for tool in next/tools/{build,materials,vanilla,tune,train,bolt,port,package,mold-specs,source} next/tests/{atomic,smoke,release,unwind,unwind-stl} next/experiments/locations/apply; do bash -n "$tool"; done
           sh -n next/packaging/igcc-run
-          mkdir -p build/next
           c++ -std=c++17 -Wall -Wextra -Werror -O2 next/experiments/locations/check.cc -o build/next/index-check
           build/next/index-check
           test -z "$(git ls-files --cached --ignored --exclude-per-directory=.gitignore)"

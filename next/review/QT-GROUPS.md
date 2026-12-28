@@ -1,6 +1,6 @@
 # Where could a shared parse help in Qt?
 
-**Files generated from QML are worth trying.** In the archived [Qt build](../results/qt6/), 1,092 such commands fall into 103 groups with identical switches and directories. Reading source files alone would miss them. [По-русски ↓](#по-русски)
+**Files generated from QML are worth trying.** In the archived [Qt build](../results/qt6/), 1,092 such commands fall into 103 groups with identical switches and directories. [The first experiment](../experiments/qml/) checks 64 of them using real QML and Qt’s CMake tools. [По-русски ↓](#по-русски)
 
 | Static filter | Commands | Groups | Beyond first¹ | Share of igcc task time² |
 |---|---:|---:|---:|---:|
@@ -40,7 +40,7 @@ The scan reads regular blobs for all 4,351 named `.cpp` sources and adjacent `.h
 
 ## По-русски
 
-У Qt есть большой класс похожих файлов, которых ещё нет в исходниках при клонировании. Для 1 168 файлов C++, полученных из QML, нашлось 103 группы по два файла и больше. В них попали **1 092 команды**. У них совпадают флаги, рабочий каталог и папка с исходником. Дальше надо проверить, что внутри совпадает и начальный участок с заголовками, что можно безопасно возобновить разбор и что это экономит время с учётом запуска и линковки.
+У Qt есть большой класс похожих файлов, которых ещё нет в исходниках при клонировании. Для 1 168 файлов C++, полученных из QML, нашлось 103 группы по два файла и больше. В них попали **1 092 команды**. У них совпадают флаги, рабочий каталог и папка с исходником. Для 64 из них [уже проверили общий заголовок и собрали отдельное приложение](../experiments/qml/#по-русски) с генерацией кода и линковкой.
 
 Для сравнения, на обычных исходниках текущий синтаксис lab и список разрешённых флагов дают 134 кандидата. Три дополнительных флага защиты расширяют выборку до 247. Мы сохранили их в ключе группировки. Параметры самой сборки не менялись.
 
