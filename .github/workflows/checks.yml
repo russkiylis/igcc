@@ -56,6 +56,9 @@ jobs:
           python3 -B next/experiments/specializations/counts.py next/experiments/constraints/count17.json next/experiments/constraints/gnu17.json --experiment constraints17
           python3 -B next/review/test_overlap.py
           python3 -B next/review/test_prefixes.py
+          python3 -B next/review/qt_groups.py
+          python3 -B next/experiments/once/verify.py
+          bash -n next/experiments/once/build
           bash -n next/experiments/resume/build
           python3 -B next/experiments/resume/test_harness.py
           python3 -B next/experiments/resume/verify.py
