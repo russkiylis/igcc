@@ -147,6 +147,18 @@ Save a change to a `.cpp` or QML file and press **Enter**. Wait for the next pro
 
 Compare against an equivalent tree without the launcher. Match options, linkers, targets, parallelism and edits. Include parser startup when reporting a full session. [More flags and limitations](../next/launch/) · [Measured builds and edit timings](../next/launch/RESULTS.md)
 
+### Repack static libraries faster
+
+If Ninja rebuilds a large `.a` after a local edit, check how much time goes to `ar` and `ranlib`. In [16 linked sdktool edits](../next/experiments/archives/) the complete series fell from **9.43 s to 7.95 s** with LLVM's archive tools. The compiler, linker and all 17 versions of the library matched. This is an optional CMake setting. It also works independently of lab sessions.
+
+On Debian 13 check `command -v llvm-ar-19 llvm-ranlib-19`. If present, append the following to the **first CMake configure** in a new build directory. In an IDE use the CMake options field. In a shell put both flags on the same command line as the other options.
+
+~~~text
+-DCMAKE_AR:FILEPATH=/usr/bin/llvm-ar-19 -DCMAKE_RANLIB:FILEPATH=/usr/bin/llvm-ranlib-19
+~~~
+
+Verify the actual commands with `ninja -C out/live -t commands` and look for the name of your library. A previously configured tree can still use GNU tools even when the CMake cache lists LLVM. Test linking, installation and your project's tests before adopting it. This experiment used ordinary ELF objects. Leave GCC LTO projects on their existing compatible archive tools unless tested separately. Use the previous directory to revert.
+
 ## CLion
 
 1. Open the folder containing `CMakeLists.txt`. In **Settings → Build, Execution, Deployment → Toolchains**, add a Linux toolchain or copy the current one. Choose the actual Debian build host. Set **C Compiler** to `/usr/bin/igcc` and **C++ Compiler** to `/usr/bin/ig++`. Keep the working debugger. Select CMake 3.29+ and Ninja.
@@ -453,6 +465,18 @@ IGCC_CACHE=0 IGCC_PIPE=0 igcc-lab build out/live -j2 --interactive --report out/
 **Для CLion, Qt Creator и VS Code** заведи отдельный профиль Release, комплект или пресет с такими же параметрами CMake. Интерактивную команду запускай в терминале на машине, где собирается проект. Обычная кнопка сборки IDE вне сеанса вызывает настроенный компилятор. Две сборки в одной папке одновременно не запускай. Для возврата выйди через **q** и выбери прежний профиль. Перед удалением пакета убери из настроек путь к `igcc-lab-launch` и заново настрой CMake в затронутых папках. Команда `sudo apt remove igcc-lab` удаляет дополнение.
 
 Для сравнения создай вторую папку без `igcc-lab-launch`. Оставь те же флаги, линковщик, цели, число потоков и последовательность правок. Для времени всей сессии учитывай первый запуск. [Остальные флаги и ограничения](../next/launch/#по-русски) · [Замеры сборок и правок](../next/launch/RESULTS.md#по-русски)
+
+### Как ускорить пересборку статических библиотек
+
+Если после правки одного файла Ninja заново создаёт большую `.a`, проверь время работы `ar` и `ranlib`. На [16 правках sdktool с линковкой](../next/experiments/archives/#по-русски) переход на утилиты LLVM сократил всю серию **с 9,43 до 7,95 с**. Компилятор и линковщик оставались теми же. Все 17 версий библиотеки совпали побайтно. Эту настройку CMake можно применять независимо от lab2.
+
+На Debian 13 проверь `command -v llvm-ar-19 llvm-ranlib-19`. Если обе программы есть, добавь два параметра при **первой настройке новой папки сборки**. В IDE укажи их в поле параметров CMake. В терминале допиши их в конец команды настройки CMake вместе с остальными флагами.
+
+~~~text
+-DCMAKE_AR:FILEPATH=/usr/bin/llvm-ar-19 -DCMAKE_RANLIB:FILEPATH=/usr/bin/llvm-ranlib-19
+~~~
+
+В выводе `ninja -C out/live -t commands` найди строку с именем своей библиотеки. В старой папке команды могут по-прежнему вызывать GNU, даже если в кеше CMake уже указан LLVM. Проверь линковку, установку и тесты проекта. Замер сделан на обычных объектах ELF. Для GCC LTO оставь прежние совместимые утилиты до отдельной проверки. Для отката вернись к предыдущей папке сборки.
 
 ## Настройка CLion
 
