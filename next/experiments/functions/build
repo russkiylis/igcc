@@ -1,0 +1,16 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+set -euo pipefail
+umask 077
+export LC_ALL=C
+dir=$(dirname "$(realpath "$0")")
+tool=$(realpath "$1")
+out=$(realpath -m "$2")
+[[ $out =~ ^/[[:alnum:]_./-]+$ && $out == */delta.so && ! -e $out ]]
+test "$("$tool" -dumpfullversion)" = 16.2.0
+test "$("$tool" -dumpmachine)" = x86_64-linux-gnu
+include=$("$tool" -print-file-name=plugin)/include
+test -r "$include/gcc-plugin.h"
+"$tool" -std=gnu++17 -O2 -Wall -Wextra -fno-rtti -fPIC -shared \
+    -isystem "$include" "$dir/delta.cc" -o "$out"
+sha256sum "$out"
