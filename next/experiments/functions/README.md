@@ -25,7 +25,11 @@ A research-only plugin for the published GCC 16.2 engine records the GIMPLE text
 
 On this file, **eight rebuilds across two supported edits** took a median of **13.42 s instead of 19.86 s**. That includes joining the assembly and producing an object. The first compile took 20.80 s instead of 19.83 s. It retained 135,212,539 bytes for this one source until the temporary directory was deleted. Four pairs per edit alternated the order. Each edit starts from the recorded original. There is no link step. The harness compares every object, dependency list and diagnostic stream with direct GCC and checks full ordinary assembly for the initial input and both accepted edits outside the timed section.
 
-The branch and string edits were refused. Starting the whole compilation again took 30.14 and 30.34 s including those failed attempts. [Full report](results/backend.json.gz). These results apply to the fixed four edits only. Other inputs can change global data or diagnostics outside the checked ranges. This experiment never installs a result or participates in a real project build.
+The branch and string edits were refused. Starting the whole compilation again took 30.14 and 30.34 s including those failed attempts. [Full report](results/backend.json.gz) from [the first implementation](https://github.com/russkiylis/igcc/tree/a0e403a13c1eaa190d8ac29bfee3b1c3bf00060f/next/experiments/functions).
+
+A second implementation can **finish the same GCC process if no function has been skipped yet**. Over two pairs the branch took 19.84 s versus 19.86 s for ordinary GCC and the string took 19.88 s versus 19.83 s. We also applied both simple edits together. The second change was found after code had already been omitted. The experiment threw away the incomplete output and ran GCC again, taking 30.40 s versus 19.91 s. A subsequent supported edit again produced the correct object in 13.43 s. [Early and late refusal evidence](results/retry.json.gz).
+
+These results apply to the specified edits only. Other inputs can change global data or diagnostics outside the checked ranges. This experiment never installs a result or participates in a real project build.
 
 # Сколько кода меняется при пересборке?
 
@@ -50,7 +54,11 @@ GIMPLE — промежуточное представление програм�
 
 Медиана **восьми пересборок с двумя видами правок** составила **13,42 с вместо 19,86 с** с учётом соединения ассемблера и получения объекта. Первая компиляция выросла с 19,83 до 20,80 с. До удаления временного каталога на этот исходник приходилось 135 212 539 байтов сохранённых данных. На каждую правку пришлось четыре пары с чередованием порядка. Каждый раз за основу брали один и тот же оригинал. Линковки не было. При каждом запуске стенд сравнивал с обычной сборкой объект, зависимости и сообщения. Для исходного файла и двух разрешённых изменений отдельно сверил полный ассемблер, вне замера.
 
-Опыт отказался от ускорения для ветвления и строковой константы. Вместе с повторным запуском GCC на них ушло 30,14 и 30,34 с. [Подробный отчёт](results/backend.json.gz). Цифры относятся только к четырём фиксированным правкам. На других входах могут измениться общие данные и предупреждения за пределами проверенных участков. Этот эксперимент не подменяет сборку рабочего проекта и ничего не устанавливает.
+Опыт отказался от ускорения для ветвления и строковой константы. Вместе с повторным запуском GCC на них ушло 30,14 и 30,34 с. [Подробный отчёт](results/backend.json.gz) по [первой версии](https://github.com/russkiylis/igcc/tree/a0e403a13c1eaa190d8ac29bfee3b1c3bf00060f/next/experiments/functions).
+
+Во второй версии **GCC продолжает ту же компиляцию, если на момент отказа не пропустил ни одной функции**. По двум парам для ветвления получили 19,84 с против обычных 19,86 с, для строки 19,88 с против 19,83 с. Если изменить сразу и цикл, и возвращаемое значение, второе изменение обнаруживается слишком поздно. Пришлось отбросить неполный результат и снова запустить GCC. На это ушло 30,40 с против 19,91 с. Следующая допустимая правка снова дала верный объект за 13,43 с. [Проверка ранних и поздних отказов](results/retry.json.gz).
+
+Цифры относятся только к указанным правкам. На других входах могут измениться общие данные и предупреждения за пределами проверенных участков. Этот эксперимент не подменяет сборку рабочего проекта и ничего не устанавливает.
 
 ## Reproduction / Повторение
 
@@ -59,10 +67,12 @@ dir=next/experiments/functions
 python3 -B "$dir/test_changes.py"
 python3 -B "$dir/test_rebuild.py"
 python3 -B "$dir/verify_rebuild.py"
+python3 -B "$dir/verify_retry.py"
 python3 -B "$dir/verify_changes.py"
 # With the matching upstream archive / С исходным архивом
 python3 -B "$dir/verify_changes.py" --archive "$archive"
 # Same isolated Debian environment and build plan as ../siblings
 python3 -B "$dir/compare.py" /usr/lib/igcc/toolchains/16/bin/g++ "$archive" ./new-report.json
 python3 -B "$dir/rebuild.py" "$archive" ./backend.json --rounds 4
+python3 -B "$dir/retry.py" "$archive" ./retry.json --rounds 2
 ```

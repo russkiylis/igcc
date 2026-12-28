@@ -9,13 +9,18 @@ from rebuild import GOOD, BAD
 
 SHA = "61c5ec3cb9a756014de0d94276a8992f9f8bd569f0953c290e192d9684aeb537"
 INPUTS = ("build", "compare.py", "delta.cc", "rebuild.py")
+# The baseline predates --continue. These exact sources live at a0e403a.
+ORIGINAL = {
+    "delta.cc": "36fb7b01a169f6f5097bd6d2565918be3cf66dbb19ce749c50748bf1daa00629",
+    "rebuild.py": "3561390025fe872383354a0b61ed03c1a0a62d168f5146af95c4a976e5e6bbf2",
+}
 
 
 def verify(d, pairs=4):
     prior = recorded()
     n = prior["base"]["count"]
     require(d["format"] == d["jobs"] == 1 and d["pch"] is False and sha(d["plugin"])
-            and d["inputs"] == {k: digest((HERE/k).read_bytes()) for k in INPUTS}
+            and d["inputs"] == ({k: digest((HERE/k).read_bytes()) for k in INPUTS} | ORIGINAL)
             and all(d[k] == prior[k] for k in ("file", "archive", "tool", "options")), "wrong setup")
     require(len(d["rounds"]) == pairs and set(d["fallback"]) == set(BAD), "incomplete trials")
     controls = {}

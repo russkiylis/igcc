@@ -29,7 +29,7 @@ struct Frame {
 };
 
 FILE *state, *events;
-bool replay;
+bool replay, allow_continue, ordinary, skipped;
 unsigned index_, changed;
 bool skip, replacement;
 Frame current;
@@ -42,6 +42,22 @@ void check(bool ok, const char *why) {
         fprintf(stderr, "igcc experiment refused at %u: %s\n", index_, why);
         _Exit(125);
     }
+}
+
+// Until the first skipped pass the entire real output is still available.
+// Stop observing and finish the same GCC process. Once any function was
+// skipped a refusal always discards the partial output and requires a retry.
+bool consistent(bool ok, const char *why) {
+    if (ok) return true;
+    check(allow_continue && !skipped, why);
+    ordinary = true;
+    free(data);
+    data = nullptr;
+    size = 0;
+    check(!fflush(events) && !ftruncate(fileno(events), 0) && !fseek(events, 0, SEEK_SET),
+          "reset events");
+    fprintf(events, "continued %u %s\n", index_, why);
+    return false;
 }
 
 void begin() {
@@ -64,18 +80,20 @@ void begin() {
     check(fread(&current, sizeof(current), 1, state) == 1 && current.index == index_
           && current.size && current.size < (1u<<27) && current.from >= 0
           && current.to > current.from, "state");
-    check(current.first == max_label_num() && current.next >= current.first &&
-          current.next - current.first < (1<<20), "initial label");
-    check(current.first_uid == allocate_decl_uid() && current.next_uid > current.first_uid
-          && current.next_uid - current.first_uid < (1<<20), "initial UID");
-    check(current.entry_nothrow == TREE_NOTHROW(current_function_decl), "entry nothrow");
+    check(current.first >= 0 && current.next >= current.first && current.next-current.first < (1<<20)
+          && current.first_uid >= 0 && current.next_uid > current.first_uid
+          && current.next_uid-current.first_uid < (1<<20), "bad counter");
+    if (!consistent(current.first == max_label_num(), "initial label")
+        || !consistent(current.first_uid == allocate_decl_uid(), "initial UID")
+        || !consistent(current.entry_nothrow == TREE_NOTHROW(current_function_decl), "entry nothrow"))
+        return;
     baseline.resize(current.size);
     check(fread(baseline.data(), 1, current.size, state) == current.size, "short state");
     if (size == current.size && !memcmp(data, baseline.data(), size)) {
         // Keep the complete prefix of the real output. After the edit we
         // accept no further changes and will never enter a second RTL pipeline.
         if (!changed) return;
-        skip = true;
+        skip = skipped = true;
         // set_nothrow_function_flags propagates facts to callers. Without
         // replaying this effect we get different EH edges in later GIMPLE.
         if (!current.entry_nothrow && current.exit_nothrow) {
@@ -92,7 +110,7 @@ void begin() {
             check(allocate_decl_uid() == u, "UID sequence");
     } else {
         replacement = true;
-        check(++changed == 1, "more than one GIMPLE difference");
+        if (!consistent(++changed == 1, "more than one GIMPLE difference")) return;
         fprintf(events, "%u %ld %ld %ld ", index_, current.from, current.to, here);
     }
 }
@@ -108,12 +126,12 @@ void end() {
         check(current.to > current.from && fwrite(&current, sizeof(current), 1, state) == 1
               && fwrite(data, 1, size, state) == size, "write state");
     } else {
-        check(current.exit_nothrow == TREE_NOTHROW(current_function_decl), "exit nothrow");
-        check(current.next_uid == allocate_decl_uid(), "new decls");
-        check(current.next == max_label_num(), "new labels");
-        if (!skip)
-            check(current.align_needed == crtl->stack_alignment_needed
-                  && current.preferred == crtl->preferred_stack_boundary, "stack alignment");
+        if (!consistent(current.exit_nothrow == TREE_NOTHROW(current_function_decl), "exit nothrow")
+            || !consistent(current.next_uid == allocate_decl_uid(), "new decls")
+            || !consistent(current.next == max_label_num(), "new labels")
+            || (!skip && !consistent(current.align_needed == crtl->stack_alignment_needed
+                                     && current.preferred == crtl->preferred_stack_boundary, "stack alignment")))
+            return;
     }
     if (replay && replacement) {
         fprintf(events, "%ld\n", ftell(asm_out_file));
@@ -124,6 +142,7 @@ void end() {
 }
 
 void gate(void *arg, void *) {
+    if (ordinary) return;
     const char *pass = current_pass->name;
     if (!strcmp(pass, "expand")) {
         check(*static_cast<bool *>(arg) && !data && !optimize, "expand gate");
@@ -142,14 +161,14 @@ void gate(void *arg, void *) {
 
 void finish(void *, void *) {
     check(index_ && !data, "unfinished unit");
-    if (replay) {
+    if (replay && !ordinary) {
         check(fgetc(state) == EOF && !ferror(state) && changed == 1, "incomplete replay");
         // Poison the partial file. Only the harness may consume a checked
         // range of its bytes. Even an accidental g++ -c must fail here.
         check(fputs("\n\t.error \"incomplete igcc experiment output\"\n", asm_out_file) >= 0,
               "guard partial assembly");
     }
-    fprintf(events, "done %u %u\n", index_, changed);
+    if (!ordinary) fprintf(events, "done %u %u\n", index_, changed);
     check(!ferror(events) && !fclose(events) && !fclose(state), "closing files");
 }
 }
@@ -158,7 +177,8 @@ int plugin_init(plugin_name_args *info, plugin_gcc_version *v) {
     if (!plugin_default_version_check(v, &gcc_version) || info->argc != 2 ||
         !info->argv[0].value || !info->argv[1].value ||
         strcmp(info->argv[1].key, "events")) return 1;
-    replay = !strcmp(info->argv[0].key, "probe");
+    allow_continue = !strcmp(info->argv[0].key, "continue");
+    replay = allow_continue || !strcmp(info->argv[0].key, "probe");
     if (!replay && strcmp(info->argv[0].key, "record")) return 1;
     state = fopen(info->argv[0].value, replay ? "rb" : "wbx");
     events = fopen(info->argv[1].value, "wx");

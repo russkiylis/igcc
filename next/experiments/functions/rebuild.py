@@ -73,6 +73,7 @@ class Session:
     plugin: Path
     job: object
     functions: int = 0
+    allow_continue: bool = False
 
     def invoke(self, action, variant):
         j = self.job
@@ -86,7 +87,8 @@ class Session:
         for p in (j.asm, notes, root/"partial.s"):
             p.unlink(missing_ok=True)
         opt = j.command(self.tool, assembly=True)
-        opt[1:1] = [f"-fplugin={self.plugin}", f"-fplugin-arg-delta-{action}={state}",
+        verb = "continue" if replay and self.allow_continue else action
+        opt[1:1] = [f"-fplugin={self.plugin}", f"-fplugin-arg-delta-{verb}={state}",
                     f"-fplugin-arg-delta-events={notes}"]
         start = monotonic_ns()
         proc = run(opt, j.cwd)
@@ -99,21 +101,27 @@ class Session:
                                   reason=rejection[2].decode(), at=int(rejection[1]))
         require(not proc.stdout and not proc.stderr and j.dep.is_file(), proc.stderr[:500])
         lines = notes.read_text().splitlines()
-        require(len(lines) == int(replay)+1, "incomplete plugin report")
-        done, n, count = lines[-1].split()
-        require(done == "done" and int(count) == int(replay) and int(n) > 0, "missing function count")
-        r = dict(frontend_ns=stage-start, functions=int(n))
-        if replay:
-            require(self.functions == int(n), "different function set")
-            event = tuple(map(int, lines[0].split()))
-            temp = root/"partial.s"
-            j.asm.rename(temp)
-            r["change"] = join(saved, temp, j.asm, event, self.functions)
+        r = dict(frontend_ns=stage-start)
+        if replay and self.allow_continue and len(lines) == 1 and lines[0].startswith("continued "):
+            _, num, why = lines[0].split(" ", 2)
+            require(0 < int(num) <= self.functions and why, "early continuation")
+            r.update(at=int(num), reason=why, continued=True)
         else:
-            self.functions = int(n)
-            j.asm.rename(saved)
-            r["state_bytes"] = state.stat().st_size
-            r["saved_bytes"] = saved.stat().st_size
+            require(len(lines) == int(replay)+1, "incomplete plugin report")
+            done, n, count = lines[-1].split()
+            require(done == "done" and int(count) == int(replay) and int(n) > 0, "missing function count")
+            r["functions"] = int(n)
+            if replay:
+                require(self.functions == int(n), "different function set")
+                event = tuple(map(int, lines[0].split()))
+                temp = root/"partial.s"
+                j.asm.rename(temp)
+                r["change"] = join(saved, temp, j.asm, event, self.functions)
+            else:
+                self.functions = int(n)
+                j.asm.rename(saved)
+                r["state_bytes"] = state.stat().st_size
+                r["saved_bytes"] = saved.stat().st_size
         asm = j.asm if replay else saved
         begin = monotonic_ns()
         p = run([self.tool, "-c", asm, "-o", j.obj], j.cwd)
@@ -136,7 +144,7 @@ def ordinary_assembly(session, target):
     return signature
 
 
-def paired(session, key, content, first, check_asm):
+def paired(session, key, content, first, check_asm, *, expect_refusal=None):
     record = key == "base"
     j = session.job
     j.write(content)
@@ -150,8 +158,9 @@ def paired(session, key, content, first, check_asm):
     require(not normal.diagnostics, "unexpected diagnostic")
     row = dict(order=order, source=digest(content), direct_ns=normal.elapsed, trial=stats,
                direct=normal.signatures(), candidate=candidate.signatures())
-    require(("reason" in stats) == (key in BAD), f"unexpected gate for {key}: {stats}")
-    if check_asm and key not in BAD:
+    refused = (key in BAD) if expect_refusal is None else expect_refusal
+    require(("reason" in stats) == refused, f"unexpected gate for {key}: {stats}")
+    if check_asm and (not refused or stats.get("continued")):
         row["assembly"] = ordinary_assembly(session, j.out/"original.s" if record else j.asm)
     print(key, f"{normal.elapsed/1e9:.3f} -> {stats['ns']/1e9:.3f} s",
           stats.get("reason", "matched"), flush=True)
