@@ -7,7 +7,7 @@
 - **Keep your build files.** Choose `igcc` and `ig++` in a separate build directory. CMake identifies the native compiler as GNU 16.2.0.
 - **Keep the system compiler.** igcc ships its own compiler, C++ headers and runtime libraries. The Debian GCC, system linker and default library paths stay in place.
 - **Use one amd64 package on old and new CPUs.** The scanner chooses SSE2 or AVX2 at runtime. We also test the [Core i3 without AVX](next/results/qt6/intel/). ARM64 has a separate native package.
-- **Find headers worth sharing.** [igcc-lab for amd64](next/lab/) measures groups from your own compilation database. In a [separate experiment](next/lab/RESULTS.md), a clean build of Qt Creator’s 25-object sdktool took **10.34 s** with a dedicated launcher, down from **14.17 s** with released igcc.
+- **Find headers worth sharing.** [Download igcc-lab for amd64](https://github.com/russkiylis/igcc/releases/tag/v0.5.1-lab1) and [measure groups from your compilation database](next/lab/). In a [separate experiment](next/lab/RESULTS.md), a clean build of Qt Creator’s 25-object sdktool took **10.34 s** with a dedicated launcher, down from **14.17 s** with released igcc.
 - **Measure your real edits.** [igcc-pilot](pilot/) compares clean builds, edits and cache hits. [igcc-log](feedback/) records failures locally when enabled. Nothing is uploaded automatically.
 
 [![Qt build and incremental changes in C++, QML and a header](next/results/qt6/ryzen/qt-en.svg)](next/results/qt6/)
@@ -81,7 +81,7 @@ This preview targets native 64-bit C and C++ on Linux. Rebuild PCH, C++ modules,
 - **Исходники и CMakeLists.txt можно оставить прежними.** Выбери `igcc` и `ig++` для новой папки сборки. CMake определит GNU 16.2.0.
 - **Системный GCC остаётся на месте.** У igcc свои заголовки C++, компилятор и библиотеки. Можно в любой момент открыть старую папку сборки.
 - **Один пакет amd64 подходит разным процессорам.** При запуске сканер выбирает SSE2 или AVX2. Есть отдельная [проверка на Core i3 без AVX](next/results/qt6/intel/#по-русски). Для ARM64 есть отдельный пакет.
-- **Выясни, какие заголовки выгодно разбирать один раз.** [igcc-lab для amd64](next/lab/#igcc-lab-для-debian-13-amd64) сравнивает группы файлов из твоего проекта. В [отдельном эксперименте](next/lab/RESULTS.md#по-русски) чистая сборка sdktool из Qt Creator с 25 объектами заняла **10,34 с** со специальной обвязкой и **14,17 с** на выпущенном igcc.
+- **Выясни, какие заголовки выгодно разбирать один раз.** [Скачай igcc-lab для amd64](https://github.com/russkiylis/igcc/releases/tag/v0.5.1-lab1) и [сравни группы файлов из своего проекта](next/lab/#igcc-lab-для-debian-13-amd64). В [отдельном эксперименте](next/lab/RESULTS.md#по-русски) чистая сборка sdktool из Qt Creator с 25 объектами заняла **10,34 с** со специальной обвязкой и **14,17 с** на выпущенном igcc.
 - **Скорость можно проверить на своих правках.** [igcc-pilot](pilot/) сравнивает сборки и пересборки. [igcc-log](feedback/) по желанию сохраняет ошибки локально. Автоматической отправки нет.
 
 [![Время сборки Qt и пересборки после изменений C++, QML и заголовка](next/results/qt6/ryzen/qt-ru.svg)](next/results/qt6/#по-русски)
