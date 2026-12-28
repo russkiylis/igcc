@@ -1,0 +1,41 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Only all-gcc is needed. The installed igcc provides the matching driver and libraries.
+set -euo pipefail
+umask 022
+export LC_ALL=C
+unset GCC_EXEC_PREFIX COMPILER_PATH LIBRARY_PATH CFLAGS CXXFLAGS LDFLAGS LLVM_PROFILE_FILE
+here=$(dirname "$(realpath "$0")")
+tools=$(realpath "$here/../tools")
+patches=$(realpath "$here/../patches")
+bundle=$(realpath "$1")
+work=$(realpath -m "$2")
+jobs=${JOBS:-2}
+test "$EUID" -ne 0
+[[ $jobs == 1 || $jobs == 2 ]]
+[[ $work =~ ^/[[:alnum:]_./-]+$ ]]
+test "$(gcc-14 -dumpmachine)" = x86_64-linux-gnu
+test "$(/usr/lib/igcc/toolchains/16/bin/g++ -dumpfullversion)" = 16.2.0
+(cd "$bundle" && sha256sum --quiet -c SHA256SUMS)
+test ! -e "$work"
+mkdir "$work"
+cd "$work"
+mkdir native src-igcc train-src
+export IGCC_SRC="$work/src-igcc" TRAIN_SRC="$work/train-src"
+(
+    cd "$bundle"
+    echo "e6738e29597f733270731aa90600f37ffdc045079dfc27ec7e8192cc81085c3e  distfiles/gcc-16.2.0.tar.xz" | sha256sum --quiet -c -
+    echo "87904096c106a59b455a4ff554d9f1beaf7a67fb0035c4f60124d661c04355c4  profiles/compiler.profdata" | sha256sum --quiet -c -
+    echo "de7c2ef34182d7cf4643ae33687acf679ab739e9d0f561ac0156c434e36156d6  profiles/cc1plus.fdata" | sha256sum --quiet -c -
+)
+tar -xJf "$bundle/distfiles/gcc-16.2.0.tar.xz" --strip-components=1 --no-same-owner -C src-igcc
+(
+    cd src-igcc
+    sha256sum --quiet -c "$patches/before.sha256"
+    for p in refill pch-close visibility memory amd64-scan amd64-options; do
+        patch -p1 --batch -F0 --forward <"$patches/$p.patch"
+    done
+    sha256sum --quiet -c "$patches/after.sha256"
+)
+cp "$bundle/profiles/compiler.profdata" native/
+bash "$tools/tune" native "$jobs" "$jobs"

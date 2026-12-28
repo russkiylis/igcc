@@ -1,0 +1,6 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+set -eu
+here=$(dirname "$(realpath "$0")")
+export IGCC_EXPERIMENT_NESTED=1
+exec /usr/lib/igcc/toolchains/16/bin/g++ -B"$here/" "$@"

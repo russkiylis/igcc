@@ -1,0 +1,17 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# In a clean extracted source bundle, as a regular user with matching igcc installed.
+set -euo pipefail
+export LC_ALL=C JOBS=${JOBS:-2}
+cd "$(dirname "$(realpath "$0")")"
+test "$EUID" -ne 0
+[[ $JOBS == 1 || $JOBS == 2 ]]
+export PYTHONDONTWRITEBYTECODE=1
+sha256sum --quiet -c SHA256SUMS
+work=$(realpath -m "${IGCC_LAB_WORK:-$PWD/build}")
+test ! -e "$work"
+python3 -B next/lab/test_plan.py
+bash next/lab/prepare "$PWD" "$work"
+bash next/experiments/siblings/build "$work" "$work/combined" --lab
+bash next/experiments/siblings/tune "$work/combined" "$PWD/distfiles" "$work/bolt" prior
+bash next/lab/package "$work/bolt" "$work/dist"

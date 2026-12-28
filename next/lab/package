@@ -1,0 +1,77 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Make a removable companion. No maintainer scripts, alternatives, services or command interception.
+set -euo pipefail
+umask 022
+export LC_ALL=C
+export SOURCE_DATE_EPOCH=1797724800
+here=$(dirname "$(realpath "$0")")
+repo=$(realpath "$here/../..")
+version=$(python3 -I -B "$here/main.py" --version | cut -d' ' -f2)
+[[ $version =~ ^0[.]5[.]1~lab[0-9]+$ ]]
+test "$EUID" -ne 0
+test "$(dpkg --print-architecture)" = amd64
+compiler=$(realpath "$1")
+dest=$(realpath -m "$2")
+test -x "$compiler/cc1plus"
+(cd "$compiler" && grep '  cc1plus$' tuned.sha256 | sha256sum --quiet -c -)
+reference=/usr/lib/igcc/toolchains/16/bin/g++
+test "$("$reference" -dumpfullversion)" = 16.2.0
+ref=$("$reference" -print-prog-name=cc1plus)
+test -f "$ref"
+# All runtime libraries must already be required by the exact igcc dependency.
+needed() { readelf -d "$1" | awk '/NEEDED/ {print $NF}' | sort -u; }
+libs=$(needed "$compiler/cc1plus")
+[[ $libs == *libc.so* ]]
+test -z "$(comm -23 <(needed "$compiler/cc1plus") <(needed "$ref"))"
+test -z "$(readelf -d "$compiler/cc1plus" | grep -E 'RPATH|RUNPATH' || :)"
+name=igcc-lab_"$version"_amd64
+mkdir -p "$dest"
+test ! -e "$dest/$name.deb"
+test ! -e "$dest/$name.deb.sha256"
+work=$(mktemp -d "$dest/igcc-package.XXXXXXXX")
+trap 'rm -rf -- "$work"' EXIT
+root="$work/igcc-lab"
+lib="$root/usr/lib/igcc-lab"
+doc="$root/usr/share/doc/igcc-lab"
+install -d "$root/DEBIAN" "$lib" "$doc" "$root/usr/bin"
+install -m755 "$compiler/cc1plus" "$here/cxx" "$here/nested" "$lib/"
+install -m644 "$here"/{plan,measure,main}.py "$here/../experiments/resume/driver.py" "$lib/"
+install -m755 "$here/igcc-lab" "$root/usr/bin/"
+install -m644 "$repo"/{COPYING,NOTICE.md} "$here/README.md" "$doc/"
+cat >"$doc/copyright" <<'NOTICE'
+igcc-lab uses GNU GCC 16.2.0, Free Software Foundation, Inc. and contributors.
+Upstream source: https://gcc.gnu.org/pub/gcc/releases/gcc-16.2.0/
+The compiler and igcc-lab are licensed under GPL-3.0-or-later.
+See COPYING, NOTICE.md and the notices in the corresponding source archive.
+Individual files may carry additional or different terms, including the
+GCC Runtime Library Exception where explicitly granted.
+NOTICE
+{
+    echo "igcc-lab $version"
+    echo "GNU GCC 16.2.0"
+    echo "amd64 PGO ThinLTO LLVM BOLT 19 --lite with the amd64 exp2 profile"
+    (cd "$lib" && sha256sum cc1plus cxx nested *.py)
+    sha256sum "$ref" | awk '{print $1 "  igcc-16-cc1plus"}'
+} >"$doc/build-info"
+test "$("$lib/cxx" -print-prog-name=cc1plus)" -ef "$lib/cc1plus"
+test "$("$lib/nested" -print-prog-name=cc1plus)" -ef "$lib/cc1plus"
+cat >"$root/DEBIAN/control" <<CONTROL
+Package: igcc-lab
+Version: $version
+Architecture: amd64
+Section: devel
+Priority: optional
+Maintainer: igcc local builds <igcc@localhost.invalid>
+Depends: igcc (= 0.5.0~exp2), python3 (>= 3.11)
+Installed-Size: $(du -sk "$root/usr" | cut -f1)
+Homepage: https://github.com/russkiylis/igcc
+Description: Isolated C++ header sharing experiments for igcc 16.2
+ Inspect compile_commands.json and measure selected groups against a
+ separate experimental cc1plus. Discard trial objects after comparison.
+ No changes to GCC, compiler defaults, running services or existing builds.
+CONTROL
+(cd "$root" && find usr -type f -print0 | sort -z | xargs -0 md5sum >DEBIAN/md5sums)
+dpkg-deb --root-owner-group --threads-max=2 -Zxz -z3 --build "$root" "$work/$name.deb"
+mv "$work/$name.deb" "$dest/"
+(cd "$dest" && sha256sum "$name.deb" >"$name.deb.sha256" && cat "$name.deb.sha256")

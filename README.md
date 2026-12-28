@@ -7,6 +7,7 @@
 - **Keep your build files.** Choose `igcc` and `ig++` in a separate build directory. CMake identifies the native compiler as GNU 16.2.0.
 - **Keep the system compiler.** igcc ships its own compiler, C++ headers and runtime libraries. The Debian GCC, system linker and default library paths stay in place.
 - **Use one amd64 package on old and new CPUs.** The scanner chooses SSE2 or AVX2 at runtime. We also test the [Core i3 without AVX](next/results/qt6/intel/). ARM64 has a separate native package.
+- **Find headers worth sharing.** [igcc-lab for amd64](next/lab/) measures groups from your own compilation database. In a [separate experiment](next/lab/RESULTS.md), a clean build of Qt Creator’s 25-object sdktool took **10.34 s** with a dedicated launcher, down from **14.17 s** with released igcc.
 - **Measure your real edits.** [igcc-pilot](pilot/) compares clean builds, edits and cache hits. [igcc-log](feedback/) records failures locally when enabled. Nothing is uploaded automatically.
 
 [![Qt build and incremental changes in C++, QML and a header](next/results/qt6/ryzen/qt-en.svg)](next/results/qt6/)
@@ -63,7 +64,7 @@ The default driver can use ccache and add `-pipe` for eligible commands. To meas
 
 The package contains a modified build of GNU GCC. Profile-guided optimization, ThinLTO and BOLT optimize the compiler executables. The [six source changes](next/PORTING.md) cover C++ type visibility, x86 target attributes, input scanning, memory management, diagnostics and PCH descriptor handling. Your target CPU and optimization level still come from your own build flags. [Inspect the code review](next/review/) and [run the tests](next/tests/).
 
-[Research into faster rebuilds](next/experiments/resume/) · In a small Qt 5 and Eigen application, eight local edits took a median of 0.390 s to rebuild and link, down from 1.214 s. This experimental compiler keeps parsed headers in memory. The first build and a header change cost extra time. [Sharing headers across sources](next/experiments/siblings/) and [continuing inside private headers](next/experiments/nested/) also improved clean builds. The complete Qt Creator **sdktool** application took 11.48 s instead of 17.21 s with two jobs. These measurements compare the same research compiler with the feature off and on. The downloadable package does not enable these experiments.
+[Research into faster rebuilds](next/experiments/resume/) · In a small Qt 5 and Eigen application, eight local edits took a median of 0.390 s to rebuild and link, down from 1.214 s. This experimental compiler keeps parsed headers in memory. The first build and a header change cost extra time. [Sharing headers across sources](next/experiments/siblings/) and [continuing inside private headers](next/experiments/nested/) also improved clean builds. [See the latest four-way comparison](next/lab/RESULTS.md) with the original GNU C++ engine and the released package. Ordinary `ig++` builds keep their existing behavior.
 
 This preview targets native 64-bit C and C++ on Linux. Rebuild PCH, C++ modules, LTO objects and GCC plugins for the selected compiler. Test your own application before switching a production build. [Known limits and build instructions](next/BUILD.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md)
 
@@ -80,6 +81,7 @@ This preview targets native 64-bit C and C++ on Linux. Rebuild PCH, C++ modules,
 - **Исходники и CMakeLists.txt можно оставить прежними.** Выбери `igcc` и `ig++` для новой папки сборки. CMake определит GNU 16.2.0.
 - **Системный GCC остаётся на месте.** У igcc свои заголовки C++, компилятор и библиотеки. Можно в любой момент открыть старую папку сборки.
 - **Один пакет amd64 подходит разным процессорам.** При запуске сканер выбирает SSE2 или AVX2. Есть отдельная [проверка на Core i3 без AVX](next/results/qt6/intel/#по-русски). Для ARM64 есть отдельный пакет.
+- **Выясни, какие заголовки выгодно разбирать один раз.** [igcc-lab для amd64](next/lab/#igcc-lab-для-debian-13-amd64) сравнивает группы файлов из твоего проекта. В [отдельном эксперименте](next/lab/RESULTS.md#по-русски) чистая сборка sdktool из Qt Creator с 25 объектами заняла **10,34 с** со специальной обвязкой и **14,17 с** на выпущенном igcc.
 - **Скорость можно проверить на своих правках.** [igcc-pilot](pilot/) сравнивает сборки и пересборки. [igcc-log](feedback/) по желанию сохраняет ошибки локально. Автоматической отправки нет.
 
 [![Время сборки Qt и пересборки после изменений C++, QML и заголовка](next/results/qt6/ryzen/qt-ru.svg)](next/results/qt6/#по-русски)
@@ -136,7 +138,7 @@ igcc-run ctest --test-dir build-igcc --output-on-failure
 
 В пакете собственная сборка GNU GCC. Профиль выполнения, ThinLTO и BOLT ускоряют программы самого компилятора. [Шесть групп изменений](next/PORTING.md) затрагивают видимость типов C++, атрибуты процессора x86, чтение исходников, работу с памятью, диагностику и закрытие файла PCH. Процессор и уровень оптимизации твоего приложения по-прежнему задаются флагами проекта.
 
-[Эксперимент с пересборкой](next/experiments/resume/) · На небольшом приложении с Qt 5 и Eigen медиана времени пересборки с линковкой после восьми локальных правок сократилась с 1,214 до 0,390 с. Опытная версия держит разобранные заголовки в памяти. Первая сборка и правка заголовка заняли больше времени. Для чистой сборки проверили [общий разбор заголовков разных файлов](next/experiments/siblings/) и [продолжение внутри заголовка](next/experiments/nested/). Целая утилита **sdktool** из Qt Creator собралась на двух потоках за 11,48 с вместо 17,21 с. Здесь сравниваются два режима одного опытного компилятора. В опубликованном пакете этих режимов пока нет.
+[Эксперимент с пересборкой](next/experiments/resume/) · На небольшом приложении с Qt 5 и Eigen медиана времени пересборки с линковкой после восьми локальных правок сократилась с 1,214 до 0,390 с. Опытная версия держит разобранные заголовки в памяти. Первый запуск и правка заголовка требуют дополнительных затрат. На чистой сборке помогли [общий разбор для разных исходников](next/experiments/siblings/) и [продолжение внутри заголовка](next/experiments/nested/). В [новом сравнении](next/lab/RESULTS.md#по-русски) проверили четыре варианта с GCC 16.2. Обычные сборки через `ig++` работают как прежде.
 
 Версия рассчитана на нативную сборку C и C++ под 64-битным Linux. При смене компилятора пересобери PCH, модули C++, объекты LTO и плагины GCC. Перед переходом проверь собственное приложение. [Сборка из исходников](next/BUILD.md) · [Проверки](next/tests/) · [Дорожная карта](ROADMAP.md)
 
