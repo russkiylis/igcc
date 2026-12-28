@@ -54,6 +54,8 @@ To go back, use your existing GCC build directory. To uninstall, run `sudo apt r
 
 ## What the measurements cover
 
+[**Research build · 16 different edits in Qt Creator’s sdktool**](next/experiments/watch/). With the dedicated experimental launcher, 16 rebuilds and relinks took 10.56 s, compared with 20.39 s for released igcc and 29.84 s for GCC 16.2. This experiment uses live parser processes. The ordinary `ig++` command and the lab1 package do not enable it.
+
 **Rebuilding after edits.** The median after a C++ change was **2.198 s for GCC and 2.073 s for igcc**. The corresponding QML times were 2.320 and 2.209 s. A header edit took 3.504 and 3.295 s. Twelve runs per edit with Ninja targeting `all`, rebuilding 1, 2 and 10 objects respectively. All three builds passed the 24 selected Qt tests.
 
 The full build includes code generators, tests, examples and linking. The CMake configure step is outside the timer. Qt chooses most optimization flags itself, including different settings for Clang. [Read the conditions, diagnostic checks and object comparisons](next/results/qt6/). A single clean pair gives a result for this machine and this workload. [Smaller repeated trials](next/results/) cover Debug, Release and caching.
@@ -127,6 +129,8 @@ igcc-run ctest --test-dir build-igcc --output-on-failure
 Для отката вернись к прежней папке сборки. Удалить пакет можно командой `sudo apt remove igcc`. Если приложение использует новые символы libstdc++, на машине запуска понадобится совместимая библиотека.
 
 ### Как читать цифры
+
+[**Эксперимент с 16 разными правками в sdktool из Qt Creator**](next/experiments/watch/#по-русски). На пересборки с линковкой ушло 10,56 с с опытным компилятором, 20,39 с на выпущенном igcc и 29,84 с на GCC 16.2. Между правками мы сохраняли процессы компилятора. В обычном `ig++` и пакете lab1 этот режим пока недоступен.
 
 **Пересборка после правок.** Медиана для C++ составила **2,198 с на GCC и 2,073 с на igcc**. Для QML получили 2,320 и 2,209 с, для заголовка 3,504 и 3,295 с. По 12 запусков на каждую правку с целью Ninja `all`. Пересобирались 1, 2 и 10 объектов соответственно. Все три сборки прошли по 24 выбранных теста Qt.
 

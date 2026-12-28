@@ -59,6 +59,10 @@ jobs:
           python3 -B next/review/qt_groups.py
           python3 -B next/experiments/once/verify.py
           bash -n next/experiments/once/build
+          bash -n next/experiments/watch/build
+          python3 -B next/experiments/watch/test_branch.py
+          python3 -B next/experiments/watch/audit.py
+          python3 -B next/experiments/watch/chart.py
           bash -n next/experiments/resume/build
           python3 -B next/experiments/resume/test_harness.py
           python3 -B next/experiments/resume/verify.py
