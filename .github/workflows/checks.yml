@@ -55,6 +55,7 @@ jobs:
           python3 -B next/experiments/specializations/counts.py next/experiments/constraints/counts.json next/experiments/constraints/gnu20.json --experiment constraints
           python3 -B next/experiments/specializations/counts.py next/experiments/constraints/count17.json next/experiments/constraints/gnu17.json --experiment constraints17
           python3 -B next/review/test_overlap.py
+          python3 -B next/review/test_prefixes.py
           python3 -B next/review/test_reads.py
           python3 -B next/review/reads.py next/review/qt6-reads-intel.json.gz next/review/qt6-overlap-intel.json.gz --info next/results/validation/amd64/build-info
           python3 -B next/review/overlap.py next/review/qt6-overlap-intel.json.gz --info next/results/validation/amd64/build-info
