@@ -38,6 +38,7 @@ jobs:
           python3 -B next/tools/screen.py next/results/port-amd64.json
           python3 -B next/tools/screen.py next/results/control-arm64.json
           python3 -B next/review/inventory.py
+          python3 -B next/review/gimplify.py
           python3 -B next/review/phases.py next/review/qt6-phases-intel.json
           python3 -B bench/github/quick.py verify next/review/qt6-ryzen.json
           python3 -B bench/github/quick.py verify next/review/qt6-debian-ryzen.json
