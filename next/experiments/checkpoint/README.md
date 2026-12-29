@@ -1,6 +1,6 @@
 # Two edits, one C++ translation unit
 
-**19.84 s → 14.04 s on Qt Creator's Lua `settings.cpp`** for changes to both a loop condition and an enum return. The [earlier one-change implementation](../functions/) gave up halfway through and retried the whole compilation in 30.39 s total. We tested two ways to recover that time. The faster one skipped expansion and RTL generation for 29,805 of 30,706 functions. [По-русски](#по-русски)
+**19.84 s → 14.04 s on Qt Creator's Lua `settings.cpp`** for changes to both a loop condition and a returned `TriState` value. The [earlier one-change implementation](../functions/) gave up halfway through and retried the whole compilation in 30.39 s total. We tested two ways to recover that time. The faster one skipped expansion and RTL generation for 29,805 of 30,706 functions. [По-русски](#по-русски)
 
 | Method | Median elapsed (s) | What happens at the second edit |
 |---|---:|---|
@@ -21,7 +21,7 @@ GCC 16.2, amd64, one compilation at a time, `-O0 -g0`, original commands from [Q
 
 ## По-русски
 
-**Две правки в тяжёлом файле Qt Creator заняли 14,04 с вместо 19,84 с у обычного ig++ exp2.** В `settings.cpp` изменили условие цикла в строке 403 и возвращаемое значение перечисления в строке 512. [Прежний прототип](../functions/) умел заменить только одну функцию. При второй правке он выбрасывал уже сделанную работу и тратил в сумме 30,39 с.
+**Две правки в тяжёлом файле Qt Creator заняли 14,04 с вместо 19,84 с у обычного ig++ exp2.** В `settings.cpp` изменили условие цикла в строке 403 и возвращаемое значение `TriState` в строке 512. [Прежний прототип](../functions/) умел заменить только одну функцию. При второй правке он выбрасывал уже сделанную работу и тратил в сумме 30,39 с.
 
 Первый способ страховки — оставить исходный процесс GCC в точке, где собираемся впервые пропустить функцию. Дальше работает дочерний процесс. Если он находит второе отличие в GIMPLE, исходный процесс возвращает запись ассемблера к сохранённой позиции и заканчивает компиляцию. Медиана 19,95 с. В каждый момент работает один процесс. Авария или непредвиденное сообщение компилятора прекращают проверку.
 

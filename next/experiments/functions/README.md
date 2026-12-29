@@ -11,7 +11,7 @@ We extracted Qt Creator 16.0.1 from the [same pinned archive and build plan](../
 | Edit in the Lua plugin | Changed GIMPLE | Changed assembly | Same GIMPLE, changed assembly | Bytes outside functions unchanged |
 |---|---:|---:|---:|---|
 | Line 403, change `<=` to `<` | 1 | 1 | 0 | Yes |
-| Line 512, return a different enum | 1 | 1 | 0 | Yes |
+| Line 512, return `TriState::Enabled` instead of `TriState::Default` | 1 | 1 | 0 | Yes |
 | Line 512, select the enum with a condition | 16,176 | 5,824 | 1,517 | Yes |
 | Line 520, replace a string literal | 2,568 | 2,081 | 831 | No |
 
@@ -38,7 +38,7 @@ These results apply to the specified edits only. Other inputs can change global 
 | Независимая правка исходника | Изменился дамп GIMPLE | Изменился ассемблер | Ассемблер разный при том же дампе | Вне функций всё совпало |
 |---|---:|---:|---:|---|
 | В строке 403 заменить `<=` на `<` | 1 | 1 | 0 | Да |
-| В строке 512 вернуть другое значение перечисления | 1 | 1 | 0 | Да |
+| В строке 512 вернуть `TriState::Enabled` вместо `TriState::Default` | 1 | 1 | 0 | Да |
 | В строке 512 добавить условие при возврате | 16 176 | 5 824 | 1 517 | Да |
 | В строке 520 заменить одну строковую константу | 2 568 | 2 081 | 831 | Нет |
 
