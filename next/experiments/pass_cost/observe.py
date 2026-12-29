@@ -17,6 +17,7 @@ from timing_focus import CXX, configure, extract, focus, query, prefixes, requir
 from driver import Job, compiler, digest, run
 from creator import group
 import qt_tasks as tasks
+from debug_modes import sections
 
 TOOL = Path("/usr/lib/igcc/toolchains/16/bin/g++")
 LIVE = focus.ENGINE/"cxx"
@@ -27,14 +28,15 @@ STAGES = ("first", "ipa", "other", "function")
 SHA = re.compile("[a-f0-9]{64}")
 
 
-def build(out):
+def build(out, name="events"):
+    require(name in ("events", "sample"), "unknown research plugin")
     compiler_dir = run([TOOL, "-print-file-name=plugin"], out)
     compiler_dir.check_returncode()
     inc = Path(compiler_dir.stdout.decode().strip())/"include"
     require(inc.is_absolute() and (inc/"gcc-plugin.h").is_file(), "missing plugin headers")
-    lib = out/"events.so"
+    lib = out/(name+".so")
     cmd = [TOOL, "-std=gnu++17", "-fPIC", "-fno-rtti", "-O2", "-Wall", "-Wextra", "-shared",
-           "-pthread", "-isystem", inc, HERE/"events.cc", "-o", lib]
+           "-pthread", "-isystem", inc, HERE/(name+".cc"), "-o", lib]
     proc = run(cmd, out)
     require(proc.returncode == 0 and not proc.stderr and lib.is_file(), ("plugin build failed", proc.stderr[:1000]))
     return lib
@@ -129,13 +131,39 @@ def invocation(job, child):
         return parser.compile().success(), metrics
 
 
+def producer_control(job, plugin):
+    # With -g, -fplugin changes the command recorded in DW_AT_producer.
+    # Prove the recording is present before disabling that feature for
+    # these profiling jobs only. The timing and launcher studies have no plugin.
+    base = job.direct(TOOL).success()
+    job.direct(LIVE).success().check(base)
+    flag = "-fplugin="+str(plugin)
+    trial = replace(job, flags=[*job.flags, flag]).direct(LIVE).success()
+    _, trial.diagnostics = parse(trial.diagnostics, False)
+    require(trial.deps == base.deps and trial.diagnostics == base.diagnostics, "debug inputs")
+    query = run(["readelf", "--wide", "--debug-dump=info", "--dwarf-depth=1", job.obj], job.cwd)
+    query.check_returncode()
+    require(any(b"DW_AT_producer" in line and flag.encode() in line for line in query.stdout.splitlines()),
+            "missing recorded debug option")
+    a,b = sections(base.obj), sections(trial.obj)
+    changed = sorted(k for k in set(a)|set(b) if a.get(k) != b.get(k))
+    require(".debug_str" in changed and all(k.startswith((".debug", ".rela.debug")) for k in changed),
+            ("plugin changed ordinary sections", changed))
+    print("DWARF producer control", changed, flush=True)
+    return changed
+
+
 def probe(root, job, plugin, repeats):
     # The program is fixed. There are no editing or build-system costs here.
+    changed = []
+    if "-g" in job.flags:
+        changed = producer_control(job, plugin)
+        job = replace(job,flags=[*job.flags,"-gno-record-gcc-switches"])
     identity = job.direct(TOOL).success()
     require(not identity.diagnostics and b".gch" not in identity.deps, "unexpected diagnostics or PCH")
     instrumented = replace(job, flags=[*job.flags, "-fplugin="+str(plugin)])
     item = dict(options=digest(b"\0".join(x.replace(str(root), "<ROOT>").encode() for x in job.flags)),
-                input=digest(job.source.read_bytes()), cut=job.cut, product=identity.signatures(), runs=[])
+                input=digest(job.source.read_bytes()), cut=job.cut, product=identity.signatures(), producer_control=changed, runs=[])
     for iteration in range(repeats):
         for child in ((False, True) if iteration % 2 == 0 else (True, False)):
             plain, _ = invocation(job, child)
