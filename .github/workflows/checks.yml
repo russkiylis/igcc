@@ -114,6 +114,11 @@ jobs:
           python3 -B next/experiments/focus/verify_tasks.py
           python3 -B next/experiments/focus/chart_focus.py
           python3 -B next/experiments/focus/coverage.py
+          for tool in next/experiments/{deferred,recycle}/build; do bash -n "$tool"; done
+          python3 -B next/experiments/deferred/test_deferred.py
+          python3 -B next/experiments/deferred/verify_deferred.py
+          python3 -B next/experiments/recycle/test_recycle.py
+          python3 -B next/experiments/recycle/verify_recycle.py
           python3 -B next/experiments/nested/opportunities.py next/experiments/nested/qtcreator.json
           python3 -B next/review/test_reads.py
           python3 -B next/review/reads.py next/review/qt6-reads-intel.json.gz next/review/qt6-overlap-intel.json.gz --info next/results/validation/amd64/build-info
