@@ -1,0 +1,27 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Reuse the plain compiler from a prepared GCC 16.2 work tree. Do not include session hooks.
+set -euo pipefail
+umask 077
+here=$(dirname "$(realpath "$0")")
+base=$(realpath "$1")
+bundle=$(realpath "$2")
+out=$(realpath -m "$3")
+test "$EUID" -ne 0
+test -x "$base/optimized/gcc/cc1plus"
+test ! -e "$out"
+[[ $out =~ ^/[[:alnum:]_./-]+$ ]]
+(cd "$base" && sha256sum --status -c optimized.sha256)
+echo "87904096c106a59b455a4ff554d9f1beaf7a67fb0035c4f60124d661c04355c4  $base/compiler.profdata" | sha256sum --status -c -
+mkdir "$out"
+cd "$out"
+mkdir original
+install -m700 "$base/optimized/gcc/cc1plus" original/
+(cd original && sha256sum cc1plus >build.sha256)
+layout="$here/../layout"
+# Only the input profile varies between these two optimizations.
+bash "$layout/optimize" original "$bundle/profiles/cc1plus.fdata" previous default
+bash "$layout/train" original "$bundle" fresh
+bash "$layout/optimize" original fresh/cpp.fdata current default
+sha256sum original/cc1plus previous/cc1plus current/cc1plus fresh/cpp.fdata >build.sha256
+cat build.sha256

@@ -157,6 +157,9 @@ jobs:
           bash -n next/experiments/ira/build
           python3 -B next/experiments/ira/test_ira.py
           python3 -B next/experiments/ira/verify_ira.py
+          bash -n next/experiments/plain/build
+          python3 -B next/experiments/plain/test_plain.py
+          python3 -B next/experiments/plain/verify_plain.py
           python3 -B next/tools/test_session_report.py
           python3 -B next/experiments/nested/opportunities.py next/experiments/nested/qtcreator.json
           python3 -B next/review/test_reads.py
