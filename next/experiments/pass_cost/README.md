@@ -1,6 +1,6 @@
 # Which part of GCC still costs time after an edit?
 
-[По-русски](#по-русски) · [Timed edit sessions](../focus/) · [Pass manager trial](../manager/)
+[По-русски](#по-русски) · [Timed edit sessions](../focus/) · [Pass manager trial](../manager/) · [Two Lua bindings](large/)
 
 **Compiling `sdktool/main.cpp` from a prepared header state still runs 42,949 compiler passes across 963 functions.** The time before the interprocedural passes takes 61.2% of the measured interval. Two separate instruments narrow down where further changes could help. Neither tool is installed with igcc.
 

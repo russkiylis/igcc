@@ -130,6 +130,7 @@ jobs:
           bash -n next/experiments/search/build
           python3 -B next/experiments/search/test_search.py
           python3 -B next/experiments/search/verify_search.py
+          python3 -B next/experiments/pass_cost/verify_large.py
           python3 -B next/experiments/nested/opportunities.py next/experiments/nested/qtcreator.json
           python3 -B next/review/test_reads.py
           python3 -B next/review/reads.py next/review/qt6-reads-intel.json.gz next/review/qt6-overlap-intel.json.gz --info next/results/validation/amd64/build-info
