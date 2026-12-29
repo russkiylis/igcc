@@ -98,6 +98,9 @@ jobs:
           python3 -B next/experiments/splice/verify_splice.py
           python3 -B next/experiments/constant_use/test_use.py
           python3 -B next/experiments/constant_use/verify_use.py
+          python3 -B next/experiments/concurrent/test_predict.py
+          python3 -B next/experiments/concurrent/verify_pair.py
+          python3 -B next/experiments/concurrent/chart.py --check
           for tool in next/lab/{prepare,package,source,rebuild}; do bash -n "$tool"; done
           for tool in next/lab/{cxx,nested,igcc-lab}; do sh -n "$tool"; done
           python3 -B next/lab/test_plan.py
