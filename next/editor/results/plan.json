@@ -1,0 +1,161 @@
+{
+  "format": 1,
+  "history": [
+    {
+      "fast": {
+        "read": 39904750,
+        "select": 782234959,
+        "wall": 822139709
+      },
+      "order": [
+        "ordinary",
+        "fast"
+      ],
+      "ordinary": {
+        "read": 40123875,
+        "select": 1965457167,
+        "wall": 2005581042
+      }
+    },
+    {
+      "fast": {
+        "read": 47917208,
+        "select": 777831917,
+        "wall": 825749125
+      },
+      "order": [
+        "fast",
+        "ordinary"
+      ],
+      "ordinary": {
+        "read": 39522584,
+        "select": 1910209791,
+        "wall": 1949732375
+      }
+    },
+    {
+      "fast": {
+        "read": 39881750,
+        "select": 739668583,
+        "wall": 779550333
+      },
+      "order": [
+        "fast",
+        "ordinary"
+      ],
+      "ordinary": {
+        "read": 39456250,
+        "select": 1908309250,
+        "wall": 1947765500
+      }
+    },
+    {
+      "fast": {
+        "read": 39690292,
+        "select": 771949916,
+        "wall": 811640208
+      },
+      "order": [
+        "ordinary",
+        "fast"
+      ],
+      "ordinary": {
+        "read": 40194584,
+        "select": 1900787791,
+        "wall": 1940982375
+      }
+    },
+    {
+      "fast": {
+        "read": 39832834,
+        "select": 739562583,
+        "wall": 779395417
+      },
+      "order": [
+        "ordinary",
+        "fast"
+      ],
+      "ordinary": {
+        "read": 39700791,
+        "select": 1967452084,
+        "wall": 2007152875
+      }
+    },
+    {
+      "fast": {
+        "read": 39640375,
+        "select": 757418750,
+        "wall": 797059125
+      },
+      "order": [
+        "fast",
+        "ordinary"
+      ],
+      "ordinary": {
+        "read": 39803084,
+        "select": 1912897041,
+        "wall": 1952700125
+      }
+    },
+    {
+      "fast": {
+        "read": 40278000,
+        "select": 742474708,
+        "wall": 782752708
+      },
+      "order": [
+        "fast",
+        "ordinary"
+      ],
+      "ordinary": {
+        "read": 39416500,
+        "select": 1931982666,
+        "wall": 1971399166
+      }
+    },
+    {
+      "fast": {
+        "read": 40683333,
+        "select": 749337417,
+        "wall": 790020750
+      },
+      "order": [
+        "ordinary",
+        "fast"
+      ],
+      "ordinary": {
+        "read": 39962125,
+        "select": 1919980083,
+        "wall": 1959942208
+      }
+    }
+  ],
+  "host": [
+    "Darwin",
+    "arm64",
+    "3.15.2"
+  ],
+  "input": {
+    "commands": "c29403691d3d92409387f800995df4d512f7eb05d222579e5a73e757e30d5c02",
+    "entries": 8691,
+    "intervals": "234c132332ccd0c26e35c931cc1959aaef794fb3b115b8a457401d8be93cfc32",
+    "modules": "cce34e4deced1939561b5cf621afb19a315d375b835b2589d6b9b0864bccea45",
+    "prefixes": "5ac2ed703fa90bdddc3a50c7a188d529037ac6f1115059806d9fd69a653face6",
+    "staged": 5599
+  },
+  "modes": {
+    "literal": 57,
+    "qml": 834,
+    "single": 3917
+  },
+  "scripts": {
+    "../experiments/focus/focus.py": "4ab003878b7389328d4d685b2578b9052e6cdc43009dfa20b0e0789ca13d8972",
+    "../lab/plan.py": "cb4eec0762e6b9f7f6248cd3901fd49666dd814f3e26fd5853c2a42de1e1382b",
+    "../launch/routes.py": "e3f87e69bd56c6dd96df299185f07f403b76e0dc8a8b2408d7a5cf336ed21751",
+    "../review/qt_groups.py": "0221b87e263a88c731f43b295273e396189616a36f5f590267da370c7b3e2100",
+    "database.py": "c4e2241723dc14161d7735a89f596307c6c8b003ff64642d4c1c2d60952c2410",
+    "editor.py": "a56c507c7883ad282c05cdc3d5383ace2ba0a2aa3d66582192f503b98fa18d31",
+    "planner.py": "6a18f7f17f93c5824b7e3b70cbd82d97a92a21ebca4b2d638dae926bc2999f21",
+    "test_editor.py": "90d72501a3bc516c3ce232493c201a2867b5d13e40ef5e62b2a6035a10601916"
+  }
+}

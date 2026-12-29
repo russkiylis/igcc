@@ -108,48 +108,69 @@ On our [Qt graph](../releases/0.4.0/github/README.md#выбор-цели-ninja),
 
 ### Faster rebuilds with igcc-lab
 
-On **Debian 13 amd64**, the optional [lab2 preview](https://github.com/russkiylis/igcc/releases/tag/v0.5.1-lab2) can keep common C++ headers parsed while you edit. It requires the matching **igcc 0.5.0 exp2** package above. Use a trusted local project with CMake and Ninja. Download both the lab deb and its matching checksum to `~/Downloads`. Lab2 replaces lab1 and keeps its `scan`, `bench` and `demo` commands.
+On **Debian 13 amd64**, the optional [lab3 preview](https://github.com/russkiylis/igcc/releases/tag/v0.5.1-lab3) keeps parsed C++ headers in memory between edits. It can follow individual source files and groups with shared headers. Use a trusted local CMake/Ninja project. Install **igcc 0.5.0 exp2** first. Download the lab deb and checksum to `~/Downloads`.
 
-> **Known issue in lab2.** A system header reached through a symbolic link can become stale if the link is redirected to a different name of the same file. The new location can change `__FILE__` and relative includes. Use `--check` with `igcc-lab build`. After changing include paths or links, end the session and rebuild affected objects with regular `ig++`. The ordinary compiler does not reuse this parser state.
+> **Upgrading from lab2?** Exit old sessions and start with a new build directory. Lab3 fixes [stale header selection after a symbolic link is redirected](../next/experiments/search/). A previously built object may still contain the old result.
 
 ~~~sh
 (
   cd ~/Downloads &&
-  sha256sum -c igcc-lab_0.5.1.lab2_amd64.deb.sha256 &&
-  sudo apt install ./igcc-lab_0.5.1.lab2_amd64.deb
+  sha256sum -c igcc-lab_0.5.1.lab3_amd64.deb.sha256 &&
+  sudo apt install ./igcc-lab_0.5.1.lab3_amd64.deb
 )
 igcc-lab --version
 igcc-lab demo --pairs 2
 ~~~
 
-Start in the directory containing your top-level `CMakeLists.txt`. Use a fresh tree. Keep your normal Qt path and dependency settings. This example uses mold and CMake 3.29 or newer. Avoid chaining compiler launchers. Start with a checked build and run your tests.
+Start in the directory containing the top-level `CMakeLists.txt`. Keep your normal Qt paths and target choices. The example uses mold with CMake 3.29 or newer. Keep only one compiler launcher. Paste this into a terminal.
 
 ~~~sh
-cmake -S . -B out/live -G Ninja \
+cmake -S . -B out/live3 -G Ninja \
   -DCMAKE_C_COMPILER=/usr/bin/igcc \
   -DCMAKE_CXX_COMPILER=/usr/bin/ig++ \
   -DCMAKE_CXX_COMPILER_LAUNCHER=/usr/bin/igcc-lab-launch \
   -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
   -DCMAKE_DISABLE_PRECOMPILE_HEADERS=ON -DCMAKE_UNITY_BUILD=OFF \
-  -DCMAKE_BUILD_TYPE=Release -DCMAKE_LINKER_TYPE=MOLD
-IGCC_CACHE=0 IGCC_PIPE=0 igcc-lab build out/live -j2 --check --verbose --report out/check.json
-igcc-run ctest --test-dir out/live --output-on-failure
+  -DCMAKE_BUILD_TYPE=Debug -DCMAKE_LINKER_TYPE=MOLD
+IGCC_CACHE=0 IGCC_PIPE=0 igcc-lab edit out/live3 -j2 --check --verbose --report out/check3.json
 ~~~
 
-`--check` pays for an additional compile to check the object, dependencies and diagnostics for each accepted trial. Stop and examine any differences before timing. The first line below cleans only the disposable build. The second builds it and stays in the terminal.
+1. Wait for the prompt. Change a function in a `.cpp` file. Save and press **Enter**. Repeat in the same file, then try another one. The first change may pay the cost of preparing the parser.
+2. Use **r** then Enter to discard state and reload the plan. Use **q** then Enter to finish. `--check` pays for an additional direct compile of each successful trial. On a mismatch, the launcher runs the original command and the session ends with a failure. Investigate differences before timing.
+3. After quitting, run your tests and start a session without `--check` to time real edits. Pick a new name for each report.
 
 ~~~sh
-cmake --build out/live --target clean -j2
-IGCC_CACHE=0 IGCC_PIPE=0 igcc-lab build out/live -j2 --interactive --report out/live.json
+igcc-run ctest --test-dir out/live3 --output-on-failure
+IGCC_CACHE=0 IGCC_PIPE=0 igcc-lab edit out/live3 -j2 --report out/session3.json
 ~~~
 
-Save a change to a `.cpp` or QML file and press **Enter**. Wait for the next prompt. Use **r** then Enter after changing build settings to drop the current state. Use **q** then Enter to release memory and finish the report. Use a new report name each time. `served` counts accelerated objects including parser startup, `reused` counts those with an existing parser. With `served = 0`, check the launcher path, common includes and flags. Debug information, PCH, LTO and unsupported commands go to the configured compiler. Each slot may take several hundred MiB. `-j2` keeps two slots.
+The JSON file updates after each step. `served` counts accepted objects, `reused` counts those with existing parser state, and `direct` counts forwarded requests. A clean Debug build may report zero served objects. Try successive edits before drawing conclusions. Each worker may retain several hundred MiB. `-j2` allows two slots. PCH, LTO and unsupported invocations use the configured compiler.
 
-**In CLion, Qt Creator or VS Code**, use a separate Release profile, kit or preset with the same CMake options. Run the interactive command in a terminal on the build host. A normal IDE Build runs the configured compiler outside the session. Keep one build process in charge of that directory at a time. To switch back, exit with **q** and select your regular profile. Before uninstalling the package, remove the launcher setting and reconfigure any profiles that use it. Run `sudo apt remove igcc-lab` to remove just the companion.
+Download [session_report.py](../next/tools/session_report.py) from the repository into your project directory to read a report with Python 3.11 or newer. It works locally on reports from lab2 and lab3. It is optional and distributed separately from the Debian package.
 
-Compare against an equivalent tree without the launcher. Match options, linkers, targets, parallelism and edits. Include parser startup when reporting a full session. [More flags and limitations](../next/launch/) · [Measured builds and edit timings](../next/launch/RESULTS.md)
+~~~sh
+python3 session_report.py out/session3.json --details
+python3 session_report.py out/check3.json --json > check-summary.json
+~~~
 
-**One file has its own headers, or you build with `-g`?** Try the [single-file experiment](../next/experiments/focus/) with the same CMake launcher. Keep the script in a separate folder and specify the exact `.cpp` you want to edit. The script is separate from the lab2 download. Its first edit pays for reading the headers.
+The first command shows time and fallback reasons for each step. The median covers later successful steps with at least one launcher call. It excludes the first step, failed builds and steps without calls. The total includes all steps and shutdown when recorded. A report from `--check` pays for control compilations. Use a separate session for timings.
+
+- `initial build` means an individual source was compiled normally before the first edit. `edit limit` means this step already used the budget for opening new parsers.
+- `unmatched` means the launcher forwarded a command that had no eligible entry. A changed header search (`changed search`) or compiler message (`diagnostic`) can also send a file to the ordinary compiler.
+- `mismatch` means an accelerated result differed from the control. Keep using the ordinary compiler. The `different` field tells you whether the difference was in the object, dependencies, status or diagnostics.
+
+The second command keeps totals and counts, without request IDs, object hashes or diagnostic fingerprints. It does not send anything. Check the summary before sharing it. The reader returns 1 for a mismatch or a failed last step and 2 for an invalid report.
+
+To time a single clean build using shared groups only, quit the session and run the following in your disposable build tree. Release configurations with `-g0` usually offer more opportunities for sharing between files.
+
+~~~sh
+cmake --build out/live3 --target clean -j2
+IGCC_CACHE=0 IGCC_PIPE=0 igcc-lab build out/live3 -j2 --report out/cold3.json
+~~~
+
+**In CLion, Qt Creator or VS Code**, use a separate profile, kit or preset with the same CMake options. Run the interactive command in a terminal on the build host. A normal IDE Build runs the configured compiler outside the session. Keep one build process in charge of that directory at a time. To switch back, exit with **q** and select your regular profile. Before uninstalling the package, remove the launcher setting and reconfigure any profiles that use it. Run `sudo apt remove igcc-lab` to remove just the companion.
+
+For comparisons use a second tree without the launcher. Match options, linkers, targets, job counts and edits. Include startup when reporting a full session. [More flags and limits](../next/editor/) · [Measured builds and edits](../next/editor/RESULTS.md)
 
 ### Repack static libraries faster
 
@@ -161,7 +182,7 @@ On Debian 13 check `command -v llvm-ar-19 llvm-ranlib-19`. If present, append th
 -DCMAKE_AR:FILEPATH=/usr/bin/llvm-ar-19 -DCMAKE_RANLIB:FILEPATH=/usr/bin/llvm-ranlib-19
 ~~~
 
-Verify the actual commands with `ninja -C out/live -t commands` and look for the name of your library. A previously configured tree can still use GNU tools even when the CMake cache lists LLVM. Test linking, installation and your project's tests before adopting it. This experiment used ordinary ELF objects. Leave GCC LTO projects on their existing compatible archive tools unless tested separately. Use the previous directory to revert.
+Verify the actual commands with `ninja -C out/live3 -t commands` and look for the name of your library. A previously configured tree can still use GNU tools even when the CMake cache lists LLVM. Test linking, installation and your project's tests before adopting it. This experiment used ordinary ELF objects. Leave GCC LTO projects on their existing compatible archive tools unless tested separately. Use the previous directory to revert.
 
 ## CLion
 
@@ -431,52 +452,73 @@ igcc-run ./out/igcc-check/hello
 
 ### Быстрая пересборка с igcc-lab
 
-На **Debian 13 amd64** пакет [lab2](https://github.com/russkiylis/igcc/releases/tag/v0.5.1-lab2) позволяет один раз разобрать общую часть заголовков C++ и сохранить её в памяти между правками. Нужен **igcc 0.5.0 exp2** из начала инструкции. Возьми знакомый локальный проект на CMake с Ninja. Скачай в `~/Downloads` deb и соответствующий файл с контрольной суммой. Если был установлен lab1, этот пакет обновит его. Команды `scan`, `bench` и `demo` сохранятся.
+На **Debian 13 amd64** установи основной **igcc 0.5.0 exp2** по инструкции выше. Скачай дополнение [lab3](https://github.com/russkiylis/igcc/releases/tag/v0.5.1-lab3) и его файл `.sha256` в `~/Downloads`. Оно оставляет разобранные заголовки C++ в памяти между правками. Команда `edit` сама подхватывает подходящие файлы. Используй её на доверенном локальном проекте с CMake и Ninja.
 
-> **Известная ошибка lab2.** Если перенаправить символическую ссылку в каталоге системных заголовков на другое имя того же файла, lab2 может повторно использовать старое состояние. От пути зависят `__FILE__` и вложенные включения в кавычках. Запускай `igcc-lab build` с `--check`. После смены ссылок или путей заверши сеанс и пересобери затронутые объекты обычным `ig++`. Обычный компилятор не использует это состояние.
+> **Обновляешься с lab2?** Закрой старые сеансы и создай новую папку сборки. В lab3 исправлена [ошибка при смене ссылки на заголовок](../next/experiments/search/#по-русски). В старой папке мог остаться объект с устаревшим результатом.
 
 ~~~sh
 (
   cd ~/Downloads &&
-  sha256sum -c igcc-lab_0.5.1.lab2_amd64.deb.sha256 &&
-  sudo apt install ./igcc-lab_0.5.1.lab2_amd64.deb
+  sha256sum -c igcc-lab_0.5.1.lab3_amd64.deb.sha256 &&
+  sudo apt install ./igcc-lab_0.5.1.lab3_amd64.deb
 )
 igcc-lab --version
 igcc-lab demo --pairs 2
 ~~~
 
-Открой терминал в папке с главным `CMakeLists.txt`. Ниже используется новая папка сборки, mold и CMake 3.29 или новее. Оставь свои настройки Qt и зависимостей. В поле запуска компилятора укажи только `igcc-lab-launch`. Сначала проверь совпадение и запусти тесты проекта.
+Открой терминал в папке с главным `CMakeLists.txt`. Сохрани свои пути к Qt, зависимости и настройки сборки. В примере используется mold с CMake 3.29 или новее. Оставь только один запускатель компилятора.
 
 ~~~sh
-cmake -S . -B out/live -G Ninja \
+cmake -S . -B out/live3 -G Ninja \
   -DCMAKE_C_COMPILER=/usr/bin/igcc \
   -DCMAKE_CXX_COMPILER=/usr/bin/ig++ \
   -DCMAKE_CXX_COMPILER_LAUNCHER=/usr/bin/igcc-lab-launch \
   -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
   -DCMAKE_DISABLE_PRECOMPILE_HEADERS=ON -DCMAKE_UNITY_BUILD=OFF \
-  -DCMAKE_BUILD_TYPE=Release -DCMAKE_LINKER_TYPE=MOLD
-IGCC_CACHE=0 IGCC_PIPE=0 igcc-lab build out/live -j2 --check --verbose --report out/check.json
-igcc-run ctest --test-dir out/live --output-on-failure
+  -DCMAKE_BUILD_TYPE=Debug -DCMAKE_LINKER_TYPE=MOLD
+IGCC_CACHE=0 IGCC_PIPE=0 igcc-lab edit out/live3 -j2 --check --verbose --report out/check3.json
 ~~~
 
-С `--check` каждый успешно ускоренный файл компилируется ещё раз. Сравниваются объектный файл, зависимости и диагностика. Если обнаружились различия, разберись с ними до замеров. Первая команда ниже чистит только отдельную сборку. Вторая собирает проект и оставляет компилятор в памяти.
+1. Дождись приглашения в терминале. Измени тело функции в файле `.cpp`, сохрани и нажми **Enter**. Повтори в том же файле и попробуй соседний. При первой правке может уйти время на подготовку разбора.
+2. Для сброса состояния нажми **r** и Enter. Для выхода нажми **q** и Enter. Ключ `--check` дополнительно компилирует каждый принятый объект обычным способом. При несовпадении запускается исходная команда, сессия завершается с ошибкой. Разберись с отличиями перед замерами.
+3. После выхода проверь проект его собственными тестами. Для замеров запусти сессию без `--check`. Каждый раз указывай новое имя отчёта.
 
 ~~~sh
-cmake --build out/live --target clean -j2
-IGCC_CACHE=0 IGCC_PIPE=0 igcc-lab build out/live -j2 --interactive --report out/live.json
+igcc-run ctest --test-dir out/live3 --output-on-failure
+IGCC_CACHE=0 IGCC_PIPE=0 igcc-lab edit out/live3 -j2 --report out/session3.json
 ~~~
 
-Сохрани правку в `.cpp` или QML, нажми **Enter** и дождись следующего приглашения. После изменения настроек сборки нажми **r** и Enter для сброса состояния. **q** и Enter освобождают память и завершают запись отчёта. Каждый раз выбирай новое имя отчёта. Поле `served` показывает, сколько объектных файлов обработал экспериментальный режим. В `reused` видны файлы, для которых разбор заголовков уже был готов. Если `served = 0`, проверь путь к запускателю, общие заголовки и флаги. Отладочная информация, PCH, LTO и неподдерживаемые команды уходят обычному компилятору. При `-j2` в памяти могут оставаться два процесса по несколько сотен МиБ.
+JSON обновляется после каждого шага. `served` показывает число объектов, принятых от опытного компилятора. `reused` показывает, сколько из них собраны с уже готовым разбором. `direct` считает запросы, переданные обычному компилятору. На чистой сборке Debug возможен ноль в `served`. Попробуй ещё несколько правок. При `-j2` есть два места для разбора. Каждое может занимать сотни мегабайт. Команды с PCH, LTO и неподдерживаемыми параметрами выполняет исходный компилятор.
 
-**Для CLion, Qt Creator и VS Code** заведи отдельный профиль Release, комплект или пресет с такими же параметрами CMake. Интерактивную команду запускай в терминале на машине, где собирается проект. Обычная кнопка сборки IDE вне сеанса вызывает настроенный компилятор. Две сборки в одной папке одновременно не запускай. Для возврата выйди через **q** и выбери прежний профиль. Перед удалением пакета убери из настроек путь к `igcc-lab-launch` и заново настрой CMake в затронутых папках. Команда `sudo apt remove igcc-lab` удаляет дополнение.
+Чтобы прочитать отчёт, сохрани [session_report.py](../next/tools/session_report.py) из репозитория в папку проекта. Нужен Python 3.11 или новее. Скрипт работает локально с отчётами lab2 и lab3. Его можно скачать отдельно от пакета Debian.
 
-Для сравнения создай вторую папку без `igcc-lab-launch`. Оставь те же флаги, линковщик, цели, число потоков и последовательность правок. Для времени всей сессии учитывай первый запуск. [Остальные флаги и ограничения](../next/launch/#по-русски) · [Замеры сборок и правок](../next/launch/RESULTS.md#по-русски)
+~~~sh
+python3 session_report.py out/session3.json --lang ru --details
+python3 session_report.py out/check3.json --json > check-summary.json
+~~~
 
-**Если у файла свой набор заголовков или тебе нужен `-g`**, посмотри [опыт с одним файлом](../next/experiments/focus/#по-русски). Настройка CMake та же. Для этой проверки отдельно скачай скрипт и укажи конкретный `.cpp`, который будешь править. На первой правке компилятор потратит время на заголовки.
+Первая команда показывает время и причины передачи обычному компилятору по каждому шагу. В медиану попадают успешные шаги после первого, где хотя бы раз сработал лаунчер. Общая длительность учитывает все шаги и закрытие сессии, если оно записано. Запуск с `--check` включает повторную компиляцию для сверки. Для замеров проведи отдельную сессию.
+
+- `initial build` означает, что отдельный файл при первой сборке ушёл обычному компилятору. При `edit limit` на этом шаге уже подготовлено предельное число новых состояний.
+- При `unmatched` для команды не нашлось подходящей записи в плане. При `changed search` изменился поиск заголовков. При `diagnostic` компилятор выдал сообщение, которое стоит прочитать в терминале.
+- `mismatch` означает расхождение с контрольной компиляцией. Останься на обычном компиляторе. В поле `different` видно, где разница — в объекте, зависимостях, коде выхода или диагностике.
+
+Вторая команда оставляет только сводные цифры и причины. Идентификаторы запросов, контрольные суммы объектов и отпечатки ошибок туда не попадают. Скрипт ничего не отправляет. Перед публикацией посмотри, что вошло в сводку. Код выхода 1 означает расхождение или ошибку на последнем шаге, 2 — проблему с чтением отчёта.
+
+Для разовой сборки с нуля закрой сессию и выполни следующие команды в отдельной тестовой папке. Режим `build` делит разбор между группами файлов. В Release с `-g0` для этого обычно больше возможностей.
+
+~~~sh
+cmake --build out/live3 --target clean -j2
+IGCC_CACHE=0 IGCC_PIPE=0 igcc-lab build out/live3 -j2 --report out/cold3.json
+~~~
+
+**Для CLion, Qt Creator и VS Code** заведи отдельный профиль, комплект или пресет с такими же параметрами CMake. Интерактивную команду запускай в терминале на машине, где собирается проект. Обычная кнопка сборки IDE вне сеанса вызывает настроенный компилятор. Две сборки в одной папке одновременно не запускай. Для возврата выйди через **q** и выбери прежний профиль. Перед удалением пакета убери из настроек путь к `igcc-lab-launch` и заново настрой CMake в затронутых папках. Команда `sudo apt remove igcc-lab` удаляет дополнение.
+
+Для сравнения создай вторую папку без `igcc-lab-launch`. Оставь те же флаги, линковщик, цели, число потоков и последовательность правок. Учитывай первый запуск при замере всей сессии. [Остальные флаги и ограничения](../next/editor/#по-русски) · [Замеры сборок и правок](../next/editor/RESULTS.md#по-русски)
 
 ### Как ускорить пересборку статических библиотек
 
-Если после правки одного файла Ninja заново создаёт большую `.a`, проверь время работы `ar` и `ranlib`. На [16 правках sdktool с линковкой](../next/experiments/archives/#по-русски) переход на утилиты LLVM сократил всю серию **с 9,43 до 7,95 с**. Компилятор и линковщик оставались теми же. Все 17 версий библиотеки совпали побайтно. Эту настройку CMake можно применять независимо от lab2.
+Если после правки одного файла Ninja заново создаёт большую `.a`, проверь время работы `ar` и `ranlib`. На [16 правках sdktool с линковкой](../next/experiments/archives/#по-русски) переход на утилиты LLVM сократил всю серию **с 9,43 до 7,95 с**. Компилятор и линковщик оставались теми же. Все 17 версий библиотеки совпали побайтно. Эту настройку CMake можно применять независимо от igcc-lab.
 
 На Debian 13 проверь `command -v llvm-ar-19 llvm-ranlib-19`. Если обе программы есть, добавь два параметра при **первой настройке новой папки сборки**. В IDE укажи их в поле параметров CMake. В терминале допиши их в конец команды настройки CMake вместе с остальными флагами.
 
@@ -484,7 +526,7 @@ IGCC_CACHE=0 IGCC_PIPE=0 igcc-lab build out/live -j2 --interactive --report out/
 -DCMAKE_AR:FILEPATH=/usr/bin/llvm-ar-19 -DCMAKE_RANLIB:FILEPATH=/usr/bin/llvm-ranlib-19
 ~~~
 
-В выводе `ninja -C out/live -t commands` найди строку с именем своей библиотеки. В старой папке команды могут по-прежнему вызывать GNU, даже если в кеше CMake уже указан LLVM. Проверь линковку, установку и тесты проекта. Замер сделан на обычных объектах ELF. Для GCC LTO оставь прежние совместимые утилиты до отдельной проверки. Для отката вернись к предыдущей папке сборки.
+В выводе `ninja -C out/live3 -t commands` найди строку с именем своей библиотеки. В старой папке команды могут по-прежнему вызывать GNU, даже если в кеше CMake уже указан LLVM. Проверь линковку, установку и тесты проекта. Замер сделан на обычных объектах ELF. Для GCC LTO оставь прежние совместимые утилиты до отдельной проверки. Для отката вернись к предыдущей папке сборки.
 
 ## Настройка CLion
 

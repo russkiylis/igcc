@@ -1,5 +1,7 @@
 # Edit one C++ file in a CMake project
 
+> **For new projects use [igcc-lab edit](../../editor/).** It includes the single-file mode, can keep several files open and fixes [an issue with changed header links](../search/). The lab2 scripts below reproduce the original experiment.
+
 **Twelve edits of `main.cpp`, including all twelve links, took 9.26 s instead of 17.11 s with ig++ exp2.** With debug information the totals were 12.15 s and 20.31 s. A single edit cost more than exp2. By the second edit the time saved had covered startup in both tests. [По-русски ↓](#по-русски)
 
 ![First edit, next eleven and total with and without debug information](focus-en.svg)
@@ -85,6 +87,8 @@ python3 -B "$p/edges.py" "$OUT/edges.json.gz"
 ```
 
 ## По-русски
+
+> **Для нового проекта используй [igcc-lab edit](../../editor/#по-русски).** В lab3 можно править несколько файлов в одной сессии. Мы также [исправили ошибку при смене ссылок на заголовки](../search/). Ниже осталась инструкция для повторения эксперимента на lab2.
 
 **Когда ты много раз правишь один `.cpp`, его собственные заголовки можно оставить в памяти.** У `main.cpp` из sdktool нет подходящей группы похожих файлов, и обычный lab2 его пропускает. В этом опыте на 12 правок уже собранного проекта с линковкой ушло 9,26 с вместо 17,11 с у ig++ exp2. С отладочной информацией получилось 12,15 с вместо 20,31 с. Первая правка в обоих случаях дольше, чем у exp2. Со второй выигрыш уже перекрывал затраты на запуск.
 

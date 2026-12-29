@@ -1,0 +1,43 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Only the post-link layout of the private cc1plus changes.
+set -euo pipefail
+export LC_ALL=C
+umask 077
+unset IGCC_EXPERIMENT_CUT GCC_EXEC_PREFIX COMPILER_PATH LIBRARY_PATH
+base=$(realpath "$1")
+data=$(realpath "$2")
+out=$(realpath -m "$3")
+variant="$4"
+driver=/usr/lib/igcc/toolchains/16/bin/g++
+bolt=/usr/lib/llvm-19/bin/llvm-bolt
+test "$EUID" -ne 0
+test -x "$base/cc1plus"
+test -s "$data"
+(cd "$base" && sha256sum --quiet -c build.sha256)
+[[ $out =~ ^/[[:alnum:]_./-]+$ ]]
+options=(--reorder-functions=cdsort)
+case "$variant" in
+    default) ;;
+    hfsort) options=(--reorder-functions=hfsort) ;;
+    aligned) options+=(--align-functions=32 --align-functions-max-bytes=31) ;;
+    blocks) options+=(--align-blocks --align-blocks-min-size=32) ;;
+    *) exit 2 ;;
+esac
+mkdir "$out"
+cd "$out"
+printf '%s\n' "$variant" > variant
+"$bolt" "$base/cc1plus" -o "$out/cc1plus" --thread-count=2 \
+    --lite --data="$data" --reorder-blocks=ext-tsp "${options[@]}" \
+    --split-functions --split-all-cold --dyno-stats >optimize.log 2>&1 || {
+    tail -5 optimize.log | cut -c1-164
+    exit 1
+}
+test -x cc1plus
+printf '#!/bin/sh\nexec %s -B%s/ "$@"\n' "$driver" "$out" >cxx
+chmod 700 cxx
+test "$(./cxx -print-prog-name=cc1plus)" -ef cc1plus
+sha256sum "$base/cc1plus" "$data" cc1plus > tuned.sha256
+echo "$(date -u +%T) $variant"
+tail -n 1 tuned.sha256
+grep -E 'functions in the binary .*profile|samples in the binary .*stale' optimize.log | tail -2 || :

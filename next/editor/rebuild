@@ -1,0 +1,22 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# In a clean extracted source bundle, as a regular user with matching igcc installed.
+set -euo pipefail
+export LC_ALL=C JOBS=${JOBS:-2}
+cd "$(dirname "$(realpath "$0")")"
+test "$EUID" -ne 0
+[[ $JOBS == 1 || $JOBS == 2 ]]
+export PYTHONDONTWRITEBYTECODE=1
+sha256sum --quiet -c SHA256SUMS
+work=$(realpath -m "${IGCC_LAB_WORK:-$PWD/build}")
+[[ $work =~ ^/[[:alnum:]_./-]+$ ]] || { echo "Set IGCC_LAB_WORK to a new absolute path without spaces or shell metacharacters" >&2; exit 2; }
+test ! -e "$work"
+python3 -B next/lab/test_plan.py
+python3 -B next/launch/test_routes.py
+python3 -B next/editor/test_editor.py
+bash next/lab/prepare "$PWD" "$work"
+bash next/experiments/watch/build "$work" "$work/watch"
+bash next/editor/build "$work" "$work/watch" "$work/combined"
+echo "ae91fdf4d5b9719b063e149c9868bf8119ad6addb646af203bffc5dff36152f9  profiles/editor.fdata" | sha256sum --quiet -c -
+bash next/experiments/layout/optimize "$work/combined" "$PWD/profiles/editor.fdata" "$work/bolt" default
+python3 -B next/editor/layout.py "$work/bolt" "$work/dist"

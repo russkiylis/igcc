@@ -136,6 +136,15 @@ jobs:
           bash -n next/experiments/mark/build
           python3 -B next/experiments/mark/test_mark.py
           python3 -B next/experiments/mark/verify_mark.py
+          for tool in next/experiments/layout/{train,optimize} next/editor/{build,source,rebuild}; do bash -n "$tool"; done
+          python3 -B next/experiments/layout/verify_layout.py
+          python3 -B next/experiments/layout/test_elf.py
+          python3 -B next/editor/test_editor.py
+          python3 -B next/editor/database.py --verify next/editor/results/plan.json
+          python3 -B next/editor/test_results.py
+          python3 -B next/editor/verify_editor.py
+          python3 -B next/editor/chart_editor.py
+          python3 -B next/tools/test_session_report.py
           python3 -B next/experiments/nested/opportunities.py next/experiments/nested/qtcreator.json
           python3 -B next/review/test_reads.py
           python3 -B next/review/reads.py next/review/qt6-reads-intel.json.gz next/review/qt6-overlap-intel.json.gz --info next/results/validation/amd64/build-info

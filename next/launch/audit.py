@@ -66,9 +66,9 @@ def identity(info, source=None):
             require({p.name: digest(p.read_bytes()) for p in out.glob("*.cc")} == info["units"], "transformation")
 
 
-def demo(doc, engine):
+def demo(doc, engine, *, version=VERSION):
     require(doc["compiler"] == compiler(engine) and doc["reference"] == compiler(REF)
-            and doc["version"] == VERSION and doc["format"] == doc["jobs"] == 1
+            and doc["version"] == version and doc["format"] == doc["jobs"] == 1
             and doc["files"] == 6 and doc["mode"] == "nested" and doc["refusals"] == 0
             and len(doc["source_sha256"]) == 12 and all(map(sha, doc["source_sha256"])), "six-file demo")
 

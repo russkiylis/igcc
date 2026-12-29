@@ -1,0 +1,49 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Instrument only code selected by the reference profile, inside the private laboratory.
+set -euo pipefail
+export LC_ALL=C
+umask 077
+unset IGCC_EXPERIMENT_CUT GCC_EXEC_PREFIX COMPILER_PATH LIBRARY_PATH
+here=$(dirname "$(realpath "$0")")
+base=$(realpath "$1")
+bundle=$(realpath "$2")
+out=$(realpath -m "$3")
+driver=/usr/lib/igcc/toolchains/16/bin/g++
+bolt=/usr/lib/llvm-19/bin/llvm-bolt
+json="$bundle/distfiles/libjsoncpp_1.9.6.orig.tar.gz"
+prior="$bundle/profiles/cc1plus.fdata"
+test "$EUID" -ne 0
+test -x "$bolt"
+test -x "$base/cc1plus"
+test "$("$driver" -dumpfullversion)" = 16.2.0
+(cd "$base" && sha256sum --quiet -c build.sha256)
+[[ $out =~ ^/[[:alnum:]_./-]+$ ]]
+echo "f93b6dd7ce796b13d02c108bc9f79812245a82e577581c4c9aabe57075c90ea2  $json" | sha256sum --quiet -c -
+echo "de7c2ef34182d7cf4643ae33687acf679ab739e9d0f561ac0156c434e36156d6  $prior" | sha256sum --quiet -c -
+mkdir "$out"
+cd "$out"
+mkdir instrument profiles json
+tar -xzf "$json" --no-same-owner --strip-components=1 -C json
+echo "$(date -u +%T) instrument"
+timeout -k 5 140 "$bolt" "$base/cc1plus" -o "$out/instrument/cc1plus" --thread-count=2 \
+    --lite --data="$prior" --instrument-hot-only --instrument \
+    --instrumentation-file="$out/profiles/cc1plus.fdata" --instrumentation-file-append-pid >instrument.log 2>&1 || {
+    tail -5 instrument.log | cut -c1-164
+    exit 1
+}
+echo "$(date -u +%T) train"
+test "$("$driver" -B"$out/instrument/" -print-prog-name=cc1plus)" -ef instrument/cc1plus
+for level in -O0 -O2; do
+    for src in json/src/lib_json/json_reader.cpp "$here/../../tools/standard.cc"; do
+        timeout -k 5 120 "$driver" -B"$out/instrument/" -std=c++20 -Ijson/include -fPIC "$level" -c "$src" -o test.o
+        "$driver" -std=c++20 -Ijson/include -fPIC "$level" -c "$src" -o ref.o
+        cmp ref.o test.o
+    done
+done
+set -- profiles/cc1plus.fdata*
+test $# = 4
+merge-fdata-19 "$@" >cpp.fdata 2>merge.log
+test -s cpp.fdata
+sha256sum "$base/cc1plus" "$prior" "$here/../../tools/standard.cc" "$json" cpp.fdata | tee profile.sha256
+echo "$(date -u +%T) complete"
