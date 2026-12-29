@@ -6,6 +6,8 @@
 
 **This is a research result on a single input.** The compiler retains 1.61 GiB of resident memory, an 80 MB assembly file and the original dependency list. Five expression sites in two functions matched on this source. A full compiler invocation is still required as an independent check. No Debian package uses this algorithm.
 
+**Follow-up tests.** A [forced inline copy](../copied_body/) still returned the previous answer. On [eight other Qt inputs](../expression_sites/), two out of six attempted object updates disagreed with a full compile. Keep the independent comparison.
+
 ### What changed
 
 The [serial experiment](../splice/) ran a fresh C++ compiler first. It stopped after observing the affected expressions, then a saved GCC process generated a prefix of the assembly, joined it to the previous suffix and assembled the file. The new [scheduler](overlap.py) runs the C++ check concurrently. While the check runs, a worker generates and assembles a private candidate using a [prediction](predict.py). It can use a comparison with a known mapping or an object already referenced by a return in the same function.
@@ -24,6 +26,8 @@ The independent C++ compiler must confirm the predicted operator, location and d
 For the archived evidence run `python3 -B test_predict.py`, `python3 -B verify_pair.py` and `python3 -B chart.py --check`. The two pilot runs are kept separate. Only the four guarded rotations are plotted. The filename `safe-full` records the constexpr check, not a guarantee for other changes.
 
 ## По-русски
+
+**Что показали следующие тесты.** В [принудительно встроенной копии](../copied_body/#по-русски) сохранился старый ответ. На [других файлах Qt](../expression_sites/#по-русски) два из шести объектов разошлись с обычной сборкой. Полную независимую проверку сохраняем.
 
 **26,99 → 2,19 с на двух конкретных изменениях в одном файле Qt Creator.** В четырёх кругах ускорение относительно GNU GCC 16.2 составило 12,31 раза по медиане, относительно обычного ig++ exp2 — 9,04 раза. Из них 1,71 раза дал переход от последовательной работы к одновременной.
 

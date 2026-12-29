@@ -110,6 +110,12 @@ jobs:
           python3 -B next/experiments/concurrent/test_predict.py
           python3 -B next/experiments/concurrent/verify_pair.py
           python3 -B next/experiments/concurrent/chart.py --check
+          python3 -B next/experiments/copied_body/test_inline.py
+          python3 -B next/experiments/copied_body/verify_inline.py
+          python3 -B next/experiments/expression_sites/test_sites.py
+          python3 -B next/experiments/expression_sites/verify_sites.py
+          python3 -B next/experiments/combined/test_combined.py
+          python3 -B next/experiments/combined/verify_combined.py
           for tool in next/lab/{prepare,package,source,rebuild}; do bash -n "$tool"; done
           for tool in next/lab/{cxx,nested,igcc-lab}; do sh -n "$tool"; done
           python3 -B next/lab/test_plan.py
