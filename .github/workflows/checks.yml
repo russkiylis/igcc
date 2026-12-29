@@ -160,6 +160,9 @@ jobs:
           bash -n next/experiments/plain/build
           python3 -B next/experiments/plain/test_plain.py
           python3 -B next/experiments/plain/verify_plain.py
+          bash -n next/experiments/fields/build
+          python3 -B next/experiments/fields/test_fields.py
+          python3 -B next/experiments/fields/verify_fields.py
           python3 -B next/tools/test_session_report.py
           python3 -B next/debug/test_runtime.py
           python3 -B next/debug/test_debug.py
