@@ -124,6 +124,8 @@ jobs:
           bash -n next/experiments/substitute/build
           python3 -B next/experiments/substitute/test_subst.py
           python3 -B next/experiments/substitute/verify_subst.py
+          python3 -B next/experiments/terminal/test_terminal.py
+          python3 -B next/experiments/terminal/verify_terminal.py
           python3 -B next/experiments/focus/test_focus.py
           python3 -B next/experiments/focus/test_evidence.py
           python3 -B next/experiments/focus/debug_modes.py
