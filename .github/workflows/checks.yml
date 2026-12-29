@@ -148,6 +148,12 @@ jobs:
           python3 -B next/experiments/dwarf/test_dwarf.py
           python3 -B next/experiments/dwarf/verify_dwarf.py
           python3 -B next/experiments/dwarf/bars.py
+          python3 -B next/experiments/depth/test_depth.py
+          python3 -B next/experiments/depth/verify_depth.py
+          python3 -B next/experiments/overlap/test_pipeline.py
+          python3 -B next/experiments/overlap/test_stream.py
+          python3 -B next/experiments/overlap/verify_stream.py
+          python3 -B next/experiments/qml_debug/verify_qml.py
           python3 -B next/tools/test_session_report.py
           python3 -B next/experiments/nested/opportunities.py next/experiments/nested/qtcreator.json
           python3 -B next/review/test_reads.py
