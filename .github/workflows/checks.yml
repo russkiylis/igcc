@@ -156,6 +156,12 @@ jobs:
           bash -n next/experiments/packcheck/build
           python3 -B next/experiments/packcheck/test_pack.py
           python3 -B next/experiments/packcheck/additional.py
+          bash -n next/experiments/hostisa/host
+          bash -n next/experiments/hostisa/isolate
+          python3 -B next/experiments/hostisa/test_isa.py
+          python3 -B next/experiments/hostisa/verify_isa.py
+          python3 -B next/experiments/test_paired.py
+          python3 -B next/experiments/paired.py --check hostisa
           for tool in next/lab/{prepare,package,source,rebuild}; do bash -n "$tool"; done
           for tool in next/lab/{cxx,nested,igcc-lab}; do sh -n "$tool"; done
           python3 -B next/lab/test_plan.py

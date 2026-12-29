@@ -1,0 +1,17 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Use the same fresh Debian filesystem, archive check and path names
+# as the independent lab5 reproduction. Allow parallel compilation inside the guest.
+set -euo pipefail
+umask 077
+test "$#" -eq 3
+test "$EUID" -ne 0
+here=$(dirname "$(realpath "$0")")
+recipe="$here/../../headers"
+tmp=$(mktemp -d "$(dirname "$(realpath -m "$3")")/isa-trial.XXXXXXXX")
+trap 'rm -rf -- "$tmp"' EXIT
+mkdir "$tmp/results"
+cp "$recipe/isolate" "$tmp/"
+cp "$recipe/results/package.json" "$tmp/results/"
+cp "$here/host" "$tmp/repeat"
+bash "$tmp/isolate" "$@"

@@ -1,0 +1,58 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Generate the host-specific build on twelve workers, then match the reference link.
+set -euo pipefail
+export LC_ALL=C JOBS=12 PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=12 MAKEFLAGS=-j12
+# The build can run in parallel. Timing runs use the same two CPUs as the generic image.
+umask 077
+test "$EUID" -ne 0
+test -f /igcc-reproduction
+test ! -e /work
+test ! -e /src
+test "$(gcc-14 -dumpmachine)" = x86_64-linux-gnu
+printf '%s\n' 'int main(void){return !__builtin_cpu_supports("x86-64-v3");}' |
+   gcc-14 -march=x86-64 -O0 -x c - -o /tmp/check-host
+/tmp/check-host || { echo "No support for the x86-64-v3 baseline" >&2; exit 2; }
+mkdir /src
+tar -xJf /release.tar.xz --strip-components=1 --no-same-owner -C /src
+cd /src
+sha256sum --quiet -c SHA256SUMS
+echo "608adb6c79b44c353b95f7a77dcd3a609df008a0d8a6888cd226b49762760fce  next/tools/tune" |
+   sha256sum --quiet -c -
+mkdir -p /trial/next/tools
+cp -r next/{lab,patches} /trial/next/
+sed 's/-march=x86-64 -mtune=generic/-march=x86-64-v3 -mtune=generic/' next/tools/tune >/trial/next/tools/tune
+test "$(grep -c -- '-march=x86-64-v3 -mtune=generic' /trial/next/tools/tune)" = 1
+# Change the job allowance in the private trial copy, leaving the release recipe intact.
+sed -i 's/\$jobs == 1 || \$jobs == 2/\$jobs == 12/' /trial/next/lab/prepare
+grep -Fqx '[[ $jobs == 12 ]]' /trial/next/lab/prepare
+bash /trial/next/lab/prepare /src /work
+cd /work
+mkdir v3
+cp native/optimized/gcc/cc1plus v3/
+cp native/optimized/gcc/checksum-options v3/
+cp /trial/next/tools/tune v3/recipe
+cp /tmp/check-host v3/check-host
+grep -Fq -- '-march=x86-64-v3 -mtune=generic' v3/checksum-options
+(cd v3 && sha256sum cc1plus checksum-options recipe check-host >build.sha256)
+# Matched linker
+# GCC includes the literal linker job count in checksum-options. Regenerate
+# the checksum, link the same objects using the original two-worker flags,
+# and only then apply the reference layout profile.
+set -euo pipefail
+umask 077
+export LC_ALL=C
+cd /work
+(cd v3 && sha256sum --quiet -c build.sha256)
+test ! -e matched
+flags="-O3 -g0 -march=x86-64-v3 -mtune=generic -fno-semantic-interposition -fprofile-use=/work/native/compiler.profdata -flto=thin -ffunction-sections -fdata-sections"
+link="-fuse-ld=lld-19 -Wl,--emit-relocs,--threads=2,--thinlto-jobs=2,--thinlto-cache-dir=/work/native/thin-cache"
+# Top-level GCC make appends two spaces when passing these flags to gcc/.
+make -C native/optimized/gcc -j12 --eval='.PHONY: checksum-options' \
+    CXX=clang++-19 CC=clang-19 CXXFLAGS="$flags  " CFLAGS="$flags  " LDFLAGS="$link" \
+    cc1plus > matched-link.log 2>&1 || { tail -5 matched-link.log | cut -c1-180; exit 1; }
+mkdir matched
+cp native/optimized/gcc/{cc1plus,checksum-options} v3/{recipe,check-host} matched/
+sed 's/--threads=12,--thinlto-jobs=12/--threads=2,--thinlto-jobs=2/' v3/checksum-options | cmp - matched/checksum-options
+(cd matched && sha256sum cc1plus checksum-options recipe check-host >build.sha256)
+bash /src/next/experiments/layout/optimize /work/matched /src/profiles/cc1plus.fdata /work/matched/bolt default
