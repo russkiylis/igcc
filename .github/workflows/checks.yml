@@ -120,6 +120,8 @@ jobs:
           python3 -B next/experiments/bounds/check_bounds.py
           python3 -B next/experiments/normalize/test_predicate.py
           python3 -B next/experiments/normalize/verify_normal.py
+          python3 -B next/experiments/arithmetic/test_edges.py
+          python3 -B next/experiments/arithmetic/verify_arithmetic.py
           python3 -B next/experiments/keep/test_keep.py
           python3 -B next/experiments/keep/verify_keep.py
           for tool in next/lab/{prepare,package,source,rebuild}; do bash -n "$tool"; done
@@ -156,6 +158,9 @@ jobs:
           python3 -B next/experiments/substitute/verify_subst.py
           python3 -B next/experiments/terminal/test_terminal.py
           python3 -B next/experiments/terminal/verify_terminal.py
+          bash -n next/experiments/retrain/train
+          python3 -B next/experiments/retrain/test_profile.py
+          python3 -B next/experiments/retrain/verify_profile.py
           bash -n next/experiments/identifiers/build
           python3 -B next/experiments/identifiers/test_ids.py
           python3 -B next/experiments/identifiers/verify_ids.py
