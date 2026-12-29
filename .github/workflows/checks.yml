@@ -116,6 +116,11 @@ jobs:
           bash -n next/experiments/reproduce/lab4
           python3 -B next/experiments/reproduce/test_reproduce.py
           python3 -B next/experiments/reproduce/verify_reproduce.py
+          bash -n next/experiments/guarded/build
+          python3 -B next/experiments/guarded/test_guarded.py
+          python3 -IB next/experiments/guarded/survey.py
+          python3 -B next/experiments/guarded/verify_guarded.py
+          python3 -B next/experiments/guarded/chart.py
           python3 -B next/experiments/focus/test_focus.py
           python3 -B next/experiments/focus/test_evidence.py
           python3 -B next/experiments/focus/debug_modes.py
