@@ -92,6 +92,8 @@ jobs:
           python3 -B next/experiments/functions/test_rebuild.py
           python3 -B next/experiments/functions/verify_rebuild.py
           python3 -B next/experiments/functions/verify_retry.py
+          python3 -B next/experiments/checkpoint/test_checkpoint.py
+          python3 -B next/experiments/checkpoint/verify_checkpoint.py
           for tool in next/lab/{prepare,package,source,rebuild}; do bash -n "$tool"; done
           for tool in next/lab/{cxx,nested,igcc-lab}; do sh -n "$tool"; done
           python3 -B next/lab/test_plan.py
