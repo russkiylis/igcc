@@ -121,6 +121,9 @@ jobs:
           python3 -IB next/experiments/guarded/survey.py
           python3 -B next/experiments/guarded/verify_guarded.py
           python3 -B next/experiments/guarded/chart.py
+          bash -n next/experiments/substitute/build
+          python3 -B next/experiments/substitute/test_subst.py
+          python3 -B next/experiments/substitute/verify_subst.py
           python3 -B next/experiments/focus/test_focus.py
           python3 -B next/experiments/focus/test_evidence.py
           python3 -B next/experiments/focus/debug_modes.py
