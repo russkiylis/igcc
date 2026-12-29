@@ -4,6 +4,8 @@
 
 [Measured results and charts](../next/debug/RESULTS.md) · [Try it with CMake](QUICKSTART.md#faster-rebuilds-with-igcc-lab) · [По-русски](#по-русски)
 
+[Rebuild lab4 byte for byte](../next/experiments/reproduce/) · [Compare the three compiler builds](../next/experiments/reproduce/results/comparison.json)
+
 ## What runs when you type ig++
 
 GCC's driver selects a compiler, assembler and linker. The C++ compiler is called `cc1plus`. The amd64 package ships a modified build of GCC's C++ compiler alongside the GNU driver, standard library, runtime and tools. CMake sees GNU 16.2.0. You can inspect the choice locally.
@@ -46,6 +48,8 @@ The [8,691-compilation Qt build](../next/results/qt6/) compared ordinary ig++ wi
 **На небольшой цели Qt Quick в Debug исходный компилятор C++ из GCC 16.2 потратил 52,52 с, обычный ig++ — 36,61 с, а сеанс igcc-lab — 17,51 с.** Каждый собрал те же 70 объектных файлов и слинковал ту же программу. Выигрыш складывается из двух частей. Сам исполняемый файл компилятора работает быстрее. В сеансе можно дополнительно пропускать повторную работу.
 
 [Замеры и графики](../next/debug/RESULTS.md#по-русски) · [Как попробовать с CMake](QUICKSTART.md#быстрая-пересборка-с-igcc-lab)
+
+[Как повторить сборку lab4 байт в байт](../next/experiments/reproduce/#по-русски) · [Сравнение трёх сборок](../next/experiments/reproduce/results/comparison.json)
 
 ### Что запускается по команде ig++
 

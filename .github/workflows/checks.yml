@@ -112,6 +112,10 @@ jobs:
           python3 -B next/experiments/thin/test_thin.py
           python3 -B next/experiments/thin/verify_thin.py
           python3 -B next/experiments/thin/chart.py
+          bash -n next/experiments/reproduce/isolate
+          bash -n next/experiments/reproduce/lab4
+          python3 -B next/experiments/reproduce/test_reproduce.py
+          python3 -B next/experiments/reproduce/verify_reproduce.py
           python3 -B next/experiments/focus/test_focus.py
           python3 -B next/experiments/focus/test_evidence.py
           python3 -B next/experiments/focus/debug_modes.py

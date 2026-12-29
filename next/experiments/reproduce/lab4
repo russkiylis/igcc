@@ -1,0 +1,32 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Run only in the fresh unprivileged filesystem made by isolate.
+set -euo pipefail
+export LC_ALL=C JOBS=2 PYTHONDONTWRITEBYTECODE=1
+umask 077
+test "$EUID" -ne 0
+test -f /igcc-reproduction
+test ! -e /work
+test ! -e /src
+source_hash=8f1e0563cc182135140b7c474ff584608005792c50a3acc0a13c81514d0e4586
+echo "$source_hash  /release.tar.xz" | sha256sum --quiet -c -
+mkdir /src
+tar -xJf /release.tar.xz --strip-components=1 --no-same-owner -C /src
+cd /src
+sha256sum --quiet -c SHA256SUMS
+test "$(wc -l < SHA256SUMS)" = 116
+echo "archive + 116 input hashes OK"
+python3 -B next/lab/test_plan.py
+python3 -B next/launch/test_routes.py
+python3 -B next/debug/test_runtime.py
+bash next/lab/prepare /src /work
+bash next/experiments/watch/build /work /work/watch2
+bash next/editor/build /work /work/watch2 /work/edit1
+bash next/experiments/dwarf/build /work /work/watch2 /work/edit1 /work/dwarf1
+install -D -m 600 profiles/editor.fdata /work/profiles2/cpp.fdata
+bash next/experiments/layout/optimize /work/dwarf1 /work/profiles2/cpp.fdata /work/dwarf1/bolt default
+bash next/debug/package /work/dwarf1/bolt /work/debug-p1
+cd /work/debug-p1
+sha256sum ../native/optimized/gcc/cc1plus ../watch2/cc1plus ../edit1/cc1plus \
+    ../dwarf1/cc1plus ../dwarf1/bolt/cc1plus *.deb
+sha256sum -c /src/binary.sha256

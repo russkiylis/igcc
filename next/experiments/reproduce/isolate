@@ -1,0 +1,41 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Build in a disposable directory with no writable base system. Only use
+# a trusted, prepared Debian userland and an output directory you control.
+set -euo pipefail
+umask 077
+if (( $# != 3 )); then
+    echo "Usage: bash isolate PRIVATE_DEBIAN_ROOT SOURCE.tar.xz NEW_OUTPUT" >&2
+    exit 2
+fi
+test "$EUID" -ne 0
+here=$(dirname "$(realpath "$0")")
+base=$(realpath -e "$1")
+input=$(realpath -e "$2")
+test -f "$input"
+test "$base" != /
+test -f "$base/usr/lib/igcc/toolchains/16/bin/g++"
+test -x /usr/bin/bwrap
+test ! -e "$3" && test ! -L "$3" || exit 2
+out=$(realpath -m "$3")
+for part in usr etc var; do
+    test -d "$base/$part" && test ! -L "$base/$part" || exit 2
+    [[ $out != "$base/$part" && $out != "$base/$part/"* ]] || exit 2
+done
+mkdir -- "$out"
+for name in bin lib lib64 sbin; do
+    test "$(readlink "$base/$name")" = "usr/$name"
+    ln -s "usr/$name" "$out/$name"
+done
+mkdir "$out"/{dev,etc,home,proc,run,sys,tmp,usr,var,var-tmp}
+touch "$out"/{igcc-reproduction,release.tar.xz,lab4}
+exec /usr/bin/bwrap --unshare-all --unshare-user --die-with-parent --new-session --disable-userns \
+    --hostname compiler --clearenv --setenv PATH /usr/bin:/bin --setenv HOME /home \
+    --setenv USER builder --setenv LANG C --setenv LC_ALL C --setenv TMPDIR /tmp \
+    --setenv PYTHONDONTWRITEBYTECODE 1 --setenv OMP_NUM_THREADS 2 --setenv MAKEFLAGS -j2 \
+    --setenv CMAKE_BUILD_PARALLEL_LEVEL 2 --setenv XZ_DEFAULTS -T2 --setenv ZSTD_NBTHREADS 2 \
+    --setenv CCACHE_DISABLE 1 --setenv IGCC_CACHE 0 --setenv IGCC_PIPE 0 \
+    --bind "$out" / --ro-bind "$base/usr" /usr --ro-bind "$base/etc" /etc \
+    --ro-bind "$base/var" /var --bind "$out/var-tmp" /var/tmp \
+    --ro-bind "$input" /release.tar.xz --ro-bind "$here/lab4" /lab4 \
+    --proc /proc --dev /dev --tmpfs /run --chdir / -- /bin/bash /lab4
