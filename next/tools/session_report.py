@@ -18,7 +18,7 @@ RESULTS = {
     "OSError", "ValueError", "TimeoutError", "BrokenPipeError",
 }
 COUNTS = ("launched", "served", "reused", "verified", "direct")
-VERSIONS = ("0.5.1~lab2", "0.5.1~lab3")
+VERSIONS = ("0.5.1~lab2", "0.5.1~lab3", "0.5.1~lab4")
 
 
 def check(ok):
@@ -31,7 +31,10 @@ def integer(x):
     return x
 
 
-def inspect_step(step, checked):
+STREAM = ("attempts", "accepted", "before_done", "early_bytes", "bytes")
+
+
+def inspect_step(step, checked, allow_overlap=False):
     counters = {name: integer(step[name]) for name in COUNTS}
     elapsed = integer(step["ns"])
     status = step["status"]
@@ -45,10 +48,24 @@ def inspect_step(step, checked):
     different = Counter()
     seen = Counter()
     reused = 0
+    stream = dict.fromkeys(STREAM, 0)
     for e in events:
         mode, outcome = e["mode"], e["result"]
         check(mode in MODES and isinstance(outcome, str) and 0 <= integer(e["ns"]) <= elapsed)
         seen[outcome] += 1
+        if "overlap" in e:
+            check(allow_overlap and e["overlap"] is True and
+                  (mode == "single" or (mode == "nested" and e["body"] is True)))
+            stream["attempts"] += 1
+            if outcome == "shared":
+                size, early = integer(e["bytes"]), integer(e["early_bytes"])
+                check(0 < size <= 192 * 1024 * 1024 and early <= size)
+                stream["accepted"] += 1
+                stream["before_done"] += int(early > 0)
+                stream["bytes"] += size
+                stream["early_bytes"] += early
+        else:
+            check("early_bytes" not in e and "bytes" not in e)
         if outcome == "shared":
             check(("check_ns" in e) == checked)
             reused += "setup_ns" not in e
@@ -71,7 +88,7 @@ def inspect_step(step, checked):
           and reused == counters["reused"] and sum(reasons.values()) == counters["direct"]
           and counters["verified"] == (counters["served"] if checked else 0))
     return dict(ns=elapsed, plan_ns=step["plan_ns"], status=status, modes=dict(path),
-                reasons=dict(reasons), different=dict(different), **counters)
+                reasons=dict(reasons), different=dict(different), stream=stream, **counters)
 
 
 def summarize(data):
@@ -79,10 +96,16 @@ def summarize(data):
     check(1 <= integer(data["jobs"]) <= 64 and type(data["check"]) is bool
           and type(data["interactive"]) is bool and data.get("mode", "build") in ("build", "edit"))
     check(isinstance(data["steps"], list) and data["steps"])
-    rows = [inspect_step(r, data["check"]) for r in data["steps"]]
+    has_option = data["version"] == "0.5.1~lab4" and data.get("mode") == "edit"
+    overlap = data.get("overlap", False)
+    check(("overlap" in data) == has_option and type(overlap) is bool and
+          (not overlap or (data["interactive"] and data["jobs"] > 1)))
+    rows = [inspect_step(r, data["check"], overlap and i > 0) for i, r in enumerate(data["steps"])]
     check(data["interactive"] or len(rows) == 1)
     check(not any(r["different"] for r in rows[:-1]))
     total = {name: sum(r[name] for r in rows) for name in COUNTS}
+    if has_option:
+        total.update(overlap=overlap, stream={k: sum(r["stream"][k] for r in rows) for k in STREAM})
     for name in ("modes", "reasons", "different"):
         c = Counter()
         for row in rows:
@@ -113,6 +136,8 @@ def render(total, rows, ru=False, details=False):
     title = f"igcc-lab {total['version']}   {total['mode']} -j{total['jobs']}"
     if total["checked"]:
         title += "   --check"
+    if total.get("overlap"):
+        title += "   --overlap"
     if not total["closed"]:
         title += word("   open or interrupted", "   сессия открыта или прервана")
     yield title
@@ -127,6 +152,18 @@ def render(total, rows, ru=False, details=False):
         "   forwarded ", "   передано компилятору ") + str(total["direct"])
     if total["modes"]:
         yield word("Accepted by mode   ", "Принято по режимам   ") + items(total["modes"])
+    if total.get("overlap"):
+        stream = total["stream"]
+        yield word("Streaming attempts ", "Попыток передать ассемблеру ") + str(stream["attempts"]) + word(
+            "   accepted ", "   принято ") + str(stream["accepted"]) + word(
+            "   sent data before compiler completion ", "   с передачей до завершения компилятора ") + str(
+                stream["before_done"])
+        if stream["bytes"]:
+            early = format(stream["early_bytes"], ",").replace(",", word(",", " "))
+            size = format(stream["bytes"], ",").replace(",", word(",", " "))
+            share = f'{stream["early_bytes"]/stream["bytes"]:.1%}'.replace(".", word(".", ","))
+            yield word("Sent before completion ", "До окончания компиляции отправлено ") + early + word(
+                " of ", " из ") + size + word(" bytes", " байт") + " (" + share + ")"
     if total["reasons"]:
         yield word("Forwarded   ", "Причины передачи   ") + items(total["reasons"])
     if total["different"]:
@@ -165,8 +202,8 @@ def main(argv=None):
         with args.report.open(encoding="utf-8") as stream:
             total, rows = summarize(json.load(stream, object_pairs_hook=unique))
     except (OSError, ValueError, KeyError, TypeError, RecursionError, OverflowError):
-        print("Не удалось прочитать отчёт lab2/lab3. Проверь файл и повтори после завершения шага."
-              if args.lang == "ru" else "Invalid or unreadable lab2/lab3 report. Retry after the step completes.",
+        print("Не удалось прочитать отчёт lab2–lab4. Проверь файл и повтори после завершения шага."
+              if args.lang == "ru" else "Invalid or unreadable lab2–lab4 report. Retry after the step completes.",
               file=sys.stderr)
         return 2
     if args.json:

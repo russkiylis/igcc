@@ -116,6 +116,23 @@ class SessionReport(unittest.TestCase):
         with self.assertRaises(ValueError):
             json.loads('{"x":1,"x":1}', object_pairs_hook=report.unique)
 
+    def test_stream(self):
+        src = DATA.parents[1]/"debug/results/sdktool-debug-checked.json.gz"
+        data = json.loads(gzip.decompress(src.read_bytes()))["runs"][0]["report"]
+        result, rows = report.summarize(data)
+        self.assertTrue(result["overlap"])
+        stats = result["stream"]
+        self.assertEqual((stats["attempts"], stats["accepted"]), (12, 12))
+        self.assertEqual(stats["bytes"], sum(r["stream"]["bytes"] for r in rows))
+        self.assertGreater(stats["early_bytes"], 0)
+        self.assertIn("--overlap", cli(data)[1])
+        self.assertIn("ассемблеру", cli(data, "--lang", "ru")[1])
+        for k, value in (("overlap", False), ("jobs", 1), ("version", "0.5.1~lab3")):
+            self.assertEqual(cli(dict(data, **{k: value}))[0], 2)
+        event = data["steps"][1]["events"][0]
+        event["early_bytes"] = event["bytes"]+1
+        self.assertEqual(cli(data)[0], 2)
+
     def test_archived_sessions(self):
         def find(data):
             if isinstance(data, dict):
@@ -128,7 +145,8 @@ class SessionReport(unittest.TestCase):
                 for v in data:
                     yield from find(v)
         versions, modes = set(), set()
-        for path in DATA.glob("*.json.gz"):
+        paths = list(DATA.glob("*.json.gz")) + list((DATA.parents[1]/"debug/results").glob("*.json.gz"))
+        for path in paths:
             for data in find(json.loads(gzip.decompress(path.read_bytes()))):
                 copy = deepcopy(data)
                 t, _ = report.summarize(copy)

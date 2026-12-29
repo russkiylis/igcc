@@ -161,6 +161,12 @@ jobs:
           python3 -B next/experiments/plain/test_plain.py
           python3 -B next/experiments/plain/verify_plain.py
           python3 -B next/tools/test_session_report.py
+          python3 -B next/debug/test_runtime.py
+          python3 -B next/debug/test_debug.py
+          python3 -B next/debug/verify_debug.py
+          python3 -B next/debug/charts.py
+          python3 -IB next/tools/test_plan_report.py
+          python3 -IB next/review/qt_edit.py
           python3 -B next/experiments/nested/opportunities.py next/experiments/nested/qtcreator.json
           python3 -B next/review/test_reads.py
           python3 -B next/review/reads.py next/review/qt6-reads-intel.json.gz next/review/qt6-overlap-intel.json.gz --info next/results/validation/amd64/build-info

@@ -2,12 +2,12 @@
 
 **Build the same CMake project with GCC 16.2 on Debian 13.** In one clean Qt 6.8.2 build with 8,691 C and C++ compilations, igcc took **31 min 54 s** and Debian GCC 16.2 took **36 min 14 s**. That saved **260.20 s (12.0%)** on a Ryzen 5 3600 with the same mold linker, without precompiled headers, unity builds or an object cache.
 
-[**Download the 0.5 preview**](https://github.com/russkiylis/igcc/releases/tag/v0.5.0-exp2) · [First build and IDE setup](docs/QUICKSTART.md) · [Measurements](next/results/qt6/) · [Source changes](next/PORTING.md) · [**По-русски ↓**](#по-русски)
+[**Download the 0.5 preview**](https://github.com/russkiylis/igcc/releases/tag/v0.5.0-exp2) · [First build and IDE setup](docs/QUICKSTART.md) · [Measurements](next/results/qt6/) · [How igcc works](docs/COMPILER.md) · [**По-русски ↓**](#по-русски)
 
 - **Keep your build files.** Choose `igcc` and `ig++` in a separate build directory. CMake identifies the native compiler as GNU 16.2.0.
 - **Keep the system compiler.** igcc ships its own compiler, C++ headers and runtime libraries. The Debian GCC, system linker and default library paths stay in place.
 - **Use one amd64 package on old and new CPUs.** The scanner chooses SSE2 or AVX2 at runtime. We also test the [Core i3 without AVX](next/results/qt6/intel/). ARM64 has a separate native package.
-- **Rebuild as you edit.** [igcc-lab for amd64](https://github.com/russkiylis/igcc/releases/tag/v0.5.1-lab3) can keep parsed headers in memory. With [a separate CMake profile](docs/QUICKSTART.md#faster-rebuilds-with-igcc-lab), 12 edits across two files in Qt Creator’s sdktool took **8.41 s** including all links, down from **16.23 s** with ig++ exp2 and **25.13 s** with GCC 16.2 at `-O0 -g0`.
+- **Shorten the Debug cycle.** [igcc-lab for amd64](https://github.com/russkiylis/igcc/releases/tag/v0.5.1-lab4) reuses parsed C++ headers, including with `-g`. In [a separate CMake profile](docs/QUICKSTART.md#faster-rebuilds-with-igcc-lab), Qt Creator’s sdktool built from scratch in **11.59 s** with lab4 and **25.17 s** with GCC 16.2. Twelve edits across two files, including each final link, took **10.90 s** and **28.96 s** respectively.
 - **Measure your real edits.** [igcc-pilot](pilot/) compares clean builds, edits and cache hits. [igcc-log](feedback/) records failures locally when enabled. Nothing is uploaded automatically.
 
 [![Qt build and incremental changes in C++, QML and a header](next/results/qt6/ryzen/qt-en.svg)](next/results/qt6/)
@@ -54,9 +54,11 @@ To go back, use your existing GCC build directory. To uninstall, run `sudo apt r
 
 ## What the measurements cover
 
-[**The optional lab3 session for CMake and Ninja**](next/editor/RESULTS.md) can reuse a common header across files or keep the parser ready for repeated edits to one file. We timed Qt Creator’s sdktool on two CPU threads. Each edit rebuilt one object and linked the application. The first edit can cost extra. With `-g` the session took slightly longer than ig++ exp2 on a clean build. Try [`--check` in a fresh build directory](next/editor/) first. Lab3 [fixes a stale header issue](next/experiments/search/) in lab2.
+[**The optional lab4 session for CMake and Ninja**](next/debug/RESULTS.md) can share header parsing between files in a Debug build. On a later edit, `--overlap` lets the assembler start while the compiler is still writing output. We used two CPU threads, mold and no PCH or object cache. These are medians of four runs per compiler on two small projects. Start with [`--check` in a fresh directory](next/debug/). Lab4 also includes the [lab3 header selection fix](next/experiments/search/).
 
-[![Qt Creator sdktool, clean build and 12 edit-and-link cycles with and without debug symbols](next/editor/sdktool-en.svg)](next/editor/RESULTS.md)
+[![Clean Debug builds and edits including links in Qt Creator sdktool and Qt Quick](next/debug/debug-en.svg)](next/debug/RESULTS.md)
+
+[Check your project before compiling](docs/QUICKSTART.md#faster-rebuilds-with-igcc-lab). The [plan reader](next/tools/plan_report.py) counts C++ commands that could share a parser and those that would need one of their own. [See the archived Qt example](next/review/QT-GROUPS.md#how-much-of-this-project-can-lab4-recognize).
 
 **The full Qt build with ordinary ig++ (8,691 compilations).** The median after a C++ change was **2.198 s for GCC and 2.073 s for igcc**. The corresponding QML times were 2.320 and 2.209 s. A header edit took 3.504 and 3.295 s. Twelve runs per edit with Ninja targeting `all`, rebuilding 1, 2 and 10 objects respectively. All three builds passed the 24 selected Qt tests.
 
@@ -80,12 +82,12 @@ This preview targets native 64-bit C and C++ on Linux. Rebuild PCH, C++ modules,
 
 **Тот же проект на CMake можно собирать ускоренным GCC 16.2.** На Ryzen 5 3600 чистая сборка Qt 6.8.2 с 8 691 компиляцией заняла **31 мин 54 с** у igcc и **36 мин 14 с** у Debian GCC 16.2. В этом прогоне сэкономили **260,20 с (12,0%)**. В обоих запусках использовали один и тот же mold. Отключили предкомпилированные заголовки, объединение исходников и кеш объектов.
 
-[**Скачать предварительную версию 0.5**](https://github.com/russkiylis/igcc/releases/tag/v0.5.0-exp2) · [Пошаговое руководство](GUIDE.ru.md) · [Результаты на Qt](next/results/qt6/#по-русски) · [Ревью GCC](next/review/)
+[**Скачать предварительную версию 0.5**](https://github.com/russkiylis/igcc/releases/tag/v0.5.0-exp2) · [Пошаговое руководство](GUIDE.ru.md) · [Результаты на Qt](next/results/qt6/#по-русски) · [Как работает igcc](docs/COMPILER.md#по-русски) · [Ревью GCC](next/review/)
 
 - **Исходники и CMakeLists.txt можно оставить прежними.** Выбери `igcc` и `ig++` для новой папки сборки. CMake определит GNU 16.2.0.
 - **Системный GCC остаётся на месте.** У igcc свои заголовки C++, компилятор и библиотеки. Можно в любой момент открыть старую папку сборки.
 - **Один пакет amd64 подходит разным процессорам.** При запуске сканер выбирает SSE2 или AVX2. Есть отдельная [проверка на Core i3 без AVX](next/results/qt6/intel/#по-русски). Для ARM64 есть отдельный пакет.
-- **Быстрее проверяй правки.** [igcc-lab для amd64](https://github.com/russkiylis/igcc/releases/tag/v0.5.1-lab3) сохраняет в памяти уже разобранные заголовки. В [отдельном профиле CMake](docs/QUICKSTART.md#быстрая-пересборка-с-igcc-lab) 12 правок в двух файлах sdktool из Qt Creator с линковкой заняли **8,41 с**. У обычного ig++ exp2 вышло **16,23 с**, у GCC 16.2 — **25,13 с**. Во всех трёх случаях использовали `-O0 -g0`.
+- **Сократи ожидание в Debug.** [igcc-lab для amd64](https://github.com/russkiylis/igcc/releases/tag/v0.5.1-lab4) повторно использует разобранные заголовки C++ даже с `-g`. В [отдельном профиле CMake](docs/QUICKSTART.md#быстрая-пересборка-с-igcc-lab) sdktool из Qt Creator собрался с нуля за **11,59 с** с lab4 и за **25,17 с** с GCC 16.2. На 12 правок в двух файлах с линковкой после каждой ушло **10,90 с** и **28,96 с** соответственно.
 - **Скорость можно проверить на своих правках.** [igcc-pilot](pilot/) сравнивает сборки и пересборки. [igcc-log](feedback/) по желанию сохраняет ошибки локально. Автоматической отправки нет.
 
 [![Время сборки Qt и пересборки после изменений C++, QML и заголовка](next/results/qt6/ryzen/qt-ru.svg)](next/results/qt6/#по-русски)
@@ -132,9 +134,11 @@ igcc-run ctest --test-dir build-igcc --output-on-failure
 
 ### Как читать цифры
 
-[**Опытный режим lab3 для CMake и Ninja**](next/editor/RESULTS.md#по-русски) умеет один раз разобрать общий заголовок для нескольких файлов или сохранить состояние компилятора для следующих правок одного файла. Мы проверили его на sdktool из Qt Creator в два потока. После каждой правки пересобирался один объект и заново шла линковка. На первой правке возможна задержка. С `-g` чистая сборка заняла чуть больше времени, чем у обычного ig++ exp2. Начни [с `--check` в новой папке сборки](next/editor/#по-русски). В lab3 мы [исправили ошибку lab2 при смене ссылок на заголовки](next/experiments/search/).
+[**Опытная сессия lab4 для CMake и Ninja**](next/debug/RESULTS.md#по-русски) позволяет разным файлам в Debug использовать общий разбор заголовков. При следующих правках флаг `--overlap` разрешает ассемблеру начать работу, пока компилятор дописывает результат. Оба небольших проекта собирали в два потока с mold, без PCH и кеша объектов. На графике медианы четырёх запусков каждого варианта. Начни [с `--check` в новой папке сборки](next/debug/#по-русски). В lab4 также вошло [исправление lab3 для ссылок на заголовки](next/experiments/search/#по-русски).
 
-[![Qt Creator sdktool, сборка с нуля и 12 правок с линковкой в двух режимах отладки](next/editor/sdktool-ru.svg)](next/editor/RESULTS.md#по-русски)
+[![Сборка Debug с нуля и правки с линковкой в sdktool из Qt Creator и Qt Quick](next/debug/debug-ru.svg)](next/debug/RESULTS.md#по-русски)
+
+[Проверь свой проект до компиляции](docs/QUICKSTART.md#быстрая-пересборка-с-igcc-lab). [Скрипт](next/tools/plan_report.py) посчитает, сколько команд C++ подходит для общего разбора и сколько потребуют отдельного парсера. [Пример на архиве сборки Qt](next/review/QT-GROUPS.md#какие-файлы-узнаёт-lab4).
 
 **Пересборка полного Qt через обычный ig++ (8 691 компиляция при сборке с нуля).** Медиана для C++ составила **2,198 с на GCC и 2,073 с на igcc**. Для QML получили 2,320 и 2,209 с, для заголовка 3,504 и 3,295 с. По 12 запусков на каждую правку с целью Ninja `all`. Пересобирались 1, 2 и 10 объектов соответственно. Все три сборки прошли по 24 выбранных теста Qt.
 

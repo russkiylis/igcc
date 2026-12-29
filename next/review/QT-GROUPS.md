@@ -14,6 +14,23 @@
 
 ² Sum of the selected Ninja intervals divided by the sum over **all 8,691 compile commands** for the same compiler. Parallel jobs overlap. This measures neither elapsed build time nor the fraction that can be saved. The last row could contain different headers. Timing the generated files is a separate experiment.
 
+### How much of this project can lab4 recognize?
+
+The [edit planner](../tools/plan_report.py) found **891 files in 75 potential groups** and **3,653 additional individual files with a usable initial include block**. Individual reuse can help repeated edits to the same file. It does not share work across new files on a clean build.
+
+| Planner result | Commands | Share of earlier igcc compilation time |
+|---|---:|---:|
+| Generated QML group | 834 | 7.76% |
+| Same literal include | 57 | 1.22% |
+| Nested include | 0 | 0.00% |
+| Individual with a matching include block | 3,653 | 63.08% |
+| Individual with no match in the saved prefix | 264 | 4.08% |
+| Outside the edit plan | 3,883 | 23.86% |
+
+These rows partition all 8,691 commands. We used lab4's minimum of three, exact switches and output paths. The [preflight](qt_edit.py) substitutes the compiler name in memory and looks only at the first 8,193 bytes of each available source or header. A real edit session may read more for a single file. The test includes no generated C++ text and does not run any commands from the database. QML prefixes are checked when generated. A candidate can still fall back or require a new parser.
+
+Weights use the individual Ninja intervals for **ordinary ig++** in the archived build. The 8.98% share of the potential groups includes work the compiler would still need to do. It is neither a wall-time prediction nor an observed improvement. [Raw categories in command order](qt-edit.json) · `python3 -IB next/review/qt_edit.py` checks the counts, flags and weights. Add `--git "$trees"` after the reproduction steps below to also check against the Qt sources.
+
 ### What if the private header has an include guard?
 
 In **1,062** of the recorded commands, a file such as `a.cpp` starts by including its own `a.h`. That header starts with `#ifndef A_H`, `#define A_H` and a literal include. The [guard survey](qt_guards.py) allows the same hardening flags as the second row above. Each row below requires at least three distinct files per group.
@@ -62,6 +79,23 @@ Run `python3 -B next/review/qt_guards.py` without repositories to recompute the 
 Для сравнения, на обычных исходниках текущий синтаксис lab и список разрешённых флагов дают 134 кандидата. Три дополнительных флага защиты расширяют выборку до 247. Мы сохранили их в ключе группировки. Параметры самой сборки не менялись.
 
 Доли в таблице показывают, сколько времени в сумме заняли команды компиляции с igcc. Параллельные команды пересекаются, а у каждого файла останется собственная работа. **Из 10,07% нельзя вывести ускорение полной сборки.** Строки описывают отдельные сценарии и могут пересекаться.
+
+### Какие файлы узнаёт lab4
+
+[Анализатор](../tools/plan_report.py) нашёл **891 файл в 75 возможных группах**. Ещё у **3 653 файлов** в начале есть подходящий блок заголовков. Их разбор можно повторно использовать при следующих правках того же файла. При чистой сборке одиночные файлы друг другу не помогают.
+
+| Результат отбора | Команд | Доля времени компиляций в прежнем замере ig++ |
+|---|---:|---:|
+| Группа C++ из QML | 834 | 7,76% |
+| Один и тот же первый заголовок | 57 | 1,22% |
+| Общий файл внутри локальных заголовков | 0 | 0,00% |
+| Одиночный файл с подходящими заголовками | 3 653 | 63,08% |
+| Одиночный файл без совпадения в начале | 264 | 4,08% |
+| Остальные | 3 883 | 23,86% |
+
+Каждая из 8 691 команды попала ровно в одну строку. В группе минимум три файла. Учитываются все флаги и пути вывода. При [проверке](qt_edit.py) имя компилятора заменили в памяти, из доступных исходников и заголовков взяли до 8 193 первых байтов. Настоящая сессия может прочитать больше для одиночного файла. Команды из базы не запускались. Сгенерированных исходников пока нет, начало C++ из QML проверяется при компиляции.
+
+Доли получены по интервалам Ninja из прежней сборки обычным ig++. Они пересекаются во времени и включают работу, которая останется и с готовыми заголовками. **8,98% у групп** показывают, на какую часть работы распространяется эта идея. Для замера ускорения нужна отдельная сборка. [Распределение команд](qt-edit.json) проверяется через `python3 -IB next/review/qt_edit.py`. Для сверки с исходниками Qt передай `--git "$trees"` из [инструкции выше](#reproduce).
 
 ### Что дают заголовки с защитой от повторного включения
 
