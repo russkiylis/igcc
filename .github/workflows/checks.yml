@@ -154,6 +154,9 @@ jobs:
           python3 -B next/experiments/overlap/test_stream.py
           python3 -B next/experiments/overlap/verify_stream.py
           python3 -B next/experiments/qml_debug/verify_qml.py
+          bash -n next/experiments/ira/build
+          python3 -B next/experiments/ira/test_ira.py
+          python3 -B next/experiments/ira/verify_ira.py
           python3 -B next/tools/test_session_report.py
           python3 -B next/experiments/nested/opportunities.py next/experiments/nested/qtcreator.json
           python3 -B next/review/test_reads.py
