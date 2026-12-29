@@ -40,6 +40,10 @@ These nine files are applied **on top of exp2** on amd64. The parser is large. I
 
 [The client](../next/launch/client.c) uses C. Python coordinates [sessions](../next/debug/runtime/), applies the historical source transformations in the release recipe, and runs many experiments and checks. A language bar counts tracked text. It cannot tell which program compiled your C++ or how much time each component used.
 
+### Experimental fix outside the package
+
+A nested C++20 requirement inside a parameter pack can crash GCC 16.2. [Read the C++ patch](../next/experiments/packcheck/constraint.patch), [see a small reproducer and workaround](../next/experiments/packcheck/) or compare the 90 targeted commands. This separate experiment changes the keys used to cache constraint checks. The release files above remain unchanged.
+
 ## Get the whole tree
 
 Use Linux with a case-sensitive filesystem. From this repository root, use the [lab5 source release](https://github.com/russkiylis/igcc/releases/tag/v0.5.1-lab5) or the [GNU mirror](https://gcc.gnu.org/pub/gcc/releases/gcc-16.2.0/gcc-16.2.0.tar.xz). The self-contained release asset ends in `_source.tar.xz`. GitHub's automatic ZIP contains this checkout only. The unpacker verifies the release file and the GNU archive before extraction. It also accepts a standalone GNU tarball. Use a new output directory.
@@ -75,6 +79,10 @@ Both staged builds matched these 16 C++ inputs byte for byte. We also unpacked t
 * В [exp2](exp2/) лежат семь изменённых файлов обычного компилятора. [Шесть патчей](../next/patches/) показывают наш вклад. Из 104 904 строк во всех 16 файлах бо́льшая часть принадлежит проекту GCC. Патчи exp2 добавили 352 строки и удалили 12 вместе с комментариями и пустыми строками.
 * В [lab5](lab5/) ещё девять файлов для опытного режима. Здесь вторая версия `lex.cc`. Всего получилось 15 разных путей. Для lab5 поверх exp2 добавили 1 547 строк и удалили 19. В [changes](changes/) можно открыть только изменения. Это удобно для [большого парсера](changes/parser.patch).
 * [Команда ig++](../src/igcc.c#L207) и [клиент](../next/launch/client.c) написаны на C. В обычном режиме драйвер GCC запускает нативный `cc1plus`. Python управляет [сеансом редактирования](../next/debug/runtime/), готовит исходники в рецепте релиза и проводит тесты. Часть кода C++ в рецепте хранится фрагментами `.inc`. Сейчас его можно прочитать в составе целого файла.
+
+### Отдельное исправление за пределами релиза
+
+При вложенной проверке `requires` в пакете типов GCC 16.2 может завершиться с внутренней ошибкой. [В этой правке C++](../next/experiments/packcheck/constraint.patch) мы изменили ключи, по которым компилятор запоминает результат проверки. [Пример, временный обход и результаты](../next/experiments/packcheck/#по-русски) относятся к отдельной ветке экспериментов. В исходники пакетов выше правка не входит.
 
 ### Как получить все исходники
 

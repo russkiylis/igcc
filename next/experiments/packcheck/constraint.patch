@@ -1,0 +1,79 @@
+--- a/gcc/cp/constraint.cc
++++ b/gcc/cp/constraint.cc
+@@ -146,0 +147 @@
++  bool nested_req_p = false;
+@@ -2011,2 +2012,2 @@
+-	gcc_assert (!e->args);
+-	return hash_atomic_constraint (e->atom);
++	hashval_t val = hash_atomic_constraint (e->atom);
++	return e->args ? iterative_hash_template_arg (e->args, val) : val;
+@@ -2050,2 +2051,2 @@
+-	gcc_assert (!e1->args && !e2->args);
+-	return atomic_constraints_identical_p (e1->atom, e2->atom);
++	return (template_args_equal (e1->args, e2->args)
++		&& atomic_constraints_identical_p (e1->atom, e2->atom));
+@@ -2462,0 +2464,54 @@
++
++/* During a fold, a single ARGUMENT_PACK_SELECT is advanced in place.
++   Snapshot the pack *and* position for satisfaction only.  Substitution
++   must still see the original selection, including the full parameter
++   pack for expressions such as sizeof...(Ts).
++
++   On the first cache lookup, TMPL_ARG indexes the copied levels.  On
++   the second one, a substituted mapping alone may identify the full
++   pack even when two local requires-expression parameters differ.
++   Include the selections there too.  Do not retain a selector in
++   either entry.  */
++static tree
++igcc_nested_key (tree args, tree &selections)
++{
++  tree key = args;
++  int depth = TMPL_ARGS_DEPTH (args);
++  for (int level = 1; level <= depth; ++level)
++    {
++      tree v = TMPL_ARGS_LEVEL (args, level);
++      if (!v)
++        continue;
++      for (int i = 0; i != TREE_VEC_LENGTH (v); ++i)
++        {
++          tree p = TREE_VEC_ELT (v, i);
++          if (!p || TREE_CODE (p) != ARGUMENT_PACK_SELECT)
++            continue;
++
++          if (key == args)
++            {
++              key = copy_template_args (args);
++              /* A pair in slot zero would look like another level.  */
++              if (!TMPL_ARGS_HAVE_MULTIPLE_LEVELS (args))
++                {
++                  tree outer = make_tree_vec (1);
++                  TREE_VEC_ELT (outer, 0) = key;
++                  key = outer;
++                }
++            }
++
++          tree pair = make_tree_vec (2);
++          TREE_VEC_ELT (pair, 0) = ARGUMENT_PACK_SELECT_FROM_PACK (p);
++          TREE_VEC_ELT (pair, 1) = size_int (ARGUMENT_PACK_SELECT_INDEX (p));
++          TMPL_ARG (key, level, i) = pair;
++          tree item = make_tree_vec (4);
++          TREE_VEC_ELT (item, 0) = size_int (level);
++          TREE_VEC_ELT (item, 1) = size_int (i);
++          TREE_VEC_ELT (item, 2) = pair;
++          TREE_VEC_ELT (item, 3) = selections;
++          selections = item;
++        }
++    }
++  return key;
++}
++
+@@ -2471 +2526,3 @@
+-  satisfaction_cache cache (t, args, info);
++  tree selections = NULL_TREE;
++  tree key = info.nested_req_p ? igcc_nested_key (args, selections) : args;
++  satisfaction_cache cache (t, key, info);
+@@ -2502 +2559 @@
+-  satisfaction_cache inst_cache (t, /*args=*/NULL_TREE, info);
++  satisfaction_cache inst_cache (t, selections, info);
+@@ -2674,0 +2732 @@
++      info.nested_req_p = true;

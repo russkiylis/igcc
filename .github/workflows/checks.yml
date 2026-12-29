@@ -153,6 +153,9 @@ jobs:
           bash -n compiler/prepare
           bash -n compiler/unpack
           bash -n compiler/smoke
+          bash -n next/experiments/packcheck/build
+          python3 -B next/experiments/packcheck/test_pack.py
+          python3 -B next/experiments/packcheck/additional.py
           for tool in next/lab/{prepare,package,source,rebuild}; do bash -n "$tool"; done
           for tool in next/lab/{cxx,nested,igcc-lab}; do sh -n "$tool"; done
           python3 -B next/lab/test_plan.py
