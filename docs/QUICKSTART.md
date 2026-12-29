@@ -110,6 +110,8 @@ On our [Qt graph](../releases/0.4.0/github/README.md#выбор-цели-ninja),
 
 On **Debian 13 amd64**, the optional [lab2 preview](https://github.com/russkiylis/igcc/releases/tag/v0.5.1-lab2) can keep common C++ headers parsed while you edit. It requires the matching **igcc 0.5.0 exp2** package above. Use a trusted local project with CMake and Ninja. Download both the lab deb and its matching checksum to `~/Downloads`. Lab2 replaces lab1 and keeps its `scan`, `bench` and `demo` commands.
 
+> **Known issue in lab2.** A system header reached through a symbolic link can become stale if the link is redirected to a different name of the same file. The new location can change `__FILE__` and relative includes. Use `--check` with `igcc-lab build`. After changing include paths or links, end the session and rebuild affected objects with regular `ig++`. The ordinary compiler does not reuse this parser state.
+
 ~~~sh
 (
   cd ~/Downloads &&
@@ -430,6 +432,8 @@ igcc-run ./out/igcc-check/hello
 ### Быстрая пересборка с igcc-lab
 
 На **Debian 13 amd64** пакет [lab2](https://github.com/russkiylis/igcc/releases/tag/v0.5.1-lab2) позволяет один раз разобрать общую часть заголовков C++ и сохранить её в памяти между правками. Нужен **igcc 0.5.0 exp2** из начала инструкции. Возьми знакомый локальный проект на CMake с Ninja. Скачай в `~/Downloads` deb и соответствующий файл с контрольной суммой. Если был установлен lab1, этот пакет обновит его. Команды `scan`, `bench` и `demo` сохранятся.
+
+> **Известная ошибка lab2.** Если перенаправить символическую ссылку в каталоге системных заголовков на другое имя того же файла, lab2 может повторно использовать старое состояние. От пути зависят `__FILE__` и вложенные включения в кавычках. Запускай `igcc-lab build` с `--check`. После смены ссылок или путей заверши сеанс и пересобери затронутые объекты обычным `ig++`. Обычный компилятор не использует это состояние.
 
 ~~~sh
 (
