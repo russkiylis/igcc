@@ -1,0 +1,47 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# A local build with two source files with identical basenames in different directories.
+set -euo pipefail
+export LC_ALL=C IGCC_CACHE=0 IGCC_PIPE=0
+here=$(dirname "$(realpath "$0")")
+d=$(mktemp -d)
+trap 'rm -rf -- "$d"' EXIT
+cd "$d"
+cp "$here/igcc-thin.cmake" .
+mkdir a b
+cat >CMakeLists.txt <<'CMAKE'
+cmake_minimum_required(VERSION 3.20)
+project(links LANGUAGES CXX)
+add_library(mine STATIC a/part.cpp b/part.cpp)
+add_executable(testapp main.cpp)
+target_link_libraries(testapp PRIVATE mine)
+include(igcc-thin.cmake)
+igcc_local_thin_archive(mine)
+CMAKE
+echo 'int left(){return 17;}' >a/part.cpp
+echo 'int left();int right();int main(){return left()+right()==42 ? 0 : 1;}' >main.cpp
+for prefix in gnu llvm; do
+  if [[ $prefix == gnu ]]; then
+    tools=(-DCMAKE_AR=/usr/bin/ar -DCMAKE_RANLIB=/usr/bin/ranlib)
+  else
+    tools=(-DCMAKE_AR=/usr/bin/llvm-ar-19 -DCMAKE_RANLIB=/usr/bin/llvm-ranlib-19)
+  fi
+  for linker in bfd mold; do
+    base="$prefix-$linker"
+    echo 'int right(){return 24;}' >b/part.cpp
+    cmake -S . -B "$base" -G Ninja -DCMAKE_CXX_COMPILER=/usr/bin/ig++ \
+        "${tools[@]}" -DCMAKE_EXE_LINKER_FLAGS="-fuse-ld=$linker" >"$base.log"
+    ninja -C "$base" -j2
+    test "$(head -c 7 "$base/libmine.a")" = '!<thin>'
+    (cd "$base" && ar t libmine.a)
+    if "$base/testapp"; then exit 1; else test $? = 1; fi
+    echo 'int right(){return 25;}' >b/part.cpp
+    ninja -C "$base" -j2
+    "$base/testapp"
+    # Missing referenced member: ensure Ninja rebuilds the needed object.
+    unlink "$base/CMakeFiles/mine.dir/b/part.cpp.o"
+    ninja -C "$base" -j2
+    "$base/testapp"
+    echo "$base OK"
+  done
+done

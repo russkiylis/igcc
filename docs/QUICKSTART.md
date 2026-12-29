@@ -194,6 +194,8 @@ On Debian 13 check `command -v llvm-ar-19 llvm-ranlib-19`. If present, append th
 
 Verify the actual commands with `ninja -C out/live4 -t commands` and look for the name of your library. A previously configured tree can still use GNU tools even when the CMake cache lists LLVM. Test linking, installation and your project's tests before adopting it. This experiment used ordinary ELF objects. Leave GCC LTO projects on their existing compatible archive tools unless tested separately. Use the previous directory to revert.
 
+**Only for local static libraries.** On [16 Debug edits with lab4](../next/experiments/thin/), ordinary GNU archive tools took 13.32 s in total, ordinary LLVM tools took 10.59 s and LLVM with `--thin` took 10.17 s. A thin archive refers to the original objects. Use it only for private targets that stay in the same build directory, with their object files. The linked example shows a per-target CMake setting. Keep ordinary archives for installation and distribution.
+
 ## CLion
 
 1. Open the folder containing `CMakeLists.txt`. In **Settings → Build, Execution, Deployment → Toolchains**, add a Linux toolchain or copy the current one. Choose the actual Debian build host. Set **C Compiler** to `/usr/bin/igcc` and **C++ Compiler** to `/usr/bin/ig++`. Keep the working debugger. Select CMake 3.29+ and Ninja.
@@ -547,6 +549,8 @@ printf 'q\n' | IGCC_CACHE=0 IGCC_PIPE=0 igcc-lab edit out/live4 -j2 --report out
 ~~~
 
 В выводе `ninja -C out/live4 -t commands` найди строку с именем своей библиотеки. В старой папке команды могут по-прежнему вызывать GNU, даже если в кеше CMake уже указан LLVM. Проверь линковку, установку и тесты проекта. Замер сделан на обычных объектах ELF. Для GCC LTO оставь прежние совместимые утилиты до отдельной проверки. Для отката вернись к предыдущей папке сборки.
+
+**Только для внутренних статических библиотек.** На [16 правок в Debug с lab4](../next/experiments/thin/#по-русски) ушло 13,32 с с обычными утилитами GNU, 10,59 с с LLVM и 10,17 с с LLVM в режиме `--thin`. Такой архив ссылается на исходные объектные файлы. Используй его, только если библиотека и её объекты всегда остаются в одной папке сборки. По ссылке есть пример для отдельной цели CMake. Для установки и распространения оставь обычный формат.
 
 ## Настройка CLion
 

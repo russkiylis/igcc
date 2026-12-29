@@ -107,6 +107,10 @@ jobs:
           python3 -B next/launch/chart.py
           python3 -B next/experiments/archives/test_ar.py
           python3 -B next/experiments/archives/verify_ar.py
+          bash -n next/experiments/thin/probe
+          python3 -B next/experiments/thin/test_thin.py
+          python3 -B next/experiments/thin/verify_thin.py
+          python3 -B next/experiments/thin/chart.py
           python3 -B next/experiments/focus/test_focus.py
           python3 -B next/experiments/focus/test_evidence.py
           python3 -B next/experiments/focus/debug_modes.py
