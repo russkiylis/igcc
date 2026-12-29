@@ -127,6 +127,9 @@ jobs:
           bash -n next/experiments/seen/build
           python3 -B next/experiments/seen/test_seen.py
           python3 -B next/experiments/seen/verify_seen.py
+          bash -n next/experiments/search/build
+          python3 -B next/experiments/search/test_search.py
+          python3 -B next/experiments/search/verify_search.py
           python3 -B next/experiments/nested/opportunities.py next/experiments/nested/qtcreator.json
           python3 -B next/review/test_reads.py
           python3 -B next/review/reads.py next/review/qt6-reads-intel.json.gz next/review/qt6-overlap-intel.json.gz --info next/results/validation/amd64/build-info
