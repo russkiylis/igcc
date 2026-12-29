@@ -1,0 +1,15 @@
+Copyright 2026 igcc contributors
+Source https://github.com/russkiylis/igcc/tree/v0.5.0-env1/next/environment
+
+This package is free software. You may redistribute and/or modify it
+under the terms of the GNU General Public License as published by the
+Free Software Foundation, either version 3, or (at your option) any later
+version. It is distributed without any warranty, including any implied
+warranty of merchantability or fitness for a particular purpose. See
+/usr/share/common-licenses/GPL-3 for the full license on Debian.
+
+The complete sources and packaging instructions are in the source/
+subdirectory of this directory. From there, run sh package /path/to/out
+with an unused output directory, dpkg-deb, coreutils, findutils and gzip.
+The separately installed igcc package contains GNU GCC and has its own
+copyright notices and matching source archive.

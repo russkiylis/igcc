@@ -1,0 +1,51 @@
+693839847e537f058f49a567c0bbe69ee3dda615eda74df4661558d35d580761  igcc-env_0.5.0.exp2.env1_all.deb
+dpkg-deb: building package 'igcc-env' in 'igcc-env_0.5.0.exp2.env1_all.deb'.
+693839847e537f058f49a567c0bbe69ee3dda615eda74df4661558d35d580761  igcc-env_0.5.0.exp2.env1_all.deb
+package: identical rebuild from enclosed source
+gcc           /usr/lib/igcc/bin/gcc
+g++           /usr/lib/igcc/bin/g++
+cc            /usr/lib/igcc/bin/cc
+c++           /usr/lib/igcc/bin/c++
+cpp           /usr/lib/igcc/toolchains/16/bin/cpp
+gcc-ar        /usr/lib/igcc/toolchains/16/bin/gcc-ar
+gcc-nm        /usr/lib/igcc/toolchains/16/bin/gcc-nm
+gcc-ranlib    /usr/lib/igcc/toolchains/16/bin/gcc-ranlib
+gcov          /usr/lib/igcc/toolchains/16/bin/gcov
+gcov-tool     /usr/lib/igcc/toolchains/16/bin/gcov-tool
+gcov-dump     /usr/lib/igcc/toolchains/16/bin/gcov-dump
+lto-dump      /usr/lib/igcc/toolchains/16/bin/lto-dump
+cc1           /usr/lib/igcc/toolchains/16/libexec/gcc/x86_64-linux-gnu/16/cc1
+cc1plus       /usr/lib/igcc/toolchains/16/libexec/gcc/x86_64-linux-gnu/16/cc1plus
+target        x86_64-linux-gnu
+GNU           16.2.0
+b76607d3f62f89797180f806fa79de5243e2cd22e254d8317a135b26d7f787d1  /usr/lib/igcc/toolchains/16/libexec/gcc/x86_64-linux-gnu/16/cc1
+ab9964d15bd4456932677cda84ece4db71acb7e898d151610fdbc2aab0d1413c  /usr/lib/igcc/toolchains/16/libexec/gcc/x86_64-linux-gnu/16/cc1plus
+aliases, auxiliary tools, explicit paths, argv, error status and runtime: ok
+-- The C compiler identification is GNU 16.2.0
+-- The CXX compiler identification is GNU 16.2.0
+-- C driver   = /usr/lib/igcc/bin/gcc (GNU)
+-- C++ driver = /usr/lib/igcc/bin/g++ (GNU)
+CMAKE_C_COMPILER_AR:FILEPATH=/usr/lib/igcc/toolchains/16/bin/gcc-ar
+CMAKE_C_COMPILER_RANLIB:FILEPATH=/usr/lib/igcc/toolchains/16/bin/gcc-ranlib
+CMAKE_CXX_COMPILER_AR:FILEPATH=/usr/lib/igcc/toolchains/16/bin/gcc-ar
+CMAKE_CXX_COMPILER_RANLIB:FILEPATH=/usr/lib/igcc/toolchains/16/bin/gcc-ranlib
+[1/3] Building C object CMakeFiles/hello.dir/answer.c.o
+[2/3] Building CXX object CMakeFiles/hello.dir/main.cpp.o
+[3/3] Linking CXX executable hello
+Internal ctest changing into directory: <temporary>/build
+Test project <temporary>/build
+    Start 1: answer
+1/1 Test #1: answer ...........................   Passed    0.00 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.00 sec
+CMake/Ninja C and C++: two compiler IDs, four archive tool paths, CTest, no-op and edit ok
+Hello from C and C++: 42
+CMake IPO archive and mixed executable: ok
+00000000 T answer
+Hello from C and C++: 42
+Make, archive, nm, ranlib, LTO and lto-dump: ok
+Lines executed:100.00% of 1
+Lines executed:100.00% of 1
+gcov, gcov-dump, gcov-tool and parent environment: ok

@@ -24,6 +24,15 @@ jobs:
           cmp VERSION next/VERSION
           python3 -B review/host/check.py
           python3 -B next/tests/driver.py
+          python3 -B next/environment/test_environment.py
+          sh -n next/environment/igcc-env
+          sh -n next/environment/package
+          bash -n next/environment/smoke
+          if command -v dpkg-deb >/dev/null && [ "$(uname -s)" = Linux ]; then
+            output=$(mktemp -d)
+            sh next/environment/package "$output/kit"
+            python3 -B next/environment/verify_package.py "$output/kit/igcc-env_0.5.0.exp2.env1_all.deb"
+          fi
           python3 -B next/tools/extract.py
           python3 -B next/tools/extract.py --only-gcc16
           python3 -B next/tools/extract.py --arch arm64 --with-mold
@@ -201,6 +210,7 @@ jobs:
           python3 -B next/debug/test_runtime.py
           python3 -B next/debug/test_debug.py
           python3 -B next/debug/verify_debug.py
+          python3 -B next/results/repeatability/compare.py
           python3 -B next/debug/charts.py
           python3 -IB next/tools/test_plan_report.py
           python3 -IB next/review/qt_edit.py

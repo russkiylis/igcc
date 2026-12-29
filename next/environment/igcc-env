@@ -1,0 +1,107 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Select the entire installed GCC 16.2 kit for one process tree.
+set -eu
+
+usage() {
+    cat <<'END'
+Usage: igcc-env [--runtime] [--] COMMAND [ARG ...]
+       igcc-env --check
+       igcc-env --help
+
+Use igcc, ig++, the bundled GCC tools and archive wrappers for one command.
+--runtime also selects the private runtime libraries through igcc-run.
+Start with a new CMake build directory. No system files are changed.
+
+  igcc-env cmake -S . -B build-igcc -G Ninja
+  igcc-env cmake --build build-igcc -j2
+  igcc-env --runtime ctest --test-dir build-igcc
+END
+}
+
+error() {
+    printf 'igcc-env: %s\n' "$*" >&2
+    exit 2
+}
+
+case "${1-}" in
+    -h|--help) usage; exit 0 ;;
+    '') usage >&2; exit 2 ;;
+esac
+runtime=0
+check=0
+if [ "$1" = --runtime ]; then
+    runtime=1
+    shift
+fi
+case "${1-}" in
+    --check) [ "$runtime" = 0 ] && [ "$#" -eq 1 ] || error "--check accepts no other arguments"; check=1 ;;
+    --) shift ;;
+    -*) error "unknown option $1" ;;
+esac
+[ "$#" -gt 0 ] && [ -n "$1" ] || error "missing command"
+
+root=/usr/lib/igcc
+native=$root/toolchains/16/bin
+bin=$root/bin
+# Fail before running the build if an alias or bundled program went missing.
+for tool in /usr/bin/igcc /usr/bin/ig++ /usr/bin/igcc-run \
+        "$bin/gcc" "$bin/g++" "$bin/cc" "$bin/c++" \
+        "$native/gcc" "$native/g++" "$native/cpp" "$native/gcc-ar" \
+        "$native/gcc-nm" "$native/gcc-ranlib" "$native/gcov" "$native/gcov-tool" \
+        "$native/gcov-dump" "$native/lto-dump"; do
+    [ -f "$tool" ] && [ -x "$tool" ] || error "missing $tool, check the installed igcc package"
+done
+[ "${IGCC_DISABLE-}" != 1 ] || error "unset IGCC_DISABLE to select the private compiler"
+case "${IGCC_GCC-}" in
+    ''|16) ;;
+    *) error "unset IGCC_GCC or select 16 before using the complete kit" ;;
+esac
+
+# Never alias ar to gcc-ar. The latter calls the real binutils executable.
+PATH="$bin:$native:${PATH:-/usr/bin:/bin}"
+CC=$bin/gcc
+CXX=$bin/g++
+CPP=$native/cpp
+AR=$native/gcc-ar
+NM=$native/gcc-nm
+RANLIB=$native/gcc-ranlib
+GCOV=$native/gcov
+GCOV_TOOL=$native/gcov-tool
+GCOV_DUMP=$native/gcov-dump
+LTO_DUMP=$native/lto-dump
+export PATH CC CXX CPP AR NM RANLIB GCOV GCOV_TOOL GCOV_DUMP LTO_DUMP
+
+if [ "$check" = 1 ]; then
+    for name in gcc g++ cc c++ cpp gcc-ar gcc-nm gcc-ranlib gcov gcov-tool gcov-dump lto-dump; do
+        case "$name" in
+            gcc|g++|cc|c++) file=$bin/$name ;;
+            *) file=$native/$name ;;
+        esac
+        [ -x "$file" ] && [ "$(command -v "$name")" = "$file" ] ||
+            error "$name did not resolve to $file"
+        printf '%-13s %s\n' "$name" "$file"
+    done
+    target=$("$CXX" -dumpmachine)
+    version=$("$CXX" -dumpfullversion)
+    [ "$version" = 16.2.0 ] && [ "$("$CC" -dumpmachine)" = "$target" ] ||
+        error "unexpected GCC version or target"
+    for name in /usr/bin/igcc /usr/bin/ig++ gcc g++ cc c++; do
+        [ "$("$name" -dumpfullversion)" = "$version" ] || error "$name version mismatch"
+        case "$name" in
+            gcc|cc|/usr/bin/igcc) compiler=cc1 ;;
+            g++|c++|/usr/bin/ig++) compiler=cc1plus ;;
+        esac
+        found=$("$name" -print-prog-name="$compiler")
+        want=$root/toolchains/16/libexec/gcc/$target/16/$compiler
+        [ -x "$want" ] && [ "$found" -ef "$want" ] || error "$name selected a different $compiler"
+    done
+    printf '%-13s %s\n' 'cc1' "$("$CC" -print-prog-name=cc1)" 'cc1plus' "$("$CXX" -print-prog-name=cc1plus)"
+    printf '%-13s %s\n' 'target' "$target" 'GNU' "$version"
+    exit 0
+fi
+
+if [ "$runtime" = 1 ]; then
+    exec /usr/bin/igcc-run "$@"
+fi
+exec "$@"

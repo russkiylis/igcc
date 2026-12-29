@@ -1,0 +1,135 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Use an installed igcc and extract only the new companion into a scratch directory.
+set -euo pipefail
+export LC_ALL=C IGCC_CACHE=0
+unset IGCC_DISABLE IGCC_GCC IGCC_COMPAT_BIN GCC_EXEC_PREFIX COMPILER_PATH LIBRARY_PATH
+unset LD_LIBRARY_PATH CMAKE_C_COMPILER_LAUNCHER CMAKE_CXX_COMPILER_LAUNCHER
+here=$(dirname "$(realpath "$0")")
+sample=$(realpath "$here/../../examples/first-build")
+native=/usr/lib/igcc/toolchains/16/bin
+if (($# == 1)); then set -- "$(realpath "$1")"; fi
+tmp=$(mktemp -d)
+trap 'rm -rf -- "$tmp"' EXIT
+cd "$tmp"
+deb=igcc-env_0.5.0.exp2.env1_all.deb
+if (($# == 1)); then
+    mkdir first
+    cp -- "$1" "first/$deb"
+elif (($# == 0)); then
+    sh "$here/package" first
+else
+    exit 2
+fi
+test "$(dpkg-deb -f "first/$deb" Depends)" = 'igcc (= 0.5.0~exp2)'
+test "$(dpkg-deb -f "first/$deb" Architecture)" = all
+dpkg-deb -R "first/$deb" unpacked
+test "$(ls -A unpacked/DEBIAN)" = control
+src=$tmp/unpacked/usr/share/doc/igcc-env/source
+sh "$src/package" second
+cmp "first/$deb" "second/$deb"
+cmp "$here/igcc-env" unpacked/usr/bin/igcc-env
+cmp "$src/igcc-env" unpacked/usr/bin/igcc-env
+gzip -dc unpacked/usr/share/man/man1/igcc-env.1.gz | cmp "$here/igcc-env.1" -
+echo 'package: identical rebuild from enclosed source'
+kit=$tmp/unpacked/usr/bin/igcc-env
+stock=$(command -v gcc)
+old=$(gcc -dumpfullversion)
+before=$PATH
+"$kit" --check
+sha256sum "$("$kit" gcc -print-prog-name=cc1)" "$("$kit" g++ -print-prog-name=cc1plus)"
+for name in gcc g++ cc c++ cpp gcov gcov-tool gcov-dump; do
+    "$kit" "$name" --version >version
+    grep -q '16\.2\.0' version || { cat version; exit 1; }
+done
+test "$("$kit" /usr/bin/gcc -dumpfullversion)" = "$(/usr/bin/gcc -dumpfullversion)"
+test "$("$kit" sh -c 'echo "$CC $CXX $CPP"')" = "/usr/lib/igcc/bin/gcc /usr/lib/igcc/bin/g++ $native/cpp"
+test "$("$kit" sh -c 'echo "$AR $NM $RANLIB"')" = "$native/gcc-ar $native/gcc-nm $native/gcc-ranlib"
+test "$("$kit" sh -c 'echo "$GCOV $GCOV_DUMP $GCOV_TOOL $LTO_DUMP"')" = "$native/gcov $native/gcov-dump $native/gcov-tool $native/lto-dump"
+test "$("$kit" -- printf '%s/' '' 'two words' '-O2' '*')" = '/two words/-O2/*/'
+code=0
+"$kit" sh -c 'exit 37' || code=$?
+test "$code" = 37
+code=0
+"$kit" g++ -figcc-invalid-option -c "$sample/main.cpp" 2>err || code=$?
+test "$code" -ne 0
+grep -q 'figcc-invalid-option' err
+test "$("$kit" sh -c 'echo "${LD_LIBRARY_PATH-unset}"')" = unset
+test "$("$kit" --runtime sh -c 'echo "$LD_LIBRARY_PATH"')" -ef "$(dirname "$(ig++ -print-file-name=libstdc++.so.6)")"
+echo 'aliases, auxiliary tools, explicit paths, argv, error status and runtime: ok'
+mkdir "source files"
+cp "$sample"/{CMakeLists.txt,answer.c,main.cpp} "source files/"
+"$kit" cmake -S "source files" -B build -G Ninja >configure.log
+grep -E 'compiler identification|driver +=' configure.log
+for language in C CXX; do
+    grep -Fq "The $language compiler identification is GNU 16.2.0" configure.log
+    for pair in AR:gcc-ar RANLIB:gcc-ranlib; do
+        item="CMAKE_${language}_COMPILER_${pair%:*}:FILEPATH"
+        actual=$(sed -n "s|^$item=||p" build/CMakeCache.txt)
+        echo "$item=$actual"
+        test "$actual" -ef "$native/${pair#*:}"
+    done
+done
+grep -Fq 'CMAKE_C_COMPILER:FILEPATH=/usr/lib/igcc/bin/gcc' build/CMakeCache.txt
+grep -Fq 'CMAKE_CXX_COMPILER:FILEPATH=/usr/lib/igcc/bin/g++' build/CMakeCache.txt
+"$kit" cmake --build build -j2
+"$kit" --runtime ctest --test-dir build --output-on-failure
+"$kit" cmake --build build -j2 >noop
+grep -Fq 'no work to do' noop
+sed -i 's/return 42/return 43/' "source files/answer.c"
+"$kit" cmake --build build -j2 >edited
+grep -Fq answer.c.o edited
+if grep -Fq main.cpp.o edited; then exit 1; fi
+rc=0
+"$kit" --runtime build/hello >answer || rc=$?
+test "$rc" = 1
+grep -Fxq 'Hello from C and C++: 43' answer
+echo 'CMake/Ninja C and C++: two compiler IDs, four archive tool paths, CTest, no-op and edit ok'
+# Exercise the actual CMake IPO archive rule as well as the manual Make recipe.
+mkdir ipo
+cp "$sample"/{answer.c,main.cpp} ipo/
+cat >ipo/CMakeLists.txt <<'EOF'
+cmake_minimum_required(VERSION 3.20)
+project(archive LANGUAGES C CXX)
+set(CMAKE_INTERPROCEDURAL_OPTIMIZATION ON)
+add_library(answer STATIC answer.c)
+add_executable(hello main.cpp)
+target_link_libraries(hello PRIVATE answer)
+EOF
+"$kit" cmake -S ipo -B build-ipo -G Ninja >ipo.log
+"$kit" cmake --build build-ipo -j2 --verbose >ipo-build.log
+grep -Fq "$native/gcc-ar" ipo-build.log
+grep -Fq "$native/gcc-ranlib" ipo-build.log
+"$kit" --runtime build-ipo/hello
+echo 'CMake IPO archive and mixed executable: ok'
+cat >Makefile <<'EOF'
+all:
+	gcc -O2 -flto -c answer.c
+	$(AR) cr libanswer.a answer.o
+	$(RANLIB) libanswer.a
+	$(NM) libanswer.a >symbols
+	g++ -O2 -flto=1 main.cpp libanswer.a -o mixed
+EOF
+cp "$sample"/{answer.c,main.cpp} .
+"$kit" make -j2 >make.log
+grep -E ' T answer$' symbols
+"$kit" --runtime ./mixed
+"$kit" lto-dump -list answer.o >dump
+grep -wq answer dump
+echo 'Make, archive, nm, ranlib, LTO and lto-dump: ok'
+echo 'int main(void) { return 0; }' >cover.c
+"$kit" cc --coverage -c cover.c
+"$kit" gcc --coverage cover.o -o cover
+"$kit" --runtime ./cover
+"$kit" gcov cover.c >coverage
+grep -F 'Lines executed:100.00%' coverage
+"$kit" gcov-dump cover.gcda >gcda
+grep -Fq 'COUNTERS' gcda
+mkdir profile
+cp cover.gcda profile/
+"$kit" gcov-tool merge profile profile -o merged
+test -s merged/cover.gcda
+test "$(gcc -dumpfullversion)" = "$old"
+test "$(command -v gcc)" = "$stock"
+test "$PATH" = "$before"
+echo 'gcov, gcov-dump, gcov-tool and parent environment: ok'

@@ -5,6 +5,7 @@
 [**Download the 0.5 preview**](https://github.com/russkiylis/igcc/releases/tag/v0.5.0-exp2) · [First build and IDE setup](docs/QUICKSTART.md) · [Measurements](next/results/qt6/) · [How igcc works](docs/COMPILER.md) · [**По-русски ↓**](#по-русски)
 
 - **Keep your build files.** Choose `igcc` and `ig++` in a separate build directory. CMake identifies the native compiler as GNU 16.2.0.
+- **Switch the tools together.** [`igcc-env make -j2`](next/environment/) selects the GCC drivers, archive wrappers and coverage tools for one command. It also works with a fresh CMake build.
 - **Keep the system compiler.** igcc ships its own compiler, C++ headers and runtime libraries. The Debian GCC, system linker and default library paths stay in place.
 - **Use one amd64 package on old and new CPUs.** The scanner chooses SSE2 or AVX2 at runtime. We also test the [Core i3 without AVX](next/results/qt6/intel/). ARM64 has a separate native package.
 - **Shorten the Debug cycle.** [igcc-lab for amd64](https://github.com/russkiylis/igcc/releases/tag/v0.5.1-lab4) reuses parsed C++ headers, including with `-g`. In [a separate CMake profile](docs/QUICKSTART.md#faster-rebuilds-with-igcc-lab), Qt Creator’s sdktool built from scratch in **11.59 s** with lab4 and **25.17 s** with GCC 16.2. Twelve edits across two files, including each final link, took **10.90 s** and **28.96 s** respectively.
@@ -54,6 +55,8 @@ To go back, use your existing GCC build directory. To uninstall, run `sudo apt r
 
 ## What the measurements cover
 
+[How repeatable were the lab4 results?](next/results/repeatability/) In 170 paired rebuilds with linking, lab4 beat GCC 16.2 on all 170 and ig++ exp2 on 159. All eleven slower edits against exp2 were the first change of a session. The sample repeats 26 edits on three workloads.
+
 [**The optional lab4 session for CMake and Ninja**](next/debug/RESULTS.md) can share header parsing between files in a Debug build. On a later edit, `--overlap` lets the assembler start while the compiler is still writing output. We used two CPU threads, mold and no PCH or object cache. These are medians of four runs per compiler on two small projects. Start with [`--check` in a fresh directory](next/debug/). Lab4 also includes the [lab3 header selection fix](next/experiments/search/).
 
 [![Clean Debug builds and edits including links in Qt Creator sdktool and Qt Quick](next/debug/debug-en.svg)](next/debug/RESULTS.md)
@@ -85,6 +88,7 @@ This preview targets native 64-bit C and C++ on Linux. Rebuild PCH, C++ modules,
 [**Скачать предварительную версию 0.5**](https://github.com/russkiylis/igcc/releases/tag/v0.5.0-exp2) · [Пошаговое руководство](GUIDE.ru.md) · [Результаты на Qt](next/results/qt6/#по-русски) · [Как работает igcc](docs/COMPILER.md#по-русски) · [Ревью GCC](next/review/)
 
 - **Исходники и CMakeLists.txt можно оставить прежними.** Выбери `igcc` и `ig++` для новой папки сборки. CMake определит GNU 16.2.0.
+- **Можно переключить сразу весь комплект GCC.** [`igcc-env make -j2`](next/environment/#по-русски) выбирает компиляторы, утилиты для архивов и проверки покрытия на одну команду. Для CMake достаточно новой папки сборки.
 - **Системный GCC остаётся на месте.** У igcc свои заголовки C++, компилятор и библиотеки. Можно в любой момент открыть старую папку сборки.
 - **Один пакет amd64 подходит разным процессорам.** При запуске сканер выбирает SSE2 или AVX2. Есть отдельная [проверка на Core i3 без AVX](next/results/qt6/intel/#по-русски). Для ARM64 есть отдельный пакет.
 - **Сократи ожидание в Debug.** [igcc-lab для amd64](https://github.com/russkiylis/igcc/releases/tag/v0.5.1-lab4) повторно использует разобранные заголовки C++ даже с `-g`. В [отдельном профиле CMake](docs/QUICKSTART.md#быстрая-пересборка-с-igcc-lab) sdktool из Qt Creator собрался с нуля за **11,59 с** с lab4 и за **25,17 с** с GCC 16.2. На 12 правок в двух файлах с линковкой после каждой ушло **10,90 с** и **28,96 с** соответственно.
@@ -133,6 +137,8 @@ igcc-run ctest --test-dir build-igcc --output-on-failure
 Для отката вернись к прежней папке сборки. Удалить пакет можно командой `sudo apt remove igcc`. Если приложение использует новые символы libstdc++, на машине запуска понадобится совместимая библиотека.
 
 ### Как читать цифры
+
+[Насколько устойчивы результаты lab4](next/results/repeatability/#по-русски). Проверили 26 разных правок в трёх задачах. С повторами получилось 170 парных замеров с линковкой. lab4 обошёл GCC 16.2 во всех 170, а обычный ig++ exp2 в 159. Все 11 проигрышей exp2 пришлись на первую правку в сеансе.
 
 [**Опытная сессия lab4 для CMake и Ninja**](next/debug/RESULTS.md#по-русски) позволяет разным файлам в Debug использовать общий разбор заголовков. При следующих правках флаг `--overlap` разрешает ассемблеру начать работу, пока компилятор дописывает результат. Оба небольших проекта собирали в два потока с mold, без PCH и кеша объектов. На графике медианы четырёх запусков каждого варианта. Начни [с `--check` в новой папке сборки](next/debug/#по-русски). В lab4 также вошло [исправление lab3 для ссылок на заголовки](next/experiments/search/#по-русски).
 

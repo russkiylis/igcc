@@ -1,0 +1,30 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Build a relocatable companion package without changing the host.
+set -eu
+umask 022
+export SOURCE_DATE_EPOCH=1798502400 LC_ALL=C
+here=$(dirname "$(realpath "$0")")
+[ "$#" = 1 ] || { echo "Usage: package NEW_OUTPUT_DIRECTORY" >&2; exit 2; }
+dest=$(realpath -m "$1")
+mkdir "$dest"
+root=$(mktemp -d "$dest/stage.XXXXXXXX")
+trap 'rm -rf -- "$root"' EXIT
+doc=$root/usr/share/doc/igcc-env
+man=$root/usr/share/man/man1
+install -d "$root/DEBIAN" "$root/usr/bin" "$doc/source" "$man"
+install -m 644 "$here/control" "$root/DEBIAN/control"
+install -m 755 "$here/igcc-env" "$root/usr/bin/igcc-env"
+install -m 644 "$here/copyright" "$doc/copyright"
+for name in control copyright package igcc-env.1 igcc-env; do
+    install -m 644 "$here/$name" "$doc/source/$name"
+done
+gzip -n -9c "$here/igcc-env.1" >"$man/igcc-env.1.gz"
+chmod 755 "$root"
+# Normalize both old source checkouts and freshly generated files.
+find "$root" -exec touch -h -d "@$SOURCE_DATE_EPOCH" {} +
+cd "$dest"
+deb=igcc-env_0.5.0.exp2.env1_all.deb
+dpkg-deb --root-owner-group -Zxz -z6 --build "$root" "$deb"
+test "$(dpkg-deb -f "$deb" Version)" = "0.5.0~exp2+env1"
+sha256sum "$deb" | tee "$deb.sha256"

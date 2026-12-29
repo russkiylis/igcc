@@ -1,0 +1,49 @@
+.\" SPDX-License-Identifier: GPL-3.0-or-later
+.TH IGCC-ENV 1 "December 2026" "igcc-env 0.5.0" "User Commands"
+.SH NAME
+igcc-env \- select the private GCC 16.2 tools for one command
+.SH SYNOPSIS
+.B igcc-env
+.RB [ \-\-runtime ]
+.RB [ \-\- ]
+.I command
+.RI [ arguments ...]
+.br
+.B igcc-env \-\-check
+.br
+.B igcc-env \-\-help
+.SH DESCRIPTION
+Prepend the igcc driver aliases and the private GCC 16 bin directory to PATH.
+Set CC, CXX, CPP, AR, NM, RANLIB, GCOV, GCOV_TOOL, GCOV_DUMP and LTO_DUMP,
+then execute the given command with its original arguments.
+The parent shell is unchanged. Do not source the launcher.
+.SH OPTIONS
+.TP
+.B \-\-check
+Check the driver aliases, the selected C and C++ compiler executables,
+the target, the version and the locations of the accompanying tools.
+.TP
+.B \-\-runtime
+Also run the command through igcc-run to select the matching shared libraries.
+.TP
+.B \-\-
+End option parsing.
+.SH EXAMPLES
+.nf
+igcc-env \-\-check
+igcc-env cmake \-S . \-B build-igcc \-G Ninja
+igcc-env cmake \-\-build build-igcc \-j2
+igcc-env \-\-runtime ctest \-\-test-dir build-igcc
+.fi
+.SH LIMITS
+Use a new build directory. Explicit tool paths, build presets and
+command-line overrides can supersede environment variables.
+The assembler, linker and plain ar, nm and ranlib are supplied by the host.
+The gcc-ar, gcc-nm and gcc-ranlib wrappers select the GCC LTO plugin.
+Unset IGCC_DISABLE=1 and conflicting IGCC_GCC selectors first.
+.SH EXIT STATUS
+The command's status is preserved. Invalid options and failed checks return 2.
+.SH SEE ALSO
+.BR igcc (1),
+.BR igcc-run (1),
+.BR gcc (1)

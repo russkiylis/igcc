@@ -1,0 +1,12 @@
+Package: igcc-env
+Version: 0.5.0~exp2+env1
+Section: devel
+Priority: optional
+Architecture: all
+Maintainer: igcc contributors <igcc@localhost.invalid>
+Depends: igcc (= 0.5.0~exp2)
+Description: Select an igcc C and C++ toolchain for a single command
+ Select the private GCC 16.2 drivers and the matching preprocessor,
+ archive wrappers, coverage and LTO tools in a child process.
+ Includes a diagnostic mode. Leaves system executables and the
+ calling shell untouched.

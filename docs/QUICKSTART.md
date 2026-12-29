@@ -58,6 +58,16 @@ In a Make project that honors compiler variables, pass `make -j4 CC=igcc CXX=ig+
 
 ## CMake
 
+**One command prefix for the GCC tools.** With the [optional igcc-env package](../next/environment/) you can keep the project unchanged. Run `igcc-env --check` first to see the path of `cc1plus`. Use a new directory and a preset that leaves compiler selection to the environment.
+
+~~~sh
+igcc-env cmake -S . -B build-igcc -G Ninja
+igcc-env cmake --build build-igcc -j2
+igcc-env --runtime ctest --test-dir build-igcc --output-on-failure
+~~~
+
+For a Makefile, use `igcc-env make -j2`. This sets the default compilers and matching GCC tools for that command only. Absolute paths such as `/usr/bin/g++` keep their meaning. The commands below work with the base package alone.
+
 A **preset** is a named set of options. For your project, use either the template below or the manual commands. Choose a fresh build directory for each compiler. [CMake remembers its initial compiler choice](https://cmake.org/cmake/help/latest/envvar/CXX.html).
 
 **With presets.** From the directory containing your project's top-level `CMakeLists.txt`, copy the [template](../examples/first-build/CMakePresets.json) as `CMakeUserPresets.json`. `IGCC_REPO` is the checkout path from the first run. If the file exists, merge the named entries and keep your project's existing settings. Keep `CMakeUserPresets.json` and `out/` local. Skip the copy in `examples/first-build`, which already contains these presets.
@@ -413,6 +423,16 @@ igcc-run ./out/terminal/hello
 Для Makefile с поддержкой переменных компилятора попробуй `make -j4 CC=igcc CXX=ig++` в чистом дереве сборки. Если скрипт ищет `gcc` и `g++` по имени, `PATH="/usr/lib/igcc/bin:$PATH" make -j4` подключит их версии из пакета только для этой команды. Прописанные в скрипте абсолютные пути останутся прежними.
 
 ## Настройка CMake
+
+**Как выбрать комплект GCC одной командой.** Если установил [дополнение igcc-env](../next/environment/#по-русски), сначала посмотри путь к `cc1plus` через `igcc-env --check`. Выбери новую папку сборки. Если используешь пресет, проверь, что в нём не указан другой компилятор.
+
+~~~sh
+igcc-env cmake -S . -B build-igcc -G Ninja
+igcc-env cmake --build build-igcc -j2
+igcc-env --runtime ctest --test-dir build-igcc --output-on-failure
+~~~
+
+Для Makefile используй `igcc-env make -j2`. Выбор компиляторов и вспомогательных программ действует только на эту команду. Явный путь вроде `/usr/bin/g++` по-прежнему запускает системный компилятор. Все примеры ниже работают и с одним базовым пакетом.
 
 **Пресет** — именованный набор настроек. Выбери один из двух способов ниже. Заведи для каждого компилятора свой каталог сборки. [CMake запоминает первоначальный выбор компилятора](https://cmake.org/cmake/help/latest/envvar/CXX.html).
 
