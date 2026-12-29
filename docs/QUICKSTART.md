@@ -157,8 +157,8 @@ IGCC_CACHE=0 IGCC_PIPE=0 igcc-lab edit out/live5 -j2 --report out/session5.json
 **Before a long build.** The lab5 package includes `igcc-lab-plan`. Run both commands on the configured, trusted build directory to see whether simple `#ifndef` headers can help your project. The tool reads the database and the beginning of local files without running the compilation commands.
 
 ~~~sh
-igcc-lab-plan out/live5
-igcc-lab-plan out/live5 --guards
+igcc-lab-plan out/live5 --lang en
+igcc-lab-plan out/live5 --guards --lang en
 ~~~
 
 For an existing GCC tree with `compile_commands.json`, try `--assume-igxx` to substitute common GNU C++ driver names in memory only. Pass `--json` for counts without paths or command text. Shared files can help a clean build. Individual candidates can help after an edit. Check actual reuse in a session report. [Example with 8,691 commands](../next/headers/COVERAGE.md)
