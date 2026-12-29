@@ -149,7 +149,7 @@ The JSON file updates after each step. `served` counts accepted objects, `reused
 Download [session_report.py](../next/tools/session_report.py) from the repository into your project directory to read a report with Python 3.11 or newer. It works locally on reports from lab2 and lab3. It is optional and distributed separately from the Debian package.
 
 ~~~sh
-python3 session_report.py out/session3.json --details
+python3 session_report.py out/session3.json --lang en --details
 python3 session_report.py out/check3.json --json > check-summary.json
 ~~~
 
