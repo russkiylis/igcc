@@ -163,6 +163,9 @@ jobs:
           bash -n next/experiments/fields/build
           python3 -B next/experiments/fields/test_fields.py
           python3 -B next/experiments/fields/verify_fields.py
+          bash -n next/experiments/foldmap/build
+          python3 -B next/experiments/foldmap/test_foldmap.py
+          python3 -B next/experiments/foldmap/verify_foldmap.py
           python3 -B next/tools/test_session_report.py
           python3 -B next/debug/test_runtime.py
           python3 -B next/debug/test_debug.py
