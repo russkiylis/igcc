@@ -144,6 +144,10 @@ jobs:
           python3 -B next/editor/test_results.py
           python3 -B next/editor/verify_editor.py
           python3 -B next/editor/chart_editor.py
+          bash -n next/experiments/dwarf/build
+          python3 -B next/experiments/dwarf/test_dwarf.py
+          python3 -B next/experiments/dwarf/verify_dwarf.py
+          python3 -B next/experiments/dwarf/bars.py
           python3 -B next/tools/test_session_report.py
           python3 -B next/experiments/nested/opportunities.py next/experiments/nested/qtcreator.json
           python3 -B next/review/test_reads.py
