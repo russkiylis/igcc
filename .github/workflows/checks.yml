@@ -124,6 +124,9 @@ jobs:
           python3 -B next/experiments/manager/verify_manager.py
           python3 -B next/experiments/pass_cost/test_cost.py
           python3 -B next/experiments/pass_cost/verify_cost.py
+          bash -n next/experiments/seen/build
+          python3 -B next/experiments/seen/test_seen.py
+          python3 -B next/experiments/seen/verify_seen.py
           python3 -B next/experiments/nested/opportunities.py next/experiments/nested/qtcreator.json
           python3 -B next/review/test_reads.py
           python3 -B next/review/reads.py next/review/qt6-reads-intel.json.gz next/review/qt6-overlap-intel.json.gz --info next/results/validation/amd64/build-info

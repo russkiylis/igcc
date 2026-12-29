@@ -1,0 +1,40 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Replace only cp/cp-gimplify.o in a private link. No change of the installed compiler.
+set -euo pipefail
+umask 077
+export LC_ALL=C PYTHONDONTWRITEBYTECODE=1
+unset IGCC_EXPERIMENT_SEEN IGCC_EXPERIMENT_CUT COMPILER_PATH GCC_EXEC_PREFIX LIBRARY_PATH
+here=$(dirname "$(realpath "$0")")
+work=$(realpath "$1")
+out=$(realpath -m "$2")
+native="$work/native"
+prefix=/usr/lib/igcc/toolchains/16
+jobs=${JOBS:-2}
+test "$EUID" -ne 0
+test -x "$prefix/bin/g++"
+test -x "$native/optimized/gcc/cc1plus"
+test -s "$native/compiler.profdata"
+[[ $jobs == 1 || $jobs == 2 ]]
+[[ $work =~ ^/[[:alnum:]_./-]+$ && $out =~ ^/[[:alnum:]_./-]+$ ]]
+test ! -e "$out"
+mkdir "$out"
+arch="-mtune=generic"
+if [[ $(gcc-14 -dumpmachine) == x86_64-linux-gnu ]]; then arch="-march=x86-64 -mtune=generic"; fi
+flags="-O3 -g0 $arch -fno-semantic-interposition -fprofile-use=$native/compiler.profdata -flto=thin -ffunction-sections -fdata-sections"
+link="-fuse-ld=lld-19 -Wl,--emit-relocs,--threads=$jobs,--thinlto-jobs=$jobs,--thinlto-cache-dir=$native/thin-cache"
+common=(-j"$jobs" -f Makefile OUT="$out" CXX=clang++-19 CC=clang-19
+        CFLAGS="$flags" CXXFLAGS="$flags" LDFLAGS="$link")
+python3 -B "$here/visit.py" "$work/src-igcc" "$out/cp-gimplify.cc" --mode "${3:-trial}"
+run_make() {
+    make "$@" >>"$out/build.log" 2>&1 || {
+        grep -m6 -E 'error:|undefined reference|fatal:|undefined symbol' "$out/build.log" | cut -c1-220 || true
+        tail -6 "$out/build.log" | cut -c1-180
+        exit 1
+    }
+}
+run_make -C "$native/optimized/gcc" "${common[@]}" -f "$here/../specializations/trial.mk" UNIT=cp-gimplify igcc-trial
+printf '#!/bin/sh\nexec %s/bin/g++ -B%s/ "$@"\n' "$prefix" "$out" >"$out/cxx"
+chmod 700 "$out/cxx"
+test "$("$out/cxx" -print-prog-name=cc1plus)" = "$out/cc1plus"
+(cd "$out" && sha256sum cc1plus cp-gimplify.cc "$native/compiler.profdata") | tee "$out/build.sha256"
