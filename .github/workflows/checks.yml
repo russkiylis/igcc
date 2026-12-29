@@ -116,6 +116,12 @@ jobs:
           python3 -B next/experiments/expression_sites/verify_sites.py
           python3 -B next/experiments/combined/test_combined.py
           python3 -B next/experiments/combined/verify_combined.py
+          python3 -B next/experiments/bounds/test_bounds.py
+          python3 -B next/experiments/bounds/check_bounds.py
+          python3 -B next/experiments/normalize/test_predicate.py
+          python3 -B next/experiments/normalize/verify_normal.py
+          python3 -B next/experiments/keep/test_keep.py
+          python3 -B next/experiments/keep/verify_keep.py
           for tool in next/lab/{prepare,package,source,rebuild}; do bash -n "$tool"; done
           for tool in next/lab/{cxx,nested,igcc-lab}; do sh -n "$tool"; done
           python3 -B next/lab/test_plan.py
