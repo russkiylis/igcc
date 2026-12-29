@@ -147,7 +147,7 @@ IGCC_CACHE=0 IGCC_PIPE=0 igcc-lab edit out/live4 -j2 --report out/session4.json
 **Before a long build.** Save [plan_report.py](../next/tools/plan_report.py) in your current directory or use its full path. With lab4 installed, run this on a trusted build directory after configuring CMake. It reads the database and the beginning of local sources without executing compilation commands.
 
 ~~~sh
-IGCC_CACHE=0 IGCC_PIPE=0 python3 -IB plan_report.py out/live4
+IGCC_CACHE=0 IGCC_PIPE=0 python3 -IB plan_report.py out/live4 --lang en
 ~~~
 
 For an existing GCC tree with `compile_commands.json`, try `--assume-igxx` to substitute common GNU C++ driver names in memory only. Pass `--json` for counts without paths or command text. Shared files can help a clean build. Individual candidates can help after an edit. Check actual reuse in a session report. [Example from 8,691 commands](../next/review/QT-GROUPS.md#how-much-of-this-project-can-lab4-recognize)

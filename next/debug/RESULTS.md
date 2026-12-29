@@ -25,6 +25,8 @@ Each entry is the median elapsed time in seconds from starting a clean build thr
 | Qt Quick -O0 -g0 | 58.77 | 39.88 | — | 16.93 | 3.47× |
 | QtConcurrent -Og -g | 23.52 | 16.43 | — | 11.77 | 2.00× |
 
+**When does a session pay for itself?** On QtConcurrent, starting lab4 and compiling the first version took **2.56 s** against **2.35 s** with plain ig++ and **3.36 s** with GCC. Six edits in that session took **9.18 s** together, compared with **14.08 s** and **20.16 s**. If you only compile this file once, ordinary ig++ is quicker.
+
 ![Builds and edits without debug information](lean-en.svg)
 
 `-O0 -g` uses CMake Debug with those flags. `-O0 -g0` uses an empty build type. This can affect Qt definitions. Compare compilers **within each row**. One run starts with no objects or saved parser. File-system caches may be warm. PCH, unity builds and object caches are off.
@@ -146,6 +148,8 @@ python3 -I -B next/debug/faults.py "$OUT/faults.json.gz"
 | Qt Creator sdktool -O0 -g0 | 47,03 | 30,39 | 17,79 | 17,55 | 2,68× |
 | Qt Quick -O0 -g0 | 58,77 | 39,88 | — | 16,93 | 3,47× |
 | QtConcurrent -Og -g | 23,52 | 16,43 | — | 11,77 | 2,00× |
+
+**Когда окупается сеанс?** В QtConcurrent на запуск lab4 и первую сборку ушло **2,56 с** против **2,35 с** у обычного ig++ и **3,36 с** у GCC. На шесть правок в этом же сеансе ушло **9,18 с** против **14,08 с** и **20,16 с** соответственно. Для разовой сборки этого файла быстрее обычный ig++.
 
 ![Сборка и правки без отладочной информации](lean-ru.svg)
 
