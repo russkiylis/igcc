@@ -1,0 +1,517 @@
+--- a/libcpp/files.cc
++++ b/libcpp/files.cc
+@@ -179,6 +179,200 @@
+   /* The memory pool.  */
+   struct cpp_file_hash_entry pool[FILE_HASH_POOL_SIZE];
+ };
++
++// SPDX-License-Identifier: GPL-3.0-or-later
++// In libcpp/files.cc. Track the search, including misses. A final .d file
++// alone cannot tell us that a higher-priority header has since appeared.
++// Research build for Linux, one translation unit per process, stable mounts
++// and toolchain, no file changes during a single compilation.
++static char *maybe_shorter_path (const char *);
++
++namespace {
++enum igcc_kind { igcc_directory, igcc_header, igcc_pch, igcc_skipped_directory };
++
++struct igcc_input
++{
++  igcc_input *next;
++  const char *path;
++  const char *spelling;
++  struct stat state;
++  igcc_kind kind;
++  int error;
++};
++
++static igcc_input *igcc_inputs;
++static unsigned igcc_dirs, igcc_hits, igcc_misses, igcc_bytes;
++static bool igcc_unsupported;
++static bool igcc_recording = getenv ("IGCC_EXPERIMENT_CUT") != nullptr;
++
++// SPDX-License-Identifier: GPL-3.0-or-later
++// Linux libcpp's open_file skips a readable directory and keeps searching.
++// A skipped *header* is different from -I and from a PCH directory. It must
++// stay readable, keep its identity and pass the regular timestamp checks.
++static bool
++igcc_still_directory (const char *path, const struct stat &expected)
++{
++#if defined (__linux__) && defined (O_DIRECTORY) && defined (O_CLOEXEC)
++  int fd = open (path, O_RDONLY | O_DIRECTORY | O_NOCTTY | O_CLOEXEC);
++  if (fd < 0)
++    return false;
++  struct stat opened;
++  bool same = (fstat (fd, &opened) == 0 && S_ISDIR (opened.st_mode)
++               && opened.st_dev == expected.st_dev
++               && opened.st_ino == expected.st_ino);
++  return close (fd) == 0 && same;
++#else
++  return false;
++#endif
++}
++
++// SPDX-License-Identifier: GPL-3.0-or-later
++// Two hard links can give __FILE__ and nested quote includes different meanings.
++// Keep the spelling GCC actually uses, even if it decided not to shorten it.
++
++static void
++igcc_note_spelling (const char *original, const char *shorter)
++{
++  if (!igcc_recording || igcc_unsupported)
++    return;
++  igcc_input *rec = igcc_inputs;
++  if (!rec || strcmp (rec->path, original) || (rec->error && shorter))
++    {
++      igcc_unsupported = true;
++      return;
++    }
++  // A still-missing path cannot supply a canonical name on this Linux host.
++  // Its stat failure is checked before a prefix can be used again.
++  if (rec->error)
++    return;
++  if (!shorter)
++    {
++      rec->spelling = rec->path;
++      return;
++    }
++  size_t n = strlen (shorter) + 1;
++  if (n > (8u << 20) - igcc_bytes)
++    {
++      igcc_unsupported = true;
++      return;
++    }
++  rec->spelling = xstrdup (shorter);
++  igcc_bytes += n;
++}
++
++static bool
++igcc_same_spelling (const igcc_input *rec)
++{
++  if (!rec->spelling)
++    return true;
++  char *shorter = maybe_shorter_path (rec->path);
++  bool same = !strcmp (rec->spelling, shorter ? shorter : rec->path);
++  free (shorter);
++  return same;
++}
++
++static bool
++igcc_matches (const igcc_input *record)
++{
++  struct stat st;
++  if (stat (record->path, &st) != 0)
++    return record->error && errno == record->error;
++  if (record->error)
++    return false;
++  const struct stat &old = record->state;
++  if (st.st_dev != old.st_dev || st.st_ino != old.st_ino
++      || st.st_mode != old.st_mode || st.st_uid != old.st_uid
++      || st.st_gid != old.st_gid)
++    return false;
++  if (!igcc_same_spelling (record))
++    return false;
++  if (record->kind == igcc_skipped_directory
++      && !igcc_still_directory (record->path, old))
++    return false;
++  // Saving a .cpp beside a header often changes the directory timestamp.
++  // Individual positive and negative lookups below it are checked separately.
++  return record->kind == igcc_directory
++    || (st.st_size == old.st_size
++        && st.st_mtim.tv_sec == old.st_mtim.tv_sec
++        && st.st_mtim.tv_nsec == old.st_mtim.tv_nsec
++        && st.st_ctim.tv_sec == old.st_ctim.tv_sec
++        && st.st_ctim.tv_nsec == old.st_ctim.tv_nsec);
++}
++
++static void
++igcc_observe (const char *path, igcc_kind kind)
++{
++  if (!igcc_recording || igcc_unsupported)
++    return;
++  size_t n = strlen (path) + 1;
++  if (n > (8u << 20) - igcc_bytes
++      || igcc_hits + igcc_misses + igcc_dirs >= 65536)
++    {
++      igcc_unsupported = true;
++      return;
++    }
++  int saved = errno;
++  igcc_input *rec = XNEW (igcc_input);
++  rec->next = igcc_inputs;
++  rec->path = xstrdup (path);
++  rec->spelling = nullptr;
++  rec->kind = kind;
++  rec->error = 0;
++  if (stat (path, &rec->state) != 0)
++    {
++      rec->error = errno;
++      if (errno != ENOENT && errno != ENOTDIR)
++        igcc_unsupported = true;
++      ++igcc_misses;
++    }
++  else if (kind == igcc_directory && S_ISDIR (rec->state.st_mode))
++    ++igcc_dirs;
++  else if (kind == igcc_header && S_ISREG (rec->state.st_mode))
++    ++igcc_hits;
++  else if (kind == igcc_header && S_ISDIR (rec->state.st_mode))
++    {
++      rec->kind = igcc_skipped_directory;
++      ++igcc_misses;
++    }
++  else
++    igcc_unsupported = true;
++  igcc_inputs = rec;
++  igcc_bytes += n;
++  errno = saved;
++}
++}
++
++// Called even for user-supplied directories which GCC is about to discard.
++void
++igcc_watch_directory (const char *path)
++{
++  igcc_observe (path, igcc_directory);
++}
++
++bool
++igcc_inputs_unchanged ()
++{
++  int saved = errno;
++  bool ok = !igcc_unsupported;
++  for (igcc_input *p = igcc_inputs; ok && p; p = p->next)
++    ok = igcc_matches (p);
++  errno = saved;
++  return ok;
++}
++
++bool
++igcc_seal_inputs ()
++{
++  igcc_recording = false;
++  return igcc_dirs && igcc_hits && igcc_inputs_unchanged ();
++}
++
++void
++igcc_describe_inputs ()
++{
++  printf ("inputs %u %u %u %u\n", igcc_dirs, igcc_hits, igcc_misses,
++          igcc_bytes);
++}
+ 
+ static bool open_file (_cpp_file *file);
+ static bool pch_open_file (cpp_reader *pfile, _cpp_file *file,
+@@ -320,6 +514,8 @@
+   memcpy (pchname, path, flen);
+   memcpy (pchname + flen, extension, sizeof (extension));
+ 
++  if (pfile->main_file)
++    igcc_observe (pchname, igcc_pch);
+   if (stat (pchname, &st) == 0)
+     {
+       DIR *pchdir;
+@@ -392,6 +588,8 @@
+ {
+   char *path;
+ 
++  if (igcc_recording && (CPP_OPTION (pfile, remap) || file->dir->construct))
++    igcc_unsupported = true;
+   if (CPP_OPTION (pfile, remap) && (path = remap_filename (pfile, file)))
+     ;
+   else
+@@ -405,6 +603,9 @@
+       hashval_t hv;
+       char *copy;
+       void **pp;
++
++      if (pfile->main_file && igcc_recording)
++        igcc_observe (path, igcc_header);
+ 
+       /* We try to canonicalize system headers.  For DOS based file
+        * system, we always try to shorten non-system headers, as DOS
+@@ -416,6 +617,8 @@
+ 	 )
+ 	{
+ 	  char * canonical_path = maybe_shorter_path (path);
++          if (pfile->main_file)
++            igcc_note_spelling (path, canonical_path);
+ 	  if (canonical_path)
+ 	    {
+ 	      /* The canonical path was newly allocated.  Let's free the
+@@ -477,6 +680,8 @@
+   if (func
+       && file->dir == NULL)
+     {
++      if (igcc_recording)
++        igcc_unsupported = true;
+       if ((file->path = func (pfile, header, &file->dir)) != NULL)
+ 	{
+ 	  if (open_file (file))
+@@ -2884,3 +3089,267 @@
+   res.len = file.st.st_size;
+   return res;
+ }
++
++// SPDX-License-Identifier: GPL-3.0-or-later
++// Appended to files.cc in a separate experiment. Keep the original
++// file table entry intact so its lookup key and allocation stay valid.
++// SPDX-License-Identifier: GPL-3.0-or-later
++// cpp_included[_before] tests the recorded lookup, not stack_count. Leaving
++// the previous input in the table would give the new TU a false history.
++// We only support an unaliased, one-entry lookup. Keep the strings alive
++// until the worker finishes since diagnostics can still hold references.
++static _cpp_file *igcc_retired_files;
++static void
++igcc_release_retired ()
++{
++  while (igcc_retired_files)
++    {
++      _cpp_file *next = igcc_retired_files->next_file;
++      destroy_cpp_file (igcc_retired_files);
++      igcc_retired_files = next;
++    }
++}
++
++static bool
++igcc_detach (cpp_reader *r, _cpp_file *old, location_t &where)
++{
++  if (!old || !old->name || old->fd != -1 || old->err_no || old->stack_count != 1)
++    return false;
++  void **slot = htab_find_slot_with_hash (r->file_hash, old->name,
++                                          htab_hash_string (old->name), NO_INSERT);
++  auto *item = slot ? static_cast<cpp_file_hash_entry *> (*slot) : nullptr;
++  if (!item || !item->start_dir || item->u.file != old || item->next)
++    return false;
++  _cpp_file **owner = &r->all_files;
++  while (*owner && *owner != old)
++    owner = &(*owner)->next_file;
++  if (!*owner || (!igcc_retired_files && atexit (igcc_release_retired)))
++    return false;
++  where = item->location;
++  htab_clear_slot (r->file_hash, slot);
++  *owner = old->next_file;
++  old->next_file = igcc_retired_files;
++  igcc_retired_files = old;
++  return true;
++}
++
++// SPDX-License-Identifier: GPL-3.0-or-later
++// Both suspended buffers are live. Switch the private header first, then
++// let the sibling machinery switch the outer translation unit as usual.
++extern size_t igcc_inner_size ();
++extern bool igcc_header_dep (mkdeps *, const char *, const char *);
++
++static bool
++igcc_private_header (cpp_reader *r, const char *from, const char *to)
++{
++  cpp_buffer *inner = r->buffer;
++  _cpp_file *prev = inner->file;
++  const size_t cut = igcc_inner_size ();
++  if (!inner->prev || !inner->need_line || !prev || !prev->name || !prev->path
++      || !prev->dir || prev->dir->sysp || !prev->once_only || prev->cmacro
++      || prev->stack_count != 1 || prev->pchname || inner->from_stage3
++      || !cut || inner->next_line != inner->buf + cut || r->quote_ignores_source_dir)
++    return false;
++  size_t n = strlen (from);
++  if (n <= 4 || strcmp (from + n - 4, ".cpp")
++      || strlen (prev->path) != n - 2 || strncmp (prev->path, from, n - 4)
++      || strcmp (prev->path + n - 4, ".h")
++      || strcmp (prev->name, lbasename (prev->path)))
++    return false;
++  if (!strcmp (from, to))
++    return true;
++
++  char *path = xstrdup (to);
++  strcpy (path + strlen (path) - 4, ".h");
++  struct stat st;
++  if (lstat (path, &st) || !S_ISREG (st.st_mode)
++      || st.st_size <= off_t (cut) || st.st_size > 8388608)
++    return false;
++
++  location_t where;
++  if (!igcc_detach (r, prev, where))
++    return false;
++  _cpp_file *next = _cpp_find_file (r, lbasename (path), prev->dir, 0,
++                                    _cpp_FFK_NORMAL, where);
++  if (!next || _cpp_find_failed (next) || next->stack_count || next->fd < 0
++      || next->dir != prev->dir || next->pchname || next->once_only
++      || next->cmacro || !next->path || strcmp (next->path, path)
++      || !read_file (r, next, 0) || next->st.st_size <= off_t (cut)
++      || memcmp (inner->buf, next->buffer, cut))
++    return false;
++
++  // The old file has not actually been included in this translation unit.
++  // In particular, do not suppress it if the new header includes it later.
++  if (!has_unique_contents (r, next, false, 0)
++      || !igcc_header_dep (r->deps, prev->path, next->path))
++    return false;
++  unsigned count = 0;
++  for (line_map_uint_t i = 0; i < LINEMAPS_ORDINARY_USED (r->line_table); ++i)
++    {
++      line_map_ordinary *map = LINEMAPS_ORDINARY_MAP_AT (r->line_table, i);
++      if (map->to_file && !strcmp (map->to_file, prev->path))
++        {
++          map->to_file = next->path;
++          ++count;
++        }
++    }
++  if (!count)
++    return false;
++  next->header_unit = -1;
++  next->stack_count = 1;
++  next->buffer_valid = false;
++  _cpp_mark_file_once_only (r, next);
++  // Keep the old spelling and bytes alive for all existing references in
++  // this short-lived child. The normal pop releases the replacement buffer.
++  inner->file = next;
++  inner->to_free = next->buffer_start;
++  inner->buf = next->buffer;
++  inner->cur = inner->line_base = inner->next_line = inner->buf + cut;
++  inner->rlimit = inner->buf + next->st.st_size;
++  return true;
++}
++
++extern bool igcc_inside_guard;
++extern size_t igcc_switch_guard (cpp_reader *, const uchar *, size_t);
++
++static bool
++igcc_guard_header (cpp_reader *r, const char *from, const char *to)
++{
++  cpp_buffer *inner = r->buffer;
++  _cpp_file *prev = inner->file;
++  const size_t cut = igcc_inner_size ();
++  if (!inner->prev || !inner->need_line || !prev || !prev->name || !prev->path
++      || !prev->dir || prev->dir->sysp || prev->once_only || prev->cmacro
++      || prev->stack_count != 1 || prev->pchname || inner->from_stage3
++      || !cut || inner->next_line != inner->buf + cut || r->quote_ignores_source_dir)
++    return false;
++  size_t n = strlen (from), m = strlen (to);
++  if (n <= 4 || m <= 4 || strcmp (from + n - 4, ".cpp") || strcmp (to + m - 4, ".cpp")
++      || strncmp (prev->path, from, n - 4))
++    return false;
++  const char *suffix = prev->path + n - 4;
++  if ((strcmp (suffix, "_p.h") && strcmp (suffix, ".h"))
++      || strcmp (prev->name, lbasename (prev->path)))
++    return false;
++  if (!strcmp (from, to))
++    return true;
++
++  char *path = xstrdup (to);
++  strcpy (path + m - 4, suffix);
++  struct stat st;
++  if (lstat (path, &st) || !S_ISREG (st.st_mode)
++      || st.st_size <= 0 || st.st_size > 8388608)
++    return false;
++
++  location_t where;
++  if (!igcc_detach (r, prev, where))
++    return false;
++  _cpp_file *next = _cpp_find_file (r, lbasename (path), prev->dir, 0,
++                                    _cpp_FFK_NORMAL, where);
++  if (!next || _cpp_find_failed (next) || next->stack_count || next->fd < 0
++      || next->dir != prev->dir || next->pchname || next->once_only
++      || next->cmacro || !next->path || strcmp (next->path, path)
++      || !read_file (r, next, 0) || next->st.st_size <= 0 || next->st.st_size > 8388608)
++    return false;
++  size_t position = igcc_switch_guard (r, next->buffer, next->st.st_size);
++  if (!position || position >= size_t (next->st.st_size))
++    return false;
++
++  // The old file has not actually been included in this translation unit.
++  // In particular, do not suppress it if the new header includes it later.
++  if (!has_unique_contents (r, next, false, 0)
++      || !igcc_header_dep (r->deps, prev->path, next->path))
++    return false;
++  unsigned count = 0;
++  for (line_map_uint_t i = 0; i < LINEMAPS_ORDINARY_USED (r->line_table); ++i)
++    {
++      line_map_ordinary *map = LINEMAPS_ORDINARY_MAP_AT (r->line_table, i);
++      if (map->to_file && !strcmp (map->to_file, prev->path))
++        {
++          map->to_file = next->path;
++          ++count;
++        }
++    }
++  if (!count)
++    return false;
++  next->header_unit = -1;
++  next->stack_count = 1;
++  next->buffer_valid = false;
++  // A later #undef must make a subsequent include possible.
++  // Keep the old spelling and bytes alive for all existing references in
++  // this short-lived child. The normal pop releases the replacement buffer.
++  inner->file = next;
++  inner->to_free = next->buffer_start;
++  inner->buf = next->buffer;
++  inner->cur = inner->line_base = inner->next_line = inner->buf + position;
++  inner->rlimit = inner->buf + next->st.st_size;
++  return true;
++}
++
++extern bool igcc_rename_dep (mkdeps *, const char *, const char *);
++extern bool igcc_inside_header;
++extern bool igcc_saw_base_file;
++
++bool
++igcc_sibling (cpp_reader *r, const char *from, const char *to)
++{
++  cpp_buffer *b = r->buffer;
++  if (b && igcc_inside_header)
++    b = b->prev;
++  _cpp_file *old = r->main_file;
++  if (!b || b->prev || !old || b->file != old || old->stack_count != 1
++      || old->once_only || old->cmacro || CPP_OPTION (r, main_search)
++      || !old->name || !old->path || strcmp (old->name, from)
++      || strcmp (old->path, from) || igcc_saw_base_file
++      || (igcc_inside_header && !(igcc_inside_guard ? igcc_guard_header : igcc_private_header)
++          (r, from, to)))
++    return false;
++  if (!strcmp (from, to))
++    return true;
++
++  // No file-name rewriting inside strings, code or diagnostics. Select
++  // a real fresh main file, in the same directory, with a new table key.
++  struct stat st;
++  if (lstat (to, &st) || !S_ISREG (st.st_mode))
++    return false;
++  location_t where;
++  if (!igcc_detach (r, old, where))
++    return false;
++  bool recording = igcc_recording;
++  igcc_recording = false;
++  _cpp_file *next = _cpp_find_file (r, to, &r->no_search_path, 0, _cpp_FFK_NORMAL, where);
++  igcc_recording = recording;
++  if (!next || _cpp_find_failed (next) || next->stack_count || next->fd < 0
++      || !next->path || strcmp (next->path, to) || next->pchname)
++    return false;
++  close (next->fd);
++  next->fd = -1;
++  if (!igcc_rename_dep (r->deps, from, to))
++    return false;
++  unsigned changed = 0;
++  line_maps *maps = r->line_table;
++  for (line_map_uint_t i = 0; i < LINEMAPS_ORDINARY_USED (maps); ++i)
++    {
++      line_map_ordinary *map = LINEMAPS_ORDINARY_MAP_AT (maps, i);
++      if (map->to_file && !strcmp (map->to_file, from))
++        {
++          map->to_file = to;
++          ++changed;
++        }
++    }
++  if (!changed)
++    return false;
++  next->header_unit = -1;
++  next->stack_count = 1;
++  r->main_file = b->file = next;
++  // The old main file still owns the prefix buffer. The replacement
++  // returned by cpp_get_converted_source is released by the child.
++  b->to_free = nullptr;
++  return true;
++}
++
++void
++igcc_extend_inputs ()
++{
++  igcc_recording = true;
++}

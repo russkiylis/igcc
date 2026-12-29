@@ -1,0 +1,439 @@
+--- a/gcc/cp/parser.cc
++++ b/gcc/cp/parser.cc
+@@ -36,6 +36,7 @@
+ #include "c-family/c-objc.h"
+ #include "plugin.h"
+ #include "tree-pretty-print.h"
++#include "target.h"
+ #include "parser.h"
+ #include "gomp-constants.h"
+ #include "omp-general.h"
+@@ -208,7 +209,7 @@
+ /* Prototypes.  */
+ 
+ static cp_lexer *cp_lexer_new_main
+-  (void);
++  (bool resume = false);
+ static cp_lexer *cp_lexer_new_from_tokens
+   (cp_token_cache *tokens);
+ static void cp_lexer_destroy
+@@ -713,6 +714,8 @@
+   return (enum pragma_kind) TREE_INT_CST_LOW (token->u.value);
+ }
+ 
++static void igcc_note_pragma (unsigned int);
++
+ /* Handle early pragmas such as #pragma GCC diagnostic, which needs to be done
+    during preprocessing for the case of preprocessing-related diagnostics.  This
+    is called immediately after pushing the CPP_PRAGMA_EOL token onto
+@@ -743,6 +746,7 @@
+   /* Dispatch it.  */
+   const unsigned int id
+     = cp_parser_pragma_kind (cp_lexer_consume_token (lexer));
++  igcc_note_pragma (id);
+   if (id >= PRAGMA_FIRST_EXTERNAL)
+     c_invoke_early_pragma_handler (id);
+ 
+@@ -754,11 +758,298 @@
+ static cp_parser *cp_parser_new (cp_lexer *);
+ static GTY (()) cp_parser *the_parser;
+ 
++// SPDX-License-Identifier: GPL-3.0-or-later
++// Included in gcc/cp/parser.cc. Single-threaded Linux experiment, one fixed
++// translation unit and compiler invocation per parent, no socket or daemon.
++extern bool igcc_arm_deeper (cpp_reader *, size_t);
++extern void igcc_extend_inputs ();
++extern bool igcc_seal_inputs ();
++extern bool igcc_inputs_unchanged ();
++extern void igcc_describe_inputs ();
++extern bool igcc_arm (cpp_reader *, size_t);
++extern bool igcc_paused ();
++extern bool igcc_reload (cpp_reader *);
++extern FILE *asm_out_file;
++
++extern bool igcc_inside_header;
++extern bool igcc_single_include ();
++extern bool igcc_sibling (cpp_reader *, const char *, const char *);
++namespace {
++  bool igcc_requested;
++  bool igcc_deep;
++  bool igcc_reading_suffix;
++  unsigned igcc_option_depth;
++  off_t igcc_lex_end;
++
++  off_t
++  igcc_diagnostic_position ()
++  {
++    if (fflush (stderr))
++      return -1;
++    return lseek (STDERR_FILENO, 0, SEEK_CUR);
++  }
++
++  // 125 is a refused experiment, never a successful compilation.
++  [[noreturn]] void
++  igcc_refuse (const char *reason)
++  {
++    fprintf (stderr, "igcc-resume: %s\n", reason);
++    fflush (stderr);
++    _exit (125);
++  }
++
++// SPDX-License-Identifier: GPL-3.0-or-later
++// Included in the siblings-only parser. No paths are accepted from a socket.
++// The controlling test supplies a single ASCII basename via a private pipe.
++static off_t igcc_initial_asm;
++static bool igcc_prefix_messages;
++
++// SPDX-License-Identifier: GPL-3.0-or-later
++// Read exactly one network-order byte offset from the private stdin pipe.
++// No second level of promotion. Only a sequence of 'c' requests can follow.
++static unsigned
++igcc_read_cut ()
++{
++  unsigned cut = 0;
++  for (unsigned i = 0; i < 4; ++i)
++    {
++      unsigned char v;
++      if (read (STDIN_FILENO, &v, 1) != 1)
++        igcc_refuse ("missing second offset");
++      cut = (cut << 8) | v;
++    }
++  if (!cut || cut >= 8388608)
++    igcc_refuse ("unsupported second offset");
++  return cut;
++}
++
++static void
++igcc_read_name (char *name)
++{
++  unsigned char size;
++  if (read (STDIN_FILENO, &size, 1) != 1 || size <= 4)
++    igcc_refuse ("bad sibling length");
++  for (unsigned i = 0; i < size; ++i)
++    {
++      if (read (STDIN_FILENO, &name[i], 1) != 1)
++        igcc_refuse ("incomplete sibling name");
++      unsigned char c = name[i];
++      if (!(ISALNUM (c) || c == '-' || c == '_' || (c == '.' && i)))
++        igcc_refuse ("unsafe sibling name");
++    }
++  char command;
++  if (read (STDIN_FILENO, &command, 1) != 1 || command != 'c')
++    igcc_refuse ("missing compile request");
++  name[size] = 0;
++  if (strcmp (name + size - 4, ".cpp"))
++    igcc_refuse ("expected a C++ filename");
++}
++
++static void
++igcc_select_sibling (const char *base, int fd, off_t offset)
++{
++  if (!igcc_single_include () || igcc_prefix_messages)
++    igcc_refuse ("siblings require one literal include and no prefix diagnostics");
++  // DWARF 4/5 emits the main CU name and start-of-assembly directive
++  // after parsing. Verbose macro info has already captured source names.
++  bool plain_dwarf = (write_symbols == DWARF2_DEBUG
++                      && (debug_info_level == DINFO_LEVEL_TERSE
++                          || debug_info_level == DINFO_LEVEL_NORMAL)
++                      && (dwarf_version == 4 || dwarf_version == 5)
++                      && !dwarf_split_debug_info);
++  if ((write_symbols != NO_DEBUG && !plain_dwarf)
++      || flag_verbose_asm || flag_record_gcc_switches
++      || offset != igcc_initial_asm || !main_input_filename
++      || main_input_filename[0] != '/' || flag_syntax_only)
++    igcc_refuse ("unsupported assembly or file state");
++  const char *old = main_input_filename;
++  size_t prefix = lbasename (old) - old;
++  char *path = XNEWVEC (char, prefix + strlen (base) + 1);
++  memcpy (path, old, prefix);
++  strcpy (path + prefix, base);
++  if (!igcc_sibling (parse_in, old, path))
++    igcc_refuse ("cannot switch input or prefix used __BASE_FILE__");
++  main_input_filename = path;
++  main_input_basename = path + prefix;
++  main_input_baselength = strlen (base) - 4;
++  DECL_NAME (DECL_CONTEXT (global_namespace)) = get_identifier (path);
++
++  // The original .file directive contains the parent's basename. Regenerate
++  // it via the normal target hook, never patch generated assembly or ELF.
++  if (ftruncate (fd, 0) || lseek (fd, 0, SEEK_SET) != 0)
++    igcc_refuse ("cannot reset assembly output");
++  targetm.asm_out.file_start ();
++}
++
++  void
++  igcc_begin ()
++  {
++    const char *arg = getenv ("IGCC_EXPERIMENT_CUT");
++    if (!arg)
++      return;
++    char *end;
++    unsigned long cut = strtoul (arg, &end, 10);
++    if (!cut || *end || cut > 8388608 || modules_p ()
++        || !igcc_arm (parse_in, cut))
++      igcc_refuse ("unsupported input or boundary");
++    igcc_initial_asm = asm_out_file ? ftello (asm_out_file) : -1;
++    igcc_requested = true;
++  }
++
++  void
++  igcc_finish_prefix_lex ()
++  {
++    // GCC runs these pragmas twice. Resetting target flags between the
++    // two parts of a push/pop pair can silently change generated code.
++    if (igcc_option_depth || current_optimize_pragma || current_target_pragma)
++      igcc_refuse ("active option pragma at boundary");
++    igcc_lex_end = igcc_diagnostic_position ();
++    if (igcc_lex_end < 0)
++      igcc_refuse ("need an isolated seekable diagnostic stream");
++  }
++
++  // Keep the parent's parser untouched. A request forks a single worker,
++  // which retains the prefix of the assembly stream and resumes lexing.
++  // The parent never runs GCC finalizers on the incomplete translation unit.
++  void
++  igcc_checkpoint (cp_parser *parser)
++  {
++    struct stat st;
++    // The harness records prefix diagnostics once and prepends them to
++    // each child's diagnostics. The inherited warning count remains live.
++    if (errorcount || sorrycount
++        || cp_lexer_saving_tokens (parser->lexer)
++        || parser->lexer != the_parser->lexer
++        || parser->lexer->next_token != parser->lexer->last_token
++        || !asm_out_file || asm_out_file == stdout || fflush (nullptr))
++      igcc_refuse ("unsafe parser state, prefix errors or invalid assembly stream");
++    igcc_prefix_messages = igcc_diagnostic_position () != 0;
++    const bool parser_diagnostics = igcc_diagnostic_position () != igcc_lex_end;
++    int fd = fileno (asm_out_file);
++    off_t offset = lseek (fd, 0, SEEK_CUR);
++    if (offset < 0 || fstat (fd, &st) || !S_ISREG (st.st_mode)
++        || st.st_size != offset)
++      igcc_refuse ("need a regular assembly output");
++
++    if (!igcc_seal_inputs ())
++      igcc_refuse ("unsupported or changing include search");
++
++    printf ("ready %ld %u %lld\n", long (getpid ()),
++            parser->lexer->buffer->length () - 1, (long long) offset);
++    if (fflush (stdout))
++      _exit (125);
++    char mode = 0;
++    for (;;)
++      {
++        char request;
++        ssize_t n;
++        do
++          n = read (STDIN_FILENO, &request, 1);
++        while (n < 0 && errno == EINTR);
++        if (n == 0 || (n == 1 && request == 'q'))
++          _exit (0);
++        if (n == 1 && request == 'w')
++          {
++            igcc_describe_inputs ();
++            if (fflush (stdout))
++              _exit (125);
++            continue;
++          }
++        const bool promote = n == 1 && request == 'p';
++        if (promote)
++          {
++            if (!igcc_inside_header)
++              igcc_refuse ("expected one private header");
++            request = 's';
++          }
++        if (n == 1 && request == 's' && igcc_deep)
++          igcc_refuse ("expected a body edit");
++        if (n != 1 || (request != 's' && (request != 'c' || igcc_inside_header))
++            || (mode && mode != request))
++          igcc_refuse ("unexpected command");
++
++        mode = request;
++        char name[256] = {};
++        if (request == 's')
++          igcc_read_name (name);
++        unsigned cut = promote ? igcc_read_cut () : 0;
++        pid_t pid = fork ();
++        if (pid < 0)
++          igcc_refuse ("fork failed");
++        if (!pid)
++          {
++            if (ftruncate (fd, offset) || lseek (fd, offset, SEEK_SET) != offset)
++              igcc_refuse ("cannot restore assembly offset");
++            if (!igcc_inputs_unchanged ())
++              igcc_refuse ("include search changed");
++            if (promote)
++              igcc_extend_inputs ();
++            if (request == 's')
++              igcc_select_sibling (name, fd, offset);
++            if (!igcc_reload (parse_in))
++              igcc_refuse ("input changed before boundary or unreadable");
++            override_libcpp_locations = false;
++            if (promote && !igcc_arm_deeper (parse_in, cut))
++              igcc_refuse ("unusable second boundary");
++            if (promote)
++              igcc_deep = true;
++            igcc_reading_suffix = !promote;
++            off_t before = igcc_diagnostic_position ();
++            cp_lexer_new_main (true);
++            if (promote && !igcc_paused ())
++              igcc_refuse ("missed second boundary");
++            // Ordinary GCC lexes the suffix BEFORE parsing the prefix.
++            // Refuse a reorder instead of relaying a different transcript.
++            if (parser_diagnostics
++                && (before < 0 || before != igcc_diagnostic_position ()))
++              igcc_refuse ("interleaved lexing and parsing diagnostics");
++            return;
++          }
++        int status;
++        struct rusage usage = {};
++        pid_t got;
++        do
++          got = wait4 (pid, &status, 0, &usage);
++        while (got < 0 && errno == EINTR);
++        if (got != pid)
++          igcc_refuse ("could not reap child");
++        int result = WIFEXITED (status) ? WEXITSTATUS (status)
++                                       : 128 + WTERMSIG (status);
++        printf ("done %d %ld %ld %ld %ld\n", result, usage.ru_maxrss,
++                usage.ru_minflt,
++                long (usage.ru_utime.tv_sec * 1000000 + usage.ru_utime.tv_usec),
++                long (usage.ru_stime.tv_sec * 1000000 + usage.ru_stime.tv_usec));
++        if (fflush (stdout))
++          _exit (125);
++      }
++  }
++}
++
++static void
++igcc_note_pragma (unsigned int id)
++{
++  if (igcc_requested && !igcc_reading_suffix && id >= PRAGMA_FIRST_EXTERNAL)
++    {
++      const char *space, *name;
++      c_pp_lookup_pragma (id, &space, &name);
++      if (!space || strcmp (space, "GCC"))
++        return;
++      if (!strcmp (name, "push_options"))
++        ++igcc_option_depth;
++      if (!strcmp (name, "pop_options"))
++        {
++          if (!igcc_option_depth)
++            igcc_refuse ("unmatched pop_options");
++          --igcc_option_depth;
++        }
++    }
++}
++
+ /* Create a new main C++ lexer, the lexer that gets tokens from the
+    preprocessor, and also create the main parser.  */
+ 
+ static cp_lexer *
+-cp_lexer_new_main (void)
++cp_lexer_new_main (bool resume)
+ {
+   cp_token token;
+ 
+@@ -766,20 +1057,35 @@
+      which is a GC collection point.  So we have to do that before
+      allocating any memory.  */
+   cp_lexer_get_preprocessor_token (C_LEX_STRING_NO_JOIN, &token);
+-  cp_parser_initial_pragma (&token);
+-  c_common_no_more_pch ();
+-
+-  cp_lexer *lexer = cp_lexer_alloc ();
+-  /* Put the first token in the buffer.  */
+-  cp_token *tok = lexer->buffer->quick_push (token);
++  unsigned start = 0;
++  cp_lexer *lexer;
++  cp_token *tok;
++  if (resume)
++    {
++      lexer = the_parser->lexer;
++      start = lexer->buffer->length () - 1;
++      tok = lexer->last_token;
++      *tok = token;
++      lexer->next_token = lexer->last_token = nullptr;
++    }
++  else
++    {
++      cp_parser_initial_pragma (&token);
++      c_common_no_more_pch ();
++      lexer = cp_lexer_alloc ();
++      tok = lexer->buffer->quick_push (token);
++    }
+ 
+   uintptr_t filter = 0;
+   if (modules_p ())
+     filter = module_token_cdtor (parse_in, filter);
+ 
+   /* Create the parser now, so we can use it to handle early pragmas.  */
+-  gcc_assert (!the_parser);
+-  the_parser = cp_parser_new (lexer);
++  if (!resume)
++    {
++      gcc_assert (!the_parser);
++      the_parser = cp_parser_new (lexer);
++    }
+ 
+   unsigned raw_data_tokens = 0;
+   char *raw_data_buf = NULL;
+@@ -892,16 +1198,23 @@
+       if (tok->type == CPP_PRAGMA_EOL)
+ 	cp_lexer_handle_early_pragma (lexer);
+ 
++      if (resume && !vec_safe_space (lexer->buffer, 1))
++        igcc_refuse ("suffix token limit");
+       tok = vec_safe_push (lexer->buffer, cp_token ());
+       cp_lexer_get_preprocessor_token (C_LEX_STRING_NO_JOIN, tok);
+     }
+ 
+   XDELETEVEC (raw_data_buf);
+ 
+-  lexer->next_token = lexer->buffer->address ();
+-  lexer->last_token = lexer->next_token
+-                      + lexer->buffer->length ()
+-		      - 1;
++  if (!resume && igcc_requested)
++    {
++      if (!igcc_paused () || lexer->buffer->length () <= 1)
++        igcc_refuse ("did not reach a nonempty prefix");
++      vec_safe_reserve_exact (lexer->buffer, 2097152);
++      tok = lexer->buffer->address () + lexer->buffer->length () - 1;
++    }
++  lexer->next_token = lexer->buffer->address () + start;
++  lexer->last_token = tok;
+ 
+   if (lexer->buffer->length () != 1)
+     {
+@@ -926,6 +1239,8 @@
+      any macros they defined would be effective during preprocessing.  Now, we
+      need to reset to the default state to begin compilation, and we will
+      process them again at the correct time as needed.  */
++  if (igcc_requested && (!resume || !igcc_reading_suffix))
++    igcc_finish_prefix_lex ();
+   c_reset_target_pragmas ();
+ 
+   gcc_assert (!lexer->next_token->purged_p);
+@@ -5533,7 +5848,12 @@
+ 	}
+ 
+       if (token->type == CPP_EOF)
+-	break;
++        {
++          if (!igcc_requested || !igcc_paused ())
++            break;
++          igcc_checkpoint (parser);
++          continue;
++        }
+ 
+       if (modules_p ())
+ 	{
+@@ -57534,6 +57854,7 @@
+ 
+   /* cp_lexer_new_main is called before doing any GC allocation
+      because tokenization might load a PCH file.  */
++  igcc_begin ();
+   cp_lexer_new_main ();
+ 
+   cp_parser_translation_unit (the_parser);

@@ -1,0 +1,18 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Start with an empty build tree. Use only the published recipe and its inputs.
+set -euo pipefail
+export LC_ALL=C JOBS=2 PYTHONDONTWRITEBYTECODE=1
+umask 077
+test "$EUID" -ne 0
+test -f /igcc-reproduction
+test ! -e /work
+test ! -e /src
+mkdir /src
+tar -xJf /release.tar.xz --strip-components=1 --no-same-owner -C /src
+cd /src
+sha256sum --quiet -c SHA256SUMS
+wc -l SHA256SUMS
+IGCC_LAB_WORK=/work bash ./rebuild
+cd /work/dist
+sha256sum -c /src/binary.sha256

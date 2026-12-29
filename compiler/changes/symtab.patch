@@ -1,0 +1,54 @@
+--- a/libcpp/symtab.cc
++++ b/libcpp/symtab.cc
+@@ -95,6 +95,33 @@
+ 			      insert);
+ }
+ 
++// SPDX-License-Identifier: GPL-3.0-or-later
++// One single-threaded experimental C++ parser. If the old guard is
++// looked up while reading the common subtree, do not switch headers.
++static hashnode igcc_guard_watched;
++static bool igcc_guard_seen;
++
++void
++igcc_guard_observe (hashnode watched)
++{
++  igcc_guard_seen = false;
++  igcc_guard_watched = watched;
++}
++
++bool
++igcc_guard_unchanged (hashnode expected)
++{
++  return igcc_guard_watched == expected && !igcc_guard_seen;
++}
++
++static inline hashnode
++igcc_guard_return (hashnode node)
++{
++  if (node == igcc_guard_watched)
++    igcc_guard_seen = true;
++  return node;
++}
++
+ hashnode
+ ht_lookup_with_hash (cpp_hash_table *table, const unsigned char *str,
+ 		     size_t len, unsigned int hash,
+@@ -119,7 +146,7 @@
+       else if (node->hash_value == hash
+ 	       && HT_LEN (node) == (unsigned int) len
+ 	       && !memcmp (HT_STR (node), str, len))
+-	return node;
++	return igcc_guard_return (node);
+ 
+       /* hash2 must be odd, so we're guaranteed to visit every possible
+ 	 location in the table during rehashing.  */
+@@ -141,7 +168,7 @@
+ 	  else if (node->hash_value == hash
+ 		   && HT_LEN (node) == (unsigned int) len
+ 		   && !memcmp (HT_STR (node), str, len))
+-	    return node;
++	    return igcc_guard_return (node);
+ 	}
+     }
+ 

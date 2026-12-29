@@ -1,0 +1,11 @@
+--- a/gcc/incpath.cc
++++ b/gcc/incpath.cc
+@@ -258,6 +258,8 @@
+ 
+       cur = *pcur;
+ 
++      extern void igcc_watch_directory (const char *);
++      igcc_watch_directory (cur->name);
+       if (HOST_STAT_FOR_64BIT_INODES (cur->name, &st))
+ 	{
+ 	  /* Dirs that don't exist or have denied permissions are

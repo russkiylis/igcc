@@ -1,0 +1,599 @@
+--- a/libcpp/lex.cc
++++ b/libcpp/lex.cc
+@@ -3862,6 +3862,498 @@
+   return result;
+ }
+ 
++// SPDX-License-Identifier: GPL-3.0-or-later
++// Included in libcpp/lex.cc, in the Linux research binary only.
++// Keep the real main buffer and its line map on the stack at the boundary.
++// No cache key is implied.  The caller must keep *all other inputs* fixed.
++namespace {
++  cpp_buffer *igcc_main;
++  uchar *igcc_prefix;
++  size_t igcc_cut;
++  bool igcc_pending;
++  char *igcc_replacement;
++}
++
++bool igcc_inside_header;
++bool igcc_inside_guard;
++
++bool
++igcc_arm (cpp_reader *r, size_t bytes)
++{
++  cpp_buffer *b = r->buffer;
++  while (b && b->prev)
++    b = b->prev;
++  if (!b || !bytes || !b->file || b->file != r->main_file || b->from_stage3
++      || b->next_line != b->buf || bytes >= size_t (b->rlimit - b->buf)
++      || b->buf[bytes - 1] != '\n' || igcc_main)
++    return false;
++
++  const char *inner = getenv ("IGCC_EXPERIMENT_NESTED");
++  igcc_inside_guard = inner && !strcmp (inner, "2");
++  if (inner && !igcc_inside_guard && strcmp (inner, "1"))
++    return false;
++  igcc_inside_header = inner != nullptr;
++
++  // Save the original bytes.  _cpp_clean_line modifies its input.
++  igcc_prefix = XNEWVEC (uchar, bytes);
++  memcpy (igcc_prefix, b->buf, bytes);
++  igcc_cut = bytes;
++  igcc_main = b;
++  return true;
++}
++
++// SPDX-License-Identifier: GPL-3.0-or-later
++// Nested experiment. Retain both file buffers and stop immediately after a
++// literal include in the private header, before its first declaration.
++static size_t igcc_nested_cut;
++
++// Allow only blank lines and strictly ASCII single-line comments. No
++// escaped newlines or trigraphs can join two lines under any -std mode.
++static size_t
++igcc_skip_banners (const uchar *s, size_t pos, size_t n)
++{
++  while (pos < n)
++    {
++      if (s[pos] == '\n')
++        ++pos;
++      else if (pos + 1 < n && s[pos] == '/' && s[pos + 1] == '/')
++        {
++          pos += 2;
++          while (pos < n && s[pos] != '\n')
++            {
++              uchar c = s[pos++];
++              if (c < 32 || c > 126 || c == '\\' || c == '?')
++                return n;
++            }
++        }
++      else
++        break;
++    }
++  return pos;
++}
++
++// SPDX-License-Identifier: GPL-3.0-or-later
++// ASCII only. Keep the comments, line layout and shared include literal.
++// Skip no declaration and never read beyond the private buffer.
++// SPDX-License-Identifier: GPL-3.0-or-later
++// Match discarded single-line notices without editing a source buffer.
++// The caller already parsed both sequences with igcc_skip_banners.
++static bool
++igcc_notice_line (const uchar *p, size_t n)
++{
++  const char mark[] = "// Copyright (C) ";
++  const size_t bytes = sizeof (mark) - 1;
++  if (n <= bytes || n >= 100 || p[n - 1] == ' ' || memcmp (p, mark, bytes))
++    return false;
++  for (size_t i = bytes; i < n; ++i)
++    if (p[i] < 32 || p[i] > 126 || p[i] == '\\' || p[i] == '?')
++      return false;
++  return true;
++}
++
++static bool
++igcc_same_notices (const uchar *a, size_t left, const uchar *b, size_t right)
++{
++  if (left == right && !memcmp (a, b, left))
++    return true;
++  while (left && right)
++    {
++      const auto x = static_cast<const uchar *> (memchr (a, '\n', left));
++      const auto y = static_cast<const uchar *> (memchr (b, '\n', right));
++      if (!x || !y)
++        return false;
++      size_t m = x - a, n = y - b;
++      if ((m != n || memcmp (a, b, m))
++          && !(igcc_notice_line (a, m) && igcc_notice_line (b, n)))
++        return false;
++      left -= m + 1;
++      right -= n + 1;
++      a = x + 1;
++      b = y + 1;
++    }
++  return !left && !right;
++}
++
++// SPDX-License-Identifier: GPL-3.0-or-later
++// The name token at #define has a source *range*. A later redefinition
++// prints the original range, even though the warning refers to a new token.
++static bool
++igcc_guard_range (cpp_reader *r, cpp_macro *macro, size_t before, size_t after)
++{
++  if (before == after)
++    return true;
++  if (!macro || before < 3 || after < 3 || before > 63 || after > 63)
++    return false;
++  line_maps *maps = r->line_table;
++  location_t name = macro->line;
++  location_t start = maps->get_pure_location (name);
++  if (start < RESERVED_LOCATION_COUNT
++      || linemap_location_from_macro_expansion_p (maps, start))
++    return false;
++  const auto previous = maps->get_range_from_loc (name);
++  const auto old_end = linemap_position_for_loc_and_offset (maps, start, before - 1);
++  if (previous.m_start != start || previous.m_finish != old_end || old_end == start)
++    return false;
++  const auto last = linemap_position_for_loc_and_offset (maps, start, after - 1);
++  if (last == start)
++    return false;
++  const auto updated = maps->make_location (start, start, last);
++  const auto range = maps->get_range_from_loc (updated);
++  if (range.m_start != start || range.m_finish != last
++      || maps->get_pure_location (updated) != start)
++    return false;
++  macro->line = updated;
++  return true;
++}
++
++struct igcc_guard_layout
++{
++  size_t start, length, after_name, after_define, end;
++
++  bool parse (const uchar *s, size_t available)
++  {
++    const size_t n = available < 8192 ? available : 8192;
++    size_t pos = igcc_skip_banners (s, 0, n);
++    const char test[] = "#ifndef ";
++    const char define[] = "\n#define ";
++    const char include[] = "#include ";
++    if (n - pos < sizeof (test) || memcmp (s + pos, test, sizeof (test) - 1))
++      return false;
++    start = pos += sizeof (test) - 1;
++    if (s[pos] < 'A' || s[pos] > 'Z')
++      return false;
++    while (pos < n && ((s[pos] >= 'A' && s[pos] <= 'Z')
++                        || (s[pos] >= '0' && s[pos] <= '9') || s[pos] == '_'))
++      ++pos;
++    length = pos - start;
++    if (length < 3 || length > 63 || memcmp (s + pos - 2, "_H", 2)
++        || n - pos < sizeof (define) + length
++        || memcmp (s + pos, define, sizeof (define) - 1))
++      return false;
++    pos += sizeof (define) - 1;
++    if (memcmp (s + pos, s + start, length) || s[pos + length] != '\n')
++      return false;
++    after_name = pos + length;
++    after_define = after_name + 1;
++    pos = igcc_skip_banners (s, after_define, n);
++    if (n - pos < sizeof (include) + 4
++        || memcmp (s + pos, include, sizeof (include) - 1))
++      return false;
++    pos += sizeof (include) - 1;
++    if (s[pos] != '"' && s[pos] != '<')
++      return false;
++    uchar terminator = s[pos++] == '"' ? '"' : '>';
++    if (!ISALNUM (s[pos]) && s[pos] != '_')
++      return false;
++    while (pos < n && s[pos] != terminator)
++      {
++        uchar c = s[pos++];
++        if (!(ISALNUM (c) || c == '_' || c == '-' || c == '.' || c == '+' || c == '/'))
++          return false;
++        if (pos < n && (c == '.' || c == '/') && c == s[pos])
++          return false;
++      }
++    if (pos + 2 >= n || s[pos + 1] != '\n')
++      return false;
++    end = pos + 2;
++    return true;
++  }
++
++  bool same (const uchar *a, const igcc_guard_layout &other, const uchar *b) const
++  {
++    // Both parsed spans have exactly "\n#define " between the two tokens.
++    const size_t directive = sizeof ("#ifndef ") - 1;
++    return (start >= directive && other.start >= directive
++            && igcc_same_notices (a, start - directive, b, other.start - directive)
++            && end - after_name == other.end - other.after_name
++            && !memcmp (a + after_name, b + other.after_name, end - after_name));
++  }
++};
++
++// SPDX-License-Identifier: GPL-3.0-or-later
++// A snapshot may only serve a different private header if the old and
++// new guard names were not consulted by the shared include. Research only.
++extern void igcc_guard_observe (hashnode);
++extern bool igcc_guard_unchanged (hashnode);
++extern bool igcc_guard_frame (cpp_reader *, cpp_hashnode *, cpp_hashnode *);
++
++static igcc_guard_layout igcc_layout;
++static cpp_buffer *igcc_private;
++static cpp_hashnode *igcc_guard_node;
++static cpp_macro *igcc_original_macro;
++static uchar igcc_guard_prefix[8192];
++
++static cpp_hashnode *
++igcc_existing_guard (cpp_reader *r, const uchar *p, const igcc_guard_layout &layout)
++{
++  return CPP_HASHNODE (ht_lookup (r->hash_table, p + layout.start,
++                                  layout.length, HT_NO_INSERT));
++}
++
++static bool
++igcc_inner (cpp_buffer *b)
++{
++  if (!igcc_main || b->prev != igcc_main || !b->file || b->from_stage3
++      || igcc_main->next_line != igcc_main->buf + igcc_cut
++      || b->next_line <= b->buf || b->next_line >= b->rlimit
++      || b->sysp || b->return_at_eof)
++    return false;
++  const uchar *s = b->buf;
++  size_t n = b->next_line - s;
++  if (n >= 8192)
++    return false;
++  size_t pos = igcc_skip_banners (s, 0, n);
++  const char once[] = "#pragma once\n";
++  const char incl[] = "#include \"";
++  if (n - pos <= sizeof (once) || memcmp (s + pos, once, sizeof (once) - 1))
++    return false;
++  pos = igcc_skip_banners (s, pos + sizeof (once) - 1, n);
++  if (n - pos <= sizeof (incl) + 1 || memcmp (s + pos, incl, sizeof (incl) - 1)
++      || s[n - 2] != '"' || s[n - 1] != '\n')
++    return false;
++  pos += sizeof (incl) - 1;
++  if (!ISALNUM (s[pos]) && s[pos] != '_')
++    return false;
++  for (; pos < n - 2; ++pos)
++    if (!(ISALNUM (s[pos]) || s[pos] == '_' || s[pos] == '-' || s[pos] == '.'))
++      return false;
++  igcc_nested_cut = n;
++  return true;
++}
++
++static bool
++igcc_guard_inner (cpp_reader *r, cpp_buffer *b)
++{
++  if (!igcc_main || b->prev != igcc_main || !b->file || b->from_stage3
++      || igcc_main->next_line != igcc_main->buf + igcc_cut
++      || b->next_line < b->buf || b->next_line >= b->rlimit
++      || b->sysp || b->return_at_eof)
++    return false;
++  const size_t n = b->next_line - b->buf;
++  if (!n)
++    {
++      // The name must be entirely new, even as an undefined identifier.
++      // In particular it cannot be waiting in an expansion from -D.
++      if (igcc_private || !igcc_layout.parse (b->buf, b->rlimit - b->buf)
++          || igcc_existing_guard (r, b->buf, igcc_layout))
++        return false;
++      igcc_private = b;
++      memcpy (igcc_guard_prefix, b->buf, igcc_layout.end);
++      return false;
++    }
++  if (b != igcc_private)
++    return false;
++  if (n == igcc_layout.after_define && !igcc_guard_node)
++    {
++      cpp_hashnode *node = igcc_existing_guard (r, igcc_guard_prefix, igcc_layout);
++      if (!node || !igcc_guard_frame (r, node, nullptr))
++        return false;
++      igcc_guard_node = node;
++      igcc_original_macro = node->value.macro;
++      igcc_guard_observe (HT_NODE (node));
++      return false;
++    }
++  if (n != igcc_layout.end || !igcc_guard_node || !b->if_stack
++      || memcmp (b->buf, igcc_guard_prefix, n))
++    return false;
++  igcc_nested_cut = n;
++  return true;
++}
++
++size_t
++igcc_switch_guard (cpp_reader *r, const uchar *data, size_t len)
++{
++  igcc_guard_layout next;
++  if (!igcc_guard_node || !igcc_guard_unchanged (HT_NODE (igcc_guard_node))
++      || !igcc_guard_frame (r, igcc_guard_node, nullptr)
++      || igcc_guard_node->value.macro != igcc_original_macro
++      || !next.parse (data, len) || !igcc_layout.same (igcc_guard_prefix, next, data)
++      || igcc_existing_guard (r, data, next))
++    return 0;
++  cpp_hashnode *replacement = cpp_lookup (r, data + next.start, next.length);
++  if (!igcc_guard_range (r, igcc_original_macro, igcc_layout.length, next.length)
++      || !igcc_guard_frame (r, igcc_guard_node, replacement))
++    return 0;
++  igcc_guard_observe (nullptr);
++  return next.end;
++}
++
++size_t
++igcc_inner_size ()
++{
++  return igcc_nested_cut;
++}
++
++// Also permit corresponding short copyright lines before the
++// private header, derived from the requested source's actual basename.
++static size_t
++igcc_guard_pair (cpp_reader *r, const char *data, size_t len)
++{
++  const uchar *src = reinterpret_cast<const uchar *> (data);
++  size_t pos = igcc_skip_banners (igcc_prefix, 0, igcc_cut);
++  const char incl[] = "#include \"";
++  if (igcc_cut - pos <= sizeof (incl) + 1
++      || memcmp (igcc_prefix + pos, incl, sizeof (incl) - 1))
++    return 0;
++  size_t limit = len < 8192 ? len : 8192;
++  size_t next = igcc_skip_banners (src, 0, limit);
++  if (limit - next <= sizeof (incl) + 1
++      || memcmp (src + next, incl, sizeof (incl) - 1)
++      || !igcc_same_notices (igcc_prefix, pos, src, next))
++    return 0;
++  pos = next + sizeof (incl) - 1;
++  const char *name = _cpp_get_file_name (r->buffer->file);
++  size_t n = strlen (name);
++  if (pos + n + 2 > limit
++      || memcmp (name, src + pos, n)
++      || src[pos + n] != '"' || src[pos + n + 1] != '\n')
++    return 0;
++  return pos + n + 2;
++}
++
++// The sole difference permitted in the outer prefix is the stem of the
++// private header, derived from the requested source's actual basename.
++static size_t
++igcc_check_pair (cpp_reader *r, const char *data, size_t len)
++{
++  const uchar *src = reinterpret_cast<const uchar *> (data);
++  size_t pos = igcc_skip_banners (igcc_prefix, 0, igcc_cut);
++  const char incl[] = "#include \"";
++  if (igcc_cut - pos <= sizeof (incl) + 1
++      || memcmp (igcc_prefix + pos, incl, sizeof (incl) - 1))
++    return 0;
++  pos += sizeof (incl) - 1;
++  const char *name = _cpp_get_file_name (r->buffer->file);
++  size_t n = strlen (name);
++  if (pos + n + 2 > len || memcmp (igcc_prefix, src, pos)
++      || memcmp (name, src + pos, n)
++      || src[pos + n] != '"' || src[pos + n + 1] != '\n')
++    return 0;
++  return pos + n + 2;
++}
++
++static bool
++igcc_at_boundary (cpp_reader *r, cpp_buffer *b)
++{
++  if (igcc_inside_header
++      ? !(igcc_inside_guard ? igcc_guard_inner (r, b) : igcc_inner (b))
++      : (b != igcc_main || b->next_line != b->buf + igcc_cut))
++    return false;
++  if (r->state.skipping || r->state.in_deferred_pragma
++      || r->state.parsing_args || r->state.in_directive
++      || r->context != &r->base_context || r->keep_tokens || r->lookaheads
++      || r->overlaid_buffer || (!igcc_inside_guard && b->if_stack) || b->timestamp)
++    return false;
++  igcc_pending = true;
++  return true;
++}
++
++bool
++igcc_paused ()
++{
++  return igcc_pending;
++}
++
++// Each child owns one fresh input. Keep the original allocation reachable
++// until the normal pop, which pairs it with _cpp_file::buffer_start.
++static char *igcc_first_source;
++static bool igcc_hook_installed;
++
++static void
++igcc_release_source ()
++{
++  free (igcc_first_source);
++  free (igcc_replacement);
++}
++
++// SPDX-License-Identifier: GPL-3.0-or-later
++// Qt 6 qmlcachegen emits the resource path in a one-line comment. Allow
++// its length to change, but require the same first header on the same
++// physical line. Do not trim, convert or rewrite the user's input.
++static size_t
++igcc_qml_header (const void *data, size_t len)
++{
++  const uchar *p = static_cast<const uchar *> (data);
++  const char start[] = "// /";
++  const char tail[] = ".qml\n#include <QtQml/qqmlprivate.h>\n";
++  size_t pos = sizeof (start) - 1;
++  if (len < pos || memcmp (p, start, pos) != 0)
++    return 0;
++
++  const size_t first = pos;
++  while (pos < len && pos < 1024)
++    {
++      const uchar c = p[pos];
++      if (c == '.')
++        {
++          const size_t end = pos + sizeof (tail) - 1;
++          if (pos > first && p[pos - 1] != '/' && end <= len
++              && !memcmp (p + pos, tail, sizeof (tail) - 1))
++            return end;
++        }
++      else if (!(c >= 'a' && c <= 'z') && !(c >= 'A' && c <= 'Z')
++               && !(c >= '0' && c <= '9')
++               && c != '/' && c != '_' && c != '-')
++        return 0;
++      ++pos;
++    }
++  return 0;
++}
++
++static bool
++igcc_qml_parent ()
++{
++  return !igcc_inside_header && igcc_cut
++         && igcc_qml_header (igcc_prefix, igcc_cut) == igcc_cut;
++}
++
++bool
++igcc_reload (cpp_reader *r)
++{
++  cpp_buffer *b = r->buffer;
++  if (b && igcc_inside_header)
++    b = b->prev;
++  if (!igcc_pending || !b || b != igcc_main || !b->need_line
++      || b->next_line != b->buf + igcc_cut || r->lookaheads || r->keep_tokens
++      || r->context != &r->base_context || r->overlaid_buffer)
++    return false;
++  const char *path = _cpp_get_file_path (b->file);
++  struct stat st;
++  if (stat (path, &st) || !S_ISREG (st.st_mode) || st.st_size > 8388608)
++    return false;
++  // Use libcpp's conversion and padding, including the vector scanner's
++  // sentinel. Leave stale line notes alone until _cpp_clean_line resets them.
++  cpp_converted_source src
++    = cpp_get_converted_source (path, CPP_OPTION (r, input_charset));
++  size_t outer = 0;
++  if (src.data)
++    {
++      if (igcc_inside_header)
++        outer = (igcc_inside_guard ? igcc_guard_pair : igcc_check_pair)
++                  (r, src.data, src.len);
++      else if (igcc_qml_parent ())
++        outer = igcc_qml_header (src.data, src.len);
++      else if (src.len >= igcc_cut && !memcmp (igcc_prefix, src.data, igcc_cut))
++        outer = igcc_cut;
++    }
++  if (!outer || (!igcc_hook_installed && atexit (igcc_release_source)))
++    {
++      free (src.to_free);
++      return false;
++    }
++  igcc_hook_installed = true;
++  igcc_replacement = src.to_free;
++  *_cpp_get_file_stat (b->file) = st;
++  b->buf = reinterpret_cast<uchar *> (src.data);
++  b->next_line = b->buf + outer;
++  if (igcc_inside_header)
++    b->cur = b->line_base = b->next_line;
++  b->rlimit = b->buf + src.len;
++  igcc_pending = false;
++  igcc_main = nullptr;
++  return true;
++}
++
+ /* Returns true if a fresh line has been loaded.  */
+ template <bool lexing_raw_string>
+ static bool
+@@ -3882,6 +4374,8 @@
+ 
+       if (buffer->next_line < buffer->rlimit)
+ 	{
++	  if (!lexing_raw_string && igcc_main && igcc_at_boundary (pfile, buffer))
++	    return false;
+ 	  _cpp_clean_line (pfile);
+ 	  return true;
+ 	}
+@@ -3985,8 +4479,9 @@
+ 	      /* Tell the compiler the line number of the EOF token.  */
+ 	      result->src_loc = pfile->line_table->highest_line;
+ 	      result->flags = BOL;
+-	      /* Now pop the buffer that _cpp_get_fresh_line did not.  */
+-	      _cpp_pop_buffer (pfile);
++	      /* A checkpoint must not leave the main file.  */
++	      if (!igcc_pending)
++		_cpp_pop_buffer (pfile);
+ 	    }
+ 	  else if (c == 0)
+ 	    result->src_loc = pfile->line_table->highest_line;
+@@ -5912,3 +6407,76 @@
+     }
+   while (pfile->buffer);
+ }
++
++// SPDX-License-Identifier: GPL-3.0-or-later
++// The fixture contains identical copyright comments and either a local
++// header or a quoted include from the parent directory. Source files stay
++// in the same folder. The include spelling is never read from a request.
++bool
++igcc_single_include ()
++{
++  if (igcc_qml_parent ())
++    return true;
++  size_t pos = 0;
++  while (pos < igcc_cut)
++    {
++      if (igcc_prefix[pos] == '\n')
++        {
++          ++pos;
++          continue;
++        }
++      if (pos + 2 >= igcc_cut || igcc_prefix[pos] != '/' || igcc_prefix[pos + 1] != '/')
++        break;
++      pos += 2;
++      while (pos < igcc_cut && igcc_prefix[pos] != '\n')
++        {
++          uchar c = igcc_prefix[pos++];
++          if (c < 32 || c > 126 || c == '\\' || c == '?')
++            return false;
++        }
++    }
++  const char begin[] = "#include \"";
++  if (igcc_cut - pos <= sizeof (begin) + 1
++      || memcmp (igcc_prefix + pos, begin, sizeof (begin) - 1)
++      || igcc_prefix[igcc_cut - 2] != '"' || igcc_prefix[igcc_cut - 1] != '\n')
++    return false;
++  pos += sizeof (begin) - 1;
++  if (igcc_cut - pos > 5 && !memcmp (igcc_prefix + pos, "../", 3))
++    pos += 3;
++  if (!ISALNUM (igcc_prefix[pos]) && igcc_prefix[pos] != '_')
++    return false;
++  for (; pos < igcc_cut - 2; ++pos)
++    if (!(ISALNUM (igcc_prefix[pos]) || igcc_prefix[pos] == '_'
++          || igcc_prefix[pos] == '-' || igcc_prefix[pos] == '.'))
++      return false;
++  return true;
++}
++
++// SPDX-License-Identifier: GPL-3.0-or-later
++// After selecting a sibling, continue through its private header and any
++// later includes. Arm the next break in the main file only in this child.
++// The original parser waits for that child and is reusable after it exits.
++bool
++igcc_arm_deeper (cpp_reader *r, size_t bytes)
++{
++  cpp_buffer *b = r->buffer;
++  if (!igcc_inside_header || !b || !b->prev || igcc_pending || igcc_main)
++    return false;
++  b = b->prev;
++  if (!b->file || b->file != r->main_file || b->from_stage3
++      || bytes >= size_t (b->rlimit - b->buf)
++      || bytes <= size_t (b->next_line - b->buf)
++      || b->buf[bytes - 1] != '\n')
++    return false;
++  // Keep the previous converted input alive. Some source pointers still
++  // refer to it. The first reload has already installed our exit hook.
++  igcc_first_source = igcc_replacement;
++  igcc_replacement = nullptr;
++  igcc_prefix = XNEWVEC (uchar, bytes);
++  memcpy (igcc_prefix, b->buf, bytes);
++  igcc_inside_guard = false;
++  igcc_inside_header = false;
++  igcc_main = b;
++  igcc_cut = bytes;
++  return true;
++}

@@ -1,0 +1,34 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# In a clean extracted source bundle, as a regular user with matching igcc installed.
+set -euo pipefail
+export LC_ALL=C JOBS=${JOBS:-2}
+cd "$(dirname "$(realpath "$0")")"
+test "$EUID" -ne 0
+[[ $JOBS == 1 || $JOBS == 2 ]]
+export PYTHONDONTWRITEBYTECODE=1
+sha256sum --quiet -c SHA256SUMS
+work=$(realpath -m "${IGCC_LAB_WORK:-$PWD/build}")
+[[ $work =~ ^/[[:alnum:]_./-]+$ ]] || { echo "Set IGCC_LAB_WORK to a new absolute path without spaces or shell metacharacters" >&2; exit 2; }
+test ! -e "$work"
+python3 -B next/lab/test_plan.py
+python3 -B next/launch/test_routes.py
+python3 -B next/debug/test_runtime.py
+python3 -B next/headers/test_headers.py
+bash next/lab/prepare "$PWD" "$work"
+# Preserve the compiler's original build paths for the isolated /work recipe.
+watch="$work/watch2"
+editor="$work/edit1"
+debug="$work/dwarf1"
+headers="$work/headers1"
+bash next/experiments/watch/build "$work" "$watch"
+bash next/editor/build "$work" "$watch" "$editor"
+bash next/experiments/dwarf/build "$work" "$watch" "$editor" "$debug"
+bash next/headers/build "$work" "$watch" "$editor" "$debug" "$headers"
+echo "ae91fdf4d5b9719b063e149c9868bf8119ad6addb646af203bffc5dff36152f9  profiles/editor.fdata" | sha256sum --quiet -c -
+# BOLT records its command in .note.bolt_info. Use the same profile path
+# as the original build, even when the source bundle lives elsewhere.
+mkdir "$work/profiles2"
+cp profiles/editor.fdata "$work/profiles2/cpp.fdata"
+bash next/experiments/layout/optimize "$headers" "$work/profiles2/cpp.fdata" "$headers/bolt" default
+bash next/headers/package "$headers/bolt" "$work/dist"

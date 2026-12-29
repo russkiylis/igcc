@@ -47,6 +47,8 @@ jobs:
           python3 -B next/tools/screen.py next/results/port-amd64.json
           python3 -B next/tools/screen.py next/results/control-arm64.json
           python3 -B next/review/inventory.py
+          python3 -B next/review/test_profile_queue.py
+          python3 -B next/review/profile_queue.py --equal --top 6
           python3 -B next/review/gimplify.py
           python3 -B next/review/phases.py next/review/qt6-phases-intel.json
           python3 -B bench/github/quick.py verify next/review/qt6-ryzen.json
@@ -124,6 +126,33 @@ jobs:
           python3 -B next/experiments/arithmetic/verify_arithmetic.py
           python3 -B next/experiments/keep/test_keep.py
           python3 -B next/experiments/keep/verify_keep.py
+          bash -n next/experiments/qtguards/build
+          python3 -B next/experiments/qtguards/test_qtguards.py
+          python3 -B next/experiments/qtguards/verify_qtguards.py
+          bash -n next/experiments/notices/build
+          python3 -B next/experiments/notices/test_notices.py
+          python3 -B next/experiments/notices/verify_notices.py
+          python3 -B next/experiments/notices/reach.py
+          python3 -B next/experiments/qmlpaths/test_paths.py
+          python3 -B next/experiments/qmlpaths/coverage_qml.py
+          python3 -B next/experiments/qmlpaths/verify_paths.py
+          for tool in next/headers/{build,package,source,rebuild,isolate,repeat}; do bash -n "$tool"; done
+          sh -n next/headers/guarded
+          python3 -B next/headers/test_headers.py
+          python3 -B next/headers/coverage_qt.py
+          python3 -B next/headers/check_plan.py
+          python3 -B next/headers/verify_boundary.py
+          python3 -B next/headers/verify_headers.py
+          python3 -B next/headers/verify_qml_package.py
+          python3 -B next/headers/verify_package.py
+          python3 -B next/headers/plot.py --check
+          python3 -B next/headers/test_consistency.py
+          python3 -B next/headers/consistency.py --check
+          bash compiler/check
+          bash -n compiler/compile
+          bash -n compiler/prepare
+          bash -n compiler/unpack
+          bash -n compiler/smoke
           for tool in next/lab/{prepare,package,source,rebuild}; do bash -n "$tool"; done
           for tool in next/lab/{cxx,nested,igcc-lab}; do sh -n "$tool"; done
           python3 -B next/lab/test_plan.py

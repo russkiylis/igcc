@@ -2,13 +2,13 @@
 
 **Build the same CMake project with GCC 16.2 on Debian 13.** In one clean Qt 6.8.2 build with 8,691 C and C++ compilations, igcc took **31 min 54 s** and Debian GCC 16.2 took **36 min 14 s**. That saved **260.20 s (12.0%)** on a Ryzen 5 3600 with the same mold linker, without precompiled headers, unity builds or an object cache.
 
-[**Download the 0.5 preview**](https://github.com/russkiylis/igcc/releases/tag/v0.5.0-exp2) · [First build and IDE setup](docs/QUICKSTART.md) · [Measurements](next/results/qt6/) · [How igcc works](docs/COMPILER.md) · [**По-русски ↓**](#по-русски)
+[**Download the 0.5 preview**](https://github.com/russkiylis/igcc/releases/tag/v0.5.0-exp2) · [First build and IDE setup](docs/QUICKSTART.md) · [Measurements](next/results/qt6/) · [**C++ sources**](compiler/) · [How igcc works](docs/COMPILER.md) · [**По-русски ↓**](#по-русски)
 
 - **Keep your build files.** Choose `igcc` and `ig++` in a separate build directory. CMake identifies the native compiler as GNU 16.2.0.
 - **Switch the tools together.** [`igcc-env make -j2`](next/environment/) selects the GCC drivers, archive wrappers and coverage tools for one command. It also works with a fresh CMake build.
 - **Keep the system compiler.** igcc ships its own compiler, C++ headers and runtime libraries. The Debian GCC, system linker and default library paths stay in place.
 - **Use one amd64 package on old and new CPUs.** The scanner chooses SSE2 or AVX2 at runtime. We also test the [Core i3 without AVX](next/results/qt6/intel/). ARM64 has a separate native package.
-- **Shorten the Debug cycle.** [igcc-lab for amd64](https://github.com/russkiylis/igcc/releases/tag/v0.5.1-lab4) reuses parsed C++ headers, including with `-g`. In [a separate CMake profile](docs/QUICKSTART.md#faster-rebuilds-with-igcc-lab), Qt Creator’s sdktool built from scratch in **11.59 s** with lab4 and **25.17 s** with GCC 16.2. Twelve edits across two files, including each final link, took **10.90 s** and **28.96 s** respectively.
+- **Speed up Debug edits.** On [12 Qt Quick components](next/headers/RESULTS.md), [igcc-lab lab5 for amd64](https://github.com/russkiylis/igcc/releases/tag/v0.5.1-lab5) cut the median clean build from **12.43 s to 5.51 s** and four edits from **6.63 s to 2.10 s** against GNU GCC 16.2, including generation and linking. Six runs, no PCH. [Set it up in a separate CMake build](docs/QUICKSTART.md#faster-rebuilds-with-igcc-lab).
 - **Measure your real edits.** [igcc-pilot](pilot/) compares clean builds, edits and cache hits. [igcc-log](feedback/) records failures locally when enabled. Nothing is uploaded automatically.
 
 [![Qt build and incremental changes in C++, QML and a header](next/results/qt6/ryzen/qt-en.svg)](next/results/qt6/)
@@ -55,13 +55,17 @@ To go back, use your existing GCC build directory. To uninstall, run `sudo apt r
 
 ## What the measurements cover
 
+[**Lab5 on Qt Quick**](next/headers/RESULTS.md) was faster in all six paired builds and 24 paired edits in this test. These are four distinct edits repeated six times on one machine. The package also offers `--keep` for a selected C++ file and `--guards` for headers protected by simple macros. Start with `--check` on a trusted project. Its independent compilations cost extra time.
+
+[![Qt Quick build and four edits with the lab5 package](next/headers/qml-en.svg)](next/headers/RESULTS.md)
+
 [How repeatable were the lab4 results?](next/results/repeatability/) In 170 paired rebuilds with linking, lab4 beat GCC 16.2 on all 170 and ig++ exp2 on 159. All eleven slower edits against exp2 were the first change of a session. The sample repeats 26 edits on three workloads.
 
 [**The optional lab4 session for CMake and Ninja**](next/debug/RESULTS.md) can share header parsing between files in a Debug build. On a later edit, `--overlap` lets the assembler start while the compiler is still writing output. We used two CPU threads, mold and no PCH or object cache. These are medians of four runs per compiler on two small projects. Start with [`--check` in a fresh directory](next/debug/). Lab4 also includes the [lab3 header selection fix](next/experiments/search/).
 
 [![Clean Debug builds and edits including links in Qt Creator sdktool and Qt Quick](next/debug/debug-en.svg)](next/debug/RESULTS.md)
 
-[Check your project before compiling](docs/QUICKSTART.md#faster-rebuilds-with-igcc-lab). The [plan reader](next/tools/plan_report.py) counts C++ commands that could share a parser and those that would need one of their own. [See the archived Qt example](next/review/QT-GROUPS.md#how-much-of-this-project-can-lab4-recognize).
+[Check your project before compiling](docs/QUICKSTART.md#faster-rebuilds-with-igcc-lab). Run `igcc-lab-plan build --assume-igxx --guards` on an existing CMake compilation database. On the [saved Qt database](next/headers/COVERAGE.md) the number of commands eligible for shared parsing rose from 891 to 1,716 out of 8,691. Actual reuse depends on the files at compile time.
 
 **The full Qt build with ordinary ig++ (8,691 compilations).** The median after a C++ change was **2.198 s for GCC and 2.073 s for igcc**. The corresponding QML times were 2.320 and 2.209 s. A header edit took 3.504 and 3.295 s. Twelve runs per edit with Ninja targeting `all`, rebuilding 1, 2 and 10 objects respectively. All three builds passed the 24 selected Qt tests.
 
@@ -70,6 +74,8 @@ The full build includes code generators, tests, examples and linking. The CMake 
 The default driver can use ccache and add `-pipe` for eligible commands. To measure just the compiler, set `IGCC_CACHE=0 IGCC_PIPE=0` and match the linkers. Use `IGCC_LD=mold` to request an installed mold, or select the linker in your build system.
 
 ## Inside the compiler
+
+**[Browse the changed GCC files](compiler/)** · [C launcher](src/igcc.c#L207) · [C++ types](compiler/exp2/gcc/cp/decl2.cc#L3184) · [AVX2 scanner](compiler/exp2/libcpp/lex.cc#L294) · [Parser changes](compiler/changes/parser.patch)
 
 The package contains a modified build of GNU GCC. Profile-guided optimization, ThinLTO and BOLT optimize the compiler executables. The [six source changes](next/PORTING.md) cover C++ type visibility, x86 target attributes, input scanning, memory management, diagnostics and PCH descriptor handling. Your target CPU and optimization level still come from your own build flags. [Inspect the code review](next/review/) and [run the tests](next/tests/).
 
@@ -85,13 +91,13 @@ This preview targets native 64-bit C and C++ on Linux. Rebuild PCH, C++ modules,
 
 **Тот же проект на CMake можно собирать ускоренным GCC 16.2.** На Ryzen 5 3600 чистая сборка Qt 6.8.2 с 8 691 компиляцией заняла **31 мин 54 с** у igcc и **36 мин 14 с** у Debian GCC 16.2. В этом прогоне сэкономили **260,20 с (12,0%)**. В обоих запусках использовали один и тот же mold. Отключили предкомпилированные заголовки, объединение исходников и кеш объектов.
 
-[**Скачать предварительную версию 0.5**](https://github.com/russkiylis/igcc/releases/tag/v0.5.0-exp2) · [Пошаговое руководство](GUIDE.ru.md) · [Результаты на Qt](next/results/qt6/#по-русски) · [Как работает igcc](docs/COMPILER.md#по-русски) · [Ревью GCC](next/review/)
+[**Скачать предварительную версию 0.5**](https://github.com/russkiylis/igcc/releases/tag/v0.5.0-exp2) · [Пошаговое руководство](GUIDE.ru.md) · [Результаты на Qt](next/results/qt6/#по-русски) · [**Исходники C++**](compiler/#по-русски) · [Как работает igcc](docs/COMPILER.md#по-русски) · [Ревью GCC](next/review/)
 
 - **Исходники и CMakeLists.txt можно оставить прежними.** Выбери `igcc` и `ig++` для новой папки сборки. CMake определит GNU 16.2.0.
 - **Можно переключить сразу весь комплект GCC.** [`igcc-env make -j2`](next/environment/#по-русски) выбирает компиляторы, утилиты для архивов и проверки покрытия на одну команду. Для CMake достаточно новой папки сборки.
 - **Системный GCC остаётся на месте.** У igcc свои заголовки C++, компилятор и библиотеки. Можно в любой момент открыть старую папку сборки.
 - **Один пакет amd64 подходит разным процессорам.** При запуске сканер выбирает SSE2 или AVX2. Есть отдельная [проверка на Core i3 без AVX](next/results/qt6/intel/#по-русски). Для ARM64 есть отдельный пакет.
-- **Сократи ожидание в Debug.** [igcc-lab для amd64](https://github.com/russkiylis/igcc/releases/tag/v0.5.1-lab4) повторно использует разобранные заголовки C++ даже с `-g`. В [отдельном профиле CMake](docs/QUICKSTART.md#быстрая-пересборка-с-igcc-lab) sdktool из Qt Creator собрался с нуля за **11,59 с** с lab4 и за **25,17 с** с GCC 16.2. На 12 правок в двух файлах с линковкой после каждой ушло **10,90 с** и **28,96 с** соответственно.
+- **Быстрее проверяй правки в Debug.** На [12 компонентах Qt Quick](next/headers/RESULTS.md#по-русски) с [igcc-lab lab5 для amd64](https://github.com/russkiylis/igcc/releases/tag/v0.5.1-lab5) чистая сборка заняла **5,51 с вместо 12,43 с** у GNU GCC 16.2. Четыре правки с генерацией и линковкой заняли **2,10 с вместо 6,63 с**. Это медианы шести прогонов без PCH. [Настройка в отдельном каталоге CMake](docs/QUICKSTART.md#быстрая-пересборка-с-igcc-lab).
 - **Скорость можно проверить на своих правках.** [igcc-pilot](pilot/) сравнивает сборки и пересборки. [igcc-log](feedback/) по желанию сохраняет ошибки локально. Автоматической отправки нет.
 
 [![Время сборки Qt и пересборки после изменений C++, QML и заголовка](next/results/qt6/ryzen/qt-ru.svg)](next/results/qt6/#по-русски)
@@ -138,13 +144,17 @@ igcc-run ctest --test-dir build-igcc --output-on-failure
 
 ### Как читать цифры
 
+[**Lab5 на Qt Quick**](next/headers/RESULTS.md#по-русски) выиграл все шесть парных сборок и 24 пересборки в этом тесте. Это четыре разные правки, каждую повторили шесть раз на одном компьютере. Ещё есть флаг `--keep` для одного выбранного файла C++ и `--guards` для заголовков с простыми защитными макросами. На своём проекте начни с `--check`. Независимая сверка займёт дополнительное время.
+
+[![Сборка Qt Quick и четыре правки с пакетом lab5](next/headers/qml-ru.svg)](next/headers/RESULTS.md#по-русски)
+
 [Насколько устойчивы результаты lab4](next/results/repeatability/#по-русски). Проверили 26 разных правок в трёх задачах. С повторами получилось 170 парных замеров с линковкой. lab4 обошёл GCC 16.2 во всех 170, а обычный ig++ exp2 в 159. Все 11 проигрышей exp2 пришлись на первую правку в сеансе.
 
 [**Опытная сессия lab4 для CMake и Ninja**](next/debug/RESULTS.md#по-русски) позволяет разным файлам в Debug использовать общий разбор заголовков. При следующих правках флаг `--overlap` разрешает ассемблеру начать работу, пока компилятор дописывает результат. Оба небольших проекта собирали в два потока с mold, без PCH и кеша объектов. На графике медианы четырёх запусков каждого варианта. Начни [с `--check` в новой папке сборки](next/debug/#по-русски). В lab4 также вошло [исправление lab3 для ссылок на заголовки](next/experiments/search/#по-русски).
 
 [![Сборка Debug с нуля и правки с линковкой в sdktool из Qt Creator и Qt Quick](next/debug/debug-ru.svg)](next/debug/RESULTS.md#по-русски)
 
-[Проверь свой проект до компиляции](docs/QUICKSTART.md#быстрая-пересборка-с-igcc-lab). [Скрипт](next/tools/plan_report.py) посчитает, сколько команд C++ подходит для общего разбора и сколько потребуют отдельного парсера. [Пример на архиве сборки Qt](next/review/QT-GROUPS.md#какие-файлы-узнаёт-lab4).
+[Проверь свой проект до компиляции](docs/QUICKSTART.md#быстрая-пересборка-с-igcc-lab). Команда `igcc-lab-plan build --assume-igxx --guards --lang ru` прочитает базу команд CMake. В [сохранённом проекте Qt](next/headers/COVERAGE.md#по-русски) число кандидатов на совместный разбор выросло с 891 до 1 716 из 8 691. Итоговое решение компилятор принимает во время сборки.
 
 **Пересборка полного Qt через обычный ig++ (8 691 компиляция при сборке с нуля).** Медиана для C++ составила **2,198 с на GCC и 2,073 с на igcc**. Для QML получили 2,320 и 2,209 с, для заголовка 3,504 и 3,295 с. По 12 запусков на каждую правку с целью Ninja `all`. Пересобирались 1, 2 и 10 объектов соответственно. Все три сборки прошли по 24 выбранных теста Qt.
 
@@ -153,6 +163,8 @@ igcc-run ctest --test-dir build-igcc --output-on-failure
 По умолчанию для подходящих команд драйвер может подключать ccache и `-pipe`. Для проверки самого компилятора задай `IGCC_CACHE=0 IGCC_PIPE=0` и выбери одинаковые линковщики. Включить установленный mold можно через `IGCC_LD=mold` или в настройках проекта.
 
 ### Что внутри
+
+**[Готовые файлы GCC с нашими изменениями](compiler/#по-русски)** · [Запуск на C](src/igcc.c#L207) · [Типы C++](compiler/exp2/gcc/cp/decl2.cc#L3184) · [Сканер AVX2](compiler/exp2/libcpp/lex.cc#L294) · [Правки парсера](compiler/changes/parser.patch)
 
 В пакете собственная сборка GNU GCC. Профиль выполнения, ThinLTO и BOLT ускоряют программы самого компилятора. [Шесть групп изменений](next/PORTING.md) затрагивают видимость типов C++, атрибуты процессора x86, чтение исходников, работу с памятью, диагностику и закрытие файла PCH. Процессор и уровень оптимизации твоего приложения по-прежнему задаются флагами проекта.
 

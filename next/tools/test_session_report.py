@@ -133,6 +133,37 @@ class SessionReport(unittest.TestCase):
         event["early_bytes"] = event["bytes"]+1
         self.assertEqual(cli(data)[0], 2)
 
+    def test_explain_forwarding(self):
+        src = DATA.parents[1]/"headers/results/changes.json.gz"
+        data = json.load(gzip.open(src))["cases"]["_p.h"]["runs"][2]["report"]
+        for language,fragment in (("ru","Изменился поиск заголовка"),("en","Header lookup changed")):
+            code,out,err = cli(data,"--lang",language,"--details")
+            self.assertEqual((code,err),(0,""))
+            self.assertIn("changed search",out)
+            self.assertIn(fragment,out)
+            self.assertNotIn(fragment,cli(data,"--lang",language)[1])
+            self.assertNotIn(fragment,cli(data,"--lang",language,"--json")[1])
+            for row in data["steps"]:
+                for event in row["events"]:
+                    self.assertNotIn(event["id"],out)
+
+    def test_guards(self):
+        src = DATA.parents[1]/"headers/results/mixed-screen.json.gz"
+        runs = json.load(gzip.open(src))["cases"][0]["runs"]
+        data = next(v["report"] for v in runs if v["side"] == "trial")
+        summary,rows = report.summarize(data)
+        self.assertTrue(summary["guards"] and summary["keep"])
+        self.assertEqual(rows[0]["special"], {"retained": 1, "retained_reuse": 0, "guarded": 6})
+        self.assertIn("Принято через #ifndef", cli(data,"--lang","ru")[1])
+        self.assertIn("Selected file",cli(data)[1])
+        self.assertEqual(cli(dict(data,keep=False))[0],2)
+        self.assertEqual(cli(dict(data,guards=False))[0],2)
+        self.assertEqual(cli(dict(data,guards=1))[0],2)
+        self.assertEqual(cli(dict(data,version="0.5.1~lab4"))[0],2)
+        event=next(e for e in data["steps"][0]["events"] if e.get("guarded"))
+        event["mode"]="single"
+        self.assertEqual(cli(data)[0],2)
+
     def test_archived_sessions(self):
         def find(data):
             if isinstance(data, dict):
@@ -146,6 +177,7 @@ class SessionReport(unittest.TestCase):
                     yield from find(v)
         versions, modes = set(), set()
         paths = list(DATA.glob("*.json.gz")) + list((DATA.parents[1]/"debug/results").glob("*.json.gz"))
+        paths.extend((DATA.parents[1]/"headers/results").glob("*.json.gz"))
         for path in paths:
             for data in find(json.loads(gzip.decompress(path.read_bytes()))):
                 copy = deepcopy(data)

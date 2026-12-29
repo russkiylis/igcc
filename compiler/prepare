@@ -1,0 +1,26 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Configure and compile the base GCC with our seven native C++ replacements.
+set -euo pipefail
+umask 077
+export LC_ALL=C
+unset CFLAGS CXXFLAGS LDFLAGS LLVM_PROFILE_FILE COMPILER_PATH GCC_EXEC_PREFIX LIBRARY_PATH
+here=$(dirname "$(realpath "$0")")
+test $# = 2 || { echo "Usage: bash compiler/prepare unpacked-lab5-source new-work" >&2; exit 2; }
+bundle=$(realpath "$1")
+work=$(realpath -m "$2")
+jobs=${JOBS:-2}
+test "$EUID" -ne 0
+[[ $jobs =~ ^([1-9]|1[0-2])$ ]]
+[[ $work =~ ^/[[:alnum:]_./-]+$ ]]
+test "$(gcc-14 -dumpmachine)" = x86_64-linux-gnu
+test "$(/usr/lib/igcc/toolchains/16/bin/g++ -dumpfullversion)" = 16.2.0
+(cd "$bundle" && sha256sum --quiet -c SHA256SUMS)
+echo "87904096c106a59b455a4ff554d9f1beaf7a67fb0035c4f60124d661c04355c4  $bundle/profiles/compiler.profdata" | sha256sum --quiet -c -
+mkdir -- "$work"
+cd "$work"
+mkdir native train-src
+bash "$here/unpack" exp2 "$bundle/distfiles/gcc-16.2.0.tar.xz" src-igcc
+cp "$bundle/profiles/compiler.profdata" native/
+export IGCC_SRC="$work/src-igcc" TRAIN_SRC="$work/train-src"
+bash "$here/../next/tools/tune" native "$jobs" "$jobs"

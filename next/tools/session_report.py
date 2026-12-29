@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/usr/bin/python3 -I
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Read one local igcc-lab --report. No project directory, compiler or network is needed."""
 import argparse
@@ -18,7 +18,7 @@ RESULTS = {
     "OSError", "ValueError", "TimeoutError", "BrokenPipeError",
 }
 COUNTS = ("launched", "served", "reused", "verified", "direct")
-VERSIONS = ("0.5.1~lab2", "0.5.1~lab3", "0.5.1~lab4")
+VERSIONS = ("0.5.1~lab2", "0.5.1~lab3", "0.5.1~lab4", "0.5.1~lab5")
 
 
 def check(ok):
@@ -34,7 +34,7 @@ def integer(x):
 STREAM = ("attempts", "accepted", "before_done", "early_bytes", "bytes")
 
 
-def inspect_step(step, checked, allow_overlap=False):
+def inspect_step(step, checked, allow_overlap=False, *, guards=False, keep=False):
     counters = {name: integer(step[name]) for name in COUNTS}
     elapsed = integer(step["ns"])
     status = step["status"]
@@ -49,10 +49,18 @@ def inspect_step(step, checked, allow_overlap=False):
     seen = Counter()
     reused = 0
     stream = dict.fromkeys(STREAM, 0)
+    special = dict.fromkeys(("guarded", "retained", "retained_reuse"), 0)
     for e in events:
         mode, outcome = e["mode"], e["result"]
         check(mode in MODES and isinstance(outcome, str) and 0 <= integer(e["ns"]) <= elapsed)
         seen[outcome] += 1
+        if "guarded" in e:
+            check(guards and e["guarded"] is True and mode == "nested")
+            special["guarded"] += outcome == "shared"
+        if "kept_file" in e:
+            check(keep and e["kept_file"] is True and mode == "single")
+            special["retained"] += outcome == "shared"
+            special["retained_reuse"] += outcome == "shared" and "setup_ns" not in e
         if "overlap" in e:
             check(allow_overlap and e["overlap"] is True and
                   (mode == "single" or (mode == "nested" and e["body"] is True)))
@@ -88,7 +96,7 @@ def inspect_step(step, checked, allow_overlap=False):
           and reused == counters["reused"] and sum(reasons.values()) == counters["direct"]
           and counters["verified"] == (counters["served"] if checked else 0))
     return dict(ns=elapsed, plan_ns=step["plan_ns"], status=status, modes=dict(path),
-                reasons=dict(reasons), different=dict(different), stream=stream, **counters)
+                reasons=dict(reasons), different=dict(different), stream=stream, special=special, **counters)
 
 
 def summarize(data):
@@ -96,16 +104,24 @@ def summarize(data):
     check(1 <= integer(data["jobs"]) <= 64 and type(data["check"]) is bool
           and type(data["interactive"]) is bool and data.get("mode", "build") in ("build", "edit"))
     check(isinstance(data["steps"], list) and data["steps"])
-    has_option = data["version"] == "0.5.1~lab4" and data.get("mode") == "edit"
+    has_option = data["version"] in ("0.5.1~lab4", "0.5.1~lab5") and data.get("mode") == "edit"
+    extended = has_option and data["version"] == "0.5.1~lab5"
+    for name in ("guards", "keep"):
+        check((name in data) == extended and type(data.get(name, False)) is bool)
     overlap = data.get("overlap", False)
     check(("overlap" in data) == has_option and type(overlap) is bool and
           (not overlap or (data["interactive"] and data["jobs"] > 1)))
-    rows = [inspect_step(r, data["check"], overlap and i > 0) for i, r in enumerate(data["steps"])]
+    rows = [inspect_step(r, data["check"], overlap and i > 0,
+                         guards=data.get("guards", False), keep=data.get("keep", False))
+            for i, r in enumerate(data["steps"])]
     check(data["interactive"] or len(rows) == 1)
     check(not any(r["different"] for r in rows[:-1]))
     total = {name: sum(r[name] for r in rows) for name in COUNTS}
     if has_option:
         total.update(overlap=overlap, stream={k: sum(r["stream"][k] for r in rows) for k in STREAM})
+    if extended:
+        total.update(guards=data["guards"], keep=data["keep"],
+                     special={k: sum(r["special"][k] for r in rows) for k in rows[0]["special"]})
     for name in ("modes", "reasons", "different"):
         c = Counter()
         for row in rows:
@@ -123,6 +139,37 @@ def summarize(data):
     return total, rows
 
 
+HINTS = {
+    "initial build": ("An individual file used the ordinary compiler on the first build.",
+                      "Первую сборку отдельного файла выполнил обычный компилятор."),
+    "edit limit": ("This step reached the limit on new parsers.",
+                   "На этом шаге уже открыто предельное число новых процессов разбора."),
+    "unmatched": ("No matching command in the plan. Refresh it with r if settings changed.",
+                  "В плане нет такой команды. Если менялись настройки, обнови план клавишей r."),
+    "changed search": ("Header lookup changed. Check include directories and symlinks.",
+                       "Изменился поиск заголовка. Проверь каталоги подключения и символические ссылки."),
+    "time macro": ("A time-dependent macro prevents reuse.",
+                   "Макрос зависит от времени и мешает повторному использованию."),
+    "no leading includes": ("No supported block of includes at the start of the file.",
+                            "В начале файла нет подходящей группы директив #include."),
+    "promotion refused": ("The parser could not retain an additional part of the file.",
+                          "Не удалось сохранить разбор ещё одной части файла."),
+    "prefix refused": ("The compiler declined to reuse the beginning of the file.",
+                       "Компилятор отказался повторно использовать начало файла."),
+    "changed source": ("Source changed during compilation. Save and rerun the build.",
+                       "Исходник изменился во время компиляции. Сохрани файл и повтори сборку."),
+    "busy": ("No parser was free for this command.",
+             "Для этой команды не нашлось свободного процесса разбора."),
+    "ValueError": ("Validation declined reuse. Check for changes to headers or options.",
+                   "Повторное использование не прошло проверку. Проверь изменения заголовков и флагов."),
+    "mismatch": ("The output differed from a fresh compile. Use the ordinary build.",
+                 "Результат отличается от независимой компиляции. Используй обычную сборку."),
+}
+for reason in ("diagnostic", "prefix diagnostic", "compiler failure"):
+    HINTS[reason] = ("Read the compiler diagnostic in the build log.",
+                     "Посмотри сообщение компилятора в журнале сборки.")
+
+
 def render(total, rows, ru=False, details=False):
     def word(english, russian):
         return russian if ru else english
@@ -138,6 +185,10 @@ def render(total, rows, ru=False, details=False):
         title += "   --check"
     if total.get("overlap"):
         title += "   --overlap"
+    if total.get("guards"):
+        title += "   --guards"
+    if total.get("keep"):
+        title += "   --keep"
     if not total["closed"]:
         title += word("   open or interrupted", "   сессия открыта или прервана")
     yield title
@@ -150,6 +201,12 @@ def render(total, rows, ru=False, details=False):
         "   accepted ", "   принято ") + str(total["served"]) + word("   reused ", "   повторно ") + str(total["reused"])
     yield word("Verified ", "Сверено ") + str(total["verified"]) + word(
         "   forwarded ", "   передано компилятору ") + str(total["direct"])
+    if total.get("guards"):
+        yield word("Accepted via #ifndef ", "Принято через #ifndef ") + str(total["special"]["guarded"])
+    if total.get("keep"):
+        item = total["special"]
+        yield word("Selected file, accepted ", "Выбранный файл, принято ") + str(item["retained"]) + word(
+            "   reused ", "   повторно ") + str(item["retained_reuse"])
     if total["modes"]:
         yield word("Accepted by mode   ", "Принято по режимам   ") + items(total["modes"])
     if total.get("overlap"):
@@ -177,6 +234,9 @@ def render(total, rows, ru=False, details=False):
         yield word("Timings include control compilations. Use a separate run for performance.",
                    "Время включает контрольную компиляцию. Скорость измеряй отдельным запуском.")
     if details:
+        for reason in sorted(total["reasons"]):
+            if reason in HINTS:
+                yield "  " + reason + "   " + word(*HINTS[reason])
         yield word("Step    status    seconds     calls    accepted    reused    verified    direct",
                    "Шаг     статус    секунды    вызовы     принято    повторы    сверено    прямо")
         for i, r in enumerate(rows, 1):
@@ -202,8 +262,8 @@ def main(argv=None):
         with args.report.open(encoding="utf-8") as stream:
             total, rows = summarize(json.load(stream, object_pairs_hook=unique))
     except (OSError, ValueError, KeyError, TypeError, RecursionError, OverflowError):
-        print("Не удалось прочитать отчёт lab2–lab4. Проверь файл и повтори после завершения шага."
-              if args.lang == "ru" else "Invalid or unreadable lab2–lab4 report. Retry after the step completes.",
+        print("Не удалось прочитать отчёт lab2–lab5. Проверь файл и повтори после завершения шага."
+              if args.lang == "ru" else "Invalid or unreadable lab2–lab5 report. Retry after the step completes.",
               file=sys.stderr)
         return 2
     if args.json:

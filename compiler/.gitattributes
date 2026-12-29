@@ -1,0 +1,14 @@
+# These are the exact compiler inputs. Keep their original whitespace.
+exp2/**/*.cc -text
+lab5/**/*.cc -text
+exp2/gcc/c-family/c-pch.cc whitespace=-blank-at-eof
+exp2/gcc/ggc-page.cc whitespace=-space-before-tab
+exp2/libcpp/lex.cc whitespace=-space-before-tab
+lab5/gcc/cp/parser.cc whitespace=-space-before-tab
+lab5/gcc/incpath.cc whitespace=-space-before-tab,-blank-at-eof
+lab5/libcpp/directives.cc whitespace=-space-before-tab,-blank-at-eof
+lab5/libcpp/lex.cc whitespace=-space-before-tab
+lab5/libcpp/macro.cc whitespace=-space-before-tab
+# Unified diff context lines start with a space, including empty ones.
+changes/*.patch -text whitespace=-blank-at-eol,-space-before-tab
+changes/symtab.patch whitespace=-blank-at-eol,-space-before-tab,-blank-at-eof

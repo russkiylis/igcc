@@ -1,0 +1,75 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Reuse the verified source archive and profiles of the matching released engine.
+set -euo pipefail
+umask 022
+export LC_ALL=C
+here=$(dirname "$(realpath "$0")")
+repo=$(realpath "$here/../..")
+bundle=$(realpath "$1")
+dist=$(realpath "$2")
+extra=$(realpath "$3")
+echo "ae91fdf4d5b9719b063e149c9868bf8119ad6addb646af203bffc5dff36152f9  $extra" | sha256sum --quiet -c -
+version=$(cd "$here" && python3 -B -c "from assemble import VERSION; print(VERSION)")
+[[ $version =~ ^0[.]5[.]1~lab[0-9]+$ ]]
+name="igcc-lab_${version}_amd64"
+# The Debian version uses a tilde. Keep the default extraction directory
+# compatible with the path checks used by the native Make and BOLT recipes.
+root="$(printf '%s' "$name" | tr '~' '.')_source"
+test ! -e "$dist/$root.tar.xz"
+test ! -e "$dist/$root.tar.xz.sha256"
+(cd "$bundle" && sha256sum --quiet -c SHA256SUMS)
+(cd "$dist" && sha256sum --quiet -c "$name.deb.sha256")
+work=$(mktemp -d "$dist/igcc-source.XXXXXXXX")
+trap 'rm -rf -- "$work"' EXIT
+mkdir "$work/$root"
+cd "$work/$root"
+cp "$repo"/{COPYING,LICENSE,NOTICE.md} .
+cp -r "$bundle"/{distfiles,profiles,src} .
+cp "$bundle/versions.txt" base-versions.txt
+cp "$extra" profiles/editor.fdata
+mkdir -p next/{tools,lab,experiments}
+cp "$repo"/next/{BUILD.md,PORTING.md,VERSION} next/
+cp -r "$repo"/next/{packaging,patches} next/
+cp "$repo"/next/tools/{plan_report.py,session_report.py,build,materials,vanilla,port,train,tune,bolt,standard.cc,package,mold-specs,source} next/tools/
+cp "$repo"/next/lab/{prepare,compiler.py,main.py,plan.py,measure.py,cxx,nested,README.md,test_plan.py} next/lab/
+mkdir next/launch next/experiments/{watch,qml}
+cp "$repo"/next/launch/{engine.py,session.py,workers.py,routes.py,client.c,environment.inc,entry.py,package,igcc-lab,test_routes.py,smoke.py} next/launch/
+mkdir next/editor next/experiments/{specializations,seen,search,layout}
+cp "$repo"/next/experiments/layout/{train,optimize} next/experiments/layout/
+cp "$repo"/next/editor/{build,combine.mk,record.py} next/editor/
+mkdir -p next/debug/runtime next/experiments/dwarf
+cp "$repo"/next/experiments/dwarf/{build,dwarf.mk,inject.py} next/experiments/dwarf/
+cp "$repo"/next/debug/{README.md,source,package,smoke.py,switches.py,stage.py,test_runtime.py} next/debug/
+cp "$repo"/next/debug/runtime/{entry,session,editor,planner,pipeline}.py next/debug/runtime/
+cp "$repo"/next/experiments/specializations/trial.mk next/experiments/specializations/
+cp "$repo"/next/experiments/seen/{terminal.inc,visit.py,visits.inc} next/experiments/seen/
+cp "$repo"/next/experiments/search/{directory.inc,resolved.inc,history.py} next/experiments/search/
+cp "$repo"/next/experiments/watch/{build,watch.mk,generate.py,inputs.inc,request.inc,deeper.inc,branch.py} next/experiments/watch/
+cp "$repo"/next/experiments/qml/{header.inc,link.mk,patch.py} next/experiments/qml/
+mkdir next/experiments/{resume,siblings,nested}
+cp "$repo"/next/experiments/resume/{boundary,session}.inc next/experiments/resume/
+cp "$repo"/next/experiments/siblings/{banner,files,identity,mkdeps,prefix}.inc next/experiments/siblings/
+cp "$repo"/next/experiments/nested/{cut,dependency,detach,header}.inc next/experiments/nested/
+cp "$repo"/next/experiments/resume/{driver.py,generate.py,trial.mk} next/experiments/resume/
+cp "$repo"/next/experiments/siblings/{generate.py,build,members.mk,tune} next/experiments/siblings/
+cp "$repo"/next/experiments/nested/rewrite.py next/experiments/nested/
+mkdir next/headers next/experiments/{guarded,notices,qtguards,keep,qmlpaths}
+cp "$here"/{README.md,source,package,build,merge.py,assemble.py,plan_tool.py,test_headers.py,filter.py,guarded} next/headers/
+cp "$repo"/next/experiments/guarded/{prepare.py,guards.inc,conditional.inc,guarded-cut.inc,symbols.inc,cpp.mk,guarded.mk} next/experiments/guarded/
+cp "$repo"/next/experiments/notices/{generate.py,notice.inc,define.inc} next/experiments/notices/
+cp "$repo"/next/experiments/qtguards/{route.py,rebase.py} next/experiments/qtguards/
+cp "$repo"/next/experiments/keep/keep.py next/experiments/keep/
+cp "$repo"/next/experiments/qmlpaths/edit_subfolders.py next/experiments/qmlpaths/
+cp "$dist/$name.deb.sha256" binary.sha256
+recipe="$here/rebuild"
+test -f "$recipe" || recipe="$repo/rebuild"
+cp "$recipe" rebuild
+chmod 755 rebuild
+find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum >SHA256SUMS
+sha256sum --quiet -c SHA256SUMS
+cd "$work"
+tar --sort=name --owner=0 --group=0 --numeric-owner --mtime=@1798502400 \
+    -I 'xz -T2 -2' -cf "$work/$root.tar.xz" "$root"
+mv "$work/$root.tar.xz" "$dist/"
+(cd "$dist" && sha256sum "$root.tar.xz" > "$root.tar.xz.sha256" && cat "$root.tar.xz.sha256")

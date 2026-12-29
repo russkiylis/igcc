@@ -1,0 +1,72 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Compare separate direct invocations. No session, linker, PCH or object cache.
+set -euo pipefail
+export LC_ALL=C
+unset GCC_EXEC_PREFIX COMPILER_PATH LIBRARY_PATH IGCC_EXPERIMENT_CUT IGCC_EXPERIMENT_SEEN
+test $# = 2 || { echo "Usage: bash compiler/smoke path-to-reference-g++ path-to-trial-cxx" >&2; exit 2; }
+ref=$(realpath "$1")
+test_compiler=$(realpath "$2")
+for driver in "$ref" "$test_compiler"; do
+    test "$("$driver" -dumpfullversion)" = 16.2.0
+    test -x "$("$driver" -print-prog-name=cc1plus)"
+done
+test ! "$("$ref" -print-prog-name=cc1plus)" -ef "$("$test_compiler" -print-prog-name=cc1plus)"
+tmp=$(mktemp -d "${TMPDIR:-/tmp}/igcc-native.XXXXXXXX")
+trap 'rm -rf -- "$tmp"' EXIT
+cd "$tmp"
+cat > value.hpp <<'END_HEADER'
+#ifndef VALUE_HPP
+#define VALUE_HPP
+#include <cstddef>
+template<class T> struct Pair { T x, y; T sum() const { return x + y; } };
+#endif
+END_HEADER
+cat > unit.cpp <<'END_CPP'
+#include "value.hpp"
+int sum(int a, int b) {
+    Pair<int> p = {a, b};
+#if __cplusplus >= 202002L
+    static_assert(requires { p.sum(); });
+#endif
+#if __cplusplus >= 201103L
+    return [p] { return p.sum(); }();
+#else
+    return p.sum();
+#endif
+}
+END_CPP
+echo '#include "value.hpp"' > bad.cpp
+echo 'int bad() { Pair<int> p = {2, 5}; return p.missing(); }' >> bad.cpp
+run_case() {
+    local driver=$1 input=$2 status=0
+    rm -f unit.o unit.d
+    "$driver" "-std=$mode" -O2 -g -fdiagnostics-color=never -MMD -MF unit.d \
+        -c "$input" -o unit.o >stdout 2>stderr || status=$?
+    test "$status" = "$expected"
+    if [[ $expected == 0 ]]; then
+        test -s unit.o && test -s unit.d || exit 1
+    else
+        test ! -e unit.o
+        grep -q 'missing' stderr
+        if grep -iq 'internal compiler error' stderr; then exit 1; fi
+    fi
+    for f in stdout stderr unit.d unit.o; do
+        if [[ -e $f ]]; then sha256sum "$f"; else echo "$f absent"; fi
+    done
+}
+total=0
+for family in c++ gnu++; do
+    for v in 98 03 0x 11 1y 14 1z 17 2a 20 2b 23 2c 26; do
+        mode=$family$v
+        for input in unit.cpp bad.cpp; do
+            expected=0
+            if [[ $input == bad.cpp ]]; then expected=1; fi
+            run_case "$ref" "$input" > reference
+            run_case "$test_compiler" "$input" > trial
+            diff -u reference trial
+            total=$((total+1))
+        done
+    done
+done
+echo "$total matched compiler pairs in 28 dialects, including 28 expected errors."
