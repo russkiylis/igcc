@@ -15,6 +15,10 @@ Four [Qt Creator 16.0.1 source files](../angle/sources.py) share an extra config
 
 No PCH, unity builds, ccache, long-running compiler or reused process memory. Each report covers 23 comparisons and nine stored entries. Clean, edited and restored inputs use different code paths. The two paths below run at the same absolute location because debug information can contain the build directory.
 
+### How often is this possible?
+
+We also [checked the four unmodified sources](coverage/) with their real headers. Only **14 of 471** distinct source and Qt header pairs contained an eligible position. None of eight pairs involving the project's own headers did. Changing a threshold in QtConcurrent let the sequential consumer reuse its assembly, while the parallel consumer needed fresh code. This limits the practical reach of the timing experiment below. A count of eligible positions cannot predict a cache hit rate.
+
 ### macOS host, Linux target
 
 The arm64 host ran Apple Clang-built GCC 16.2 frontends targeting x86-64 Linux. The control uses igcc exp2 sources. This test stops after writing assembly with `-O0 -g`. Each cell is the elapsed time in seconds for **all four commands in sequence**. New header times are medians across three distinct values. Initial and return times are single runs. The separate reference column belongs to the paired run for that row.
@@ -74,6 +78,10 @@ python3 -B "$e/verify_regions.py" --control "$base" --trial "$trace" --source "$
 Взяли [четыре файла Qt Creator 16.0.1](../angle/sources.py), добавили [тестовый общий заголовок](trial.py) и использовали его значение в одном методе. В трёх остальных единицах трансляции препроцессор пропускает эту ветку. Соотношение три из четырёх задано условиями опыта. На своём проекте его придётся измерить заново.
 
 Сначала собираем версию со значением 311. Затем по очереди ставим 317, 421 и 597. Каждый раз изменяется результат одного файла, остальные три проверяем на совпадение с кешем. Возвращаем 311 и отдельно измеряем повтор уже известной версии. Затем дважды меняем тело метода и возвращаем первую правку. **Обе новые правки тела требуют полной компиляции.** Возврат находит готовый результат. На каждый отчёт приходится 23 сравнения и девять записей на диске. PCH, unity, ccache и долгоживущих процессов нет.
+
+### Как часто это может пригодиться
+
+[Проверили и четыре исходных файла без изменений](coverage/#по-русски). Подходящие позиции нашлись только в **14 из 471** пары «исходник и заголовок Qt». Во всех восьми парах с заголовками самого проекта подходящих мест не оказалось. При изменении порога в QtConcurrent удалось повторно использовать ассемблер последовательной версии, а для параллельной понадобился новый код. Это ограничивает область применения опыта. По числу подходящих позиций нельзя судить о частоте попаданий в кеш.
 
 ### Результат на Mac
 

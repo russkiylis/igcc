@@ -1,0 +1,279 @@
+{
+  "edits": {
+    "math": {
+      "after": "a689a50859788eeeb5ea1f2fcdcf18f5c44329e9de24cc76175010998928085f",
+      "before": "f64c5f4473849d20e56547abd744dfd9416a84776bea6fe438679243bd15e4b6",
+      "cases": {
+        "consumer17": {
+          "assembly_changed": false,
+          "consumer": "e2dfdaf8cc18637c445113521c05880b6a7457969628f219d5ab601ee7ae7d21",
+          "decision": "skipped",
+          "dependencies_changed": false,
+          "discarded": 2,
+          "flags": [
+            "-std=gnu++17"
+          ],
+          "selected": true,
+          "stored": 2,
+          "visits": 1
+        },
+        "consumer20": {
+          "assembly_changed": true,
+          "consumer": "e2dfdaf8cc18637c445113521c05880b6a7457969628f219d5ab601ee7ae7d21",
+          "decision": "miss",
+          "dependencies_changed": false,
+          "discarded": 5,
+          "flags": [
+            "-std=gnu++20"
+          ],
+          "selected": false,
+          "stored": 5,
+          "visits": 1
+        },
+        "creator17": {
+          "assembly_changed": false,
+          "consumer": "3b15e3035b3a5b8b7e89132aaea1cdd24889b2fde25486c00609d6be92533966",
+          "decision": "skipped",
+          "dependencies_changed": false,
+          "discarded": 2,
+          "flags": [
+            "-std=gnu++17"
+          ],
+          "selected": true,
+          "stored": 2,
+          "visits": 1
+        },
+        "creator20": {
+          "assembly_changed": false,
+          "consumer": "3b15e3035b3a5b8b7e89132aaea1cdd24889b2fde25486c00609d6be92533966",
+          "decision": "miss",
+          "dependencies_changed": false,
+          "discarded": 5,
+          "flags": [
+            "-std=gnu++20"
+          ],
+          "selected": false,
+          "stored": 5,
+          "visits": 1
+        }
+      },
+      "header": "QtCore/qmath.h",
+      "line": 339,
+      "new": 2,
+      "offset": 7587,
+      "old": 1
+    },
+    "queue": {
+      "after": "65c66bab22ed1ca36c50c4765852c2ab0d5ddae8257f89940f4de95d67adbd6e",
+      "before": "d933bdcf4e3ebf0c8bfb593ff22d66bf41152a56bf6a8b418f05ad3a31f62bf3",
+      "cases": {
+        "disabled": {
+          "assembly_changed": false,
+          "consumer": "62f2a3593312fcee9118d1f91f9a494dfc404165cb4cb8360cc16e3f725facb5",
+          "decision": "miss",
+          "dependencies_changed": false,
+          "discarded": 12,
+          "flags": [
+            "-std=gnu++20",
+            "-DQT_NO_CONCURRENT"
+          ],
+          "selected": false,
+          "stored": 0,
+          "visits": 2
+        },
+        "enabled": {
+          "assembly_changed": true,
+          "consumer": "62f2a3593312fcee9118d1f91f9a494dfc404165cb4cb8360cc16e3f725facb5",
+          "decision": "miss",
+          "dependencies_changed": false,
+          "discarded": 8,
+          "flags": [
+            "-std=gnu++20"
+          ],
+          "selected": false,
+          "stored": 0,
+          "visits": 2
+        }
+      },
+      "header": "QtConcurrent/qtconcurrentreducekernel.h",
+      "line": 50,
+      "new": 21,
+      "offset": 1247,
+      "old": 20
+    },
+    "reporter": {
+      "after": "fb1d24329748ec67445005af6e82640cc7e0c779df72c90f30e795e4defe1a52",
+      "before": "c81b6773b6093176176df85e88a159681275b924efe6f26b824663304f95dacf",
+      "cases": {
+        "disabled": {
+          "assembly_changed": false,
+          "consumer": "0e8b89838b90cced172ae26431d68902cba3a7a48470640261bee724ae31c5cc",
+          "decision": "skipped",
+          "dependencies_changed": false,
+          "discarded": 6,
+          "flags": [
+            "-std=gnu++20",
+            "-DQT_NO_CONCURRENT"
+          ],
+          "selected": true,
+          "stored": 6,
+          "visits": 1
+        },
+        "enabled": {
+          "assembly_changed": true,
+          "consumer": "0e8b89838b90cced172ae26431d68902cba3a7a48470640261bee724ae31c5cc",
+          "decision": "miss",
+          "dependencies_changed": false,
+          "discarded": 6,
+          "flags": [
+            "-std=gnu++20"
+          ],
+          "selected": false,
+          "stored": 0,
+          "visits": 2
+        }
+      },
+      "header": "QtConcurrent/qtconcurrentiteratekernel.h",
+      "line": 73,
+      "new": 5,
+      "offset": 1868,
+      "old": 4
+    }
+  },
+  "format": 1,
+  "images": {
+    "base": "83e5c4d33288bdd44e52959863e289d4a68a232babf2ef6d59b78c953a298c0e",
+    "trace": "e813f6c4da9e97c752ed43e0ffeba5b7d8ebe711d43f607de9f6055b78b69eba"
+  },
+  "inputs": {
+    "creator": {
+      "count": 53,
+      "digest": "bc93b0dd8562f9e469708891dfbb4446c344016cc7d7aea6a29de5b450c05108",
+      "feature_defines": 0
+    },
+    "qt": {
+      "count": 429,
+      "digest": "e1766d5138109c5e43bfd0952e1ad675bf1276d995728b20e8db14e41ef8b978",
+      "feature_defines": 129
+    }
+  },
+  "qt": "6.8.2",
+  "scripts": {
+    "direct.py": "dfd2320dca7245726c3598032feb4a957986946485aa474f60244b191fac488a",
+    "generate.py": "4e32e8ca38979765015267266156aa57496a9ee1dbfa2eb269026718741d8797",
+    "lookups.inc": "56c00238078174af96540ee88478303e827be1b99e47eb4c0eb7de2902ad51dc",
+    "probe.py": "09929f16e5fbc8c4535ca6ebf2b80b5b12611d4220639efd761aebb02202150c",
+    "regions.inc": "5d7309416f8f9265332a90c82e152cd728a974ab68537f7f2b30a290dc644409",
+    "store.py": "28e79e2366073b31f4d081dbfaf5418b89a6197cfb11a6e2478a23a54bce4e75",
+    "trial.py": "703ba21f9de72914810f4376a79611b55ee519e9ef4ed7b7fe64c73c8dbce889"
+  },
+  "target": "x86_64-linux-gnu",
+  "units": {
+    "changestatecommand.cpp": {
+      "groups": {
+        "creator": {
+          "eligible": {},
+          "headers": 3,
+          "rejected": {
+            "no_decimal": 3
+          }
+        },
+        "qt": {
+          "eligible": {
+            "QtCore/qalgorithms.h": 32,
+            "QtCore/qarraydata.h": 1,
+            "QtCore/qmath.h": 5
+          },
+          "headers": 113,
+          "rejected": {
+            "complex_source": 7,
+            "decimal_bounds": 1,
+            "multiple_or_unknown": 14,
+            "no_decimal": 88
+          }
+        }
+      },
+      "source": "3b15e3035b3a5b8b7e89132aaea1cdd24889b2fde25486c00609d6be92533966"
+    },
+    "debugoutputcommand.cpp": {
+      "groups": {
+        "creator": {
+          "eligible": {},
+          "headers": 1,
+          "rejected": {
+            "no_decimal": 1
+          }
+        },
+        "qt": {
+          "eligible": {
+            "QtCore/qalgorithms.h": 32,
+            "QtCore/qarraydata.h": 1,
+            "QtCore/qmath.h": 5
+          },
+          "headers": 108,
+          "rejected": {
+            "complex_source": 7,
+            "decimal_bounds": 2,
+            "multiple_or_unknown": 9,
+            "no_decimal": 87
+          }
+        }
+      },
+      "source": "f5f1114fd4879d6065653dedfd71e29b09227ac340ea5178688c4ee2fc97dfa9"
+    },
+    "imagecontainer.cpp": {
+      "groups": {
+        "creator": {
+          "eligible": {},
+          "headers": 2,
+          "rejected": {
+            "no_decimal": 2
+          }
+        },
+        "qt": {
+          "eligible": {
+            "QtCore/qalgorithms.h": 32,
+            "QtCore/qarraydata.h": 1,
+            "QtCore/qcoreapplication_platform.h": 1,
+            "QtCore/qmath.h": 5,
+            "QtGui/qrgba64.h": 8
+          },
+          "headers": 143,
+          "rejected": {
+            "complex_source": 9,
+            "decimal_bounds": 2,
+            "multiple_or_unknown": 11,
+            "no_decimal": 116
+          }
+        }
+      },
+      "source": "de7d079be5d433e8a667be2192bd08b88d2e6ab8ed1744f4748acbf98b6c224a"
+    },
+    "instancecontainer.cpp": {
+      "groups": {
+        "creator": {
+          "eligible": {},
+          "headers": 2,
+          "rejected": {
+            "no_decimal": 2
+          }
+        },
+        "qt": {
+          "eligible": {
+            "QtCore/qalgorithms.h": 32,
+            "QtCore/qarraydata.h": 1,
+            "QtCore/qmath.h": 5
+          },
+          "headers": 107,
+          "rejected": {
+            "complex_source": 6,
+            "decimal_bounds": 1,
+            "multiple_or_unknown": 11,
+            "no_decimal": 86
+          }
+        }
+      },
+      "source": "e6fe1afcbe57488136698c08de4818a2289c408597623d604fb6a9f003e9aedb"
+    }
+  }
+}
