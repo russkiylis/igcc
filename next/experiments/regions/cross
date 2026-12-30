@@ -1,0 +1,59 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Native Darwin arm64 hosts generating Linux x86-64 assembly for tests.
+set -euo pipefail
+umask 077
+test "$#" -eq 2 || { echo "usage: bash cross GCC-16.2.0.tar.xz NEW-FOLDER" >&2; exit 2; }
+here=$(cd "$(dirname "$0")" && pwd -P)
+top=$(cd "$here/../../.." && pwd -P)
+case "$(uname -sm)" in "Darwin arm64") ;; *) exit 2;; esac
+prefix=${BREW_OPT:-/opt/homebrew/opt}
+jobs=${JOBS:-3}
+[[ $jobs =~ ^[1-8]$ && -d "$prefix/gmp" && -d "$prefix/mpfr" && -d "$prefix/libmpc" ]]
+export LC_ALL=C
+archive=$(cd "$(dirname "$1")" && pwd -P)/$(basename "$1")
+test -f "$archive"
+test "$(shasum -a 256 <"$archive" | cut -d' ' -f1)" = e6738e29597f733270731aa90600f37ffdc045079dfc27ec7e8192cc81085c3e
+mkdir -- "$2"
+cd "$2"
+root=$(pwd -P)
+[[ $root =~ ^/[[:alnum:]_./-]+$ && $here =~ ^/[[:alnum:]_./-]+$ ]]
+mkdir tmp obj src
+export TMPDIR="$root/tmp"
+tar -xf "$archive" -C src --strip-components=1 --no-same-owner \
+    --exclude='*/gcc/testsuite/*' --exclude='*/libstdc++-v3/testsuite/*' \
+    --exclude='*/libstdc++-v3/doc/*' --exclude='*/libgo/*' \
+    --exclude='*/libphobos/*' --exclude='*/libgrust/*'
+tar -xf "$archive" -C src --strip-components=1 --no-same-owner gcc-16.2.0/gcc/testsuite/selftests
+while read -r sha name; do
+    cp "$top/compiler/exp2/$name" "src/$name"
+done <"$top/next/patches/after.sha256"
+(cd src && shasum -a 256 -c "$top/next/patches/after.sha256")
+(
+    cd obj
+    ../src/configure --prefix="$root/local" --target=x86_64-linux-gnu \
+      --enable-languages=c,c++ --disable-bootstrap --disable-multilib \
+      --disable-werror --disable-shared --disable-libcc1 --disable-lto --disable-nls \
+      --disable-plugin --enable-checking=release --disable-libsanitizer \
+      --disable-libphobos --disable-libgomp --disable-libquadmath --without-headers \
+      --with-gcc-major-version-only --enable-default-pie --enable-gnu-unique-object \
+      --with-system-zlib --with-gnu-as --with-gnu-ld --without-isl --without-zstd \
+      --with-gmp="$prefix/gmp" --with-mpfr="$prefix/mpfr" --with-mpc="$prefix/libmpc" \
+      CC=/usr/bin/clang CXX=/usr/bin/clang++ CFLAGS="-O2 -g0" CXXFLAGS="-O2 -g0" >../configure.log 2>&1
+    make -j"$jobs" all-libiberty all-build-libiberty >../libiberty.log 2>&1
+    # arm64 Darwin generates position-independent code already. GCC can
+    # request a separate pic/ copy even when libiberty didn't need to make it.
+    for d in libiberty build-*/libiberty; do
+        if [[ -f "$d/libiberty.a" && ! -e "$d/pic/libiberty.a" ]]; then
+            mkdir -p "$d/pic"
+            ln -s ../libiberty.a "$d/pic/libiberty.a"
+        fi
+    done
+    make -j"$jobs" all-gcc >../build.log 2>&1
+)
+test -x obj/gcc/cc1plus
+python3 -B "$here/generate.py" src trace
+common=(-j"$jobs" -f Makefile -f "$here/probe.mk" OUT="$root/trace" CXXFLAGS="-O2 -g0" CFLAGS="-O2 -g0")
+make -C obj/libcpp "${common[@]}" PART=cpp regions-cpp >trace/build.log 2>&1
+make -C obj/gcc "${common[@]}" PART=gcc CPPLIB="$root/trace/libcpp.a" regions-cxx >>trace/build.log 2>&1
+python3 -B "$here/probe_regions.py" "$root/obj/gcc/cc1plus" "$root/trace/cc1plus"
