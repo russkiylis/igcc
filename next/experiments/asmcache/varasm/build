@@ -1,0 +1,45 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Private Debian relink from existing GCC native objects, no install.
+set -euo pipefail
+umask 077
+test "$#" -eq 2 || test "$#" -eq 3
+mode=${3:-trace}
+[[ "$mode" == base || "$mode" == trace ]]
+export LC_ALL=C
+unset IGCC_EXPERIMENT_REGIONS IGCC_EXPERIMENT_SEARCH IGCC_EXPERIMENT_FEATURES
+unset IGCC_VARASM_LOG GCC_EXEC_PREFIX COMPILER_PATH LIBRARY_PATH
+here=$(dirname "$(realpath "$0")")
+work=$(realpath "$1")
+out=$(realpath -m "$2")
+native="$work/native"
+prefix=/usr/lib/igcc/toolchains/16
+jobs=${JOBS:-2}
+test "$EUID" -ne 0 && test -s "$native/compiler.profdata" || exit 2
+test -x "$native/optimized/gcc/cc1plus"
+[[ $jobs =~ ^([1-9]|1[0-2])$ && $work =~ ^/[[:alnum:]_./-]+$ && $out =~ ^/[[:alnum:]_./-]+$ ]]
+[[ "$out" != "$native"/* && "$out" != "$work/src-igcc"/* ]]
+test ! -e "$2" && test ! -L "$2" || exit 2
+test "$("$prefix/bin/g++" -dumpmachine)" = x86_64-linux-gnu
+test "$("$prefix/bin/g++" -dumpfullversion)" = 16.2.0
+mkdir "$out"
+options=()
+if [[ "$mode" == base ]]; then options+=(--base); fi
+python3 -B "$here/generate.py" "$work/src-igcc" "$out/varasm.cc" "${options[@]}"
+export TMPDIR="$out"
+mkdir "$out/thin-cache"
+if test -d "$native/thin-cache"; then
+  cp -a --reflink=auto "$native/thin-cache/." "$out/thin-cache/"
+fi
+flags="-O3 -g0 -march=x86-64 -mtune=generic -fno-semantic-interposition -fprofile-use=$native/compiler.profdata -flto=thin -ffunction-sections -fdata-sections"
+link="-fuse-ld=lld-19 -Wl,--emit-relocs,--threads=$jobs,--thinlto-jobs=$jobs,--thinlto-cache-dir=$out/thin-cache"
+common=(-j"$jobs" -f Makefile -f "$here/../../backend.mk" -o Makefile -o mddeps.mk DEPFILES=
+        OUT="$out" CC=clang-19 CXX=clang++-19 CFLAGS="$flags" CXXFLAGS="$flags" LDFLAGS="$link")
+make -C "$native/optimized/gcc" "${common[@]}" UNIT=varasm replace-cxx >"$out/build.log" 2>&1 || {
+  grep -m5 -E 'error:|undefined symbol' "$out/build.log" | cut -c1-220 || true
+  exit 1
+}
+printf '#!/bin/sh\nexec %s/bin/g++ -B%s/ "$@"\n' "$prefix" "$out" >"$out/cxx"
+chmod 700 "$out/cxx"
+test "$("$out/cxx" -print-prog-name=cc1plus)" = "$out/cc1plus"
+(cd "$out" && sha256sum varasm.cc varasm.o cc1plus cxx "$native/compiler.profdata" | tee binary.sha256)

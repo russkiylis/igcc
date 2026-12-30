@@ -4,6 +4,8 @@ Can a fresh GCC process safely use the previous edit as its starting point?
 This experiment checks one specific sequence in Qt Creator 16.0.1.
 [По-русски](#по-русски)
 
+Follow-up tests cover [the gaps between skipped functions](sections/), [how GCC allocates constant labels](varasm/) and [when changing an ELF symbol reference produces the wrong object](matrix/).
+
 | Generation | `src/plugins/lua/bindings/settings.cpp` | Prior snapshot |
 |---|---|---|
 | A | Original file | None |
@@ -145,6 +147,8 @@ includes a full new recording, rechecking inputs and writing the snapshot.
 and the separate verification commands are outside that total.
 
 ## По-русски
+
+В следующих опытах проверяем [промежутки между пропущенными функциями](sections/), [нумерацию констант GCC](varasm/) и [ошибки при замене ссылки на символ ELF](matrix/).
 
 Проверяем, сможет ли новый процесс GCC использовать сохранённый результат
 предыдущей правки. Берём `src/plugins/lua/bindings/settings.cpp` из Qt Creator

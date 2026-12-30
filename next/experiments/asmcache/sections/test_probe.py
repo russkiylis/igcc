@@ -35,10 +35,56 @@ class Intervals(TestCase):
                 p.compare(self.base, self.raw, log, self.stats)
 
     def test_reader(self):
-        self.assertEqual(len({p.generate(k) for k in p.MODES}), 3)
-        self.assertIn(b"in_section = nullptr;", p.generate("forget"))
-        for mode in p.MODES:
-            self.assertIn(b"guard partial assembly", p.generate(mode))
+        images = {k:p.generate(k,{3,5}) for k in p.MODES}
+        self.assertEqual(len(set(images.values())), 4)
+        self.assertIn(b"in_section = nullptr;", images["forget"])
+        self.assertIn(b"case 3:", images["pool"])
+        self.assertIn(b"case 5:", images["pool"])
+        self.assertEqual(p.digest(images["forget"]),
+                         "61331ed60785dd4d885fc5283625d771f52064eb208eb1848f3034446b424657")
+        for data in images.values():
+            self.assertIn(b"guard partial assembly", data)
+        for bad in (None,(),{0},{True},{-1},{"3"},{1000001}):
+            with self.assertRaises(ValueError):
+                p.generate("pool",bad)
+
+    def test_selection(self):
+        a = b"\t.long\t.LC4\n"
+        b = b".LC4:\n\t.long\t4\n"
+        c = b".LC99:\n"
+        # A reference and a label that falls in a gap must both be ignored.
+        self.base.assembly = a+c+b+c+a
+        size = len(a)+len(c)
+        self.base.index=[(0,len(a)),(size,size+len(b)),(size+len(b)+len(c),len(self.base.assembly))]
+        self.assertEqual(p.constants(self.base,0),{2})
+        for through in (1,2):
+            with self.assertRaises(ValueError):
+                p.constants(self.base,through)
+
+    def test_projection(self):
+        marks = b"2 6 6\n3 24 25\n"
+        data = self.start+self.gap+b"Z"+p.POISON+b"end"
+        reduced, rows, proof = p.project(self.base,data,marks,self.stats,{3})
+        self.assertEqual((reduced,rows),(self.raw,b"2 6\n3 24\n"))
+        self.assertEqual((proof["compiled"],proof["skipped"],proof["bytes"]),(1,1,1))
+        self.assertIsNone(p.compare(self.base,reduced,rows,self.stats)["first"])
+        self.assertTrue(p.anchored.tail(self.base,reduced,dict(self.stats,old_cut=1))["equal"])
+        _, _, changed = p.project(self.base,data.replace(b"Z",b"X"),marks,self.stats,{3})
+        good = p.compare(self.base,reduced,rows,self.stats)
+        self.assertTrue(p.accepted(dict(self.stats,pool=proof),good))
+        self.assertFalse(p.accepted(dict(self.stats,pool=changed),good))
+        self.assertEqual(changed["first"]["index"],3)
+        self.assertEqual(p.category(b".LC752:",b".LC333:"),"LC-LC")
+        self.assertEqual(p.category(b".LFB222:",b".LFB111:"),"LFB-LFB")
+        self.assertTrue(p.accepted(self.stats,good))
+        self.assertFalse(p.accepted(self.stats,dict(good,differences={"LC-LC":1})))
+        for bad in (marks[:-4],marks[::-1],b"2 6 6\n3 24 24\n",b"2 6 6\n3 3 4\n",
+                    b"2 6 6\n3 24 26\n",b"2 6 6\n3 24 25\n4 25 25\n"):
+            with self.assertRaises(ValueError):
+                p.project(self.base,data,bad,self.stats,{3})
+        for frames in ({2},{3,4},set()):
+            with self.assertRaises(ValueError):
+                p.project(self.base,data,marks,self.stats,frames)
 
 
 if __name__ == "__main__":
