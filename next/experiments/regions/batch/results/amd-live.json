@@ -1,0 +1,966 @@
+{
+  "commands": {
+    "commands/changestatecommand.cpp": {
+      "base": "1fa2aa5d7e7606ca96d255a8866ac38dde95c3eab31d82525921f63aa1228f9d",
+      "trial": "1ef40a1978f69cc0a8fe373cb327b16b11a3c96f3424e096844a6a91578e4298"
+    },
+    "commands/debugoutputcommand.cpp": {
+      "base": "b7cebc2d96b8ad09ebf79249e566d0c2ab8aa0acebba63d9b06d58851e48c370",
+      "trial": "792fb33643b735e8da2123344940242f3ea9d2b32bf1896521f1d7c2265d2688"
+    },
+    "container/imagecontainer.cpp": {
+      "base": "802a65f5838f71272d0a8bd00054db468fca9070799551d1517dae32e7ba87c8",
+      "trial": "4404e78450a9b3458ce9b07a68aa2ca52f9614287baed8fb05d419182713ba2a"
+    },
+    "container/instancecontainer.cpp": {
+      "base": "a80a2e3ce16323b03894149dd2ddad4cfa8a354a2e0755f0f3d21ede7638d127",
+      "trial": "7e9d73444515e21339c7000f75fa4b69dbe56d369e2bdd66437c7750f965ba5c"
+    }
+  },
+  "cwd": "f178d3b19afe336061bae587bf41cc7deff2d00fc17efa2c99ba5db11f286524",
+  "images": {
+    "base": "2e62b9ecc46f9b11defb5c8aa32aaa11ddfef058d840f1ff02c6532a78bbd3c9",
+    "base_cc1plus": "ab9964d15bd4456932677cda84ece4db71acb7e898d151610fdbc2aab0d1413c",
+    "trace": "5a788dfa656f17673f9148ec116925b316c2b5f17424413a016eb0806e5460f9",
+    "trace_cc1plus": "879266809b2ac5b4214e3bbc043098020ded676e9cd43c8f770c93573fefa11a"
+  },
+  "inputs": {
+    "commands/changestatecommand.cpp": "3b15e3035b3a5b8b7e89132aaea1cdd24889b2fde25486c00609d6be92533966",
+    "commands/debugoutputcommand.cpp": "f5f1114fd4879d6065653dedfd71e29b09227ac340ea5178688c4ee2fc97dfa9",
+    "container/imagecontainer.cpp": "de7d079be5d433e8a667be2192bd08b88d2e6ab8ed1744f4748acbf98b6c224a",
+    "container/instancecontainer.cpp": "e6fe1afcbe57488136698c08de4818a2289c408597623d604fb6a9f003e9aedb"
+  },
+  "kind": "object",
+  "pairs": 2,
+  "schema": 1,
+  "scope": "direct.get+publish",
+  "scripts": {
+    "direct.py": "dfd2320dca7245726c3598032feb4a957986946485aa474f60244b191fac488a",
+    "live.py": "49607dda5d6aa435ae535c51e17b184a94fe0a0dccb376a0ca91cf15d16ba33d",
+    "shared.py": "1f53d26bbe166a01134d4ffc981e5f955f4ca5d9c3f3d7ed6cea37bf787e99f7",
+    "store.py": "28e79e2366073b31f4d081dbfaf5418b89a6197cfb11a6e2478a23a54bce4e75",
+    "trial.py": "703ba21f9de72914810f4376a79611b55ee519e9ef4ed7b7fe64c73c8dbce889"
+  },
+  "series": [
+    {
+      "mode": "original",
+      "versions": [
+        {
+          "amount": 311,
+          "candidate_ns": 4690646049,
+          "get_checks": 0,
+          "inspection_ns": 0,
+          "lookup_ns": 483805,
+          "outputs": [
+            {
+              "control_ns": 1036001337,
+              "decision": "miss",
+              "deps": "cb78ea9f1fbb10efd0bff54ef489ff0173760b5daae34aa8c090233bc64f476e",
+              "fill_checks": 1,
+              "output": "4e2dfd95d633dadc3bdc106dc37d314534e67a234c076e6cac8c07320da38079",
+              "publish_ns": 1118154035,
+              "trace_ns": 1075272856
+            },
+            {
+              "control_ns": 1081307150,
+              "decision": "miss",
+              "deps": "2a7bf6333cec82898d1b93b2b24dc9f2fbf60d0e11ca3ad1dfb46a88772a0bc8",
+              "fill_checks": 1,
+              "output": "62c8499604b72c3d6d69f6e33f0ef13b7357ad8e7700c5c84127b65c11e89a1f",
+              "publish_ns": 1162947736,
+              "trace_ns": 1119935914
+            },
+            {
+              "control_ns": 1047754308,
+              "decision": "miss",
+              "deps": "6512356217afe96c2d8c7249759920024ae102132c3748f44ac5a6767de80835",
+              "fill_checks": 1,
+              "output": "ce6a75a4336b25f35eb52efe146fe3d2954674693d71b66c39ee36d4d7683ad2",
+              "publish_ns": 1126151078,
+              "trace_ns": 1084239880
+            },
+            {
+              "control_ns": 1201162453,
+              "decision": "miss",
+              "deps": "e269306f19410a54a460b662201799810365cd9a597994a8c78162f44d027473",
+              "fill_checks": 1,
+              "output": "7d572349a147f3da473f2b0149626070022c965d921f670d56bd4c2956997b30",
+              "publish_ns": 1282909395,
+              "trace_ns": 1239106139
+            }
+          ]
+        },
+        {
+          "amount": 317,
+          "candidate_ns": 1234830806,
+          "get_checks": 3,
+          "inspection_ns": 100745398,
+          "lookup_ns": 115206368,
+          "outputs": [
+            {
+              "control_ns": 1038884105,
+              "decision": "miss",
+              "deps": "cb78ea9f1fbb10efd0bff54ef489ff0173760b5daae34aa8c090233bc64f476e",
+              "fill_checks": 1,
+              "output": "b621086c1986f1499eb4babdf145ff9a79a9b0f680a8e99b6797ca6ab17e5249",
+              "publish_ns": 1117026693,
+              "trace_ns": 1074529631
+            },
+            {
+              "control_ns": 1083803280,
+              "decision": "skipped",
+              "deps": "2a7bf6333cec82898d1b93b2b24dc9f2fbf60d0e11ca3ad1dfb46a88772a0bc8",
+              "fill_checks": 0,
+              "output": "62c8499604b72c3d6d69f6e33f0ef13b7357ad8e7700c5c84127b65c11e89a1f",
+              "publish_ns": 837745,
+              "trace_ns": 0
+            },
+            {
+              "control_ns": 1048252364,
+              "decision": "skipped",
+              "deps": "6512356217afe96c2d8c7249759920024ae102132c3748f44ac5a6767de80835",
+              "fill_checks": 0,
+              "output": "ce6a75a4336b25f35eb52efe146fe3d2954674693d71b66c39ee36d4d7683ad2",
+              "publish_ns": 783683,
+              "trace_ns": 0
+            },
+            {
+              "control_ns": 1201198448,
+              "decision": "skipped",
+              "deps": "e269306f19410a54a460b662201799810365cd9a597994a8c78162f44d027473",
+              "fill_checks": 0,
+              "output": "7d572349a147f3da473f2b0149626070022c965d921f670d56bd4c2956997b30",
+              "publish_ns": 976317,
+              "trace_ns": 0
+            }
+          ]
+        },
+        {
+          "amount": 421,
+          "candidate_ns": 1234223101,
+          "get_checks": 3,
+          "inspection_ns": 101033820,
+          "lookup_ns": 115442759,
+          "outputs": [
+            {
+              "control_ns": 1039926649,
+              "decision": "miss",
+              "deps": "cb78ea9f1fbb10efd0bff54ef489ff0173760b5daae34aa8c090233bc64f476e",
+              "fill_checks": 1,
+              "output": "176ab208dec963560e960ba50fc165a6b964599a2caa330597b377175c01cf37",
+              "publish_ns": 1116173681,
+              "trace_ns": 1073855123
+            },
+            {
+              "control_ns": 1082189597,
+              "decision": "skipped",
+              "deps": "2a7bf6333cec82898d1b93b2b24dc9f2fbf60d0e11ca3ad1dfb46a88772a0bc8",
+              "fill_checks": 0,
+              "output": "62c8499604b72c3d6d69f6e33f0ef13b7357ad8e7700c5c84127b65c11e89a1f",
+              "publish_ns": 825923,
+              "trace_ns": 0
+            },
+            {
+              "control_ns": 1048261317,
+              "decision": "skipped",
+              "deps": "6512356217afe96c2d8c7249759920024ae102132c3748f44ac5a6767de80835",
+              "fill_checks": 0,
+              "output": "ce6a75a4336b25f35eb52efe146fe3d2954674693d71b66c39ee36d4d7683ad2",
+              "publish_ns": 788852,
+              "trace_ns": 0
+            },
+            {
+              "control_ns": 1201273317,
+              "decision": "skipped",
+              "deps": "e269306f19410a54a460b662201799810365cd9a597994a8c78162f44d027473",
+              "fill_checks": 0,
+              "output": "7d572349a147f3da473f2b0149626070022c965d921f670d56bd4c2956997b30",
+              "publish_ns": 991886,
+              "trace_ns": 0
+            }
+          ]
+        },
+        {
+          "amount": 597,
+          "candidate_ns": 1236458762,
+          "get_checks": 3,
+          "inspection_ns": 100987388,
+          "lookup_ns": 115353304,
+          "outputs": [
+            {
+              "control_ns": 1039539506,
+              "decision": "miss",
+              "deps": "cb78ea9f1fbb10efd0bff54ef489ff0173760b5daae34aa8c090233bc64f476e",
+              "fill_checks": 1,
+              "output": "61f2c5defa9e0a95e1157995f0ffd418d40dfc7812e0b336052219e8b35687dc",
+              "publish_ns": 1118523314,
+              "trace_ns": 1075951972
+            },
+            {
+              "control_ns": 1080379357,
+              "decision": "skipped",
+              "deps": "2a7bf6333cec82898d1b93b2b24dc9f2fbf60d0e11ca3ad1dfb46a88772a0bc8",
+              "fill_checks": 0,
+              "output": "62c8499604b72c3d6d69f6e33f0ef13b7357ad8e7700c5c84127b65c11e89a1f",
+              "publish_ns": 836743,
+              "trace_ns": 0
+            },
+            {
+              "control_ns": 1047121561,
+              "decision": "skipped",
+              "deps": "6512356217afe96c2d8c7249759920024ae102132c3748f44ac5a6767de80835",
+              "fill_checks": 0,
+              "output": "ce6a75a4336b25f35eb52efe146fe3d2954674693d71b66c39ee36d4d7683ad2",
+              "publish_ns": 775366,
+              "trace_ns": 0
+            },
+            {
+              "control_ns": 1200312551,
+              "decision": "skipped",
+              "deps": "e269306f19410a54a460b662201799810365cd9a597994a8c78162f44d027473",
+              "fill_checks": 0,
+              "output": "7d572349a147f3da473f2b0149626070022c965d921f670d56bd4c2956997b30",
+              "publish_ns": 970035,
+              "trace_ns": 0
+            }
+          ]
+        },
+        {
+          "amount": 311,
+          "candidate_ns": 156392972,
+          "get_checks": 4,
+          "inspection_ns": 134469972,
+          "lookup_ns": 152890527,
+          "outputs": [
+            {
+              "control_ns": 1038815596,
+              "decision": "exact",
+              "deps": "cb78ea9f1fbb10efd0bff54ef489ff0173760b5daae34aa8c090233bc64f476e",
+              "fill_checks": 0,
+              "output": "4e2dfd95d633dadc3bdc106dc37d314534e67a234c076e6cac8c07320da38079",
+              "publish_ns": 812136,
+              "trace_ns": 0
+            },
+            {
+              "control_ns": 1079007639,
+              "decision": "exact",
+              "deps": "2a7bf6333cec82898d1b93b2b24dc9f2fbf60d0e11ca3ad1dfb46a88772a0bc8",
+              "fill_checks": 0,
+              "output": "62c8499604b72c3d6d69f6e33f0ef13b7357ad8e7700c5c84127b65c11e89a1f",
+              "publish_ns": 845399,
+              "trace_ns": 0
+            },
+            {
+              "control_ns": 1046867901,
+              "decision": "exact",
+              "deps": "6512356217afe96c2d8c7249759920024ae102132c3748f44ac5a6767de80835",
+              "fill_checks": 0,
+              "output": "ce6a75a4336b25f35eb52efe146fe3d2954674693d71b66c39ee36d4d7683ad2",
+              "publish_ns": 798932,
+              "trace_ns": 0
+            },
+            {
+              "control_ns": 1199145248,
+              "decision": "exact",
+              "deps": "e269306f19410a54a460b662201799810365cd9a597994a8c78162f44d027473",
+              "fill_checks": 0,
+              "output": "7d572349a147f3da473f2b0149626070022c965d921f670d56bd4c2956997b30",
+              "publish_ns": 1045978,
+              "trace_ns": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "shared",
+      "versions": [
+        {
+          "amount": 311,
+          "candidate_ns": 4690026070,
+          "get_checks": 0,
+          "inspection_ns": 0,
+          "lookup_ns": 457646,
+          "outputs": [
+            {
+              "control_ns": 1035924806,
+              "decision": "miss",
+              "deps": "cb78ea9f1fbb10efd0bff54ef489ff0173760b5daae34aa8c090233bc64f476e",
+              "fill_checks": 1,
+              "output": "4e2dfd95d633dadc3bdc106dc37d314534e67a234c076e6cac8c07320da38079",
+              "publish_ns": 1116508721,
+              "trace_ns": 1074420413
+            },
+            {
+              "control_ns": 1080927258,
+              "decision": "miss",
+              "deps": "2a7bf6333cec82898d1b93b2b24dc9f2fbf60d0e11ca3ad1dfb46a88772a0bc8",
+              "fill_checks": 1,
+              "output": "62c8499604b72c3d6d69f6e33f0ef13b7357ad8e7700c5c84127b65c11e89a1f",
+              "publish_ns": 1160383930,
+              "trace_ns": 1118576834
+            },
+            {
+              "control_ns": 1046568086,
+              "decision": "miss",
+              "deps": "6512356217afe96c2d8c7249759920024ae102132c3748f44ac5a6767de80835",
+              "fill_checks": 1,
+              "output": "ce6a75a4336b25f35eb52efe146fe3d2954674693d71b66c39ee36d4d7683ad2",
+              "publish_ns": 1126137726,
+              "trace_ns": 1084263344
+            },
+            {
+              "control_ns": 1199650704,
+              "decision": "miss",
+              "deps": "e269306f19410a54a460b662201799810365cd9a597994a8c78162f44d027473",
+              "fill_checks": 1,
+              "output": "7d572349a147f3da473f2b0149626070022c965d921f670d56bd4c2956997b30",
+              "publish_ns": 1286538047,
+              "trace_ns": 1242723268
+            }
+          ]
+        },
+        {
+          "amount": 317,
+          "candidate_ns": 1180529935,
+          "get_checks": 3,
+          "inspection_ns": 46553637,
+          "lookup_ns": 61164732,
+          "outputs": [
+            {
+              "control_ns": 1038802504,
+              "decision": "miss",
+              "deps": "cb78ea9f1fbb10efd0bff54ef489ff0173760b5daae34aa8c090233bc64f476e",
+              "fill_checks": 1,
+              "output": "b621086c1986f1499eb4babdf145ff9a79a9b0f680a8e99b6797ca6ab17e5249",
+              "publish_ns": 1116699452,
+              "trace_ns": 1074340609
+            },
+            {
+              "control_ns": 1081726673,
+              "decision": "skipped",
+              "deps": "2a7bf6333cec82898d1b93b2b24dc9f2fbf60d0e11ca3ad1dfb46a88772a0bc8",
+              "fill_checks": 0,
+              "output": "62c8499604b72c3d6d69f6e33f0ef13b7357ad8e7700c5c84127b65c11e89a1f",
+              "publish_ns": 836953,
+              "trace_ns": 0
+            },
+            {
+              "control_ns": 1047757740,
+              "decision": "skipped",
+              "deps": "6512356217afe96c2d8c7249759920024ae102132c3748f44ac5a6767de80835",
+              "fill_checks": 0,
+              "output": "ce6a75a4336b25f35eb52efe146fe3d2954674693d71b66c39ee36d4d7683ad2",
+              "publish_ns": 789663,
+              "trace_ns": 0
+            },
+            {
+              "control_ns": 1199966779,
+              "decision": "skipped",
+              "deps": "e269306f19410a54a460b662201799810365cd9a597994a8c78162f44d027473",
+              "fill_checks": 0,
+              "output": "7d572349a147f3da473f2b0149626070022c965d921f670d56bd4c2956997b30",
+              "publish_ns": 1039135,
+              "trace_ns": 0
+            }
+          ]
+        },
+        {
+          "amount": 421,
+          "candidate_ns": 1177789517,
+          "get_checks": 3,
+          "inspection_ns": 46101126,
+          "lookup_ns": 60698062,
+          "outputs": [
+            {
+              "control_ns": 1037480597,
+              "decision": "miss",
+              "deps": "cb78ea9f1fbb10efd0bff54ef489ff0173760b5daae34aa8c090233bc64f476e",
+              "fill_checks": 1,
+              "output": "176ab208dec963560e960ba50fc165a6b964599a2caa330597b377175c01cf37",
+              "publish_ns": 1114464117,
+              "trace_ns": 1072100280
+            },
+            {
+              "control_ns": 1080156093,
+              "decision": "skipped",
+              "deps": "2a7bf6333cec82898d1b93b2b24dc9f2fbf60d0e11ca3ad1dfb46a88772a0bc8",
+              "fill_checks": 0,
+              "output": "62c8499604b72c3d6d69f6e33f0ef13b7357ad8e7700c5c84127b65c11e89a1f",
+              "publish_ns": 838505,
+              "trace_ns": 0
+            },
+            {
+              "control_ns": 1062627675,
+              "decision": "skipped",
+              "deps": "6512356217afe96c2d8c7249759920024ae102132c3748f44ac5a6767de80835",
+              "fill_checks": 0,
+              "output": "ce6a75a4336b25f35eb52efe146fe3d2954674693d71b66c39ee36d4d7683ad2",
+              "publish_ns": 788641,
+              "trace_ns": 0
+            },
+            {
+              "control_ns": 1201464680,
+              "decision": "skipped",
+              "deps": "e269306f19410a54a460b662201799810365cd9a597994a8c78162f44d027473",
+              "fill_checks": 0,
+              "output": "7d572349a147f3da473f2b0149626070022c965d921f670d56bd4c2956997b30",
+              "publish_ns": 1000192,
+              "trace_ns": 0
+            }
+          ]
+        },
+        {
+          "amount": 597,
+          "candidate_ns": 1180001056,
+          "get_checks": 3,
+          "inspection_ns": 46166265,
+          "lookup_ns": 60671196,
+          "outputs": [
+            {
+              "control_ns": 1036390183,
+              "decision": "miss",
+              "deps": "cb78ea9f1fbb10efd0bff54ef489ff0173760b5daae34aa8c090233bc64f476e",
+              "fill_checks": 1,
+              "output": "61f2c5defa9e0a95e1157995f0ffd418d40dfc7812e0b336052219e8b35687dc",
+              "publish_ns": 1116726046,
+              "trace_ns": 1073667579
+            },
+            {
+              "control_ns": 1081188001,
+              "decision": "skipped",
+              "deps": "2a7bf6333cec82898d1b93b2b24dc9f2fbf60d0e11ca3ad1dfb46a88772a0bc8",
+              "fill_checks": 0,
+              "output": "62c8499604b72c3d6d69f6e33f0ef13b7357ad8e7700c5c84127b65c11e89a1f",
+              "publish_ns": 824369,
+              "trace_ns": 0
+            },
+            {
+              "control_ns": 1046483323,
+              "decision": "skipped",
+              "deps": "6512356217afe96c2d8c7249759920024ae102132c3748f44ac5a6767de80835",
+              "fill_checks": 0,
+              "output": "ce6a75a4336b25f35eb52efe146fe3d2954674693d71b66c39ee36d4d7683ad2",
+              "publish_ns": 796195,
+              "trace_ns": 0
+            },
+            {
+              "control_ns": 1200587036,
+              "decision": "skipped",
+              "deps": "e269306f19410a54a460b662201799810365cd9a597994a8c78162f44d027473",
+              "fill_checks": 0,
+              "output": "7d572349a147f3da473f2b0149626070022c965d921f670d56bd4c2956997b30",
+              "publish_ns": 983250,
+              "trace_ns": 0
+            }
+          ]
+        },
+        {
+          "amount": 311,
+          "candidate_ns": 72737206,
+          "get_checks": 4,
+          "inspection_ns": 50581939,
+          "lookup_ns": 69292472,
+          "outputs": [
+            {
+              "control_ns": 1038023213,
+              "decision": "exact",
+              "deps": "cb78ea9f1fbb10efd0bff54ef489ff0173760b5daae34aa8c090233bc64f476e",
+              "fill_checks": 0,
+              "output": "4e2dfd95d633dadc3bdc106dc37d314534e67a234c076e6cac8c07320da38079",
+              "publish_ns": 778392,
+              "trace_ns": 0
+            },
+            {
+              "control_ns": 1080325256,
+              "decision": "exact",
+              "deps": "2a7bf6333cec82898d1b93b2b24dc9f2fbf60d0e11ca3ad1dfb46a88772a0bc8",
+              "fill_checks": 0,
+              "output": "62c8499604b72c3d6d69f6e33f0ef13b7357ad8e7700c5c84127b65c11e89a1f",
+              "publish_ns": 849316,
+              "trace_ns": 0
+            },
+            {
+              "control_ns": 1046685075,
+              "decision": "exact",
+              "deps": "6512356217afe96c2d8c7249759920024ae102132c3748f44ac5a6767de80835",
+              "fill_checks": 0,
+              "output": "ce6a75a4336b25f35eb52efe146fe3d2954674693d71b66c39ee36d4d7683ad2",
+              "publish_ns": 796436,
+              "trace_ns": 0
+            },
+            {
+              "control_ns": 1199959851,
+              "decision": "exact",
+              "deps": "e269306f19410a54a460b662201799810365cd9a597994a8c78162f44d027473",
+              "fill_checks": 0,
+              "output": "7d572349a147f3da473f2b0149626070022c965d921f670d56bd4c2956997b30",
+              "publish_ns": 1020590,
+              "trace_ns": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "shared",
+      "versions": [
+        {
+          "amount": 311,
+          "candidate_ns": 4692338012,
+          "get_checks": 0,
+          "inspection_ns": 0,
+          "lookup_ns": 774635,
+          "outputs": [
+            {
+              "control_ns": 1037454051,
+              "decision": "miss",
+              "deps": "cb78ea9f1fbb10efd0bff54ef489ff0173760b5daae34aa8c090233bc64f476e",
+              "fill_checks": 1,
+              "output": "4e2dfd95d633dadc3bdc106dc37d314534e67a234c076e6cac8c07320da38079",
+              "publish_ns": 1117476266,
+              "trace_ns": 1075380526
+            },
+            {
+              "control_ns": 1080791359,
+              "decision": "miss",
+              "deps": "2a7bf6333cec82898d1b93b2b24dc9f2fbf60d0e11ca3ad1dfb46a88772a0bc8",
+              "fill_checks": 1,
+              "output": "62c8499604b72c3d6d69f6e33f0ef13b7357ad8e7700c5c84127b65c11e89a1f",
+              "publish_ns": 1161087030,
+              "trace_ns": 1119411767
+            },
+            {
+              "control_ns": 1047071775,
+              "decision": "miss",
+              "deps": "6512356217afe96c2d8c7249759920024ae102132c3748f44ac5a6767de80835",
+              "fill_checks": 1,
+              "output": "ce6a75a4336b25f35eb52efe146fe3d2954674693d71b66c39ee36d4d7683ad2",
+              "publish_ns": 1125314818,
+              "trace_ns": 1083507187
+            },
+            {
+              "control_ns": 1200485983,
+              "decision": "miss",
+              "deps": "e269306f19410a54a460b662201799810365cd9a597994a8c78162f44d027473",
+              "fill_checks": 1,
+              "output": "7d572349a147f3da473f2b0149626070022c965d921f670d56bd4c2956997b30",
+              "publish_ns": 1287685263,
+              "trace_ns": 1243669377
+            }
+          ]
+        },
+        {
+          "amount": 317,
+          "candidate_ns": 1179762008,
+          "get_checks": 3,
+          "inspection_ns": 45870100,
+          "lookup_ns": 60405885,
+          "outputs": [
+            {
+              "control_ns": 1037731930,
+              "decision": "miss",
+              "deps": "cb78ea9f1fbb10efd0bff54ef489ff0173760b5daae34aa8c090233bc64f476e",
+              "fill_checks": 1,
+              "output": "b621086c1986f1499eb4babdf145ff9a79a9b0f680a8e99b6797ca6ab17e5249",
+              "publish_ns": 1116615300,
+              "trace_ns": 1074200993
+            },
+            {
+              "control_ns": 1081093028,
+              "decision": "skipped",
+              "deps": "2a7bf6333cec82898d1b93b2b24dc9f2fbf60d0e11ca3ad1dfb46a88772a0bc8",
+              "fill_checks": 0,
+              "output": "62c8499604b72c3d6d69f6e33f0ef13b7357ad8e7700c5c84127b65c11e89a1f",
+              "publish_ns": 850999,
+              "trace_ns": 0
+            },
+            {
+              "control_ns": 1047925572,
+              "decision": "skipped",
+              "deps": "6512356217afe96c2d8c7249759920024ae102132c3748f44ac5a6767de80835",
+              "fill_checks": 0,
+              "output": "ce6a75a4336b25f35eb52efe146fe3d2954674693d71b66c39ee36d4d7683ad2",
+              "publish_ns": 850328,
+              "trace_ns": 0
+            },
+            {
+              "control_ns": 1199276476,
+              "decision": "skipped",
+              "deps": "e269306f19410a54a460b662201799810365cd9a597994a8c78162f44d027473",
+              "fill_checks": 0,
+              "output": "7d572349a147f3da473f2b0149626070022c965d921f670d56bd4c2956997b30",
+              "publish_ns": 1039496,
+              "trace_ns": 0
+            }
+          ]
+        },
+        {
+          "amount": 421,
+          "candidate_ns": 1179397160,
+          "get_checks": 3,
+          "inspection_ns": 46156049,
+          "lookup_ns": 60727729,
+          "outputs": [
+            {
+              "control_ns": 1037887370,
+              "decision": "miss",
+              "deps": "cb78ea9f1fbb10efd0bff54ef489ff0173760b5daae34aa8c090233bc64f476e",
+              "fill_checks": 1,
+              "output": "176ab208dec963560e960ba50fc165a6b964599a2caa330597b377175c01cf37",
+              "publish_ns": 1116027095,
+              "trace_ns": 1073528433
+            },
+            {
+              "control_ns": 1082848071,
+              "decision": "skipped",
+              "deps": "2a7bf6333cec82898d1b93b2b24dc9f2fbf60d0e11ca3ad1dfb46a88772a0bc8",
+              "fill_checks": 0,
+              "output": "62c8499604b72c3d6d69f6e33f0ef13b7357ad8e7700c5c84127b65c11e89a1f",
+              "publish_ns": 834538,
+              "trace_ns": 0
+            },
+            {
+              "control_ns": 1047986784,
+              "decision": "skipped",
+              "deps": "6512356217afe96c2d8c7249759920024ae102132c3748f44ac5a6767de80835",
+              "fill_checks": 0,
+              "output": "ce6a75a4336b25f35eb52efe146fe3d2954674693d71b66c39ee36d4d7683ad2",
+              "publish_ns": 803760,
+              "trace_ns": 0
+            },
+            {
+              "control_ns": 1202474559,
+              "decision": "skipped",
+              "deps": "e269306f19410a54a460b662201799810365cd9a597994a8c78162f44d027473",
+              "fill_checks": 0,
+              "output": "7d572349a147f3da473f2b0149626070022c965d921f670d56bd4c2956997b30",
+              "publish_ns": 1004038,
+              "trace_ns": 0
+            }
+          ]
+        },
+        {
+          "amount": 597,
+          "candidate_ns": 1178402729,
+          "get_checks": 3,
+          "inspection_ns": 46500125,
+          "lookup_ns": 60910119,
+          "outputs": [
+            {
+              "control_ns": 1038414527,
+              "decision": "miss",
+              "deps": "cb78ea9f1fbb10efd0bff54ef489ff0173760b5daae34aa8c090233bc64f476e",
+              "fill_checks": 1,
+              "output": "61f2c5defa9e0a95e1157995f0ffd418d40dfc7812e0b336052219e8b35687dc",
+              "publish_ns": 1114902834,
+              "trace_ns": 1072370441
+            },
+            {
+              "control_ns": 1080897280,
+              "decision": "skipped",
+              "deps": "2a7bf6333cec82898d1b93b2b24dc9f2fbf60d0e11ca3ad1dfb46a88772a0bc8",
+              "fill_checks": 0,
+              "output": "62c8499604b72c3d6d69f6e33f0ef13b7357ad8e7700c5c84127b65c11e89a1f",
+              "publish_ns": 838516,
+              "trace_ns": 0
+            },
+            {
+              "control_ns": 1045892114,
+              "decision": "skipped",
+              "deps": "6512356217afe96c2d8c7249759920024ae102132c3748f44ac5a6767de80835",
+              "fill_checks": 0,
+              "output": "ce6a75a4336b25f35eb52efe146fe3d2954674693d71b66c39ee36d4d7683ad2",
+              "publish_ns": 776037,
+              "trace_ns": 0
+            },
+            {
+              "control_ns": 1198902845,
+              "decision": "skipped",
+              "deps": "e269306f19410a54a460b662201799810365cd9a597994a8c78162f44d027473",
+              "fill_checks": 0,
+              "output": "7d572349a147f3da473f2b0149626070022c965d921f670d56bd4c2956997b30",
+              "publish_ns": 975223,
+              "trace_ns": 0
+            }
+          ]
+        },
+        {
+          "amount": 311,
+          "candidate_ns": 72666188,
+          "get_checks": 4,
+          "inspection_ns": 50544567,
+          "lookup_ns": 69020046,
+          "outputs": [
+            {
+              "control_ns": 1037636735,
+              "decision": "exact",
+              "deps": "cb78ea9f1fbb10efd0bff54ef489ff0173760b5daae34aa8c090233bc64f476e",
+              "fill_checks": 0,
+              "output": "4e2dfd95d633dadc3bdc106dc37d314534e67a234c076e6cac8c07320da38079",
+              "publish_ns": 820351,
+              "trace_ns": 0
+            },
+            {
+              "control_ns": 1084399346,
+              "decision": "exact",
+              "deps": "2a7bf6333cec82898d1b93b2b24dc9f2fbf60d0e11ca3ad1dfb46a88772a0bc8",
+              "fill_checks": 0,
+              "output": "62c8499604b72c3d6d69f6e33f0ef13b7357ad8e7700c5c84127b65c11e89a1f",
+              "publish_ns": 909599,
+              "trace_ns": 0
+            },
+            {
+              "control_ns": 1045098243,
+              "decision": "exact",
+              "deps": "6512356217afe96c2d8c7249759920024ae102132c3748f44ac5a6767de80835",
+              "fill_checks": 0,
+              "output": "ce6a75a4336b25f35eb52efe146fe3d2954674693d71b66c39ee36d4d7683ad2",
+              "publish_ns": 790835,
+              "trace_ns": 0
+            },
+            {
+              "control_ns": 1201593974,
+              "decision": "exact",
+              "deps": "e269306f19410a54a460b662201799810365cd9a597994a8c78162f44d027473",
+              "fill_checks": 0,
+              "output": "7d572349a147f3da473f2b0149626070022c965d921f670d56bd4c2956997b30",
+              "publish_ns": 1125357,
+              "trace_ns": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "original",
+      "versions": [
+        {
+          "amount": 311,
+          "candidate_ns": 4686969725,
+          "get_checks": 0,
+          "inspection_ns": 0,
+          "lookup_ns": 458176,
+          "outputs": [
+            {
+              "control_ns": 1040453674,
+              "decision": "miss",
+              "deps": "cb78ea9f1fbb10efd0bff54ef489ff0173760b5daae34aa8c090233bc64f476e",
+              "fill_checks": 1,
+              "output": "4e2dfd95d633dadc3bdc106dc37d314534e67a234c076e6cac8c07320da38079",
+              "publish_ns": 1117629078,
+              "trace_ns": 1075629929
+            },
+            {
+              "control_ns": 1080215123,
+              "decision": "miss",
+              "deps": "2a7bf6333cec82898d1b93b2b24dc9f2fbf60d0e11ca3ad1dfb46a88772a0bc8",
+              "fill_checks": 1,
+              "output": "62c8499604b72c3d6d69f6e33f0ef13b7357ad8e7700c5c84127b65c11e89a1f",
+              "publish_ns": 1158937038,
+              "trace_ns": 1117422818
+            },
+            {
+              "control_ns": 1047723531,
+              "decision": "miss",
+              "deps": "6512356217afe96c2d8c7249759920024ae102132c3748f44ac5a6767de80835",
+              "fill_checks": 1,
+              "output": "ce6a75a4336b25f35eb52efe146fe3d2954674693d71b66c39ee36d4d7683ad2",
+              "publish_ns": 1124944756,
+              "trace_ns": 1083059785
+            },
+            {
+              "control_ns": 1200822458,
+              "decision": "miss",
+              "deps": "e269306f19410a54a460b662201799810365cd9a597994a8c78162f44d027473",
+              "fill_checks": 1,
+              "output": "7d572349a147f3da473f2b0149626070022c965d921f670d56bd4c2956997b30",
+              "publish_ns": 1285000677,
+              "trace_ns": 1240851578
+            }
+          ]
+        },
+        {
+          "amount": 317,
+          "candidate_ns": 1233692807,
+          "get_checks": 3,
+          "inspection_ns": 101142268,
+          "lookup_ns": 115471916,
+          "outputs": [
+            {
+              "control_ns": 1038581610,
+              "decision": "miss",
+              "deps": "cb78ea9f1fbb10efd0bff54ef489ff0173760b5daae34aa8c090233bc64f476e",
+              "fill_checks": 1,
+              "output": "b621086c1986f1499eb4babdf145ff9a79a9b0f680a8e99b6797ca6ab17e5249",
+              "publish_ns": 1115552356,
+              "trace_ns": 1073094416
+            },
+            {
+              "control_ns": 1081419986,
+              "decision": "skipped",
+              "deps": "2a7bf6333cec82898d1b93b2b24dc9f2fbf60d0e11ca3ad1dfb46a88772a0bc8",
+              "fill_checks": 0,
+              "output": "62c8499604b72c3d6d69f6e33f0ef13b7357ad8e7700c5c84127b65c11e89a1f",
+              "publish_ns": 855588,
+              "trace_ns": 0
+            },
+            {
+              "control_ns": 1046960292,
+              "decision": "skipped",
+              "deps": "6512356217afe96c2d8c7249759920024ae102132c3748f44ac5a6767de80835",
+              "fill_checks": 0,
+              "output": "ce6a75a4336b25f35eb52efe146fe3d2954674693d71b66c39ee36d4d7683ad2",
+              "publish_ns": 798539,
+              "trace_ns": 0
+            },
+            {
+              "control_ns": 1200698145,
+              "decision": "skipped",
+              "deps": "e269306f19410a54a460b662201799810365cd9a597994a8c78162f44d027473",
+              "fill_checks": 0,
+              "output": "7d572349a147f3da473f2b0149626070022c965d921f670d56bd4c2956997b30",
+              "publish_ns": 1014408,
+              "trace_ns": 0
+            }
+          ]
+        },
+        {
+          "amount": 421,
+          "candidate_ns": 1233602017,
+          "get_checks": 3,
+          "inspection_ns": 101254815,
+          "lookup_ns": 115681405,
+          "outputs": [
+            {
+              "control_ns": 1035106434,
+              "decision": "miss",
+              "deps": "cb78ea9f1fbb10efd0bff54ef489ff0173760b5daae34aa8c090233bc64f476e",
+              "fill_checks": 1,
+              "output": "176ab208dec963560e960ba50fc165a6b964599a2caa330597b377175c01cf37",
+              "publish_ns": 1115301570,
+              "trace_ns": 1072914936
+            },
+            {
+              "control_ns": 1078873695,
+              "decision": "skipped",
+              "deps": "2a7bf6333cec82898d1b93b2b24dc9f2fbf60d0e11ca3ad1dfb46a88772a0bc8",
+              "fill_checks": 0,
+              "output": "62c8499604b72c3d6d69f6e33f0ef13b7357ad8e7700c5c84127b65c11e89a1f",
+              "publish_ns": 836081,
+              "trace_ns": 0
+            },
+            {
+              "control_ns": 1047106813,
+              "decision": "skipped",
+              "deps": "6512356217afe96c2d8c7249759920024ae102132c3748f44ac5a6767de80835",
+              "fill_checks": 0,
+              "output": "ce6a75a4336b25f35eb52efe146fe3d2954674693d71b66c39ee36d4d7683ad2",
+              "publish_ns": 800043,
+              "trace_ns": 0
+            },
+            {
+              "control_ns": 1199862358,
+              "decision": "skipped",
+              "deps": "e269306f19410a54a460b662201799810365cd9a597994a8c78162f44d027473",
+              "fill_checks": 0,
+              "output": "7d572349a147f3da473f2b0149626070022c965d921f670d56bd4c2956997b30",
+              "publish_ns": 982918,
+              "trace_ns": 0
+            }
+          ]
+        },
+        {
+          "amount": 597,
+          "candidate_ns": 1234163009,
+          "get_checks": 3,
+          "inspection_ns": 100965310,
+          "lookup_ns": 115340883,
+          "outputs": [
+            {
+              "control_ns": 1036809920,
+              "decision": "miss",
+              "deps": "cb78ea9f1fbb10efd0bff54ef489ff0173760b5daae34aa8c090233bc64f476e",
+              "fill_checks": 1,
+              "output": "61f2c5defa9e0a95e1157995f0ffd418d40dfc7812e0b336052219e8b35687dc",
+              "publish_ns": 1116208175,
+              "trace_ns": 1073522438
+            },
+            {
+              "control_ns": 1080573441,
+              "decision": "skipped",
+              "deps": "2a7bf6333cec82898d1b93b2b24dc9f2fbf60d0e11ca3ad1dfb46a88772a0bc8",
+              "fill_checks": 0,
+              "output": "62c8499604b72c3d6d69f6e33f0ef13b7357ad8e7700c5c84127b65c11e89a1f",
+              "publish_ns": 836782,
+              "trace_ns": 0
+            },
+            {
+              "control_ns": 1047212670,
+              "decision": "skipped",
+              "deps": "6512356217afe96c2d8c7249759920024ae102132c3748f44ac5a6767de80835",
+              "fill_checks": 0,
+              "output": "ce6a75a4336b25f35eb52efe146fe3d2954674693d71b66c39ee36d4d7683ad2",
+              "publish_ns": 786967,
+              "trace_ns": 0
+            },
+            {
+              "control_ns": 1200574994,
+              "decision": "skipped",
+              "deps": "e269306f19410a54a460b662201799810365cd9a597994a8c78162f44d027473",
+              "fill_checks": 0,
+              "output": "7d572349a147f3da473f2b0149626070022c965d921f670d56bd4c2956997b30",
+              "publish_ns": 990202,
+              "trace_ns": 0
+            }
+          ]
+        },
+        {
+          "amount": 311,
+          "candidate_ns": 156193937,
+          "get_checks": 4,
+          "inspection_ns": 134474313,
+          "lookup_ns": 152765036,
+          "outputs": [
+            {
+              "control_ns": 1038401028,
+              "decision": "exact",
+              "deps": "cb78ea9f1fbb10efd0bff54ef489ff0173760b5daae34aa8c090233bc64f476e",
+              "fill_checks": 0,
+              "output": "4e2dfd95d633dadc3bdc106dc37d314534e67a234c076e6cac8c07320da38079",
+              "publish_ns": 777449,
+              "trace_ns": 0
+            },
+            {
+              "control_ns": 1079719014,
+              "decision": "exact",
+              "deps": "2a7bf6333cec82898d1b93b2b24dc9f2fbf60d0e11ca3ad1dfb46a88772a0bc8",
+              "fill_checks": 0,
+              "output": "62c8499604b72c3d6d69f6e33f0ef13b7357ad8e7700c5c84127b65c11e89a1f",
+              "publish_ns": 841891,
+              "trace_ns": 0
+            },
+            {
+              "control_ns": 1046859794,
+              "decision": "exact",
+              "deps": "6512356217afe96c2d8c7249759920024ae102132c3748f44ac5a6767de80835",
+              "fill_checks": 0,
+              "output": "ce6a75a4336b25f35eb52efe146fe3d2954674693d71b66c39ee36d4d7683ad2",
+              "publish_ns": 805453,
+              "trace_ns": 0
+            },
+            {
+              "control_ns": 1200515685,
+              "decision": "exact",
+              "deps": "e269306f19410a54a460b662201799810365cd9a597994a8c78162f44d027473",
+              "fill_checks": 0,
+              "output": "7d572349a147f3da473f2b0149626070022c965d921f670d56bd4c2956997b30",
+              "publish_ns": 1004108,
+              "trace_ns": 0
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,119 @@
+{
+  "cases": {
+    "action": {
+      "assembly_equal": false,
+      "decision": "action",
+      "dependencies_equal": true,
+      "diagnostics": false,
+      "equivalent": false,
+      "status": 0
+    },
+    "condition": {
+      "assembly_equal": false,
+      "decision": "observed",
+      "dependencies_equal": true,
+      "diagnostics": false,
+      "equivalent": false,
+      "status": 0
+    },
+    "debug": {
+      "assembly_equal": false,
+      "decision": "options",
+      "dependencies_equal": true,
+      "diagnostics": false,
+      "equivalent": false,
+      "status": 0
+    },
+    "defined": {
+      "assembly_equal": true,
+      "decision": "observed",
+      "dependencies_equal": true,
+      "diagnostics": false,
+      "equivalent": true,
+      "status": 0
+    },
+    "optional": {
+      "assembly_equal": false,
+      "decision": "inputs",
+      "dependencies_equal": true,
+      "diagnostics": false,
+      "equivalent": false,
+      "status": 0
+    },
+    "pasted": {
+      "assembly_equal": false,
+      "decision": "observed",
+      "dependencies_equal": true,
+      "diagnostics": false,
+      "equivalent": false,
+      "status": 0
+    },
+    "redefined": {
+      "assembly_equal": true,
+      "decision": "definition-history",
+      "dependencies_equal": true,
+      "diagnostics": true,
+      "equivalent": false,
+      "status": 1
+    },
+    "second-edit": {
+      "assembly_equal": true,
+      "decision": "edit",
+      "dependencies_equal": true,
+      "diagnostics": false,
+      "equivalent": true,
+      "status": 0
+    },
+    "twice": {
+      "assembly_equal": true,
+      "decision": "visit-count",
+      "dependencies_equal": true,
+      "diagnostics": false,
+      "equivalent": true,
+      "status": 0
+    },
+    "undef": {
+      "assembly_equal": true,
+      "decision": "definition-history",
+      "dependencies_equal": true,
+      "diagnostics": false,
+      "equivalent": true,
+      "status": 0
+    },
+    "unused": {
+      "assembly_equal": true,
+      "decision": "candidate",
+      "dependencies_equal": true,
+      "diagnostics": false,
+      "equivalent": true,
+      "status": 0
+    },
+    "unused-g0": {
+      "assembly_equal": true,
+      "decision": "candidate",
+      "dependencies_equal": true,
+      "diagnostics": false,
+      "equivalent": true,
+      "status": 0
+    },
+    "unused-g2": {
+      "assembly_equal": true,
+      "decision": "candidate",
+      "dependencies_equal": true,
+      "diagnostics": false,
+      "equivalent": true,
+      "status": 0
+    }
+  },
+  "format": 1,
+  "images": {
+    "base": "83e5c4d33288bdd44e52959863e289d4a68a232babf2ef6d59b78c953a298c0e",
+    "trace": "e813f6c4da9e97c752ed43e0ffeba5b7d8ebe711d43f607de9f6055b78b69eba"
+  },
+  "scripts": {
+    "gate.py": "66fbe8ac20e25c8daafa1217ea4dbfdb57a4a44940d2d8356b8a9c1ba4678439",
+    "measure.py": "babe01076318d20549d33ba613792e8fdcfeaaf0bca37ecd2e4ea409088963c9",
+    "strict.py": "08fb48e4b5e1786ca77c287c19eec22ec17fe8d1b2952db15cd5bc3725091a0e",
+    "witnesses.py": "50c12ac6b92bfb94afa008d9888f66bedd68073c8433a64630adcdd667ff3f28"
+  }
+}

@@ -19,6 +19,22 @@ No PCH, unity builds, ccache, long-running compiler or reused process memory. Ea
 
 We also [checked the four unmodified sources](coverage/) with their real headers. Only **14 of 471** distinct source and Qt header pairs contained an eligible position. None of eight pairs involving the project's own headers did. Changing a threshold in QtConcurrent let the sequential consumer reuse its assembly, while the parallel consumer needed fresh code. This limits the practical reach of the timing experiment below. A count of eligible positions cannot predict a cache hit rate.
 
+### Debian 13 on Ryzen, including a link
+
+**4.60 to 1.47 seconds for a new header value, 1.27 to 1.35 seconds for a new method edit.** On a miss the ordinary ig++ exp2 compiler can win. Restoring a previous method body took 0.27 seconds. This is a different operation from building a new version for the first time.
+
+![First build, new edits and reversions](linked/times-en.svg)
+
+[The linked test](linked.py) uses debug information, separate function and data sections, GNU ar, GNU ld.bfd and Qt 6.8.2. Every step recreates the archive and links the program. Only the method edits and their reversal request a single compilation. The header steps request four. Timings cover these sequential commands including cache work. The fixed test main, inspection, execution, independent validation, Ninja and IDE overhead are outside the measurements.
+
+All [eight states per side](linked/results/amd-linked.json) matched on objects, dependencies, complete archive, executable and program output. Six executables were distinct. Two returned to earlier versions. The link map and symbols confirm all four objects contributed.
+
+Separate [direct](results/amd-direct.json) and [preprocessor recheck](results/amd-recheck.json) runs stop at object files and use different flags from the link test. On the new header values their medians were **1.23 s** and **2.09 s** against **4.36 s** for fresh compilation. All 23 object and dependency pairs matched across both paths. Nine direct entries occupied 8,998,802 logical bytes.
+
+[Shared header checks](batch/LIVE.md) reduced the cache lookup time by another 55 ms on Ryzen in a separate test. That trial assumes an input tree that stays still across the four commands. It stops before linking.
+
+[Qt feature switches](features/) need extra checks. A seemingly unused macro can change debug information or cause a diagnostic. These checks are outside the timing above.
+
 ### macOS host, Linux target
 
 The arm64 host ran Apple Clang-built GCC 16.2 frontends targeting x86-64 Linux. The control uses igcc exp2 sources. This test stops after writing assembly with `-O0 -g`. Each cell is the elapsed time in seconds for **all four commands in sequence**. New header times are medians across three distinct values. Initial and return times are single runs. The separate reference column belongs to the paired run for that row.
@@ -46,6 +62,7 @@ From the repository root, with Python 3.11 or newer, check the archived reports 
 ~~~sh
 e=next/experiments/regions
 python3 -B "$e/verify_regions.py"
+python3 -B "$e/chart.py" --check
 python3 -B -Werror -m unittest discover -s "$e" -p 'test_*.py'
 ~~~
 
@@ -67,6 +84,16 @@ python3 -B "$e/verify_regions.py" --control "$base" --trial "$trace" --source "$
   --sysroot "$SYSROOT" direct.json recheck.json
 ~~~
 
+For a native trial use a private Debian 13 amd64 [GCC 16.2 build tree](../../angles/RESULTS.md#independent-package-build) with the matching igcc exp2 tools and Qt development packages. Keep the previous GCC object paths. The [build script](build) expects `native` and `src-igcc` under `WORK` and relinks a separate compiler. Set `PRIVATE` to the unpacked Qt private development package root or `/` if installed. Use fresh paths for all outputs.
+
+~~~sh
+base=/usr/lib/igcc/toolchains/16/bin/g++
+bash "$e/build" "$WORK" "$TRACE" &&
+  python3 -B "$e/probe_regions.py" "$("$base" -print-prog-name=cc1plus)" "$TRACE/cc1plus" &&
+  python3 -B "$e/linked.py" "$base" "$TRACE/cxx" "$QMLCOMM" "$NEW" linked.json --private "$PRIVATE" --direct &&
+  python3 -B "$e/test_linked.py" --report linked.json
+~~~
+
 ## По-русски
 
 **Можно ли вернуть объект из кеша, когда такой версии общего заголовка ещё не было?** Для узкого случая мы научили GCC записывать позиции некоторых чисел в пропущенной ветке препроцессора. Кеш хранит несколько версий результата на диске в `build/.igcc-regions`. Живой процесс компилятора между правками не нужен.
@@ -82,6 +109,22 @@ python3 -B "$e/verify_regions.py" --control "$base" --trial "$trace" --source "$
 ### Как часто это может пригодиться
 
 [Проверили и четыре исходных файла без изменений](coverage/#по-русски). Подходящие позиции нашлись только в **14 из 471** пары «исходник и заголовок Qt». Во всех восьми парах с заголовками самого проекта подходящих мест не оказалось. При изменении порога в QtConcurrent удалось повторно использовать ассемблер последовательной версии, а для параллельной понадобился новый код. Это ограничивает область применения опыта. По числу подходящих позиций нельзя судить о частоте попаданий в кеш.
+
+### Debian 13 на Ryzen, включая линковку
+
+**Для новой правки заголовка время сократилось с 4,60 до 1,47 с. Для новой правки метода выросло с 1,27 до 1,35 с.** На промахе обычный ig++ exp2 может оказаться быстрее. Возврат уже собранной версии метода занял 0,27 с. Эту операцию считаем отдельно.
+
+![Первая сборка, правки и возврат к прошлым версиям](linked/times-ru.svg)
+
+[В опыте с линковкой](linked.py) использовали отладочную информацию, отдельные секции функций и данных, GNU ar, GNU ld.bfd и Qt 6.8.2. На каждом шаге заново создавали статическую библиотеку и линковали программу. При изменении метода и откате запрашивали компиляцию одного файла, при правке заголовка всех четырёх. В общее время включили работу кеша. За пределами замера остаются однократная сборка проверочного main, запуск программы и независимая сверка. Ninja и IDE в опыте не участвуют.
+
+Для [восьми состояний с обеих сторон](linked/results/amd-linked.json) совпали объекты, зависимости, вся библиотека, исполняемый файл и ответ программы. Получили шесть разных программ и два возврата к прежним версиям. По карте линковки и символам проверили использование всех четырёх объектов.
+
+Отдельные опыты с [прямой проверкой](results/amd-direct.json) и [повторным запуском препроцессора](results/amd-recheck.json) заканчиваются на объектных файлах. Флаги отличаются от опыта с линковкой. Для новых значений заголовка медианы составили **1,23 и 2,09 с** против **4,36 с** при обычной компиляции. В обоих вариантах совпали все 23 пары объектов и зависимостей. Девять записей прямого кеша заняли 8 998 802 байта без округления до блоков диска.
+
+[Общая проверка зависимостей](batch/LIVE.md#по-русски) в отдельном опыте на Ryzen сократила поиск в кеше ещё на 55 мс. В этом режиме входные файлы должны оставаться неизменными между четырьмя командами. Замер заканчивается до линковки.
+
+[Переключатели функций Qt](features/#русский) требуют отдельных проверок. Макрос, который кажется неиспользованным, может изменить отладочную информацию или вызвать ошибку. Эти проверки в замер не входят.
 
 ### Результат на Mac
 

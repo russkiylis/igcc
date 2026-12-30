@@ -169,6 +169,12 @@ jobs:
           python3 -B -Werror -m unittest discover -s next/experiments/regions -p 'test_*.py'
           python3 -B next/experiments/regions/verify_regions.py
           python3 -B -Werror next/experiments/regions/coverage/test_coverage.py
+          python3 -B -Werror next/experiments/regions/features/test_features.py
+          python3 -B -Werror -m unittest discover -s next/experiments/regions/batch
+          python3 -B next/experiments/regions/batch/verify_batch.py
+          python3 -B next/experiments/regions/batch/verify_live.py --archives
+          python3 -B next/experiments/regions/test_linked.py --report next/experiments/regions/linked/results/amd-linked.json
+          python3 -B next/experiments/regions/chart.py --check
           python3 -B next/experiments/angle/test_angle.py
           python3 -B next/experiments/angle/test_evidence.py
           python3 -B next/experiments/angle/test_trim.py

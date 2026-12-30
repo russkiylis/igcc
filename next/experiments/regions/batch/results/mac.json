@@ -1,0 +1,386 @@
+{
+  "four": {
+    "counts": {
+      "original": {
+        "bytes": 30456860,
+        "fstat": 1888,
+        "negative_stat": 12533,
+        "read": 1888,
+        "stat": 16396
+      },
+      "shared": {
+        "bytes": 7878764,
+        "fstat": 517,
+        "negative_stat": 3477,
+        "read": 517,
+        "stat": 4010
+      },
+      "unit": {
+        "bytes": 30456860,
+        "fstat": 1888,
+        "negative_stat": 12533,
+        "read": 1888,
+        "stat": 14485
+      }
+    },
+    "deps": 1907,
+    "samples": [
+      {
+        "ns": {
+          "original": 236838708,
+          "shared": 118026917,
+          "unit": 281543459
+        },
+        "order": [
+          "original",
+          "unit",
+          "shared"
+        ]
+      },
+      {
+        "ns": {
+          "original": 273651209,
+          "shared": 84558667,
+          "unit": 301517333
+        },
+        "order": [
+          "original",
+          "shared",
+          "unit"
+        ]
+      },
+      {
+        "ns": {
+          "original": 444841792,
+          "shared": 130413375,
+          "unit": 402648791
+        },
+        "order": [
+          "unit",
+          "original",
+          "shared"
+        ]
+      },
+      {
+        "ns": {
+          "original": 430048709,
+          "shared": 110662042,
+          "unit": 346014291
+        },
+        "order": [
+          "unit",
+          "shared",
+          "original"
+        ]
+      },
+      {
+        "ns": {
+          "original": 378535208,
+          "shared": 131067417,
+          "unit": 371734750
+        },
+        "order": [
+          "shared",
+          "original",
+          "unit"
+        ]
+      },
+      {
+        "ns": {
+          "original": 257889583,
+          "shared": 148571958,
+          "unit": 333040875
+        },
+        "order": [
+          "shared",
+          "unit",
+          "original"
+        ]
+      },
+      {
+        "ns": {
+          "original": 264331541,
+          "shared": 83581208,
+          "unit": 259824334
+        },
+        "order": [
+          "original",
+          "unit",
+          "shared"
+        ]
+      },
+      {
+        "ns": {
+          "original": 249604375,
+          "shared": 90795542,
+          "unit": 299364458
+        },
+        "order": [
+          "original",
+          "shared",
+          "unit"
+        ]
+      },
+      {
+        "ns": {
+          "original": 314366334,
+          "shared": 123482291,
+          "unit": 323119500
+        },
+        "order": [
+          "unit",
+          "original",
+          "shared"
+        ]
+      },
+      {
+        "ns": {
+          "original": 255657500,
+          "shared": 84376792,
+          "unit": 246801208
+        },
+        "order": [
+          "unit",
+          "shared",
+          "original"
+        ]
+      },
+      {
+        "ns": {
+          "original": 250408084,
+          "shared": 85168125,
+          "unit": 276973875
+        },
+        "order": [
+          "shared",
+          "original",
+          "unit"
+        ]
+      },
+      {
+        "ns": {
+          "original": 259136417,
+          "shared": 77261666,
+          "unit": 294914250
+        },
+        "order": [
+          "shared",
+          "unit",
+          "original"
+        ]
+      }
+    ],
+    "searches": 14481,
+    "timing": {
+      "median_ns": {
+        "original": 261733979.0,
+        "shared": 100728792.0,
+        "unit": 300440895.5
+      },
+      "shared_faster_than_original": 12,
+      "shared_faster_than_unit": 12,
+      "shared_over_original": 0.3350778566468281,
+      "shared_over_unit": 0.3227860902490809
+    },
+    "units": 4
+  },
+  "kind": "assembly",
+  "relocated": 4,
+  "rounds": 12,
+  "schema": 1,
+  "scope": "direct.inspect",
+  "scripts": {
+    "direct.py": "dfd2320dca7245726c3598032feb4a957986946485aa474f60244b191fac488a",
+    "shared.py": "1f53d26bbe166a01134d4ffc981e5f955f4ca5d9c3f3d7ed6cea37bf787e99f7",
+    "store.py": "28e79e2366073b31f4d081dbfaf5418b89a6197cfb11a6e2478a23a54bce4e75",
+    "study.py": "8b399ac28e29e696f7ace40f5f2069c3285a205b7d4992763b25ec539cb99365",
+    "verify_batch.py": "5447775a3f45f302438a19ad07f09b8f53c047afcbbf8c44b226657be05fbccc",
+    "verify_regions.py": "3ab73f6d4bce3d23a4887fc139ab03615fffc494a2d167f8bce0b8abab769453"
+  },
+  "three": {
+    "counts": {
+      "original": {
+        "bytes": 22876260,
+        "fstat": 1418,
+        "negative_stat": 9422,
+        "read": 1418,
+        "stat": 12321
+      },
+      "shared": {
+        "bytes": 7845403,
+        "fstat": 512,
+        "negative_stat": 3464,
+        "read": 512,
+        "stat": 3992
+      },
+      "unit": {
+        "bytes": 22876260,
+        "fstat": 1418,
+        "negative_stat": 9422,
+        "read": 1418,
+        "stat": 10888
+      }
+    },
+    "deps": 1430,
+    "samples": [
+      {
+        "ns": {
+          "original": 182071959,
+          "shared": 75180667,
+          "unit": 185308833
+        },
+        "order": [
+          "original",
+          "unit",
+          "shared"
+        ]
+      },
+      {
+        "ns": {
+          "original": 190968500,
+          "shared": 74689709,
+          "unit": 184581375
+        },
+        "order": [
+          "original",
+          "shared",
+          "unit"
+        ]
+      },
+      {
+        "ns": {
+          "original": 172282417,
+          "shared": 76637125,
+          "unit": 169105250
+        },
+        "order": [
+          "unit",
+          "original",
+          "shared"
+        ]
+      },
+      {
+        "ns": {
+          "original": 224132541,
+          "shared": 73983417,
+          "unit": 182287917
+        },
+        "order": [
+          "unit",
+          "shared",
+          "original"
+        ]
+      },
+      {
+        "ns": {
+          "original": 179128542,
+          "shared": 72865750,
+          "unit": 175417417
+        },
+        "order": [
+          "shared",
+          "original",
+          "unit"
+        ]
+      },
+      {
+        "ns": {
+          "original": 198294458,
+          "shared": 86526583,
+          "unit": 201129667
+        },
+        "order": [
+          "shared",
+          "unit",
+          "original"
+        ]
+      },
+      {
+        "ns": {
+          "original": 199798250,
+          "shared": 82604042,
+          "unit": 199761750
+        },
+        "order": [
+          "original",
+          "unit",
+          "shared"
+        ]
+      },
+      {
+        "ns": {
+          "original": 188974083,
+          "shared": 71617000,
+          "unit": 212112292
+        },
+        "order": [
+          "original",
+          "shared",
+          "unit"
+        ]
+      },
+      {
+        "ns": {
+          "original": 195146459,
+          "shared": 75623041,
+          "unit": 194665042
+        },
+        "order": [
+          "unit",
+          "original",
+          "shared"
+        ]
+      },
+      {
+        "ns": {
+          "original": 187342917,
+          "shared": 79047375,
+          "unit": 186731625
+        },
+        "order": [
+          "unit",
+          "shared",
+          "original"
+        ]
+      },
+      {
+        "ns": {
+          "original": 185086208,
+          "shared": 73797250,
+          "unit": 201022250
+        },
+        "order": [
+          "shared",
+          "original",
+          "unit"
+        ]
+      },
+      {
+        "ns": {
+          "original": 186459375,
+          "shared": 80339708,
+          "unit": 186821958
+        },
+        "order": [
+          "shared",
+          "unit",
+          "original"
+        ]
+      }
+    ],
+    "searches": 10885,
+    "timing": {
+      "median_ns": {
+        "original": 188158500.0,
+        "shared": 75401854.0,
+        "unit": 186776791.5
+      },
+      "shared_faster_than_original": 12,
+      "shared_faster_than_unit": 12,
+      "shared_over_original": 0.40984822260810727,
+      "shared_over_unit": 0.4096865215285307
+    },
+    "units": 3
+  },
+  "trial_sha256": "141af04c5ca1d057f6464e6a9733c885f4213ed4b6735034cd9354fc9c22590a"
+}
