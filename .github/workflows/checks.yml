@@ -244,6 +244,15 @@ jobs:
           python3 -B next/launch/chart.py
           python3 -B next/experiments/archives/test_ar.py
           python3 -B next/experiments/archives/verify_ar.py
+          python3 -B next/experiments/archive_index/test_index.py
+          python3 -B next/experiments/archive_index/verify_index.py
+          python3 -B next/experiments/archive_index/test_writers.py
+          python3 -B next/experiments/archive_index/timing_summary.py
+          python3 -B next/experiments/archive_index/chart.py --host amd --check
+          python3 -B next/experiments/archive_index/debian/test_package.py
+          python3 -B next/experiments/archive_index/debian/verify.py
+          python3 -IB next/experiments/archive_empty/test_empty.py
+          python3 -IB next/experiments/archive_empty/survey.py
           bash -n next/experiments/thin/probe
           python3 -B next/experiments/thin/test_thin.py
           python3 -B next/experiments/thin/verify_thin.py

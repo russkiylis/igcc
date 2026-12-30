@@ -211,6 +211,14 @@ For comparisons use a second tree without the launcher. Match options, linkers, 
 
 ### Repack static libraries faster
 
+On Debian 13 amd64 you can try [igcc-archive ar1](https://github.com/russkiylis/igcc/releases/tag/v0.5.1-ar1) independently of the compiler. Start with a project that uses GNU C++, Ninja and ordinary non-LTO static libraries. Follow the [installation and rollback instructions](../next/experiments/archive_index/debian/). In a **new** build folder, add these arguments to the first CMake configure. They also fit the CMake options field in CLion, Qt Creator or VS Code. Leave a project's existing `CMAKE_PROJECT_INCLUDE` intact.
+
+~~~text
+-DCMAKE_AR=/usr/bin/ar -DCMAKE_RANLIB=/usr/bin/ranlib -DCMAKE_PROJECT_INCLUDE=/usr/share/igcc-archive/igcc-archive.cmake
+~~~
+
+Check `ninja -C build-ar1 -t commands | grep 'igcc-archive/create'`, replacing `build-ar1` with your folder. Compare the same source edits and run your tests. The helper only creates static libraries. Keep this experiment separate from the LLVM recipe below.
+
 If Ninja rebuilds a large `.a` after a local edit, check how much time goes to `ar` and `ranlib`. In [16 linked sdktool edits](../next/experiments/archives/) the complete series fell from **9.43 s to 7.95 s** with LLVM's archive tools. The compiler, linker and all 17 versions of the library matched. This is an optional CMake setting. It also works independently of lab sessions.
 
 On Debian 13 check `command -v llvm-ar-19 llvm-ranlib-19`. If present, append the following to the **first CMake configure** in a new build directory. In an IDE use the CMake options field. In a shell put both flags on the same command line as the other options.
@@ -595,6 +603,14 @@ printf 'q\n' | IGCC_CACHE=0 IGCC_PIPE=0 igcc-lab edit out/live6 -j2 --report out
 Для сравнения создай вторую папку без `igcc-lab-launch`. Оставь те же флаги, линковщик, цели, число потоков и последовательность правок. Учитывай первый запуск при замере всей сессии. [Остальные флаги и ограничения](../next/debug/#по-русски) · [Замеры сборок и правок](../next/debug/RESULTS.md#по-русски)
 
 ### Как ускорить пересборку статических библиотек
+
+На Debian 13 amd64 можно отдельно попробовать [igcc-archive ar1](https://github.com/russkiylis/igcc/releases/tag/v0.5.1-ar1). Для начала возьми проект с GNU C++, Ninja и обычными статическими библиотеками без LTO. [Установка и откат](../next/experiments/archive_index/debian/#по-русски). Создай **новую** папку сборки. Добавь эти параметры при первой настройке CMake в терминале или в поле параметров CMake в CLion, Qt Creator или VS Code. Если проект уже задаёт `CMAKE_PROJECT_INCLUDE`, оставь его значение в покое.
+
+~~~text
+-DCMAKE_AR=/usr/bin/ar -DCMAKE_RANLIB=/usr/bin/ranlib -DCMAKE_PROJECT_INCLUDE=/usr/share/igcc-archive/igcc-archive.cmake
+~~~
+
+Проверь командой `ninja -C build-ar1 -t commands | grep 'igcc-archive/create'`, указав свою папку вместо `build-ar1`. Сравни время после одинаковых правок и запусти тесты. Дополнение работает только со статическими библиотеками. Следующий вариант с LLVM проверяй в отдельной папке.
 
 Если после правки одного файла Ninja заново создаёт большую `.a`, проверь время работы `ar` и `ranlib`. На [16 правках sdktool с линковкой](../next/experiments/archives/#по-русски) переход на утилиты LLVM сократил всю серию **с 9,43 до 7,95 с**. Компилятор и линковщик оставались теми же. Все 17 версий библиотеки совпали побайтно. Эту настройку CMake можно применять независимо от igcc-lab.
 

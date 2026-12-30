@@ -32,6 +32,7 @@ From this directory, use `python3 -B paired.py --help` for options. A single stu
 ### Experiments
 
 * [Does a compiler built for newer x86 CPUs run faster?](hostisa/)
+* [A static library writer tested with 16 Qt Creator edits](archive_index/) · [Empty objects](archive_empty/)
 * [A disk cache for a new edit to a shared header](regions/)
 * [Tracking Qt feature switches in libcpp](regions/featuretrace/) · [After a restart](regions/featurelinux/)
 * [A numeric template argument shortcut](number/)
@@ -83,6 +84,7 @@ From this directory, use `python3 -B paired.py --help` for options. A single stu
 ### Ещё по теме
 
 * [Новые инструкции x86 внутри самого компилятора](hostisa/#по-русски)
+* [Статическая библиотека после 16 правок Qt Creator](archive_index/#по-русски) · [Пустые объекты](archive_empty/#по-русски)
 * [Дисковый кеш и новая правка общего заголовка](regions/#по-русски)
 * [Обращения к настройкам Qt в libcpp](regions/featuretrace/#русский) · [После перезапуска](regions/featurelinux/#русский)
 * [Ускоренный разбор числовых аргументов шаблона](number/#по-русски)

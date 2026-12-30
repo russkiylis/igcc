@@ -70,12 +70,12 @@ def session(s,row,d,total):
              (not trim or i or e["trimmed"]==1),"trim evidence")
 
 
-def inputs(d,host,mode,ref,runtime):
+def inputs(d,host,mode,ref,runtime,*,affinity=2):
     model,features=HOSTS[host]
     ids={("lab6" if k=="angle" else k):val for k,val in ref["compiler"].items()}
     versions={"lab5":"igcc-lab "+v.LAB["version"],"lab6":"igcc-lab "+lab.VERSION}
     need(d["format"]==1 and d["mode"]==mode and d["jobs"]==2 and d["versions"]==versions
-         and d["host"]==dict(cpu=model,features=features,affinity=2),"wrong host or tool")
+         and d["host"]==dict(cpu=model,features=features,affinity=affinity),"wrong host or tool")
     need(d["script"]==digest(Path(test.__file__).read_bytes()) and d["inputs"]==ref["scripts"]
          and d["runtime"]==runtime and d["launcher"]==v.CLIENT and d["compiler"]==ids,
          "compiler identity")
@@ -102,8 +102,8 @@ def concurrency(d):
                  "parser lifetime")
 
 
-def validate(d,host,mode,ref,runtime):
-    total=inputs(d,host,mode,ref,runtime)
+def validate(d,host,mode,ref,runtime,*,affinity=2):
+    total=inputs(d,host,mode,ref,runtime,affinity=affinity)
     v.steps(d,total,session,("lab5","lab6","trim"))
     concurrency(d)
 

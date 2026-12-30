@@ -1,0 +1,51 @@
+--- archive.cc
++++ archive.cc
+@@ -117,12 +117,47 @@
+       bytes label = text(labels, word(h, 0));
+       require(label.substr(0, 8) != ".gnu.lto" && label.substr(0, 6) != ".llvm."
+               && label != ".llvmbc", "plugin object");
++      // SHT_DYNSYM and SHT_SYMTAB_SHNDX require a different reader.
++      require(word(h, 4) != 11 && word(h, 4) != 18, "other symbol table");
+       if (word(h, 4) == 2) {
+         require(symtab.empty(), "multiple symbol tables");
+         symtab = h;
+       }
+     }
+-    require(!symtab.empty() && wide(symtab, 56) == 24, "symbol table");
++    if (symtab.empty()) {
++      // A compiler can emit an empty object with only notes and comments.
++      // Keep the member and its exact bytes. It contributes no index entry.
++      require(count >= 6 && count <= 8 && names == count - 1 &&
++              !wide(data, 24) && !wide(data, 32) && !half(data, 56), "empty layout");
++      struct shape { bytes name; unsigned type, flags; bool payload; };
++      static constexpr shape allowed[] = {
++        {".text", 1, 6, false}, {".data", 1, 3, false}, {".bss", 8, 3, false},
++        {".note.GNU-stack", 1, 0, false}, {".shstrtab", 3, 0, true},
++        {".comment", 1, 48, true}, {".note.gnu.property", 7, 2, true}
++      };
++      unsigned seen = 0;  // The first five sections are mandatory.
++      for (unsigned i = 1; i < count; ++i) {
++        bytes h = section(i), name = text(labels, word(h, 0));
++        unsigned bit = 1;
++        bool found = false;
++        for (const auto &kind : allowed) {
++          if (kind.name == name) {
++            require(!(seen & bit) && word(h, 4) == kind.type &&
++                    wide(h, 8) == kind.flags && !wide(h, 16) &&
++                    !word(h, 40) && !word(h, 44) &&
++                    m.contents(h).empty() != kind.payload, "empty section");
++            seen |= bit;
++            found = true;
++            break;
++          }
++          bit <<= 1;
++        }
++        require(found, "other section");
++      }
++      require((seen & 31) == 31, "missing empty sections");
++      return;
++    }
++    require(wide(symtab, 56) == 24, "symbol table");
+     u32 strings = word(symtab, 40);
+     require(strings && strings < count && word(section(strings), 4) == 3, "symbol names");
+     bytes table = m.contents(symtab), str = m.contents(section(strings));

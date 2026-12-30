@@ -1,0 +1,70 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Rebuild as a regular user in a new directory. No downloads or installation.
+set -euo pipefail
+umask 022
+export LC_ALL=C SOURCE_DATE_EPOCH=1798588800
+unset GCC_EXEC_PREFIX COMPILER_PATH LIBRARY_PATH CPLUS_INCLUDE_PATH CPATH
+test "$#" -eq 1 || { echo "Usage: bash build NEW_OUTPUT_DIRECTORY" >&2; exit 2; }
+test "$EUID" -ne 0
+test "$(dpkg --print-architecture)" = amd64
+test "$(gcc-14 -dumpmachine)" = x86_64-linux-gnu
+here=$(dirname "$(realpath "$0")")
+repo=$(realpath "$here/../../../..")
+dest=$(realpath -m "$1")
+test ! -e "$dest" && test ! -L "$1" || exit 2
+mkdir -- "$dest"
+base=igcc-archive_0.5.1.ar1_amd64
+name=igcc-archive-0.5.1-ar1
+temp=$(mktemp -d "$dest/.build.XXXXXXXX")
+trap 'rm -rf -- "$temp"' EXIT
+root="$temp/pkg"
+share="$root/usr/share/igcc-archive"
+doc="$root/usr/share/doc/igcc-archive"
+mkdir -p "$share" "$doc" "$root/DEBIAN" "$root/usr/bin"
+cd "$repo"
+files=(compiler/experimental/archive.cc COPYING LICENSE
+       next/experiments/archive_index/archive.cmake
+       next/experiments/archive_index/debian/{igcc-archive.cmake,create,README.md,build})
+for f in "${files[@]}"; do
+    test -f "$f" && test ! -L "$f"
+    install -Dm644 "$f" "$temp/$name/$f"
+done
+(cd "$temp/$name" && sha256sum "${files[@]}" >SHA256SUMS)
+tar --sort=name --format=gnu --mtime="@$SOURCE_DATE_EPOCH" --owner=0 --group=0 --numeric-owner \
+    -C "$temp" -c "$name" | xz -T1 -3 >"$dest/${base}_source.tar.xz"
+g++-14 -O3 -std=c++17 -Wall -Wextra -Werror -pedantic compiler/experimental/archive.cc \
+    -o "$root/usr/bin/igcc-archive"
+test -z "$(readelf -d "$root/usr/bin/igcc-archive" | grep -E 'RPATH|RUNPATH' || :)"
+install -m644 "$here/../archive.cmake" "$here/igcc-archive.cmake" "$share/"
+install -m755 "$here/create" "$share/"
+install -m644 COPYING "$here/README.md" "$doc/"
+install -m644 "$dest/${base}_source.tar.xz" "$doc/source.tar.xz"
+cat >"$doc/copyright" <<'END'
+igcc-archive, part of igcc
+Source: https://github.com/russkiylis/igcc
+License: GPL-3.0-or-later
+See COPYING. Corresponding source and build instructions are in source.tar.xz.
+END
+# Use logical KiB per file plus one per directory. Block allocation varies
+# with the underlying filesystem and the handling of sparse executables.
+installed=$(find "$root/usr" -printf '%y %s\n' |
+    awk '$1=="d" {n+=1;next} $1=="f" {n+=int(($2+1023)/1024);next} {exit 1} END {print n}')
+cat >"$root/DEBIAN/control" <<END
+Package: igcc-archive
+Version: 0.5.1~ar1
+Architecture: amd64
+Section: devel
+Priority: optional
+Maintainer: igcc local builds <igcc@localhost.invalid>
+Installed-Size: $installed
+Depends: binutils, libc6 (>= 2.34), libgcc-s1, libstdc++6 (>= 14)
+Homepage: https://github.com/russkiylis/igcc
+Description: Optional single-pass static library creation for CMake and Ninja
+ Creates new GNU archives from ordinary x86-64 C++ objects in trusted
+ local builds. The default compiler and archive commands stay in place.
+END
+(cd "$root" && find usr -type f -print0|sort -z|xargs -0 md5sum >DEBIAN/md5sums)
+find "$root" -exec touch -h -d "@$SOURCE_DATE_EPOCH" {} +
+dpkg-deb --root-owner-group --threads-max=1 -Zxz -z3 --build "$root" "$dest/$base.deb"
+(cd "$dest" && for f in "$base.deb" "${base}_source.tar.xz";do sha256sum "$f" >"$f.sha256";done)

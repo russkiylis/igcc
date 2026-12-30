@@ -1,0 +1,22 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+# CMake/Ninja creates a fresh archive. GNU ar owns the syntax of response
+# files, so preserve the original arguments without inspecting the file.
+set -eu
+if [ "${1-}" = --native ]; then
+    exec "${0%/*}/../../bin/igcc-archive" "$@"
+fi
+case "${1-}" in
+    ""|-*|@*) echo "igcc-archive: expected a new library path" >&2; exit 2 ;;
+esac
+if [ -e "$1" ] || [ -L "$1" ]; then
+    echo "igcc-archive: target already exists" >&2
+    exit 1
+fi
+if [ "$#" -eq 1 ]; then
+    exec /usr/bin/ar qcsD "$@"
+fi
+case "$2" in
+    @*) exec /usr/bin/ar qcsD "$@" ;;
+esac
+exec "${0%/*}/../../bin/igcc-archive" "$@"
