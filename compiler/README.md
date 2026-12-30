@@ -4,7 +4,7 @@
 
 ```text
 ig++       src/igcc.c → GNU g++ driver → cc1plus → assembler → linker
-lab edit   session manager → eligible work in lab5 cc1plus
+lab edit   session manager → eligible work in lab5 or lab6 cc1plus
                            → ordinary ig++ for other work
 ```
 
@@ -39,6 +39,20 @@ These nine files are applied **on top of exp2** on amd64. The parser is large. I
 | [gcc/cp/cp-gimplify.cc](lab5/gcc/cp/cp-gimplify.cc#L85) | Skip selected leaves that cannot change in this traversal | [tree walk](changes/cp-gimplify.patch) |
 
 [The client](../next/launch/client.c) uses C. Python coordinates [sessions](../next/debug/runtime/), applies the historical source transformations in the release recipe, and runs many experiments and checks. A language bar counts tracked text. It cannot tell which program compiled your C++ or how much time each component used.
+
+## lab6 · shared Qt headers
+
+**[Read the entire lab6 lexer](lab6/libcpp/lex.cc#L4099)** or [compare the change to lab5](lab6/lex.patch). The native code recognizes a literal `#include <QMetaType>` after `#pragma once` in a file's own header. The [planner](../next/angles/assemble_lab.py) enables new groups only with `--angles`. The other eight C++ units in the lab5 table are unchanged.
+
+To edit C++ directly, start with the prepared `../igcc-work` tree described below. The first check compares the release recipe, input hashes and diff. After editing `lab6/libcpp/lex.cc`, stage the local files in a new directory and build. The shared makefile still uses the name `lab5` inside that temporary directory. The tree in this repository stays in place.
+
+~~~sh
+python3 -B compiler/lab6/source.py
+python3 -B compiler/lab6/source.py --stage ../lab6-src
+JOBS=2 bash ../lab6-src/compiler/compile ../igcc-work ../lab6-trial
+~~~
+
+To reproduce the published build with its layout profile, use the [lab6 source archive and rebuild instructions](../next/angles/) instead. The comparison script in this checkout verifies that both routes compile the same C++ files.
 
 ### Experimental fix outside the package
 
@@ -79,6 +93,12 @@ Both staged builds matched these 16 C++ inputs byte for byte. We also unpacked t
 * В [exp2](exp2/) лежат семь изменённых файлов обычного компилятора. [Шесть патчей](../next/patches/) показывают наш вклад. Из 104 904 строк во всех 16 файлах бо́льшая часть принадлежит проекту GCC. Патчи exp2 добавили 352 строки и удалили 12 вместе с комментариями и пустыми строками.
 * В [lab5](lab5/) ещё девять файлов для опытного режима. Здесь вторая версия `lex.cc`. Всего получилось 15 разных путей. Для lab5 поверх exp2 добавили 1 547 строк и удалили 19. В [changes](changes/) можно открыть только изменения. Это удобно для [большого парсера](changes/parser.patch).
 * [Команда ig++](../src/igcc.c#L207) и [клиент](../next/launch/client.c) написаны на C. В обычном режиме драйвер GCC запускает нативный `cc1plus`. Python управляет [сеансом редактирования](../next/debug/runtime/), готовит исходники в рецепте релиза и проводит тесты. Часть кода C++ в рецепте хранится фрагментами `.inc`. Сейчас его можно прочитать в составе целого файла.
+
+### Заголовки Qt в lab6
+
+**[Полный исходник лексера lab6](lab6/libcpp/lex.cc#L4099)** и [короткая разница с lab5](lab6/lex.patch) показывают изменение на C++. Когда в собственном заголовке файла после `#pragma once` стоит буквальное включение вроде `#include <QMetaType>`, можно разделить часть работы между независимыми файлами. Дополнительные группы включает флаг `--angles` в [планировщике](../next/angles/assemble_lab.py). Восемь остальных единиц C++ берутся из lab5 без изменений.
+
+Можно править лексер прямо в `compiler/lab6/libcpp/lex.cc`. Подготовь `../igcc-work` по инструкции ниже. В разделе «lab6» выше сначала проверь исходную версию первой командой. После правки вторая команда скопирует файлы в новое дерево без генерации кода. Третья соберёт пробный компилятор. Временная папка называется `lab5`, потому что сборка использует общий Makefile. Для точного повторения пакета с профилем расположения кода используй [архив исходников lab6](../next/angles/#по-русски).
 
 ### Отдельное исправление за пределами релиза
 

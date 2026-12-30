@@ -32,6 +32,7 @@ From this directory, use `python3 -B paired.py --help` for options. A single stu
 ### Experiments
 
 * [Does a compiler built for newer x86 CPUs run faster?](hostisa/)
+* [Sharing a Qt include through a file's own header](angle/)
 * [Keep more files ready for edits at the same Ninja parallelism](pool/)
 * [What changes when BOLT is trained on each x86 compiler separately?](hostprofile/)
 * [A separate fix for a compiler crash in nested C++20 requirements](packcheck/)
@@ -77,6 +78,7 @@ From this directory, use `python3 -B paired.py --help` for options. A single stu
 ### Ещё по теме
 
 * [Новые инструкции x86 внутри самого компилятора](hostisa/#по-русски)
+* [Как разделить работу над общим заголовком Qt](angle/#по-русски)
 * [Как оставить больше разборов в памяти при том же числе потоков](pool/#по-русски)
 * [Отдельный профиль BOLT для каждой сборки x86](hostprofile/#по-русски)
 * [Исправление падения на вложенном requires](packcheck/#по-русски)

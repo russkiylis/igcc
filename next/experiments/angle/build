@@ -1,0 +1,20 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Use the same native source path and the same BOLT profile as the control.
+set -euo pipefail
+export LC_ALL=C JOBS=2 PYTHONDONTWRITEBYTECODE=1 MALLOC_ARENA_MAX=1
+umask 077
+test $# -eq 3
+here=$(dirname "$(realpath "$0")")
+work=$(realpath "$1")
+profile=$(realpath "$2")
+out=$(realpath -m "$3")
+test "$EUID" -ne 0
+test ! -e "$out"
+echo "ae91fdf4d5b9719b063e149c9868bf8119ad6addb646af203bffc5dff36152f9  $profile" | sha256sum --status -c -
+mkdir "$out"
+python3 -B "$here/angle_build.py" "$out/src"
+bash "$out/src/compiler/compile" "$work" "$out/next"
+cp "$out/next/binary.sha256" "$out/next/build.sha256"
+bash "$here/../layout/optimize" "$out/next" "$profile" "$out/next/bolt" default
+(cd "$out/next" && sha256sum cc1plus bolt/cc1plus)

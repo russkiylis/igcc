@@ -162,6 +162,17 @@ jobs:
           python3 -B next/experiments/hostisa/verify_isa.py
           python3 -B next/experiments/test_paired.py
           python3 -B next/experiments/paired.py --check hostisa
+          python3 -B next/experiments/angle/test_angle.py
+          python3 -B next/experiments/angle/test_evidence.py
+          python3 -B next/experiments/angle/test_trim.py
+          python3 -B next/experiments/angle/verify_angle.py
+          python3 -B next/experiments/angle/verify_cases.py
+          python3 -B next/experiments/angle/verify_scale.py
+          python3 -B next/experiments/angle/verify_trim.py
+          python3 -B next/experiments/angle/survey.py
+          python3 -B next/experiments/angle/chart.py --check
+          bash -n next/experiments/angle/build
+          python3 -B compiler/lab6/source.py
           python3 -B next/experiments/pool/test_pool.py
           python3 -B next/experiments/pool/test_reports.py
           python3 -B next/experiments/pool/verify_pool.py
