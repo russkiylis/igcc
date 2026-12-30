@@ -33,6 +33,8 @@ Separate [direct](results/amd-direct.json) and [preprocessor recheck](results/am
 
 [Shared header checks](batch/LIVE.md) reduced the cache lookup time by another 55 ms on Ryzen in a separate test. That trial assumes an input tree that stays still across the four commands. It stops before linking.
 
+See the [47-unit permissions comparison](featurewide/), [restart with a second Qt flag](featuredates/), [sharing checks](featurebatch/) and [linked program](featurelink/). The trials use a private copy of the Qt headers and a frozen input tree.
+
 [Qt feature switches](features/) need extra checks. A seemingly unused macro can change debug information or cause a diagnostic. These checks are outside the timing above.
 
 ### macOS host, Linux target
@@ -123,6 +125,8 @@ bash "$e/build" "$WORK" "$TRACE" &&
 Отдельные опыты с [прямой проверкой](results/amd-direct.json) и [повторным запуском препроцессора](results/amd-recheck.json) заканчиваются на объектных файлах. Флаги отличаются от опыта с линковкой. Для новых значений заголовка медианы составили **1,23 и 2,09 с** против **4,36 с** при обычной компиляции. В обоих вариантах совпали все 23 пары объектов и зависимостей. Девять записей прямого кеша заняли 8 998 802 байта без округления до блоков диска.
 
 [Общая проверка зависимостей](batch/LIVE.md#по-русски) в отдельном опыте на Ryzen сократила поиск в кеше ещё на 55 мс. В этом режиме входные файлы должны оставаться неизменными между четырьмя командами. Замер заканчивается до линковки.
+
+Отдельные опыты охватывают [все 47 файлов](featurewide/), [перезапуск с другим флагом Qt](featuredates/), [совместную проверку зависимостей](featurebatch/) и [сборку программы с линковкой](featurelink/#по-русски). Используем отдельную копию заголовков Qt и неизменяемые в течение замера исходники.
 
 [Переключатели функций Qt](features/#русский) требуют отдельных проверок. Макрос, который кажется неиспользованным, может изменить отладочную информацию или вызвать ошибку. Эти проверки в замер не входят.
 
