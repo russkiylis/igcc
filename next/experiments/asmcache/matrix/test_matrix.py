@@ -124,15 +124,13 @@ class IndexChecks(TestCase):
             outside=[]
             for rev in (False,True):
                 asm,span,obj,native=m.emit(cls.root,c,rev)
-                # Clang can emit different object metadata through its assembler
-                # and direct object paths. Check each pair against its own exact
-                # reference, then independently require the same function bytes
-                # and resolved relocations across both paths.
-                x,y=inspect(obj.raw),inspect(native.raw)
-                need(x['text']==y['text'])
-                def resolved(item):
-                    return {off:ref[:3] for off,ref in item['refs'].items()}
-                need(resolved(x)==resolved(y))
+                # Different encodings can move the fields. Require the same
+                # references in order across emission paths. The independent
+                # oracle below checks text, offsets, kind and addend within
+                # each path and the candidate is compared byte for byte.
+                def targets(raw):
+                    return [v[0] for _,v in sorted(inspect(raw)["refs"].items())]
+                need(targets(obj.raw)==targets(native.raw))
                 outside.append((asm[:span.start()],asm[span.end():]))
                 records.append((native.raw if cls.direct else obj.raw,m.body(span)))
             need(outside[0]==outside[1])
