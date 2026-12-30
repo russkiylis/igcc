@@ -53,7 +53,7 @@ no recorded reads, including four that were never visible.
 | Reading, verifying and returning saved output | 0.084 |
 | Recompiling five commands | 8.078 |
 | Recording those five results | 0.298 |
-| Edit total before rounding | 10.514 |
+| Edit total | 10.514 |
 | Fresh reference | 54.944 |
 
 The initial traced compilation and fill took 65.581 s separately. Timers omit
@@ -147,7 +147,7 @@ The experiment has no general guarantee for plugins or additional outputs.
 Из 108 имён без чтений четыре не встретились вообще.
 
 Во второй таблице выше дано время для 45 успешных последовательных команд.
-После правки опыт занял 10,514 с, свежий контроль 54,944 с. Из времени опыта
+Общее время после правки составило 10,514 с, свежий контроль занял 54,944 с. Из времени опыта
 2,054 с ушли на поиск и проверку входов, 0,084 с на возврат файлов, 8,078 с
 на пересборку и 0,298 с на сохранение новых записей. Исходное заполнение
 заняло ещё 65,581 с. Сравнение результатов, подготовка, неуспешная команда и

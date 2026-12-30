@@ -19,7 +19,7 @@ nonempty intervals.
 |---|---:|---:|---:|---|
 | `observe` | 23,255 | 5,842 | 708 | 652 missing one leading `.section .rodata` directive, 56 other differences |
 | `forget` | 23,255 | 6,547 | 3 | 2 `LC-LC`, 1 `other-other` |
-| `pool` | 23,255 | 6,547 | 3 | The same three intervals as in `forget` |
+| `pool` | 23,255 | 6,547 | 3 | Three differing intervals, as in `forget` |
 
 * `observe` records boundaries during ordinary replay. `forget` clears
   GCC's `in_section` after each skipped function. This reduced the count of
@@ -75,7 +75,7 @@ exit with status 2. Check for the complete JSON and the control receipt.
 |---|---:|---:|---:|---|
 | `observe` | 23 255 | 5 842 | 708 | В 652 случаях пропала начальная директива `.section .rodata`, ещё 56 отличались иначе |
 | `forget` | 23 255 | 6 547 | 3 | 2 `LC-LC` и 1 `other-other` |
-| `pool` | 23 255 | 6 547 | 3 | Те же три промежутка, что в `forget` |
+| `pool` | 23 255 | 6 547 | 3 | Три расхождения, как в `forget` |
 
 В `observe` сценарий только отмечал границы при обычном воспроизведении.
 В `forget` после каждой пропущенной функции сбрасывал `in_section`.

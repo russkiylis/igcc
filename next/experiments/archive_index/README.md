@@ -12,7 +12,7 @@ The experimental writer reads the ELF sections and symbol names from the objects
 
 ### Just the library
 
-Millisecond medians from four runs in rotating order, excluding compilation and linking. All four recipes produced the same **44,053,290 bytes** in this test. The linked program and archive member order were checked too. Disks and OS file caches were not reset.
+Millisecond medians from four runs in rotating order, excluding compilation and linking. On each machine, the four recipes produced byte-identical **44,053,290-byte** archives. The SHA-256 digests differed between machines. The linked program and archive member order were checked too. Disks and OS file caches were not reset.
 
 | Command | Ryzen, ms | Core i3, ms |
 |---|---:|---:|
@@ -37,6 +37,19 @@ Median wall time in seconds on Ryzen across four rotations. Each edit includes t
 The combined speedup over the first row was **1.70× clean and 4.30× after edits**. Changing only the writer made little difference to a clean build. A separate forward and reverse comparison with the same fast writer for both compilers gave 27.71 s for GNU and 7.41 s for lab6, or **3.74×**. With LLVM ar 19, lab6 took 7.61 s. This small gap is specific to this target and setup.
 
 [Per-run times in milliseconds](linked/milliseconds.json) · [Calculation](timing_summary.py). The full runs were validated on the host. The public table records only four times per run in [execution order](time_writers.py) — clean, all edits, archive steps and edits after the first two. The smaller [pilot](linked/results/pilot.json.gz) also has a complete report.
+
+### Second machine
+
+On a Core i3 the same four rotations gave the following medians. The full reports stayed on that machine. The local verifier checked the schedule, compiler identities, products and program results before printing just the two median times for each row.
+
+| Compiler session and writer | Clean, s | 16 edits, s |
+|---|---:|---:|
+| GNU 16.2 + GNU | 131.563 | 107.982 |
+| igcc exp2 + GNU | 90.173 | 82.673 |
+| lab6 + GNU | 78.234 | 46.067 |
+| lab6 + igcc-archive | 78.056 | 18.862 |
+
+Compared with the first row the combined result is **1.69× clean and 5.72× across the edits**. Keeping GNU ar on both sides gives **2.34×** for the edits. On this machine the archive step accounts for much of the extra gain.
 
 ### Scope
 
@@ -72,7 +85,7 @@ python3 -B "$e/debian/verify.py"
 
 ### Только статическая библиотека
 
-Медианы четырёх запусков в миллисекундах с чередованием порядка. Компиляция и линковка в эти числа не входят. Во всех четырёх вариантах совпали все **44 053 290 байтов** архива. Сверили также порядок объектов и исполняемый файл. Кеш файловой системы между запусками не сбрасывали.
+Медианы четырёх запусков в миллисекундах с чередованием порядка. Компиляция и линковка в эти числа не входят. На каждом ПК все четыре способа дали побайтово одинаковые архивы размером **44 053 290 байт**. Между двумя ПК контрольные суммы SHA-256 различались. Сверили также порядок объектов и исполняемый файл. Кеш файловой системы между запусками не сбрасывали.
 
 | Команда | Ryzen, мс | Core i3, мс |
 |---|---:|---:|
@@ -97,6 +110,19 @@ python3 -B "$e/debian/verify.py"
 Относительно первой строки получили **1,70× с нуля и 4,30× после правок**. Замена одного только архиватора почти не повлияла на чистую сборку. В отдельном сравнении с прямым и обратным порядком запуска мы дали обоим компиляторам один и тот же быстрый архиватор. На 16 правках GNU потратил 27,71 с, lab6 потратил 7,41 с. Получили **3,74×**. Если использовать LLVM ar 19, у lab6 выходит 7,61 с. Такая небольшая разница относится к этому компоненту и этим условиям.
 
 [Время каждого запуска в миллисекундах](linked/milliseconds.json) · [Расчёт](timing_summary.py). Полные отчёты проверены на самом стенде. В публичной таблице для каждого запуска в [порядке эксперимента](time_writers.py) сохранены четыре числа — чистая сборка, все правки, создание архивов и правки после первых двух. Для [короткого опыта](linked/results/pilot.json.gz) есть и подробный отчёт.
+
+### Второй компьютер
+
+На Core i3 те же четыре серии дали следующие медианы. Полные отчёты остались на компьютере. Перед выдачей двух чисел для каждой строки мы проверили на месте порядок замеров, версии и хеши компиляторов, файлы сборки и результаты запуска программы.
+
+| Компилятор и архиватор | С нуля, с | 16 правок, с |
+|---|---:|---:|
+| GNU 16.2 + GNU | 131,563 | 107,982 |
+| igcc exp2 + GNU | 90,173 | 82,673 |
+| lab6 + GNU | 78,234 | 46,067 |
+| lab6 + igcc-archive | 78,056 | 18,862 |
+
+По сравнению с первой строкой получили **1,69× с нуля и 5,72× на серии правок**. Если обеим сторонам оставить GNU ar, на правках получается **2,34×**. Существенную часть дополнительного выигрыша на этой машине даёт создание архива.
 
 ### Условия и границы
 

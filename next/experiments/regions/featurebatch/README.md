@@ -50,8 +50,8 @@ The runner opens the existing, completed store **in place**. The ordinary
 path calls [Slots.lookup](../featuredates/slots.py) without modifications
 before and after measuring. It checks every product's bytes against its digest,
 and compares the decisions and payload hashes to the original report.
-All 46 attempted commands are checked, including the one missing Linux
-platform header. The timed set contains 45 clean commands. Of those, 40
+On the Mac, all 46 attempted commands are checked, including the one
+that failed because a Linux platform header was missing. The timed set contains 45 clean commands. Of those, 40
 reach input inspection. Three commands had read the changed macro and
 two had included the selected file twice. They still fail the original gate
 before inspection. The missing generated moc unit stays outside the Mac run.
@@ -119,7 +119,7 @@ for tool identities without compiling a translation unit.
 
 ### Что проверялось
 
-Хранилище открывается по прежнему пути, без записи. До и после замеров
+Хранилище открывается по прежнему пути, без записи. На Mac до и после замеров
 обычный `Slots.lookup` проверяет все 46 доступных команд. В их числе один
 исходник, для которого в кросс-окружении отсутствует заголовок платформы.
 Файл moc на Mac недоступен. В таймер вошли 45 успешных команд. Из них 40
