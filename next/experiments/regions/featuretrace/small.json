@@ -1,0 +1,216 @@
+{
+  "format": 1,
+  "gate": "66fbe8ac20e25c8daafa1217ea4dbfdb57a4a44940d2d8356b8a9c1ba4678439",
+  "images": {
+    "base": "83e5c4d33288bdd44e52959863e289d4a68a232babf2ef6d59b78c953a298c0e",
+    "trace": "c4ebadddaad17c45fb7287d17a86a26df59e31719dee4e6cdfde723e55046035"
+  },
+  "results": {
+    "action": {
+      "after": "d",
+      "assembly_equal": false,
+      "before": "d",
+      "decision": "action",
+      "dependencies_equal": true,
+      "diagnostics": false,
+      "equivalent": false,
+      "status": 0
+    },
+    "condition": {
+      "after": "du",
+      "assembly_equal": false,
+      "before": "du",
+      "decision": "observed",
+      "dependencies_equal": true,
+      "diagnostics": false,
+      "equivalent": false,
+      "status": 0
+    },
+    "debug": {
+      "after": "d",
+      "assembly_equal": false,
+      "before": "d",
+      "decision": "options",
+      "dependencies_equal": true,
+      "diagnostics": false,
+      "equivalent": false,
+      "status": 0
+    },
+    "defined": {
+      "after": "du",
+      "assembly_equal": true,
+      "before": "du",
+      "decision": "observed",
+      "dependencies_equal": true,
+      "diagnostics": false,
+      "equivalent": true,
+      "status": 0
+    },
+    "defined-expr": {
+      "after": "du",
+      "assembly_equal": true,
+      "before": "du",
+      "decision": "observed",
+      "dependencies_equal": true,
+      "diagnostics": false,
+      "equivalent": true,
+      "status": 0
+    },
+    "ifndef": {
+      "after": "du",
+      "assembly_equal": true,
+      "before": "du",
+      "decision": "observed",
+      "dependencies_equal": true,
+      "diagnostics": false,
+      "equivalent": true,
+      "status": 0
+    },
+    "inactive": {
+      "after": "d",
+      "assembly_equal": true,
+      "before": "d",
+      "decision": "candidate",
+      "dependencies_equal": true,
+      "diagnostics": false,
+      "equivalent": true,
+      "status": 0
+    },
+    "optional": {
+      "after": "du",
+      "assembly_equal": false,
+      "before": "d",
+      "decision": "inputs",
+      "dependencies_equal": true,
+      "diagnostics": false,
+      "equivalent": false,
+      "status": 0
+    },
+    "ordinary": {
+      "after": "du",
+      "assembly_equal": false,
+      "before": "du",
+      "decision": "observed",
+      "dependencies_equal": true,
+      "diagnostics": false,
+      "equivalent": false,
+      "status": 0
+    },
+    "pasted": {
+      "after": "du",
+      "assembly_equal": false,
+      "before": "du",
+      "decision": "observed",
+      "dependencies_equal": true,
+      "diagnostics": false,
+      "equivalent": false,
+      "status": 0
+    },
+    "prior-test": {
+      "after": "nd",
+      "assembly_equal": true,
+      "before": "nd",
+      "decision": "observed",
+      "dependencies_equal": true,
+      "diagnostics": false,
+      "equivalent": true,
+      "status": 0
+    },
+    "redefined": {
+      "after": "dd",
+      "assembly_equal": true,
+      "before": "dd",
+      "decision": "definition-history",
+      "dependencies_equal": true,
+      "diagnostics": true,
+      "equivalent": false,
+      "status": 1
+    },
+    "repeated-use": {
+      "after": "du",
+      "assembly_equal": false,
+      "before": "du",
+      "decision": "observed",
+      "dependencies_equal": true,
+      "diagnostics": false,
+      "equivalent": false,
+      "status": 0
+    },
+    "second-edit": {
+      "after": "d",
+      "assembly_equal": true,
+      "before": "d",
+      "decision": "edit",
+      "dependencies_equal": true,
+      "diagnostics": false,
+      "equivalent": true,
+      "status": 0
+    },
+    "stack": {
+      "after": "dxx",
+      "assembly_equal": true,
+      "before": "dxx",
+      "decision": "definition-history",
+      "dependencies_equal": true,
+      "diagnostics": false,
+      "equivalent": true,
+      "status": 0
+    },
+    "twice": {
+      "after": "dd",
+      "assembly_equal": true,
+      "before": "dd",
+      "decision": "visit-count",
+      "dependencies_equal": true,
+      "diagnostics": false,
+      "equivalent": true,
+      "status": 0
+    },
+    "undef": {
+      "after": "dx",
+      "assembly_equal": true,
+      "before": "dx",
+      "decision": "definition-history",
+      "dependencies_equal": true,
+      "diagnostics": false,
+      "equivalent": true,
+      "status": 0
+    },
+    "unused": {
+      "after": "d",
+      "assembly_equal": true,
+      "before": "d",
+      "decision": "candidate",
+      "dependencies_equal": true,
+      "diagnostics": false,
+      "equivalent": true,
+      "status": 0
+    },
+    "unused-g0": {
+      "after": "d",
+      "assembly_equal": true,
+      "before": "d",
+      "decision": "candidate",
+      "dependencies_equal": true,
+      "diagnostics": false,
+      "equivalent": true,
+      "status": 0
+    },
+    "unused-g2": {
+      "after": "d",
+      "assembly_equal": true,
+      "before": "d",
+      "decision": "candidate",
+      "dependencies_equal": true,
+      "diagnostics": false,
+      "equivalent": true,
+      "status": 0
+    }
+  },
+  "scripts": {
+    "check.py": "4e890ad3aab23003d709982c7790ce25d1ce2204bf5929414035aad029924f31",
+    "feature.inc": "0624c1246b87bb9d2316716b092c762fcc6445f5469d9e1e18c176535e044f49",
+    "generate.py": "c75d1cbd82c3fb261b5b395614dc2ef0a496a4f517165f7651722b35cd9890d2",
+    "small.py": "78dfde067b77549b98b40a574efd3d9d832f552d39ce336c4bb9e3a071d395b5"
+  }
+}

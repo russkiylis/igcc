@@ -33,6 +33,8 @@ From this directory, use `python3 -B paired.py --help` for options. A single stu
 
 * [Does a compiler built for newer x86 CPUs run faster?](hostisa/)
 * [A disk cache for a new edit to a shared header](regions/)
+* [Tracking Qt feature switches in libcpp](regions/featuretrace/) · [After a restart](regions/featurelinux/)
+* [A numeric template argument shortcut](number/)
 * [Three compiler processes, two edits and a compressed disk snapshot](asmcache/)
 * [How many Qt headers could be shared across directories?](qtmiss/)
 * [Sharing a Qt include through a file's own header](angle/)
@@ -82,6 +84,8 @@ From this directory, use `python3 -B paired.py --help` for options. A single stu
 
 * [Новые инструкции x86 внутри самого компилятора](hostisa/#по-русски)
 * [Дисковый кеш и новая правка общего заголовка](regions/#по-русски)
+* [Обращения к настройкам Qt в libcpp](regions/featuretrace/#русский) · [После перезапуска](regions/featurelinux/#русский)
+* [Ускоренный разбор числовых аргументов шаблона](number/#по-русски)
 * [Три процесса компилятора, две правки и сжатое состояние на диске](asmcache/#по-русски)
 * [Сколько заголовков Qt можно разбирать совместно в соседних папках](qtmiss/#по-русски)
 * [Как разделить работу над общим заголовком Qt](angle/#по-русски)

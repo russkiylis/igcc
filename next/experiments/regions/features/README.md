@@ -13,7 +13,7 @@ an eligible edit and always checks a fresh compilation against another compiler.
 
 The Mac cross frontend targets x86-64 Linux. The inputs are Qt 6.8.2 and the four
 unmodified sources from `../trial.py`, without its injected header. Runs work
-on private temporary copies of the Qt headers. Both the ordinary and reg3
+on private temporary copies of the Qt headers. Both the ordinary and regions
 frontends must agree byte for byte on assembly, dependencies and stderr, with
 the same exit status, at every revision. Standard output must be empty.
 There is no assembler, linker or runtime comparison here.
@@ -57,7 +57,7 @@ An absence in `-dU` allowed three wrong decisions.
 with exactly one of `-g0`, `-g`, `-g2`. It pins compiler identities, cwd, arguments,
 environment and paths. It accepts one sign switch of a named feature in a
 single visit to a plain `qtcore-config.h`. The previous compile must be clean.
-The reg3 search and region logs must be complete. `../direct.py` rechecks
+The regions search and region logs must be complete. `../direct.py` rechecks
 positive inputs and failed searches, including previously absent files.
 The definition must be unique in both `-dD` and `-dM` and absent in `-dU`.
 The filter compares the entire `-dU` output and the `-dD` output with only that

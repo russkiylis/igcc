@@ -1,0 +1,280 @@
+{
+  "format": 1,
+  "gate": "66fbe8ac20e25c8daafa1217ea4dbfdb57a4a44940d2d8356b8a9c1ba4678439",
+  "images": {
+    "base": "83e5c4d33288bdd44e52959863e289d4a68a232babf2ef6d59b78c953a298c0e",
+    "trace": "c4ebadddaad17c45fb7287d17a86a26df59e31719dee4e6cdfde723e55046035"
+  },
+  "results": {
+    "evidence": "4e72ec00812a8f286dc231905c37f72daf2bf1e9d5301ed0ae5b2d85faa91f0f",
+    "passes": [
+      {
+        "header": [
+          "2595d4002f923650d00861be9fc3618b4672b61644213cf83915de7fc75a5c75",
+          "1257b307974e01c13e35dd3738a7c6bff9fec6d9b1102b800e32aba31ef1b4eb"
+        ],
+        "order": [
+          "base",
+          "trial"
+        ],
+        "rows": {
+          "changestatecommand.cpp": {
+            "admitted": true,
+            "base_ns": 1307870709,
+            "base_result": [
+              "de917cce9f997a5fbb239672d55325b05335bb3d6aaa051ee48d046a81a6850f",
+              "07b882b2f105b3b6c9061a19f7cc20d69c8a5abcaec1edbb1742a091fd640366"
+            ],
+            "before": [
+              "de917cce9f997a5fbb239672d55325b05335bb3d6aaa051ee48d046a81a6850f",
+              "07b882b2f105b3b6c9061a19f7cc20d69c8a5abcaec1edbb1742a091fd640366"
+            ],
+            "compile_ns": 1136209958,
+            "store_ns": 43874417,
+            "trial": {
+              "decision": "candidate",
+              "lookup_ns": 47811458,
+              "rebuild_ns": 0,
+              "restore_ns": 1364792,
+              "store_ns": 0,
+              "total_ns": 49176250
+            },
+            "trial_result": [
+              "de917cce9f997a5fbb239672d55325b05335bb3d6aaa051ee48d046a81a6850f",
+              "07b882b2f105b3b6c9061a19f7cc20d69c8a5abcaec1edbb1742a091fd640366"
+            ]
+          },
+          "debugoutputcommand.cpp": {
+            "admitted": true,
+            "base_ns": 1119182166,
+            "base_result": [
+              "25c899a4382525b005cf987aebf1212ffd524a11478408fe9854175528592a7b",
+              "73718e501921438ca27955b6089c8738f99f41cc83082d87b819ecceb43bac2a"
+            ],
+            "before": [
+              "25c899a4382525b005cf987aebf1212ffd524a11478408fe9854175528592a7b",
+              "73718e501921438ca27955b6089c8738f99f41cc83082d87b819ecceb43bac2a"
+            ],
+            "compile_ns": 1010939958,
+            "store_ns": 40726209,
+            "trial": {
+              "decision": "candidate",
+              "lookup_ns": 40186375,
+              "rebuild_ns": 0,
+              "restore_ns": 1853542,
+              "store_ns": 0,
+              "total_ns": 42039917
+            },
+            "trial_result": [
+              "25c899a4382525b005cf987aebf1212ffd524a11478408fe9854175528592a7b",
+              "73718e501921438ca27955b6089c8738f99f41cc83082d87b819ecceb43bac2a"
+            ]
+          },
+          "imagecontainer.cpp": {
+            "admitted": false,
+            "base_ns": 1305273375,
+            "base_result": [
+              "0e6de95826bb7b7a7cd3c43c4012bfa05f4a3e5ffea48afe93788d164e3a3462",
+              "02c892df7c5e928ae8d0cb415ea0c48bf9496abd9aa473bb8414c23c209c6149"
+            ],
+            "before": [
+              "0e1533583f856c8fd2fecf3856bbd26677a78b38bf0b8625a53d0c8afb593ea3",
+              "02c892df7c5e928ae8d0cb415ea0c48bf9496abd9aa473bb8414c23c209c6149"
+            ],
+            "compile_ns": 1424816833,
+            "store_ns": 56721625,
+            "trial": {
+              "decision": "visit-count",
+              "lookup_ns": 175875,
+              "rebuild_ns": 1361217625,
+              "restore_ns": 0,
+              "store_ns": 51783792,
+              "total_ns": 1413177292
+            },
+            "trial_result": [
+              "0e6de95826bb7b7a7cd3c43c4012bfa05f4a3e5ffea48afe93788d164e3a3462",
+              "02c892df7c5e928ae8d0cb415ea0c48bf9496abd9aa473bb8414c23c209c6149"
+            ]
+          },
+          "instancecontainer.cpp": {
+            "admitted": true,
+            "base_ns": 1113378500,
+            "base_result": [
+              "afec1dfae4280dded0e82705217bf23fb89221905785c6ea4bcceeacb185b193",
+              "94905b18395105bc6cc580c7baabc6f9c5bfaeda365faa611c9534d465546470"
+            ],
+            "before": [
+              "afec1dfae4280dded0e82705217bf23fb89221905785c6ea4bcceeacb185b193",
+              "94905b18395105bc6cc580c7baabc6f9c5bfaeda365faa611c9534d465546470"
+            ],
+            "compile_ns": 1012990333,
+            "store_ns": 45461458,
+            "trial": {
+              "decision": "candidate",
+              "lookup_ns": 40934041,
+              "rebuild_ns": 0,
+              "restore_ns": 1586459,
+              "store_ns": 0,
+              "total_ns": 42520500
+            },
+            "trial_result": [
+              "afec1dfae4280dded0e82705217bf23fb89221905785c6ea4bcceeacb185b193",
+              "94905b18395105bc6cc580c7baabc6f9c5bfaeda365faa611c9534d465546470"
+            ]
+          }
+        },
+        "sources": [
+          "changestatecommand.cpp",
+          "debugoutputcommand.cpp",
+          "instancecontainer.cpp",
+          "imagecontainer.cpp"
+        ],
+        "totals": {
+          "base_ns": 4845704750,
+          "lookup_ns": 129107749,
+          "rebuild_ns": 1361217625,
+          "restore_ns": 4804793,
+          "store_ns": 51783792,
+          "total_ns": 1546913959
+        }
+      },
+      {
+        "header": [
+          "1257b307974e01c13e35dd3738a7c6bff9fec6d9b1102b800e32aba31ef1b4eb",
+          "2595d4002f923650d00861be9fc3618b4672b61644213cf83915de7fc75a5c75"
+        ],
+        "order": [
+          "trial",
+          "base"
+        ],
+        "rows": {
+          "changestatecommand.cpp": {
+            "admitted": true,
+            "base_ns": 1228610708,
+            "base_result": [
+              "de917cce9f997a5fbb239672d55325b05335bb3d6aaa051ee48d046a81a6850f",
+              "07b882b2f105b3b6c9061a19f7cc20d69c8a5abcaec1edbb1742a091fd640366"
+            ],
+            "before": [
+              "de917cce9f997a5fbb239672d55325b05335bb3d6aaa051ee48d046a81a6850f",
+              "07b882b2f105b3b6c9061a19f7cc20d69c8a5abcaec1edbb1742a091fd640366"
+            ],
+            "compile_ns": 1099053833,
+            "store_ns": 47446542,
+            "trial": {
+              "decision": "candidate",
+              "lookup_ns": 37652959,
+              "rebuild_ns": 0,
+              "restore_ns": 1264458,
+              "store_ns": 0,
+              "total_ns": 38917417
+            },
+            "trial_result": [
+              "de917cce9f997a5fbb239672d55325b05335bb3d6aaa051ee48d046a81a6850f",
+              "07b882b2f105b3b6c9061a19f7cc20d69c8a5abcaec1edbb1742a091fd640366"
+            ]
+          },
+          "debugoutputcommand.cpp": {
+            "admitted": true,
+            "base_ns": 1187455708,
+            "base_result": [
+              "25c899a4382525b005cf987aebf1212ffd524a11478408fe9854175528592a7b",
+              "73718e501921438ca27955b6089c8738f99f41cc83082d87b819ecceb43bac2a"
+            ],
+            "before": [
+              "25c899a4382525b005cf987aebf1212ffd524a11478408fe9854175528592a7b",
+              "73718e501921438ca27955b6089c8738f99f41cc83082d87b819ecceb43bac2a"
+            ],
+            "compile_ns": 1372731667,
+            "store_ns": 51011083,
+            "trial": {
+              "decision": "candidate",
+              "lookup_ns": 36088708,
+              "rebuild_ns": 0,
+              "restore_ns": 1492500,
+              "store_ns": 0,
+              "total_ns": 37581208
+            },
+            "trial_result": [
+              "25c899a4382525b005cf987aebf1212ffd524a11478408fe9854175528592a7b",
+              "73718e501921438ca27955b6089c8738f99f41cc83082d87b819ecceb43bac2a"
+            ]
+          },
+          "imagecontainer.cpp": {
+            "admitted": false,
+            "base_ns": 1338646708,
+            "base_result": [
+              "0e1533583f856c8fd2fecf3856bbd26677a78b38bf0b8625a53d0c8afb593ea3",
+              "02c892df7c5e928ae8d0cb415ea0c48bf9496abd9aa473bb8414c23c209c6149"
+            ],
+            "before": [
+              "0e6de95826bb7b7a7cd3c43c4012bfa05f4a3e5ffea48afe93788d164e3a3462",
+              "02c892df7c5e928ae8d0cb415ea0c48bf9496abd9aa473bb8414c23c209c6149"
+            ],
+            "compile_ns": 1361710583,
+            "store_ns": 50323125,
+            "trial": {
+              "decision": "visit-count",
+              "lookup_ns": 248167,
+              "rebuild_ns": 1312391458,
+              "restore_ns": 0,
+              "store_ns": 49626917,
+              "total_ns": 1362266542
+            },
+            "trial_result": [
+              "0e1533583f856c8fd2fecf3856bbd26677a78b38bf0b8625a53d0c8afb593ea3",
+              "02c892df7c5e928ae8d0cb415ea0c48bf9496abd9aa473bb8414c23c209c6149"
+            ]
+          },
+          "instancecontainer.cpp": {
+            "admitted": true,
+            "base_ns": 1199577333,
+            "base_result": [
+              "afec1dfae4280dded0e82705217bf23fb89221905785c6ea4bcceeacb185b193",
+              "94905b18395105bc6cc580c7baabc6f9c5bfaeda365faa611c9534d465546470"
+            ],
+            "before": [
+              "afec1dfae4280dded0e82705217bf23fb89221905785c6ea4bcceeacb185b193",
+              "94905b18395105bc6cc580c7baabc6f9c5bfaeda365faa611c9534d465546470"
+            ],
+            "compile_ns": 1024104291,
+            "store_ns": 51232917,
+            "trial": {
+              "decision": "candidate",
+              "lookup_ns": 36035833,
+              "rebuild_ns": 0,
+              "restore_ns": 1546709,
+              "store_ns": 0,
+              "total_ns": 37582542
+            },
+            "trial_result": [
+              "afec1dfae4280dded0e82705217bf23fb89221905785c6ea4bcceeacb185b193",
+              "94905b18395105bc6cc580c7baabc6f9c5bfaeda365faa611c9534d465546470"
+            ]
+          }
+        },
+        "sources": [
+          "imagecontainer.cpp",
+          "instancecontainer.cpp",
+          "debugoutputcommand.cpp",
+          "changestatecommand.cpp"
+        ],
+        "totals": {
+          "base_ns": 4954290457,
+          "lookup_ns": 110025667,
+          "rebuild_ns": 1312391458,
+          "restore_ns": 4303667,
+          "store_ns": 49626917,
+          "total_ns": 1476347709
+        }
+      }
+    ],
+    "switch": "permissions"
+  },
+  "scripts": {
+    "check.py": "4e890ad3aab23003d709982c7790ce25d1ce2204bf5929414035aad029924f31",
+    "edit.py": "5612849fd2507d9b24a131c51cf84eb3d04731506f806aadffa89c7d9dc4941a",
+    "feature.inc": "0624c1246b87bb9d2316716b092c762fcc6445f5469d9e1e18c176535e044f49",
+    "generate.py": "c75d1cbd82c3fb261b5b395614dc2ef0a496a4f517165f7651722b35cd9890d2"
+  }
+}

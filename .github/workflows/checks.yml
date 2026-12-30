@@ -175,6 +175,13 @@ jobs:
           python3 -B next/experiments/regions/batch/verify_live.py --archives
           python3 -B next/experiments/regions/test_linked.py --report next/experiments/regions/linked/results/amd-linked.json
           python3 -B next/experiments/regions/chart.py --check
+          python3 -B -Werror -m unittest discover -s next/experiments/number
+          bash -n next/experiments/regions/featuretrace/build
+          bash -n next/experiments/regions/featurelinux/build
+          python3 -B -Werror next/experiments/regions/featuretrace/test_featuretrace.py
+          python3 -B -Werror next/experiments/regions/featurelinux/test_linux.py
+          python3 -B -Werror -m unittest discover -s next/experiments/regions/readset
+          python3 -B next/experiments/regions/readset/verify_readset.py
           python3 -B -Werror -m unittest discover -s next/experiments/asmcache
           python3 -B next/experiments/asmcache/audit.py
           python3 -B next/experiments/asmcache/verify_steps.py

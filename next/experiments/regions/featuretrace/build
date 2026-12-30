@@ -1,0 +1,22 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Private Mac relink, using only existing objects and the regions build rules.
+set -euo pipefail
+umask 077
+test "$#" -eq 2
+here=$(cd "$(dirname "$0")" && pwd -P)
+base=$(cd "$1" && pwd -P)
+test -x "$base/obj/gcc/cc1plus"
+test ! -e "$2"
+out=$(cd "$(dirname "$2")" && pwd -P)/$(basename "$2")
+[[ "$out" != "$base"/* && "$out" =~ ^/[a-zA-Z0-9_./-]+$ ]]
+export LC_ALL=C
+unset IGCC_EXPERIMENT_REGIONS IGCC_EXPERIMENT_SEARCH IGCC_EXPERIMENT_FEATURES
+python3 -B "$here/generate.py" "$base/src" "$out"
+export TMPDIR="$out"
+args=(-j2 -f Makefile -f "$here/../probe.mk" -o Makefile -o mddeps.mk
+      OUT="$out" CXXFLAGS="-O2 -g0" CFLAGS="-O2 -g0" DEPFILES=)
+make -C "$base/obj/libcpp" "${args[@]}" PART=cpp regions-cpp >"$out/build.log" 2>&1
+make -C "$base/obj/gcc" "${args[@]}" PART=gcc CPPLIB="$out/libcpp.a" regions-cxx >>"$out/build.log" 2>&1
+test -x "$out/cc1plus"
+(cd "$out" && shasum -a 256 files.cc macro.cc directives.cc lex.cc incpath.cc cc1plus)
