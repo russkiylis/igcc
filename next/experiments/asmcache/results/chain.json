@@ -1,0 +1,300 @@
+[
+ {
+  "format": 1,
+  "profile": {
+   "archive": "c359c91f2b4b641b1fb0271384f74734c8ef8438c38f4823ef5fbaa6a18aa9e3",
+   "assembler": "07dd8551ea0aa065975e4dddb8e1bb7dc308d12d54eca22c3858db79467c7cb9",
+   "compiler": {
+    "cc1plus": "ab9964d15bd4456932677cda84ece4db71acb7e898d151610fdbc2aab0d1413c",
+    "target": "x86_64-linux-gnu"
+   },
+   "driver": "2e62b9ecc46f9b11defb5c8aa32aaa11ddfef058d840f1ff02c6532a78bbd3c9",
+   "environment": "cedbcb167bbe83c357eeb67f9a9a5b61dbcf7d9de2821b136f9d5274ae55d596",
+   "flags": "5c22bf79e44779d1b1bde5dd25d278cb4c1f5207903897c2d5a69623ffc49000",
+   "generated": "8ae7aeb97c7f87af4cdda2486bfaddc3443816d576bbe2fd340600eaa5fc06a8",
+   "options": "806a5e74970bd2c2c64cab33fb410c6b48008e7a8470247f07fc9770a9be1de9",
+   "plan": "3160350442bbe60af3454a1420399b10c9a22ba3fab76e092d1f726f5a0807c4",
+   "plugin": "b0962ca66a510fe14277b018958c348f0bfd96f97be6186a97d728dfd2f51a65",
+   "scripts": {
+    "../../../bench/edit/fixture.py": "9f899e56c778853ef016a90f7b7b84334181415dfdb920a3f777975459fc0e2f",
+    "../../../bench/github/check.py": "9c576a51575f3dce5febd440bb36b71976f7b35c90868848a56440fbe0d602c0",
+    "../../../bench/github/quick.py": "4e6d5c4e69c96ebbd3f7a64e282c6b9a1dfd778b1904339b5f15fe9630a11331",
+    "../../review/prefixes.py": "53165910b2b57aa46b2f8d325b5f80dbb8b96bf75f551a2230cb75d2055f4caa",
+    "../checkpoint/checkpoint.inc": "3baac1e2f28380dfedc3816e300d48a027dacc61ed6b9aa38da152cd662cb9b7",
+    "../checkpoint/compose.py": "a376197922f51a222dadf5deeecc28487395b001647023db258e2b03ff341360",
+    "../checkpoint/ranges.py": "c37575a5b01dfb19fe714ef52948e2ab31dd8f6daa6abe95153c0529d73d6636",
+    "../functions/build": "6937fb93f624444f22da5c4248e5eb97f3d741f67b7db76cf8d85da6612e89f3",
+    "../functions/compare.py": "84de6b4128afc1503453d2d2f7b5a4a9b62e1fa9e22420a1d41b1dadbc066e42",
+    "../functions/delta.cc": "db9d95da4f39f9a9e66d8907f42b9505cce4d16d21f6e10a32090f2daeb4fffa",
+    "../functions/rebuild.py": "f392a0965d512b00758b50b9f5eb9239690a53f89098881c3e3dece493018c25",
+    "../resume/build_test.py": "bd4ca10927de40a78e14d7c40cd9e008ade517d92799aedc1270c263d44209a9",
+    "../resume/cases.py": "b483e100fdef9494e3097ee051034cde8690cae9266670c4e544ff8571b061c0",
+    "../resume/driver.py": "9513108756b01e9a3f4fe2cfd66a66a85836e4633da8a68035cae4a67aef861e",
+    "../resume/launch.py": "c4308518138c93bd64aa620cad2101a00c3c9b9dac0e0d555a19705c4ca3f1c0",
+    "../siblings/bench.py": "70022bba498aa770bcd7cc47948533629630eb022e6e40993b5262d87e7e9bf9",
+    "../siblings/creator.py": "8ec71e8476dab5dbe7e0fb618038f8a9c01f942d64c6b15c9a5a6a2b39cd991e",
+    "boundary.py": "ba8d2b74742bb733b857691e80e9e77ce1756cad574660387132a9c613c69495",
+    "run_cache.py": "3526d21a5d008735faf3547cd4b8dd6af37dea38687ecc133616cd1cff919b88",
+    "snapshot.py": "72f2daa7cfe0fafba66a59ceea64f8c3db1b876b8bd598814dd8d71f0f21a72e"
+   }
+  },
+  "rows": {
+   "A": {
+    "bytes": 135217796,
+    "context": "5182b7cb42a305d479cbe3bc67f176b5d9aae721f124d276905e4506424f43b3",
+    "control": {
+     "deps": "34776d443553386c78135f87a44101aaca97b612d47f30b9a7225b792bed4193",
+     "obj": "cfb8de062ac981fe8233d02f2ae7e8315c3113e29d4e84f7833c1459cf5aa0de",
+     "status": 0,
+     "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "control_asm": "b0afe8271e7f5ba6be6faf016de6b94ee6ffeff7bb52c2e4c8ede88fc988ae67",
+    "direct_ns": 56538825521,
+    "headers": "2e9a6825e575cd04bbed5a49aa52190fa3cd244565cb9ea95c32f97c246e9180",
+    "parent": null,
+    "record": {
+     "assemble_ns": 4463096274,
+     "compile_ns": 53732357398,
+     "ns": 58275400357,
+     "prepare_ns": 79946685
+    },
+    "recorded_asm": "b0afe8271e7f5ba6be6faf016de6b94ee6ffeff7bb52c2e4c8ede88fc988ae67",
+    "recording": {
+     "deps": "34776d443553386c78135f87a44101aaca97b612d47f30b9a7225b792bed4193",
+     "obj": "cfb8de062ac981fe8233d02f2ae7e8315c3113e29d4e84f7833c1459cf5aa0de",
+     "status": 0,
+     "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "refresh_ns": 63180811004,
+    "replay": null,
+    "replay_ns": 1811,
+    "scan_ns": 2000154732,
+    "seal": "ede00baae245b56e24327dba280484f259e1270ed89d8dcd4412a8570ae77c7c",
+    "source": "725c276ca2f20767c2edccedd8eae1d066e92c00de7da34b8c5e0a7ea9706570",
+    "total_ns": 172905472915,
+    "validation_ns": 107724505368
+   }
+  },
+  "step": "A"
+ },
+ {
+  "format": 1,
+  "profile": {
+   "archive": "c359c91f2b4b641b1fb0271384f74734c8ef8438c38f4823ef5fbaa6a18aa9e3",
+   "assembler": "07dd8551ea0aa065975e4dddb8e1bb7dc308d12d54eca22c3858db79467c7cb9",
+   "compiler": {
+    "cc1plus": "ab9964d15bd4456932677cda84ece4db71acb7e898d151610fdbc2aab0d1413c",
+    "target": "x86_64-linux-gnu"
+   },
+   "driver": "2e62b9ecc46f9b11defb5c8aa32aaa11ddfef058d840f1ff02c6532a78bbd3c9",
+   "environment": "cedbcb167bbe83c357eeb67f9a9a5b61dbcf7d9de2821b136f9d5274ae55d596",
+   "flags": "5c22bf79e44779d1b1bde5dd25d278cb4c1f5207903897c2d5a69623ffc49000",
+   "generated": "8ae7aeb97c7f87af4cdda2486bfaddc3443816d576bbe2fd340600eaa5fc06a8",
+   "options": "806a5e74970bd2c2c64cab33fb410c6b48008e7a8470247f07fc9770a9be1de9",
+   "plan": "3160350442bbe60af3454a1420399b10c9a22ba3fab76e092d1f726f5a0807c4",
+   "plugin": "b0962ca66a510fe14277b018958c348f0bfd96f97be6186a97d728dfd2f51a65",
+   "scripts": {
+    "../../../bench/edit/fixture.py": "9f899e56c778853ef016a90f7b7b84334181415dfdb920a3f777975459fc0e2f",
+    "../../../bench/github/check.py": "9c576a51575f3dce5febd440bb36b71976f7b35c90868848a56440fbe0d602c0",
+    "../../../bench/github/quick.py": "4e6d5c4e69c96ebbd3f7a64e282c6b9a1dfd778b1904339b5f15fe9630a11331",
+    "../../review/prefixes.py": "53165910b2b57aa46b2f8d325b5f80dbb8b96bf75f551a2230cb75d2055f4caa",
+    "../checkpoint/checkpoint.inc": "3baac1e2f28380dfedc3816e300d48a027dacc61ed6b9aa38da152cd662cb9b7",
+    "../checkpoint/compose.py": "a376197922f51a222dadf5deeecc28487395b001647023db258e2b03ff341360",
+    "../checkpoint/ranges.py": "c37575a5b01dfb19fe714ef52948e2ab31dd8f6daa6abe95153c0529d73d6636",
+    "../functions/build": "6937fb93f624444f22da5c4248e5eb97f3d741f67b7db76cf8d85da6612e89f3",
+    "../functions/compare.py": "84de6b4128afc1503453d2d2f7b5a4a9b62e1fa9e22420a1d41b1dadbc066e42",
+    "../functions/delta.cc": "db9d95da4f39f9a9e66d8907f42b9505cce4d16d21f6e10a32090f2daeb4fffa",
+    "../functions/rebuild.py": "f392a0965d512b00758b50b9f5eb9239690a53f89098881c3e3dece493018c25",
+    "../resume/build_test.py": "bd4ca10927de40a78e14d7c40cd9e008ade517d92799aedc1270c263d44209a9",
+    "../resume/cases.py": "b483e100fdef9494e3097ee051034cde8690cae9266670c4e544ff8571b061c0",
+    "../resume/driver.py": "9513108756b01e9a3f4fe2cfd66a66a85836e4633da8a68035cae4a67aef861e",
+    "../resume/launch.py": "c4308518138c93bd64aa620cad2101a00c3c9b9dac0e0d555a19705c4ca3f1c0",
+    "../siblings/bench.py": "70022bba498aa770bcd7cc47948533629630eb022e6e40993b5262d87e7e9bf9",
+    "../siblings/creator.py": "8ec71e8476dab5dbe7e0fb618038f8a9c01f942d64c6b15c9a5a6a2b39cd991e",
+    "boundary.py": "ba8d2b74742bb733b857691e80e9e77ce1756cad574660387132a9c613c69495",
+    "run_cache.py": "3526d21a5d008735faf3547cd4b8dd6af37dea38687ecc133616cd1cff919b88",
+    "snapshot.py": "72f2daa7cfe0fafba66a59ceea64f8c3db1b876b8bd598814dd8d71f0f21a72e"
+   }
+  },
+  "rows": {
+   "B": {
+    "bytes": 135217777,
+    "candidate": {
+     "deps": "34776d443553386c78135f87a44101aaca97b612d47f30b9a7225b792bed4193",
+     "obj": "df7b10779ff2378a95627192810f7c73ca1a2290883ada2d496b1816476490f1",
+     "status": 0,
+     "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "context": "5182b7cb42a305d479cbe3bc67f176b5d9aae721f124d276905e4506424f43b3",
+    "control": {
+     "deps": "34776d443553386c78135f87a44101aaca97b612d47f30b9a7225b792bed4193",
+     "obj": "df7b10779ff2378a95627192810f7c73ca1a2290883ada2d496b1816476490f1",
+     "status": 0,
+     "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "control_asm": "3f96165ddd6f073979ce3c95f2b704a23e7486de97fca0e8632aef207b46dc97",
+    "direct_ns": 57467709723,
+    "headers": "2e9a6825e575cd04bbed5a49aa52190fa3cd244565cb9ea95c32f97c246e9180",
+    "joined_asm": "3f96165ddd6f073979ce3c95f2b704a23e7486de97fca0e8632aef207b46dc97",
+    "parent": "ede00baae245b56e24327dba280484f259e1270ed89d8dcd4412a8570ae77c7c",
+    "record": {
+     "assemble_ns": 4421422910,
+     "compile_ns": 53197592809,
+     "ns": 57703764844,
+     "prepare_ns": 84749125
+    },
+    "recorded_asm": "3f96165ddd6f073979ce3c95f2b704a23e7486de97fca0e8632aef207b46dc97",
+    "recording": {
+     "deps": "34776d443553386c78135f87a44101aaca97b612d47f30b9a7225b792bed4193",
+     "obj": "df7b10779ff2378a95627192810f7c73ca1a2290883ada2d496b1816476490f1",
+     "status": 0,
+     "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "refresh_ns": 63564585224,
+    "replay": {
+     "assemble_ns": 4406599506,
+     "changes": [
+      {
+       "end": 1133441,
+       "index": 713,
+       "new": "d4aaf5df19a0f78ce1916c4a2b5b40d188029e3f6d7ee594b5bc2d919f2ffe24",
+       "old": "9f17fdc2d23fcf44e2f4eb252b1aca3787d399f6c33a54acf12cdffd78dc9a7c",
+       "size_new": 14032,
+       "size_old": 14050,
+       "start": 1119242,
+       "symbol": "f249e3ce55c660e7c90d7ddeae13f7254b9188deb5a06e60dba2e33b7988e9b4",
+       "trial_end": 1133423,
+       "trial_start": 1119242
+      }
+     ],
+     "checked_gap": 429889,
+     "compile_ns": 36217539666,
+     "first_skipped": 902,
+     "new_cut": 1563312,
+     "ns": 40849844341,
+     "old_cut": 1563330,
+     "omitted": 29805,
+     "prepare_ns": 225705169,
+     "through": 901
+    },
+    "replay_ns": 42102011800,
+    "scan_ns": 511978206,
+    "seal": "6d0879dacb65b7f2e2f8a2b98bfcda8a62bdb7928a0f37a0e45c23733d0b3e25",
+    "source": "382a458e222d839a6fa2daec39af2c56df976fb71882e5b87af615eba9ea62c2",
+    "total_ns": 215179883012,
+    "validation_ns": 109001307782
+   }
+  },
+  "step": "B"
+ },
+ {
+  "format": 1,
+  "profile": {
+   "archive": "c359c91f2b4b641b1fb0271384f74734c8ef8438c38f4823ef5fbaa6a18aa9e3",
+   "assembler": "07dd8551ea0aa065975e4dddb8e1bb7dc308d12d54eca22c3858db79467c7cb9",
+   "compiler": {
+    "cc1plus": "ab9964d15bd4456932677cda84ece4db71acb7e898d151610fdbc2aab0d1413c",
+    "target": "x86_64-linux-gnu"
+   },
+   "driver": "2e62b9ecc46f9b11defb5c8aa32aaa11ddfef058d840f1ff02c6532a78bbd3c9",
+   "environment": "cedbcb167bbe83c357eeb67f9a9a5b61dbcf7d9de2821b136f9d5274ae55d596",
+   "flags": "5c22bf79e44779d1b1bde5dd25d278cb4c1f5207903897c2d5a69623ffc49000",
+   "generated": "8ae7aeb97c7f87af4cdda2486bfaddc3443816d576bbe2fd340600eaa5fc06a8",
+   "options": "806a5e74970bd2c2c64cab33fb410c6b48008e7a8470247f07fc9770a9be1de9",
+   "plan": "3160350442bbe60af3454a1420399b10c9a22ba3fab76e092d1f726f5a0807c4",
+   "plugin": "b0962ca66a510fe14277b018958c348f0bfd96f97be6186a97d728dfd2f51a65",
+   "scripts": {
+    "../../../bench/edit/fixture.py": "9f899e56c778853ef016a90f7b7b84334181415dfdb920a3f777975459fc0e2f",
+    "../../../bench/github/check.py": "9c576a51575f3dce5febd440bb36b71976f7b35c90868848a56440fbe0d602c0",
+    "../../../bench/github/quick.py": "4e6d5c4e69c96ebbd3f7a64e282c6b9a1dfd778b1904339b5f15fe9630a11331",
+    "../../review/prefixes.py": "53165910b2b57aa46b2f8d325b5f80dbb8b96bf75f551a2230cb75d2055f4caa",
+    "../checkpoint/checkpoint.inc": "3baac1e2f28380dfedc3816e300d48a027dacc61ed6b9aa38da152cd662cb9b7",
+    "../checkpoint/compose.py": "a376197922f51a222dadf5deeecc28487395b001647023db258e2b03ff341360",
+    "../checkpoint/ranges.py": "c37575a5b01dfb19fe714ef52948e2ab31dd8f6daa6abe95153c0529d73d6636",
+    "../functions/build": "6937fb93f624444f22da5c4248e5eb97f3d741f67b7db76cf8d85da6612e89f3",
+    "../functions/compare.py": "84de6b4128afc1503453d2d2f7b5a4a9b62e1fa9e22420a1d41b1dadbc066e42",
+    "../functions/delta.cc": "db9d95da4f39f9a9e66d8907f42b9505cce4d16d21f6e10a32090f2daeb4fffa",
+    "../functions/rebuild.py": "f392a0965d512b00758b50b9f5eb9239690a53f89098881c3e3dece493018c25",
+    "../resume/build_test.py": "bd4ca10927de40a78e14d7c40cd9e008ade517d92799aedc1270c263d44209a9",
+    "../resume/cases.py": "b483e100fdef9494e3097ee051034cde8690cae9266670c4e544ff8571b061c0",
+    "../resume/driver.py": "9513108756b01e9a3f4fe2cfd66a66a85836e4633da8a68035cae4a67aef861e",
+    "../resume/launch.py": "c4308518138c93bd64aa620cad2101a00c3c9b9dac0e0d555a19705c4ca3f1c0",
+    "../siblings/bench.py": "70022bba498aa770bcd7cc47948533629630eb022e6e40993b5262d87e7e9bf9",
+    "../siblings/creator.py": "8ec71e8476dab5dbe7e0fb618038f8a9c01f942d64c6b15c9a5a6a2b39cd991e",
+    "boundary.py": "ba8d2b74742bb733b857691e80e9e77ce1756cad574660387132a9c613c69495",
+    "run_cache.py": "3526d21a5d008735faf3547cd4b8dd6af37dea38687ecc133616cd1cff919b88",
+    "snapshot.py": "72f2daa7cfe0fafba66a59ceea64f8c3db1b876b8bd598814dd8d71f0f21a72e"
+   }
+  },
+  "rows": {
+   "C": {
+    "bytes": 135217777,
+    "candidate": {
+     "deps": "34776d443553386c78135f87a44101aaca97b612d47f30b9a7225b792bed4193",
+     "obj": "b646cc83d518d1e859bb6be18639a17458a15b1009cb75ef3ec2e4975e4624ee",
+     "status": 0,
+     "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "context": "5182b7cb42a305d479cbe3bc67f176b5d9aae721f124d276905e4506424f43b3",
+    "control": {
+     "deps": "34776d443553386c78135f87a44101aaca97b612d47f30b9a7225b792bed4193",
+     "obj": "b646cc83d518d1e859bb6be18639a17458a15b1009cb75ef3ec2e4975e4624ee",
+     "status": 0,
+     "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "control_asm": "51a158923ad7348f2b3be70fe0e19c6fa30347a0f264095672bfea09046c84a5",
+    "direct_ns": 56768077181,
+    "headers": "2e9a6825e575cd04bbed5a49aa52190fa3cd244565cb9ea95c32f97c246e9180",
+    "joined_asm": "51a158923ad7348f2b3be70fe0e19c6fa30347a0f264095672bfea09046c84a5",
+    "parent": "6d0879dacb65b7f2e2f8a2b98bfcda8a62bdb7928a0f37a0e45c23733d0b3e25",
+    "record": {
+     "assemble_ns": 4410079874,
+     "compile_ns": 52985402170,
+     "ns": 57477434088,
+     "prepare_ns": 81952044
+    },
+    "recorded_asm": "51a158923ad7348f2b3be70fe0e19c6fa30347a0f264095672bfea09046c84a5",
+    "recording": {
+     "deps": "34776d443553386c78135f87a44101aaca97b612d47f30b9a7225b792bed4193",
+     "obj": "b646cc83d518d1e859bb6be18639a17458a15b1009cb75ef3ec2e4975e4624ee",
+     "status": 0,
+     "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "refresh_ns": 63010904395,
+    "replay": {
+     "assemble_ns": 4418234396,
+     "changes": [
+      {
+       "end": 1250658,
+       "index": 776,
+       "new": "2b8c0025f8ed41675ed33ebae4a9efca37cdbbdeddc8ec6148f74837c65d1004",
+       "old": "da63011d3633ca2157118c431a0c660f590cf612452447f665e2c5bec2f1faba",
+       "size_new": 2952,
+       "size_old": 2952,
+       "start": 1247616,
+       "symbol": "805ad9a64a3e9dcd96f1a91e31c3f8adc022cbe4ca65b1c45176fef9a736426e",
+       "trial_end": 1250658,
+       "trial_start": 1247616
+      }
+     ],
+     "checked_gap": 312654,
+     "compile_ns": 36170362061,
+     "first_skipped": 902,
+     "new_cut": 1563312,
+     "ns": 40815316806,
+     "old_cut": 1563312,
+     "omitted": 29805,
+     "prepare_ns": 226720349,
+     "through": 901
+    },
+    "replay_ns": 43278010517,
+    "scan_ns": 523571931,
+    "seal": "9c2315bcc8040db5d6ce15c7128dffaaabe789073f46f129e5917763cbf72729",
+    "source": "e4989cf30bf7bbc449849711e2dee97f3c99c3679c19217a10ab0d7957dee17c",
+    "total_ns": 215307481880,
+    "validation_ns": 108494995037
+   }
+  },
+  "step": "C"
+ }
+]

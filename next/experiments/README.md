@@ -33,6 +33,7 @@ From this directory, use `python3 -B paired.py --help` for options. A single stu
 
 * [Does a compiler built for newer x86 CPUs run faster?](hostisa/)
 * [A disk cache for a new edit to a shared header](regions/)
+* [Three compiler processes, two edits and a compressed disk snapshot](asmcache/)
 * [How many Qt headers could be shared across directories?](qtmiss/)
 * [Sharing a Qt include through a file's own header](angle/)
 * [Keep more files ready for edits at the same Ninja parallelism](pool/)
@@ -81,6 +82,7 @@ From this directory, use `python3 -B paired.py --help` for options. A single stu
 
 * [Новые инструкции x86 внутри самого компилятора](hostisa/#по-русски)
 * [Дисковый кеш и новая правка общего заголовка](regions/#по-русски)
+* [Три процесса компилятора, две правки и сжатое состояние на диске](asmcache/#по-русски)
 * [Сколько заголовков Qt можно разбирать совместно в соседних папках](qtmiss/#по-русски)
 * [Как разделить работу над общим заголовком Qt](angle/#по-русски)
 * [Как оставить больше разборов в памяти при том же числе потоков](pool/#по-русски)

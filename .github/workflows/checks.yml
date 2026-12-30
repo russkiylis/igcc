@@ -175,6 +175,14 @@ jobs:
           python3 -B next/experiments/regions/batch/verify_live.py --archives
           python3 -B next/experiments/regions/test_linked.py --report next/experiments/regions/linked/results/amd-linked.json
           python3 -B next/experiments/regions/chart.py --check
+          python3 -B -Werror -m unittest discover -s next/experiments/asmcache
+          python3 -B next/experiments/asmcache/audit.py
+          python3 -B next/experiments/asmcache/verify_steps.py
+          python3 -B -Werror -m unittest discover -s next/experiments/asmcache/compact
+          python3 -B next/experiments/asmcache/compact/audit_compact.py
+          python3 -B -Werror -m unittest discover -s next/experiments/asmcache/objects
+          python3 -B next/experiments/asmcache/objects/audit_objects.py
+          python3 -B -Werror next/experiments/asmcache/sections/test_probe.py
           python3 -B next/experiments/angle/test_angle.py
           python3 -B next/experiments/angle/test_evidence.py
           python3 -B next/experiments/angle/test_trim.py
