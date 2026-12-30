@@ -38,6 +38,8 @@ The chart and table show [12 builds per edit](ryzen/scope.json) with Ninja targe
 
 ## Where the time went
 
+[Separate compilation, static libraries and other steps on your own build](../ninja/). In the GCC run, at least one static library task was running for 7.55 s out of 2,174 s. All of those intervals overlapped other tasks.
+
 The [Ninja intervals](ryzen/intervals.json.gz) show shorter times for **5,683 of 8,691** objects. The 100 longest jobs from the Debian run totaled 1,451.59 s on Debian and 1,135.55 s on igcc. These intervals overlap. GNU time reported 22,132.22 and 19,556.42 CPU seconds, respectively. Peak RSS was 1,801.7 and 1,820.9 MiB per process. This excludes the combined memory use of parallel jobs.
 
 [Qt SVG replay](ryzen/svg.json) repeated the same 41 object jobs in isolation with ten workers and alternating order. Medians of four runs were 8.166 s for GCC and 6.786 s for igcc. All 328 objects matched their original compiler outputs byte for byte. This excludes linking and generators.
@@ -90,6 +92,8 @@ These checks cover the recorded configuration. They cannot establish full ABI co
 [Проверка](../../tools/qt_scope.py) чередовала четыре блока по шесть раундов в порядке «всё → две цели → две цели → всё». Без правок учитывали четыре запуска для каждого режима и компилятора. При правке кода во всех случаях совпали списки объектных файлов и исполняемых программ, которые пришлось перелинковать. На igcc выбор двух целей сэкономил около 0,34 с при правке C++. Это эффект выбора цели в Ninja. Такая сборка проверяет только выбранные программы и их зависимости.
 
 ### На что ушло время
+
+[Как разделить компиляцию, статические библиотеки и другие шаги в своём проекте](../ninja/#по-русски). В прогоне GCC задачи создания статических библиотек были активны 7,55 с из 2 174 с. Всё это время выполнялись и другие задачи.
 
 По [интервалам Ninja](ryzen/intervals.json.gz) igcc быстрее собрал **5 683 из 8 691** объектов. Для сотни самых долгих задач Debian сумма интервалов составила 1 451,59 с на Debian и 1 135,55 с на igcc. Интервалы перекрываются. GNU time показал 22 132,22 и 19 556,42 с процессорного времени. Пик памяти отдельного процесса составил 1 801,7 и 1 820,9 МиБ. Суммарное потребление одновременных процессов здесь не измерено.
 

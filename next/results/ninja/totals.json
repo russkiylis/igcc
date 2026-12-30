@@ -1,0 +1,209 @@
+{
+  "format": 1,
+  "intervals": "27f0620e5af6034c6f5d2225c7d9fc4b0ee5245e39e87a27a69222e6483ae19b",
+  "summary": {
+    "intel": {
+      "clang": {
+        "format": 1,
+        "idle_ms": 1245,
+        "kinds": {
+          "archive": {
+            "active_ms": 1144,
+            "alone_ms": 0,
+            "count": 2,
+            "sum_ms": 1144
+          },
+          "link": {
+            "active_ms": 0,
+            "alone_ms": 0,
+            "count": 0,
+            "sum_ms": 0
+          },
+          "object": {
+            "active_ms": 618162,
+            "alone_ms": 616716,
+            "count": 358,
+            "sum_ms": 2427316
+          },
+          "other": {
+            "active_ms": 71373,
+            "alone_ms": 71071,
+            "count": 18,
+            "sum_ms": 71599
+          }
+        },
+        "mixed_ms": 1446,
+        "peak": 4,
+        "window_ms": 690478
+      },
+      "gcc": {
+        "format": 1,
+        "idle_ms": 1270,
+        "kinds": {
+          "archive": {
+            "active_ms": 837,
+            "alone_ms": 0,
+            "count": 2,
+            "sum_ms": 837
+          },
+          "link": {
+            "active_ms": 0,
+            "alone_ms": 0,
+            "count": 0,
+            "sum_ms": 0
+          },
+          "object": {
+            "active_ms": 454750,
+            "alone_ms": 453807,
+            "count": 358,
+            "sum_ms": 1766047
+          },
+          "other": {
+            "active_ms": 36704,
+            "alone_ms": 36598,
+            "count": 18,
+            "sum_ms": 36810
+          }
+        },
+        "mixed_ms": 943,
+        "peak": 4,
+        "window_ms": 492618
+      },
+      "igcc": {
+        "format": 1,
+        "idle_ms": 1238,
+        "kinds": {
+          "archive": {
+            "active_ms": 828,
+            "alone_ms": 0,
+            "count": 2,
+            "sum_ms": 828
+          },
+          "link": {
+            "active_ms": 0,
+            "alone_ms": 0,
+            "count": 0,
+            "sum_ms": 0
+          },
+          "object": {
+            "active_ms": 392958,
+            "alone_ms": 391994,
+            "count": 358,
+            "sum_ms": 1525061
+          },
+          "other": {
+            "active_ms": 36111,
+            "alone_ms": 35975,
+            "count": 18,
+            "sum_ms": 36216
+          }
+        },
+        "mixed_ms": 964,
+        "peak": 4,
+        "window_ms": 430171
+      }
+    },
+    "ryzen": {
+      "clang": {
+        "format": 1,
+        "idle_ms": 739,
+        "kinds": {
+          "archive": {
+            "active_ms": 13073,
+            "alone_ms": 0,
+            "count": 59,
+            "sum_ms": 13746
+          },
+          "link": {
+            "active_ms": 0,
+            "alone_ms": 0,
+            "count": 0,
+            "sum_ms": 0
+          },
+          "object": {
+            "active_ms": 2817022,
+            "alone_ms": 2234627,
+            "count": 8691,
+            "sum_ms": 26393996
+          },
+          "other": {
+            "active_ms": 937323,
+            "alone_ms": 355373,
+            "count": 7326,
+            "sum_ms": 5294490
+          }
+        },
+        "mixed_ms": 584185,
+        "peak": 10,
+        "window_ms": 3174924
+      },
+      "gcc": {
+        "format": 1,
+        "idle_ms": 737,
+        "kinds": {
+          "archive": {
+            "active_ms": 7546,
+            "alone_ms": 0,
+            "count": 59,
+            "sum_ms": 8546
+          },
+          "link": {
+            "active_ms": 0,
+            "alone_ms": 0,
+            "count": 0,
+            "sum_ms": 0
+          },
+          "object": {
+            "active_ms": 1958656,
+            "alone_ms": 1639240,
+            "count": 8691,
+            "sum_ms": 18471788
+          },
+          "other": {
+            "active_ms": 532040,
+            "alone_ms": 213779,
+            "count": 7326,
+            "sum_ms": 3199766
+          }
+        },
+        "mixed_ms": 320224,
+        "peak": 10,
+        "window_ms": 2173980
+      },
+      "igcc": {
+        "format": 1,
+        "idle_ms": 739,
+        "kinds": {
+          "archive": {
+            "active_ms": 6828,
+            "alone_ms": 0,
+            "count": 59,
+            "sum_ms": 7903
+          },
+          "link": {
+            "active_ms": 0,
+            "alone_ms": 0,
+            "count": 0,
+            "sum_ms": 0
+          },
+          "object": {
+            "active_ms": 1688340,
+            "alone_ms": 1364427,
+            "count": 8691,
+            "sum_ms": 15875510
+          },
+          "other": {
+            "active_ms": 546543,
+            "alone_ms": 223989,
+            "count": 7326,
+            "sum_ms": 3200766
+          }
+        },
+        "mixed_ms": 324618,
+        "peak": 10,
+        "window_ms": 1913773
+      }
+    }
+  },
+  "tool": "42c36734b8846bc721b433f58d19a9a42fa45ece78b03feb2d418e1ce7f95783"
+}
