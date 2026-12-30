@@ -12,8 +12,18 @@ sees only the immediately preceding generation, filled and checked afresh.
 The second pass reverses the unit order and runs the trial first. The experiment
 requires a single physical visit and one definition with no other feature event
 in each of the first three units. ImageContainer must have two visits and a
-read. Its object must change. Every version must compile silently and have
-identical products and dependencies under both compilers.
+read. Its forced rebuild is timed even when its output stays identical.
+Every version must compile silently and have identical products and
+dependencies under both compilers.
+
+**Assembly and ELF have different expectations.** For ImageContainer the
+Mac cross run changed assembly while the first native Debian run had the
+same ELF object and dependency bytes. The separate [wide check](../featurewide/)
+found a consistent local-label renumbering in the assembly. The native run
+originally stopped on an incorrect assumption that the object had to change.
+The updated test requires an unchanged object on Debian and different raw
+assembly in cross mode. Both validate exact bytes against the fresh control.
+Each bank writes an `effects.json` summary before testing the expected effects.
 
 * `run.py` keeps the index in memory. Private disk entries contain checksummed
   products, dependencies, old header bytes, region, feature and search logs.
@@ -51,9 +61,18 @@ x86-64 проверяются объект ELF и его зависимости,
 версия, которую отдельно собирают и проверяют. Во втором меняется порядок
 команд и первым выполняется опыт. Для трёх файлов обязателен один вход в
 физический заголовок и единственное определение без обращений. ImageContainer
-должен посетить заголовок дважды и прочитать макрос. Только его результат
-должен измениться. Обе сборки каждой версии должны пройти без диагностики
-и совпасть побайтно по результату и зависимостям.
+должен посетить заголовок дважды и прочитать макрос. Пересборка обязательна
+даже при совпадении результата. Обе сборки каждой версии должны пройти без
+диагностики и совпасть побайтно по результату и зависимостям.
+
+**Ассемблер и ELF проверяются отдельно.** У ImageContainer на Mac изменился
+текст ассемблера, а при первом запуске в Debian объект ELF и зависимости
+совпали. Отдельная [проверка библиотеки](../featurewide/) показала, что в
+ассемблере поменялись номера локальных меток. Исходное ожидание изменения
+объекта остановило опыт. Теперь требуется одинаковый объект в Debian и
+разный ассемблер в кросс-режиме. Сравнение с независимым компилятором
+остаётся побайтным. В каждом каталоге записей до проверки ожиданий создаётся
+сводка `effects.json`.
 
 * В `run.py` индекс остаётся в памяти. На диск записываются результаты,
   зависимости, прежний заголовок, три трассы и их контрольные суммы.

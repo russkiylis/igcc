@@ -1,0 +1,164 @@
+{
+  "attempted": 46,
+  "counts": {
+    "ordinary": {
+      "bytes": 302001406,
+      "fstat": 18481,
+      "negative_stat": 122143,
+      "read": 18481,
+      "stat": 159966
+    },
+    "shared": {
+      "bytes": 7906589,
+      "fstat": 578,
+      "negative_stat": 3496,
+      "read": 578,
+      "stat": 4089
+    }
+  },
+  "decisions": {
+    "candidate": 40,
+    "observed": 3,
+    "visit-count": 2
+  },
+  "evidence": "8a7ca7f7ab50c756e3ea88f927143a842d95d5572908540d02eb1d05bb91e217",
+  "inspected": 40,
+  "kind": "assembly",
+  "parent": "e5c66ce1b67fdd3ae025ddbea887a4554a9ef892f7d79be55376a926dfb1935e",
+  "rounds": 6,
+  "samples": [
+    {
+      "order": [
+        "ordinary",
+        "shared"
+      ],
+      "ordinary": {
+        "inspect_ns": 1300973751,
+        "lookup_ns": 1512381875,
+        "other_ns": 211408124
+      },
+      "shared": {
+        "inspect_ns": 137875085,
+        "lookup_ns": 344503000,
+        "other_ns": 206627915
+      }
+    },
+    {
+      "order": [
+        "shared",
+        "ordinary"
+      ],
+      "ordinary": {
+        "inspect_ns": 1327258795,
+        "lookup_ns": 1542229417,
+        "other_ns": 214970622
+      },
+      "shared": {
+        "inspect_ns": 138813581,
+        "lookup_ns": 345205042,
+        "other_ns": 206391461
+      }
+    },
+    {
+      "order": [
+        "ordinary",
+        "shared"
+      ],
+      "ordinary": {
+        "inspect_ns": 1314744709,
+        "lookup_ns": 1527877041,
+        "other_ns": 213132332
+      },
+      "shared": {
+        "inspect_ns": 139280293,
+        "lookup_ns": 347209709,
+        "other_ns": 207929416
+      }
+    },
+    {
+      "order": [
+        "shared",
+        "ordinary"
+      ],
+      "ordinary": {
+        "inspect_ns": 1360214163,
+        "lookup_ns": 1572863750,
+        "other_ns": 212649587
+      },
+      "shared": {
+        "inspect_ns": 144268915,
+        "lookup_ns": 357275208,
+        "other_ns": 213006293
+      }
+    },
+    {
+      "order": [
+        "ordinary",
+        "shared"
+      ],
+      "ordinary": {
+        "inspect_ns": 1329620997,
+        "lookup_ns": 1543786792,
+        "other_ns": 214165795
+      },
+      "shared": {
+        "inspect_ns": 143376124,
+        "lookup_ns": 357955958,
+        "other_ns": 214579834
+      }
+    },
+    {
+      "order": [
+        "shared",
+        "ordinary"
+      ],
+      "ordinary": {
+        "inspect_ns": 1314784542,
+        "lookup_ns": 1526892292,
+        "other_ns": 212107750
+      },
+      "shared": {
+        "inspect_ns": 142761123,
+        "lookup_ns": 355010000,
+        "other_ns": 212248877
+      }
+    }
+  ],
+  "schema": 1,
+  "scope": "featuredates.Slots.lookup",
+  "scripts": {
+    "dates": "f40ca50f8c1838d634be3d52655290c19e34343b4bb9af19f9153262d3de97b8",
+    "direct": "dfd2320dca7245726c3598032feb4a957986946485aa474f60244b191fac488a",
+    "log": "4e890ad3aab23003d709982c7790ce25d1ce2204bf5929414035aad029924f31",
+    "measurement": "11d604ab9ff90bb178528dbbf1d1da1e1f61d7e79d5626837097429faf8eac89",
+    "native": "591df28b166edfd726a328e2671c813810def3fa43af8432a89b94c2cc3c3504",
+    "parent_check": "cbe87f88e81e72b38247ee732ae2f950be1017ac61428ec8160a805255dc053d",
+    "shared": "1f53d26bbe166a01134d4ffc981e5f955f4ca5d9c3f3d7ed6cea37bf787e99f7",
+    "slots": "5ae49d692b6758cdfa3899521e820f9b501ac6596170f2727b1f25f2f42c8834",
+    "store": "28e79e2366073b31f4d081dbfaf5418b89a6197cfb11a6e2478a23a54bce4e75",
+    "trial": "703ba21f9de72914810f4376a79611b55ee519e9ef4ed7b7fe64c73c8dbce889",
+    "wide": "9f80d789b05ae24f99a2b49d8bae1315094da382bc2cd6c85c412d4462a256f1"
+  },
+  "summary": {
+    "inspect_ns": {
+      "ordinary": 1321021668.5,
+      "paired_ratio": 0.10602087909645275,
+      "shared": 141020708.0,
+      "shared_lower": 6
+    },
+    "lookup_ns": {
+      "ordinary": 1535053229.0,
+      "paired_ratio": 0.22751907022872137,
+      "shared": 351109854.5,
+      "shared_lower": 6
+    },
+    "other_ns": {
+      "ordinary": 212890959.5,
+      "paired_ratio": 0.9890270359245618,
+      "shared": 210089146.5,
+      "shared_lower": 3
+    }
+  },
+  "target": 47,
+  "timed": 45
+}

@@ -1,0 +1,22 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Single moc output for the upstream QObject interface, no extra header or test main.
+set -euo pipefail
+umask 077
+export LC_ALL=C
+test "$#" -eq 2
+source_root=$(realpath "$1")
+out=$(realpath -m "$2")
+moc=${MOC:-/usr/lib/qt6/libexec/moc}
+qt=/usr/include/x86_64-linux-gnu/qt6
+input="$source_root/interfaces/nodeinstanceserverinterface.h"
+test -f "$input"
+test -x "$moc"
+test ! -e "$2" && test ! -L "$2" || exit 2
+[[ "$out" != "$source_root"/* && "$out" =~ ^/[a-zA-Z0-9_./+-]+$ ]]
+test "$("$moc" -v 2>&1)" = 'moc 6.8.2'
+mkdir "$out" "$out/moc"
+"$moc" -DQT_CORE_LIB -DQT_GUI_LIB -I"$qt" -I"$qt/QtCore" -I"$qt/QtGui" \
+    -I"$source_root/interfaces" -o "$out/moc/moc_nodeinstanceserverinterface.cpp" "$input"
+grep -q 'Q_MOC_OUTPUT_REVISION != 68' "$out/moc/moc_nodeinstanceserverinterface.cpp"
+printf '#include "moc/moc_nodeinstanceserverinterface.cpp"\n' >"$out/mocs_compilation.cpp"
