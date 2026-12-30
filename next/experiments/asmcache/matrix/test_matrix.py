@@ -109,6 +109,8 @@ def reorder(raw,sections,records):
 
 @skipUnless(m.CLANG,"requires Clang with Linux x86-64 support")
 class IndexChecks(TestCase):
+    direct = False
+
     @classmethod
     def setUpClass(cls):
         tmp=TemporaryDirectory()
@@ -122,9 +124,17 @@ class IndexChecks(TestCase):
             outside=[]
             for rev in (False,True):
                 asm,span,obj,native=m.emit(cls.root,c,rev)
-                need(obj.raw==native.raw)
+                # Clang can emit different object metadata through its assembler
+                # and direct object paths. Check each pair against its own exact
+                # reference, then independently require the same function bytes
+                # and resolved relocations across both paths.
+                x,y=inspect(obj.raw),inspect(native.raw)
+                need(x['text']==y['text'])
+                def resolved(item):
+                    return {off:ref[:3] for off,ref in item['refs'].items()}
+                need(resolved(x)==resolved(y))
                 outside.append((asm[:span.start()],asm[span.end():]))
-                records.append((obj.raw,m.body(span)))
+                records.append((native.raw if cls.direct else obj.raw,m.body(span)))
             need(outside[0]==outside[1])
             cls.pairs[variant]=records
 
@@ -201,6 +211,10 @@ class IndexChecks(TestCase):
         except ValueError:
             return
         self.assertNotEqual(candidate,b)
+
+
+class DirectIndexChecks(IndexChecks):
+    direct = True
 
 
 if __name__=="__main__":
