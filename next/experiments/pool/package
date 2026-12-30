@@ -1,0 +1,62 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Build a small optional command for the installed, unmodified lab5 editor.
+set -euo pipefail
+umask 022
+export LC_ALL=C SOURCE_DATE_EPOCH=1798588800
+test "$EUID" -ne 0
+test "$(dpkg --print-architecture)" = amd64
+here=$(dirname "$(realpath "$0")")
+license="$here/../../../COPYING"
+test ! -f "$here/COPYING" || license="$here/COPYING"
+dest=$(realpath -m "$1")
+version=0.5.1~pool1
+name=igcc-lab-pool
+stem=$name"_0.5.1.pool1_amd64"
+mkdir -p "$dest"
+for ext in .deb .deb.sha256 _source.tar.xz _source.tar.xz.sha256; do
+  test ! -e "$dest/$stem$ext"
+done
+base=$(mktemp -d "$dest/.package.XXXXXXXX")
+trap 'rm -rf -- "$base"' EXIT
+root="$base/bin"
+lib="$root/usr/share/doc/$name"
+src="$base/$name"
+mkdir -p "$root/DEBIAN" "$root/usr/bin" "$lib" "$src"
+install -m644 "$here"/{pool.py,USAGE.md,package} "$src/"
+install -m644 "$license" "$src/COPYING"
+install -m644 "$src"/{COPYING,USAGE.md} "$lib/"
+install -m755 "$src/pool.py" "$root/usr/bin/$name"
+"$root/usr/bin/$name" --help | grep -Fq "EXTRA"
+cat >"$lib/copyright" <<'NOTICE'
+igcc-lab-pool by the igcc contributors.
+Source: https://github.com/russkiylis/igcc/tree/main/next/experiments/pool
+License: GPL-3.0-or-later. See COPYING in this directory.
+The installed script is the unmodified source. lab5 is a separate package.
+NOTICE
+cat >"$root/DEBIAN/control" <<CONTROL
+Package: $name
+Version: $version
+Architecture: amd64
+Section: devel
+Priority: optional
+Maintainer: igcc local builds <igcc@localhost.invalid>
+Depends: igcc-lab (= 0.5.1~lab5), python3 (>= 3.11)
+Installed-Size: $(du --apparent-size -sk "$root/usr" | cut -f1)
+Homepage: https://github.com/russkiylis/igcc
+Description: Optional extra parser slots for an igcc-lab edit session
+ Keep C++ parser state for additional files in memory after the first build.
+ This does not increase the number of concurrent build jobs. May use
+ substantially more RAM. Only the igcc-lab-pool command enables it.
+CONTROL
+find "$root" -type d -exec chmod 755 {} +
+find "$root" -exec touch -h -d "@$SOURCE_DATE_EPOCH" {} +
+dpkg-deb --root-owner-group --threads-max=2 -Zxz -z3 --build "$root" "$base/$stem.deb"
+chmod 755 "$src"
+tar -C "$base" --sort=name --mtime="@$SOURCE_DATE_EPOCH" --owner=0 --group=0 --numeric-owner \
+  --format=ustar -cf - "$name" | xz -T1 -3 >"$base/${stem}_source.tar.xz"
+for ext in .deb _source.tar.xz; do
+  (cd "$base" && sha256sum "$stem$ext" >"$stem$ext.sha256")
+  mv "$base/$stem$ext" "$base/$stem$ext.sha256" "$dest/"
+done
+(cd "$dest" && sha256sum -c "$stem.deb.sha256" "${stem}_source.tar.xz.sha256")

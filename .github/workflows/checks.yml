@@ -162,6 +162,14 @@ jobs:
           python3 -B next/experiments/hostisa/verify_isa.py
           python3 -B next/experiments/test_paired.py
           python3 -B next/experiments/paired.py --check hostisa
+          python3 -B next/experiments/pool/test_pool.py
+          python3 -B next/experiments/pool/test_reports.py
+          python3 -B next/experiments/pool/verify_pool.py
+          python3 -B next/experiments/pool/verify_pair.py
+          python3 -B next/experiments/pool/verify_deb.py
+          python3 -B next/experiments/pool/pairs.py
+          python3 -B next/experiments/pool/chart.py --check
+          bash -n next/experiments/pool/package
           bash -n next/experiments/hostprofile/repeat
           bash -n next/experiments/hostprofile/isolate
           python3 -B next/experiments/hostprofile/test_host.py
