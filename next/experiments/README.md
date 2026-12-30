@@ -32,6 +32,7 @@ From this directory, use `python3 -B paired.py --help` for options. A single stu
 ### Experiments
 
 * [Does a compiler built for newer x86 CPUs run faster?](hostisa/)
+* [What changes when BOLT is trained on each x86 compiler separately?](hostprofile/)
 * [A separate fix for a compiler crash in nested C++20 requirements](packcheck/)
 
 ### Further reading
@@ -75,6 +76,7 @@ From this directory, use `python3 -B paired.py --help` for options. A single stu
 ### Ещё по теме
 
 * [Новые инструкции x86 внутри самого компилятора](hostisa/#по-русски)
+* [Отдельный профиль BOLT для каждой сборки x86](hostprofile/#по-русски)
 * [Исправление падения на вложенном requires](packcheck/#по-русски)
 * [Где компилятор тратит время](../review/PROFILE.md#по-русски) · [Проходы GCC](pass_cost/) · [Журнал ревью](../review/notes.tsv)
 * [Влияние профиля BOLT](retrain/) · [Конечные узлы дерева C++](terminal/) · [Поиск в таблице](foldmap/)

@@ -1,0 +1,36 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Build with exactly two workers throughout, including the original link.
+set -euo pipefail
+export LC_ALL=C JOBS=2 PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=2 MAKEFLAGS=-j2
+umask 077
+test "$EUID" -ne 0
+test -f /igcc-reproduction
+test ! -e /work
+test ! -e /src
+test "$(gcc-14 -dumpmachine)" = x86_64-linux-gnu
+printf '%s\n' 'int main(void){return !__builtin_cpu_supports("x86-64-v3");}' |
+   gcc-14 -march=x86-64 -O0 -x c - -o /tmp/check-host
+/tmp/check-host || { echo "No support for the x86-64-v3 baseline" >&2; exit 2; }
+mkdir /src
+tar -xJf /release.tar.xz --strip-components=1 --no-same-owner -C /src
+cd /src
+sha256sum --quiet -c SHA256SUMS
+echo "608adb6c79b44c353b95f7a77dcd3a609df008a0d8a6888cd226b49762760fce  next/tools/tune" |
+   sha256sum --quiet -c -
+mkdir -p /trial/next/tools
+cp -r next/{lab,patches} /trial/next/
+sed 's/-march=x86-64 -mtune=generic/-march=x86-64-v3 -mtune=generic/' next/tools/tune >/trial/next/tools/tune
+test "$(grep -c -- '-march=x86-64-v3 -mtune=generic' /trial/next/tools/tune)" = 1
+bash /trial/next/lab/prepare /src /work
+cd /work
+mkdir matched
+cp native/optimized/gcc/cc1plus matched/
+cp native/optimized/gcc/checksum-options matched/
+cp /trial/next/tools/tune matched/recipe
+cp /tmp/check-host matched/check-host
+grep -Fq -- '-march=x86-64-v3 -mtune=generic' matched/checksum-options
+(cd matched && sha256sum cc1plus checksum-options recipe check-host >build.sha256)
+grep -Fq -- '--threads=2,--thinlto-jobs=2' matched/checksum-options
+sha256sum matched/cc1plus matched/checksum-options
+bash /src/next/experiments/layout/optimize /work/matched /src/profiles/cc1plus.fdata /work/matched/bolt default

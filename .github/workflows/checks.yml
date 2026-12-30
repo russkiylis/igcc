@@ -162,6 +162,12 @@ jobs:
           python3 -B next/experiments/hostisa/verify_isa.py
           python3 -B next/experiments/test_paired.py
           python3 -B next/experiments/paired.py --check hostisa
+          bash -n next/experiments/hostprofile/repeat
+          bash -n next/experiments/hostprofile/isolate
+          python3 -B next/experiments/hostprofile/test_host.py
+          python3 -B next/experiments/hostprofile/verify_host.py
+          python3 -B next/experiments/hostprofile/plot.py --check
+          python3 -B next/experiments/paired.py --check hostprofile
           for tool in next/lab/{prepare,package,source,rebuild}; do bash -n "$tool"; done
           for tool in next/lab/{cxx,nested,igcc-lab}; do sh -n "$tool"; done
           python3 -B next/lab/test_plan.py
