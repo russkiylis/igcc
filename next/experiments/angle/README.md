@@ -4,7 +4,7 @@
 
 ![Time by job count for a 48-object Qt Creator component](angle-en.svg)
 
-The teal bars use a modified GCC 16.2.0 C++ frontend with the lab5 launcher and a new eligibility rule. The [packaged version](../../angles/) uses the same native compiler and exposes the rule as `--angles`. Regular `ig++` does not keep these parsers. [See the package tests on two processors](../../angles/RESULTS.md).
+The teal bars use a modified GCC 16.2.0 C++ frontend with the lab5 launcher and a new eligibility rule. The [packaged version](../../angles/) uses the same native compiler and exposes the rule as `--angles`. Regular `ig++` does not keep these parsers. [Compare the prototype on Ryzen and the final package on Core i3](../../angles/RESULTS.md).
 
 ### What changed
 
@@ -51,7 +51,7 @@ python3 -B chart.py --check
 
 ![Сборка 48 объектов и четыре правки при разном числе потоков](angle-ru.svg)
 
-Бирюзовые полоски показывают опыт с изменённым компилятором C++ GCC 16.2.0 и программой запуска от lab5. В [пакете lab6](../../angles/#по-русски) тот же `cc1plus`. Новое правило включается флагом `--angles`. При обычном запуске `ig++` компилятор заканчивает работу после каждого файла. [Отдельные замеры готового пакета на двух процессорах](../../angles/RESULTS.md#по-русски).
+Бирюзовые полоски показывают опыт с изменённым компилятором C++ GCC 16.2.0 и программой запуска от lab5. В [пакете lab6](../../angles/#по-русски) тот же `cc1plus`. Новое правило включается флагом `--angles`. При обычном запуске `ig++` компилятор заканчивает работу после каждого файла. [Сравнение прототипа на Ryzen и готового пакета на Core i3](../../angles/RESULTS.md#по-русски).
 
 ### Как работает
 

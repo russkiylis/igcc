@@ -3,8 +3,8 @@
 # Materialize an editable GCC 16.2 source tree from the official archive plus the native files.
 set -euo pipefail
 export LC_ALL=C
-if [[ $# != 3 || ( $1 != exp2 && $1 != lab5 ) ]]; then
-    echo "Usage: bash compiler/unpack exp2|lab5 source.tar.xz new-directory" >&2
+if [[ $# != 3 || ( $1 != exp2 && $1 != lab5 && $1 != lab6 ) ]]; then
+    echo "Usage: bash compiler/unpack exp2|lab5|lab6 source.tar.xz new-directory" >&2
     exit 2
 fi
 here=$(cd "$(dirname "$0")" && pwd -P)
@@ -22,15 +22,20 @@ digest() {
     echo "${token%% *}"
 }
 hash=$(digest "$archive")
-if [[ $hash == f4adf3d8e7445677039e4b2089c2e588c63f7836a29a3878da3c79326af7f420 ]]; then
+bundle=
+case "$hash" in
+    f4adf3d8e7445677039e4b2089c2e588c63f7836a29a3878da3c79326af7f420) bundle=lab5 ;;
+    174246295afc8dfeb7e907bc9ae30c44f55ac4d725a7f0210607fb01ba7e83d0) bundle=lab6 ;;
+esac
+if [[ -n $bundle ]]; then
     tmp=$(mktemp -d "${TMPDIR:-/tmp}/igcc-archive.XXXXXXXX")
     trap 'rm -rf -- "$tmp"' EXIT
-    tar -xJOf "$archive" igcc-lab_0.5.1.lab5_amd64_source/distfiles/gcc-16.2.0.tar.xz > "$tmp/gcc.tar.xz"
+    tar -xJOf "$archive" "igcc-lab_0.5.1.${bundle}_amd64_source/distfiles/gcc-16.2.0.tar.xz" > "$tmp/gcc.tar.xz"
     archive="$tmp/gcc.tar.xz"
     hash=$(digest "$archive")
 fi
 test "$hash" = e6738e29597f733270731aa90600f37ffdc045079dfc27ec7e8192cc81085c3e ||
-    { echo "Expected the lab5 source asset or GNU GCC 16.2.0 tar.xz" >&2; exit 1; }
+    { echo "Expected a lab5 or lab6 source asset or GNU GCC 16.2.0 tar.xz" >&2; exit 1; }
 mkdir -- "$out"
 tar -xJf "$archive" --strip-components=1 --no-same-owner -C "$out"
 test "$(cat "$out/gcc/BASE-VER")" = 16.2.0
@@ -42,5 +47,6 @@ overlay() {
     done < "$2"
 }
 overlay exp2 "$here/../next/patches/after.sha256"
-if [[ $1 == lab5 ]]; then overlay lab5 "$here/changes/after.sha256"; fi
+if [[ $1 != exp2 ]]; then overlay lab5 "$here/changes/after.sha256"; fi
+if [[ $1 == lab6 ]]; then cp "$here/lab6/libcpp/lex.cc" "$out/libcpp/lex.cc"; fi
 echo "GNU GCC 16.2.0 + igcc $1 in $out"

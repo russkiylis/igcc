@@ -1,0 +1,22 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# From the extracted lab6 source bundle. Work as a regular user.
+set -euo pipefail
+export LC_ALL=C JOBS=${JOBS:-2} PYTHONDONTWRITEBYTECODE=1
+cd "$(dirname "$(realpath "$0")")"
+test "$EUID" -ne 0
+[[ $JOBS == 1 || $JOBS == 2 ]]
+sha256sum --quiet -c SHA256SUMS
+work=$(realpath -m "${IGCC_LAB_WORK:-$PWD/build}")
+[[ $work =~ ^/[[:alnum:]_./-]+$ ]]
+test ! -e "$work"
+python3 -B next/experiments/angle/test_angle.py
+python3 -B next/angles/test_lab.py
+bash next/lab/prepare "$PWD" "$work"
+# Preserve absolute paths stored in GCC checksums and the BOLT metadata.
+cp profiles/editor.fdata "$work/editor.fdata"
+bash next/experiments/angle/build "$work" "$work/editor.fdata" "$work/angle1"
+bash next/angles/package "$work/angle1/next/bolt" "$work/dist"
+if [[ $work == /work ]]; then
+    (cd "$work/dist" && sha256sum -c "$OLDPWD/binary.sha256")
+fi

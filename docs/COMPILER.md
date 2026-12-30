@@ -2,7 +2,7 @@
 
 **On a Qt Quick Debug target, an unmodified GCC C++ compiler took 52.52 s, ordinary ig++ took 36.61 s and an igcc-lab lab4 session took 17.51 s.** All three built the same 70 objects and linked the same program. Two things contribute. First we build a faster compiler executable. Then, if you choose a session, we avoid repeating part of its work.
 
-[Lab4 charts](../next/debug/RESULTS.md) · [Lab5 and per-edit speedups](../next/headers/RESULTS.md) · [Try it with CMake](QUICKSTART.md#faster-rebuilds-with-igcc-lab) · [По-русски](#по-русски)
+[Lab6 on Qt Creator](../next/angles/RESULTS.md) · [Lab4 charts](../next/debug/RESULTS.md) · [Lab5 and per-edit speedups](../next/headers/RESULTS.md) · [Try it with CMake](QUICKSTART.md#faster-rebuilds-with-igcc-lab) · [По-русски](#по-русски)
 
 [Rebuild lab4 byte for byte](../next/experiments/reproduce/) · [Compare the three compiler builds](../next/experiments/reproduce/results/comparison.json)
 
@@ -38,8 +38,9 @@ Suppose Ninja asks for two different C++ files. Both start with the same large g
 5. On later edits, [`--overlap`](../next/debug/runtime/pipeline.py) can feed early assembly to another process when a slot is free. It checks the streamed bytes against the finished file. This switch had no role in the clean build above.
 6. [Lab5](../next/headers/) recognizes generated QML sources in subdirectories. With `--guards`, it can also resume inside headers where different names protect the same first include. The [planner](../next/experiments/qtguards/route.py) only proposes groups. The [modified preprocessor](../next/headers/merge.py) checks that the guard can change safely, including whether it has already been observed. When a function immediately follows the first include, the compiler can resume from the original point without trying to find a second one.
 7. `--keep src/main.cpp` requests a separate parser for one eligible individual file from its first compilation. It can make the first edit faster. The [sdktool experiment](../next/experiments/keep/) used about 311 MiB of additional resident memory. Use [`igcc-lab-plan`](../next/headers/COVERAGE.md) before a long build to see whether that file is already in a group.
+8. [Lab6](../next/angles/RESULTS.md) with `--angles` accepts literal angle-bracket includes. Suppose `a.cpp` includes `a.h` and `b.cpp` includes `b.h`. Both headers start with `#pragma once` and `#include <QMetaType>`. If the other checks pass, the compiler can parse `QMetaType` once and continue with each input. The [lexer](../compiler/lab6/libcpp/lex.cc#L4099) compares the consumed bytes. In a 48-file Qt Creator target, 29 files used this path. Eleven started a parser and eighteen reused an existing one.
 
-An active parser costs memory. The session tracks [inputs and include searches](../next/experiments/watch/inputs.inc), discards stale state and sends unsupported requests to the normal compiler. Use a trusted project and avoid modifying inputs during a build. The first run with [`--check`](../next/headers/README.md) also compiles accepted objects independently with ig++ and compares their contents, dependencies, diagnostics and exit codes. Time subsequent sessions separately without that extra work.
+An active parser costs memory. The session tracks [inputs and include searches](../next/experiments/watch/inputs.inc), discards stale state and sends unsupported requests to the normal compiler. Use a trusted project and avoid modifying inputs during a build. The first run with [`--check`](../next/angles/README.md) also compiles accepted objects independently with ig++ and compares their contents, dependencies, diagnostics and exit codes. Time subsequent sessions separately without that extra work.
 
 ## How far do the numbers travel?
 
@@ -51,7 +52,7 @@ The [8,691-compilation Qt build](../next/results/qt6/) compared ordinary ig++ wi
 
 **На небольшой цели Qt Quick в Debug исходный компилятор C++ из GCC 16.2 потратил 52,52 с, обычный ig++ — 36,61 с, а сеанс igcc-lab lab4 — 17,51 с.** Каждый собрал те же 70 объектных файлов и слинковал ту же программу. Выигрыш складывается из двух частей. Сам исполняемый файл компилятора работает быстрее. В сеансе можно дополнительно пропускать повторную работу.
 
-[Графики lab4](../next/debug/RESULTS.md#по-русски) · [Lab5 и ускорение отдельных правок](../next/headers/RESULTS.md#по-русски) · [Как попробовать с CMake](QUICKSTART.md#быстрая-пересборка-с-igcc-lab)
+[Lab6 на Qt Creator](../next/angles/RESULTS.md#по-русски) · [Графики lab4](../next/debug/RESULTS.md#по-русски) · [Lab5 и ускорение отдельных правок](../next/headers/RESULTS.md#по-русски) · [Как попробовать с CMake](QUICKSTART.md#быстрая-пересборка-с-igcc-lab)
 
 [Как повторить сборку lab4 байт в байт](../next/experiments/reproduce/#по-русски) · [Сравнение трёх сборок](../next/experiments/reproduce/results/comparison.json)
 
@@ -87,8 +88,9 @@ ig++ -### -c example.cpp
 5. При последующих правках [`--overlap`](../next/debug/runtime/pipeline.py) позволяет передать начало ассемблерного кода на свободный поток, пока компилятор дописывает конец. Затем сеанс сверяет переданные байты с готовым файлом. На показанную выше сборку с нуля этот флаг не влияет.
 6. [Lab5](../next/headers/#по-русски) узнаёт сгенерированные файлы QML во вложенных папках. Флаг `--guards` разрешает искать общий участок в заголовках с разными защитными макросами. [Планировщик](../next/experiments/qtguards/route.py) находит кандидатов. [Изменённый препроцессор](../next/headers/merge.py) проверяет, можно ли сменить макрос и обращался ли код к его прежнему значению. Когда сразу за первым включением идёт функция, можно продолжить с первой сохранённой позиции.
 7. С `--keep src/main.cpp` один подходящий файл получает свой процесс разбора с первой компиляции. Это может ускорить первую правку. В [опыте с sdktool](../next/experiments/keep/#по-русски) процесс занимал дополнительно около 311 МиБ оперативной памяти. Перед долгой сборкой [`igcc-lab-plan`](../next/headers/COVERAGE.md#по-русски) покажет, попал ли нужный файл в общую группу.
+8. [Lab6](../next/angles/RESULTS.md#по-русски) с `--angles` распознаёт общий заголовок и в записи со скобками `<…>`. Например, `a.cpp` включает `a.h`, а `b.cpp` включает `b.h`. В обоих заголовках после `#pragma once` идёт `#include <QMetaType>`. Если остальные проверки пройдены, компилятор может один раз разобрать `QMetaType` и продолжить с разными исходниками. [Лексер](../compiler/lab6/libcpp/lex.cc#L4099) сверяет прочитанные байты. У 29 из 48 файлов в одном компоненте Qt Creator нашлась подходящая группа. Из них для 11 пришлось запустить парсер, а 18 использовали готовое состояние.
 
-Открытый парсер занимает память. Сеанс учитывает [заголовки и пути их поиска](../next/experiments/watch/inputs.inc), сбрасывает устаревшее состояние и передаёт неподдерживаемые команды обычному компилятору. Используй проект, которому доверяешь. Дождись завершения сборки перед следующей правкой. При первом запуске включи [`--check`](../next/headers/README.md#по-русски). Он дополнительно компилирует принятые объекты через ig++ и сверяет содержимое, зависимости, сообщения и коды возврата. Время замеряй отдельно без этой дополнительной работы.
+Открытый парсер занимает память. Сеанс учитывает [заголовки и пути их поиска](../next/experiments/watch/inputs.inc), сбрасывает устаревшее состояние и передаёт неподдерживаемые команды обычному компилятору. Используй проект, которому доверяешь. Дождись завершения сборки перед следующей правкой. При первом запуске включи [`--check`](../next/angles/README.md#по-русски). Он дополнительно компилирует принятые объекты через ig++ и сверяет содержимое, зависимости, сообщения и коды возврата. Время замеряй отдельно без этой дополнительной работы.
 
 ### Чего ожидать на большом проекте
 

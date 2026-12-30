@@ -42,7 +42,7 @@ def products(d):
     screen=d["mode"]=="screen"
     total=19 if screen else 48
     selected={Path(p).name for p in json.loads(src.REPORT.read_bytes())["commands"]}
-    need(len(d["products"])==5,"step count")
+    need(len(d["products"])==len(src.OBSERVED)==len(src.KEYS)+1,"step count")
     for i,p in enumerate(d["products"]):
         objects=p["objects"]
         need(len(objects)==total and selected|{"probe.cpp"}<=objects.keys()
@@ -98,7 +98,7 @@ def steps(d,total,session_check,live_sides):
     jobs=d["jobs"]
     for row in d["runs"]:
         live=row["side"] in live_sides
-        need(len(row["steps"])==5 and ("report" in row) is live and ("close_ns" in row) is live,
+        need(len(row["steps"])==len(d["products"]) and ("report" in row) is live and ("close_ns" in row) is live,
              "record length")
         if live:
             session_check(row["report"],row,d,total)

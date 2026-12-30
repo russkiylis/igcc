@@ -162,6 +162,13 @@ jobs:
           python3 -B next/experiments/hostisa/verify_isa.py
           python3 -B next/experiments/test_paired.py
           python3 -B next/experiments/paired.py --check hostisa
+          python3 -IB next/experiments/qtmiss/reach.py
+          python3 -IB next/experiments/qtmiss/test_qtmiss.py
+          bash -n next/experiments/regions/build
+          bash -n next/experiments/regions/cross
+          python3 -B -Werror -m unittest discover -s next/experiments/regions -p 'test_*.py'
+          python3 -B next/experiments/regions/verify_regions.py
+          python3 -B -Werror next/experiments/regions/coverage/test_coverage.py
           python3 -B next/experiments/angle/test_angle.py
           python3 -B next/experiments/angle/test_evidence.py
           python3 -B next/experiments/angle/test_trim.py
@@ -172,6 +179,19 @@ jobs:
           python3 -B next/experiments/angle/survey.py
           python3 -B next/experiments/angle/chart.py --check
           bash -n next/experiments/angle/build
+          python3 -B next/angles/test_lab.py
+          python3 -B next/angles/verify_lab.py
+          python3 -B next/angles/test_compare.py
+          python3 -B next/angles/verify_compare.py
+          python3 -B next/angles/qt_plans.py
+          python3 -B next/angles/test_qt_plans.py
+          python3 -B next/angles/verify_standards.py
+          python3 -B next/angles/verify_rebuild.py
+          python3 -B next/angles/test_results.py
+          python3 -B next/angles/chart.py --check
+          bash -n next/angles/package
+          bash -n next/angles/rebuild
+          bash -n next/angles/isolate
           python3 -B compiler/lab6/source.py
           python3 -B next/experiments/pool/test_pool.py
           python3 -B next/experiments/pool/test_reports.py
@@ -293,6 +313,8 @@ jobs:
           python3 -B next/results/repeatability/compare.py
           python3 -B next/debug/charts.py
           python3 -IB next/tools/test_plan_report.py
+          python3 -B next/tools/test_ninja_time.py
+          python3 -B next/results/ninja/replay.py
           python3 -IB next/review/qt_edit.py
           python3 -B next/experiments/nested/opportunities.py next/experiments/nested/qtcreator.json
           python3 -B next/review/test_reads.py

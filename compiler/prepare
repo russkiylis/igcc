@@ -6,7 +6,7 @@ umask 077
 export LC_ALL=C
 unset CFLAGS CXXFLAGS LDFLAGS LLVM_PROFILE_FILE COMPILER_PATH GCC_EXEC_PREFIX LIBRARY_PATH
 here=$(dirname "$(realpath "$0")")
-test $# = 2 || { echo "Usage: bash compiler/prepare unpacked-lab5-source new-work" >&2; exit 2; }
+test $# = 2 || { echo "Usage: bash compiler/prepare unpacked-lab-source new-work" >&2; exit 2; }
 bundle=$(realpath "$1")
 work=$(realpath -m "$2")
 jobs=${JOBS:-2}

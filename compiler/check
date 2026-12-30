@@ -18,14 +18,18 @@ count() {
 }
 count "$here/exp2" 7
 count "$here/lab5" 9
+count "$here/lab6" 1
 (cd "$here/exp2" && digest "$base/after.sha256")
 (cd "$here/lab5" && digest "$here/changes/after.sha256")
 tmp=$(mktemp -d "${TMPDIR:-/tmp}/igcc-compare.XXXXXXXX")
 trap 'rm -rf -- "$tmp"' EXIT
-# Undo both sets in a temporary copy. Inherited lex.cc has two versions.
+# Walk all three revisions of the lexer backwards in a temporary copy.
 (
     cd "$tmp"
     cp -R "$here/lab5/." .
+    cp "$here/lab6/libcpp/lex.cc" libcpp/lex.cc
+    patch -s -f -R -p1 -F0 < "$here/lab6/lex.patch"
+    cmp libcpp/lex.cc "$here/lab5/libcpp/lex.cc"
     for p in "$here"/changes/*.patch; do
         patch -s -f -R -p1 -F0 < "$p"
     done
@@ -37,7 +41,7 @@ trap 'rm -rf -- "$tmp"' EXIT
     done
     digest "$base/before.sha256"
 )
-echo "7 exp2 + 9 lab5 inputs, 15 distinct paths. Both patch series reverse to the pinned inputs."
+echo "7 exp2 + 9 lab5 + 1 lab6 inputs, 15 distinct paths. All three patch series reverse to the pinned inputs."
 if [[ $# == 0 ]]; then exit 0; fi
 test $# = 1
 (cd "$1/src-igcc" && digest "$base/after.sha256")

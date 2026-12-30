@@ -8,7 +8,7 @@ lab edit   session manager → eligible work in lab5 or lab6 cc1plus
                            → ordinary ig++ for other work
 ```
 
-The [command launcher](../src/igcc.c#L207) and [its native tool selection](../src/native.h) use C. The compiler is a modified **GNU GCC 16.2.0**. We keep the changed translation units here with their original context, including the parts written by GCC contributors. There are 15 distinct paths and two revisions of `libcpp/lex.cc`. Most lines in these files come from GCC. Of 104,904 lines across the 16 source files, the patch series account for **+352 / −12 lines for exp2** and **+1,547 / −19 more for lab5**, including comments and blank lines. The two versions of the scanner are counted separately. Recalculate the changes with `git apply --numstat next/patches/*.patch` and `git apply --numstat compiler/changes/*.patch`.
+The [command launcher](../src/igcc.c#L207) and [its native tool selection](../src/native.h) use C. The compiler is a modified **GNU GCC 16.2.0**. We keep the changed translation units here with their original context, including the parts written by GCC contributors. There are 15 distinct paths and three revisions of `libcpp/lex.cc`. Most lines in these files come from GCC. Of 111,422 lines across the 17 source files, the patch series account for **+352 / −12 lines for exp2**, **+1,547 / −19 more for lab5** and **+36 / −0 for lab6**, including comments and blank lines. The three versions of the scanner are counted separately. Recalculate the changes with `git apply --numstat next/patches/*.patch`, `git apply --numstat compiler/changes/*.patch` and `git apply --numstat compiler/lab6/lex.patch`.
 
 ## exp2 · ordinary ig++
 
@@ -60,27 +60,27 @@ A nested C++20 requirement inside a parameter pack can crash GCC 16.2. [Read the
 
 ## Get the whole tree
 
-Use Linux with a case-sensitive filesystem. From this repository root, use the [lab5 source release](https://github.com/russkiylis/igcc/releases/tag/v0.5.1-lab5) or the [GNU mirror](https://gcc.gnu.org/pub/gcc/releases/gcc-16.2.0/gcc-16.2.0.tar.xz). The self-contained release asset ends in `_source.tar.xz`. GitHub's automatic ZIP contains this checkout only. The unpacker verifies the release file and the GNU archive before extraction. It also accepts a standalone GNU tarball. Use a new output directory.
+Use Linux with a case-sensitive filesystem. From this repository root, use the [lab6 source release](https://github.com/russkiylis/igcc/releases/tag/v0.5.1-lab6) or the [GNU mirror](https://gcc.gnu.org/pub/gcc/releases/gcc-16.2.0/gcc-16.2.0.tar.xz). The self-contained release asset ends in `_source.tar.xz`. GitHub's automatic ZIP contains this checkout only. The unpacker verifies the release file and the GNU archive before extraction. It also accepts a standalone GNU tarball. Use a new output directory.
 
 ```sh
 bash compiler/check
-bash compiler/unpack lab5 igcc-lab_0.5.1.lab5_amd64_source.tar.xz gcc-with-igcc
+bash compiler/unpack lab6 igcc-lab_0.5.1.lab6_amd64_source.tar.xz gcc-with-igcc
 ```
 
-Use `exp2` instead of `lab5` for just the seven ordinary changes. For an exact package rebuild use [the published recipe](../next/headers/rebuild) in the extracted source bundle. The merged tree is for reading. The lab5 executable links a selected set of objects specifically into the C++ frontend.
+The first argument selects the source files from your checkout. `exp2` applies the seven ordinary changes, `lab5` adds the earlier session changes and `lab6` also switches the lexer. All three can use either verified release archive. The merged tree is for browsing and editing. To build the distributable package, follow [the lab6 recipe](../next/angles/rebuild) in the extracted bundle.
 
 ## Compile the checked-in C++ directly
 
-On Debian 13 amd64 with [build dependencies](../next/BUILD.md) and [exp2](https://github.com/russkiylis/igcc/releases/tag/v0.5.0-exp2) installed, extract the lab5 source asset alongside the checkout. Use an unprivileged account, paths without spaces and fresh output directories. The first step builds the base using the supplied profile. With an existing prepared base, start at the second step. Both default to two jobs. Set `JOBS` to a number from 1 through 12 to control concurrency.
+On Debian 13 amd64 with [build dependencies](../next/BUILD.md) and [exp2](https://github.com/russkiylis/igcc/releases/tag/v0.5.0-exp2) installed, extract the lab6 or lab5 source asset alongside the checkout. Use an unprivileged account, paths without spaces and fresh output directories. The first step builds the base using the supplied profile. With an existing prepared base, start at the second step. Both default to two jobs. Set `JOBS` to a number from 1 through 12 to control concurrency.
 
 ```sh
-bash compiler/prepare ../igcc-lab_0.5.1.lab5_amd64_source ../igcc-work
+bash compiler/prepare ../igcc-lab_0.5.1.lab6_amd64_source ../igcc-work
 bash compiler/compile ../igcc-work ../igcc-trial
 bash compiler/smoke /usr/lib/igcc/toolchains/16/bin/g++ ../igcc-trial/cxx
 ../igcc-trial/cxx -print-prog-name=cc1plus
 ```
 
-Edit the files under `compiler/lab5/` and rerun `compile` with a new output directory. Changes in `exp2/` need a fresh `prepare`. This development build uses the [native Make rules](native.mk) directly. It skips the intermediate compiler links and final BOLT layout. It does not install anything. The [smoke test](smoke) compares ordinary compiler outputs and diagnostics. [Session tests](../next/headers/RESULTS.md) run separately. If you change the native files, update the corresponding release recipe and tests before shipping.
+These commands build lab5. For lab6, run `prepare` and then [the three lab6 commands](#lab6--shared-qt-headers). Edit the files under `compiler/lab5/` and rerun `compile` with a new output directory. Changes in `exp2/` need a fresh `prepare`. This development build uses the [native Make rules](native.mk) directly. It skips the intermediate compiler links and final BOLT layout. It does not install anything. The [smoke test](smoke) compares ordinary compiler outputs and diagnostics. [Session tests](../next/headers/RESULTS.md) run separately. If you change the native files, update the corresponding release recipe and tests before shipping.
 
 ### What we verified on Debian 13 amd64
 
@@ -90,8 +90,8 @@ Both staged builds matched these 16 C++ inputs byte for byte. We also unpacked t
 
 **Здесь можно открыть готовые исходники C++, из которых собирается наш `cc1plus`.** Начни с [поиска специальных символов с AVX2](exp2/libcpp/lex.cc#L294), [быстрой проверки типов C++](exp2/gcc/cp/decl2.cc#L3184) или [повторного использования заголовков](lab5/libcpp/lex.cc#L4164).
 
-* В [exp2](exp2/) лежат семь изменённых файлов обычного компилятора. [Шесть патчей](../next/patches/) показывают наш вклад. Из 104 904 строк во всех 16 файлах бо́льшая часть принадлежит проекту GCC. Патчи exp2 добавили 352 строки и удалили 12 вместе с комментариями и пустыми строками.
-* В [lab5](lab5/) ещё девять файлов для опытного режима. Здесь вторая версия `lex.cc`. Всего получилось 15 разных путей. Для lab5 поверх exp2 добавили 1 547 строк и удалили 19. В [changes](changes/) можно открыть только изменения. Это удобно для [большого парсера](changes/parser.patch).
+* В [exp2](exp2/) лежат семь изменённых файлов обычного компилятора. [Шесть патчей](../next/patches/) показывают наш вклад. Из 111 422 строк во всех 17 файлах бо́льшая часть принадлежит проекту GCC. Патчи exp2 добавили 352 строки и удалили 12 вместе с комментариями и пустыми строками.
+* В [lab5](lab5/) ещё девять файлов для опытного режима. Здесь вторая версия `lex.cc`. В [lab6](lab6/lex.patch) к ней добавились ещё 36 строк. Всего получилось 15 разных путей. Для lab5 поверх exp2 добавили 1 547 строк и удалили 19. В [changes](changes/) можно открыть только изменения. Это удобно для [большого парсера](changes/parser.patch).
 * [Команда ig++](../src/igcc.c#L207) и [клиент](../next/launch/client.c) написаны на C. В обычном режиме драйвер GCC запускает нативный `cc1plus`. Python управляет [сеансом редактирования](../next/debug/runtime/), готовит исходники в рецепте релиза и проводит тесты. Часть кода C++ в рецепте хранится фрагментами `.inc`. Сейчас его можно прочитать в составе целого файла.
 
 ### Заголовки Qt в lab6
@@ -106,18 +106,18 @@ Both staged builds matched these 16 C++ inputs byte for byte. We also unpacked t
 
 ### Как получить все исходники
 
-В [релизе lab5](https://github.com/russkiylis/igcc/releases/tag/v0.5.1-lab5) скачай файл с окончанием `_source.tar.xz`. Скрипт сам найдёт внутри `distfiles/gcc-16.2.0.tar.xz` и проверит обе контрольные суммы. В автоматическом ZIP от GitHub будет только содержимое Git. На Linux из корня репозитория выполни команды для распаковки.
+В [релизе lab6](https://github.com/russkiylis/igcc/releases/tag/v0.5.1-lab6) скачай файл с окончанием `_source.tar.xz`. Скрипт сам найдёт внутри `distfiles/gcc-16.2.0.tar.xz` и проверит обе контрольные суммы. В автоматическом ZIP от GitHub будет только содержимое Git. На Linux из корня репозитория выполни команды для распаковки.
 
 ```sh
 bash compiler/check
-bash compiler/unpack lab5 igcc-lab_0.5.1.lab5_amd64_source.tar.xz gcc-with-igcc
+bash compiler/unpack lab6 igcc-lab_0.5.1.lab6_amd64_source.tar.xz gcc-with-igcc
 ```
 
-В `gcc-with-igcc` получишь полное дерево для чтения и поиска в IDE. Для обычной версии передай `exp2` вместо `lab5`. Команда проверяет архив и требует новую папку. Для точного повторения сборки пакета есть [отдельный рецепт](../next/headers/rebuild) внутри архива.
+В `gcc-with-igcc` получишь полное дерево для чтения и поиска в IDE. Первый аргумент выбирает файлы из текущей копии Git. `exp2` даёт обычную версию, `lab5` добавляет поддержку сеансов, `lab6` ещё и обновляет лексер. Для всех трёх подходят архивы lab5 и lab6. Нужна новая папка. Для точного повторения сборки пакета есть [отдельный рецепт](../next/angles/rebuild) внутри архива.
 
 ### Как поработать с C++ напрямую
 
-На Debian 13 amd64 с [зависимостями](../next/BUILD.md) и установленным [exp2](https://github.com/russkiylis/igcc/releases/tag/v0.5.0-exp2) выполни [четыре команды выше](#compile-the-checked-in-c-directly). Запускай их от обычного пользователя. После правки в `compiler/lab5` достаточно повторить `compile` с новой выходной папкой. Если меняешь `exp2`, заново выполни `prepare`. По умолчанию задействованы два потока. Изменить число параллельных задач можно через `JOBS` от 1 до 12. Сборка ничего не устанавливает. Получишь рабочий компилятор до перестановки машинного кода с помощью BOLT. Для попадания изменений в пакет нужно также обновить его рецепт и проверки.
+На Debian 13 amd64 с [зависимостями](../next/BUILD.md) и установленным [exp2](https://github.com/russkiylis/igcc/releases/tag/v0.5.0-exp2) выполни [четыре команды выше](#compile-the-checked-in-c-directly). Эти команды соберут lab5. Для lab6 выполни `prepare`, затем [три команды для lab6](#lab6--shared-qt-headers). Запускай их от обычного пользователя. После правки в `compiler/lab5` достаточно повторить `compile` с новой выходной папкой. Если меняешь `exp2`, заново выполни `prepare`. По умолчанию задействованы два потока. Изменить число параллельных задач можно через `JOBS` от 1 до 12. Сборка ничего не устанавливает. Получишь рабочий компилятор до перестановки машинного кода с помощью BOLT. Для попадания изменений в пакет нужно также обновить его рецепт и проверки.
 
 ### Что проверили на Debian 13 amd64
 

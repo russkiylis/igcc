@@ -8,7 +8,7 @@
 - **Switch the tools together.** [`igcc-env make -j2`](next/environment/) selects the GCC drivers, archive wrappers and coverage tools for one command. It also works with a fresh CMake build.
 - **Keep the system compiler.** igcc ships its own compiler, C++ headers and runtime libraries. The Debian GCC, system linker and default library paths stay in place.
 - **Use one amd64 package on old and new CPUs.** The scanner chooses SSE2 or AVX2 at runtime. We also test the [Core i3 without AVX](next/results/qt6/intel/). ARM64 has a separate native package.
-- **Speed up Debug edits.** On [12 Qt Quick components](next/headers/RESULTS.md), [igcc-lab lab5 for amd64](https://github.com/russkiylis/igcc/releases/tag/v0.5.1-lab5) cut the median clean build from **12.43 s to 5.51 s** and four edits from **6.63 s to 2.10 s** against GNU GCC 16.2, including generation and linking. Six runs, no PCH. [Set it up in a separate CMake build](docs/QUICKSTART.md#faster-rebuilds-with-igcc-lab).
+- **Reuse parsed Qt headers.** On a [48-object component of Qt Creator](next/angles/RESULTS.md), the [lab6 add-on for amd64](https://github.com/russkiylis/igcc/releases/tag/v0.5.1-lab6) with `--angles --overlap` took **78.35 s vs 132.20 s** for a clean Debug build and **12.49 s vs 26.95 s** for four linked edits on a Core i3 without AVX. Medians of four runs against GNU GCC 16.2 at `-j2`. [Try it with verification](docs/QUICKSTART.md#faster-rebuilds-with-igcc-lab).
 - **Measure your real edits.** [igcc-pilot](pilot/) compares clean builds, edits and cache hits. [igcc-log](feedback/) records failures locally when enabled. Nothing is uploaded automatically.
 
 [![Qt build and incremental changes in C++, QML and a header](next/results/qt6/ryzen/qt-en.svg)](next/results/qt6/)
@@ -55,6 +55,10 @@ To go back, use your existing GCC build directory. To uninstall, run `sudo apt r
 
 ## What the measurements cover
 
+[**Lab6 on Qt Creator**](next/angles/RESULTS.md) compares a prototype on Ryzen with the packaged build on Core i3. Each panel has its own GNU baseline. Both use the same modified `cc1plus`. The gain depends on how many files begin with a shared header and how long the edit session stays open.
+
+[![Qt Creator component, clean build and four relinks on two CPUs](next/angles/lab6-en.svg)](next/angles/RESULTS.md)
+
 [**Lab5 on Qt Quick**](next/headers/RESULTS.md) was faster in all six paired builds and 24 paired edits in this test. These are four distinct edits repeated six times on one machine. The package also offers `--keep` for a selected C++ file and `--guards` for headers protected by simple macros. Start with `--check` on a trusted project. Its independent compilations cost extra time.
 
 [![Qt Quick build and four edits with the lab5 package](next/headers/qml-en.svg)](next/headers/RESULTS.md)
@@ -97,7 +101,7 @@ This preview targets native 64-bit C and C++ on Linux. Rebuild PCH, C++ modules,
 - **Можно переключить сразу весь комплект GCC.** [`igcc-env make -j2`](next/environment/#по-русски) выбирает компиляторы, утилиты для архивов и проверки покрытия на одну команду. Для CMake достаточно новой папки сборки.
 - **Системный GCC остаётся на месте.** У igcc свои заголовки C++, компилятор и библиотеки. Можно в любой момент открыть старую папку сборки.
 - **Один пакет amd64 подходит разным процессорам.** При запуске сканер выбирает SSE2 или AVX2. Есть отдельная [проверка на Core i3 без AVX](next/results/qt6/intel/#по-русски). Для ARM64 есть отдельный пакет.
-- **Быстрее проверяй правки в Debug.** На [12 компонентах Qt Quick](next/headers/RESULTS.md#по-русски) с [igcc-lab lab5 для amd64](https://github.com/russkiylis/igcc/releases/tag/v0.5.1-lab5) чистая сборка заняла **5,51 с вместо 12,43 с** у GNU GCC 16.2. Четыре правки с генерацией и линковкой заняли **2,10 с вместо 6,63 с**. Это медианы шести прогонов без PCH. [Настройка в отдельном каталоге CMake](docs/QUICKSTART.md#быстрая-пересборка-с-igcc-lab).
+- **Разбирай общие заголовки Qt один раз для нескольких файлов.** На [компоненте Qt Creator из 48 объектных файлов](next/angles/RESULTS.md#по-русски) [дополнение lab6 для amd64](https://github.com/russkiylis/igcc/releases/tag/v0.5.1-lab6) с `--angles --overlap` сократило чистую Debug-сборку со **132,20 до 78,35 с**, а четыре пересборки с линковкой с **26,95 до 12,49 с**. Медианы четырёх прогонов на Core i3 без AVX против GNU GCC 16.2 при `-j2`. [Как запустить с проверкой](docs/QUICKSTART.md#быстрая-пересборка-с-igcc-lab).
 - **Скорость можно проверить на своих правках.** [igcc-pilot](pilot/) сравнивает сборки и пересборки. [igcc-log](feedback/) по желанию сохраняет ошибки локально. Автоматической отправки нет.
 
 [![Время сборки Qt и пересборки после изменений C++, QML и заголовка](next/results/qt6/ryzen/qt-ru.svg)](next/results/qt6/#по-русски)
@@ -143,6 +147,10 @@ igcc-run ctest --test-dir build-igcc --output-on-failure
 Для отката вернись к прежней папке сборки. Удалить пакет можно командой `sudo apt remove igcc`. Если приложение использует новые символы libstdc++, на машине запуска понадобится совместимая библиотека.
 
 ### Как читать цифры
+
+[**Lab6 на компоненте Qt Creator**](next/angles/RESULTS.md#по-русски) показывает прототип на Ryzen и готовый пакет на Core i3. На каждом процессоре отдельно замерили обычный GNU GCC. В прототипе и пакете работает один и тот же изменённый `cc1plus`. Выигрыш зависит от общих заголовков в начале файлов и от того, сколько правок ты успел сделать за открытый сеанс.
+
+[![Компонент Qt Creator, чистая сборка и четыре пересборки на двух процессорах](next/angles/lab6-ru.svg)](next/angles/RESULTS.md#по-русски)
 
 [**Lab5 на Qt Quick**](next/headers/RESULTS.md#по-русски) выиграл все шесть парных сборок и 24 пересборки в этом тесте. Это четыре разные правки, каждую повторили шесть раз на одном компьютере. Ещё есть флаг `--keep` для одного выбранного файла C++ и `--guards` для заголовков с простыми защитными макросами. На своём проекте начни с `--check`. Независимая сверка займёт дополнительное время.
 
