@@ -10,7 +10,18 @@ Per-command cache  ████████████               4.66 s
 Group index        ██████████                 4.13 s
 ~~~
 
-### Results
+### The same edit with two jobs
+
+| Ninja jobs | GCC | Per-command cache | Group index | GCC / index |
+|---:|---:|---:|---:|---:|
+| 2 | 29.636 s | 6.590 s | 6.088 s | **4.87×** |
+| 12 | 9.537 s | 4.663 s | 4.126 s | **2.31×** |
+
+The 12-job build still finishes sooner. The two-job control has much more waiting time to remove. In both cases 41 of the same 47 commands were eligible. A few remaining expensive compilations limit how much the higher job count can help. [Critical path](../featureparallel/CRITICAL.md)
+
+The two-job replication used format 3, recording each launch order and checking the identity of all timed restorations against a separate replay. The original GCC build took 29.616 s. Recording took 31.956 s plus 93 ms to seal and 675 ms for the index. The extra cost was about 3.11 s before the independent validation run. To repeat, use the [run instructions](README.md) with a fresh directory, `--jobs 2 --pairs 2 --edits QT_FEATURE_datestring` for both commands and the same checker binary. Only the final row of the JSON file is from this replication.
+
+### Twelve-job results
 
 Debian amd64, Ryzen 5 3600, GNU C++ 16.2, Qt 6.8.2, QmlPuppetCommunication, Debug, CMake + Ninja `-j12`. No PCH, unity build, compiler daemon or separate object cache. One change per run, using a read-only cache of the original inputs. Changed refers to GCC's output bundle relative to its original build. Each ratio below divides the two displayed time columns before rounding.
 
@@ -40,13 +51,15 @@ These are single measurements per graph. Building the cache was **slower** than 
 
 `results.json` contains the numeric summaries from [verify_index.py](verify_index.py), with the edit order added. Times are in nanoseconds. `initial` contains control, seed, seal and index. `total` sums elapsed time across all orders and edits for GCC, batch and index respectively. Each `cases` row contains hits, changed (0/1), median GCC/batch/index times, median batch/index lookup times, maximum live object bytes, number of attempts and number of index wins over GCC. The two-run median is the arithmetic mean. Each saved count also passed an off-clock comparison of exact cache decisions against the previous method.
 
-The local format-2 report identifies the original holdout code and the content-addressed index. It does not pin the entire experiment program, store each launch order or embed every object's bytes. An offline check of this summary can reproduce the arithmetic only. Use the [runner](README.md) to reproduce the actual checks. An unchanged timestamp-only rewrite is different from a no-op. The latter launches zero compile edges and is required separately after each measured step.
+The initial twelve-job format-2 report identifies the original holdout code and the content-addressed index. It does not pin the entire experiment program, store each launch order or embed every object's bytes. An offline check of this summary can reproduce the arithmetic only. Use the [runner](README.md) to reproduce the actual checks. An unchanged timestamp-only rewrite is different from a no-op. The latter launches zero compile edges and is required separately after each measured step.
 
 ## По-русски
 
+**При двух задачах Ninja ту же пересборку ускорили с 29,64 до 6,09 с, в 4,87 раза.** Это два повтора в противоположных порядках, с проверкой всех восстановленных пар объекта и зависимостей. Подготовка кеша добавила около 3,11 с к первой сборке. При 12 задачах общее время ниже, потому что шесть обязательных компиляций могут идти одновременно.
+
 **После правки `datestring` изменился результат сборки.** Из 47 объектов шесть пришлось собрать заново. Получилось 9,54 → 4,13 с с архивом и линковкой, ускорение в 2,31 раза. Сам поиск по кешу ускорился с 598 до 106 мс. Для всей сборки это экономит около половины секунды относительно предыдущего кеша.
 
-В верхней таблице три первых строки служат для контроля. У `touch` поменяли только время записи, содержимое оставили прежним. При `itemmodel` нужны все объекты, поэтому быстрый путь сразу уступает обычному GCC. Столбец Changed показывает, изменился ли результат обычной сборки после правки.
+В таблице для 12 задач три первых строки служат для контроля. У `touch` поменяли только время записи, содержимое оставили прежним. При `itemmodel` нужны все объекты, поэтому быстрый путь сразу уступает обычному GCC. Столбец Changed показывает, изменился ли результат обычной сборки после правки.
 
 На пяти следующих правках два прогона в разном порядке суммарно заняли 95,085 с у GCC и 36,556 с с индексом. Это **в 2,60 раза быстрее**. Четыре из этих пяти переключателей не изменили выходные файлы. Пятый заставил собрать всё и стоил лишние 0,39%. Все строки относятся к одной библиотеке и одной исходной версии. Они не моделируют цепочку последовательных изменений в рабочем проекте.
 

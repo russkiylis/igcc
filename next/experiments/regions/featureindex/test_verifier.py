@@ -103,11 +103,12 @@ class Receipts(unittest.TestCase):
 
     def test_published_aggregates(self):
         sample = json.loads(Path(__file__).with_name("results.json").read_bytes())
-        controls, cases = sample
+        controls, cases, two = sample
         known = json.loads((Path(__file__).resolve().parents[1]/"featureholdout"/"sample.json").read_bytes())
         self.assertEqual(cases["edits"], [row["edit"] for row in known[3:]])
         for run in sample:
-            self.assertEqual([run[k] for k in ("edges","paths","jobs","pairs")], [47,7533,12,2])
+            self.assertEqual([run[k] for k in ("edges","paths","jobs","pairs")],
+                             [47,7533,2 if run is two else 12,2])
             self.assertEqual(len(run["cases"]), len(run["edits"]))
             self.assertEqual(run["total"], [sum(2*row[i] for row in run["cases"]) for i in (2,3,4)])
             self.assertGreater(sum(run["initial"][1:]), run["initial"][0])
@@ -120,6 +121,9 @@ class Receipts(unittest.TestCase):
         self.assertEqual([row[1] for row in cases["cases"]], [0,0,0,1,0])
         self.assertEqual(round(cases["total"][0]/cases["total"][2], 2), 2.60)
         self.assertEqual(controls["cases"][1][:2], [41,1])
+        self.assertEqual(two["edits"], ["QT_FEATURE_datestring"])
+        self.assertEqual(two["cases"][0][:2], [41,1])
+        self.assertEqual(round(two["total"][0]/two["total"][2], 2), 4.87)
 
     def test_storage(self):
         with TemporaryDirectory() as tmp:
