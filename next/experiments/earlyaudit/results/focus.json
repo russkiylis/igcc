@@ -1,0 +1,99 @@
+{
+  "host": [
+    "Darwin",
+    "arm64"
+  ],
+  "cases": 291,
+  "corpus": "73768507fc73b96f2b90fa059f9509ab2a652f1029cceb8765656047e8c20a59",
+  "counts": {
+    "calls": 3544,
+    "bases": 406,
+    "attempts": 2426,
+    "hits": 2398,
+    "accepted": 117,
+    "exercised": 288,
+    "exercised_errors": 174,
+    "fallback": 273,
+    "fallback_errors": 174,
+    "rejected": 174
+  },
+  "by_group": {
+    "flat": {
+      "calls": 280,
+      "bases": 0,
+      "attempts": 224,
+      "hits": 224,
+      "accepted": 42,
+      "exercised": 42,
+      "exercised_errors": 0,
+      "fallback": 28,
+      "fallback_errors": 0
+    },
+    "ordinary": {
+      "calls": 294,
+      "bases": 0,
+      "attempts": 228,
+      "hits": 214,
+      "accepted": 38,
+      "exercised": 38,
+      "exercised_errors": 0,
+      "fallback": 36,
+      "fallback_errors": 0
+    },
+    "base": {
+      "calls": 602,
+      "bases": 336,
+      "attempts": 84,
+      "hits": 84,
+      "accepted": 28,
+      "exercised": 28,
+      "exercised_errors": 0,
+      "fallback": 28,
+      "fallback_errors": 0
+    },
+    "recover": {
+      "calls": 2308,
+      "bases": 70,
+      "attempts": 1858,
+      "hits": 1844,
+      "rejected": 174,
+      "exercised": 174,
+      "exercised_errors": 174,
+      "fallback": 174,
+      "fallback_errors": 174
+    },
+    "modules": {
+      "calls": 20,
+      "bases": 0,
+      "attempts": 0,
+      "hits": 0,
+      "accepted": 3,
+      "exercised": 0,
+      "exercised_errors": 0,
+      "fallback": 3,
+      "fallback_errors": 0
+    },
+    "checking": {
+      "calls": 20,
+      "bases": 0,
+      "attempts": 16,
+      "hits": 16,
+      "accepted": 3,
+      "exercised": 3,
+      "exercised_errors": 0,
+      "fallback": 2,
+      "fallback_errors": 0
+    },
+    "strict": {
+      "calls": 20,
+      "bases": 0,
+      "attempts": 16,
+      "hits": 16,
+      "accepted": 3,
+      "exercised": 3,
+      "exercised_errors": 0,
+      "fallback": 2,
+      "fallback_errors": 0
+    }
+  }
+}

@@ -1,0 +1,182 @@
+{
+  "host": [
+    "Darwin",
+    "arm64"
+  ],
+  "cases": 3817,
+  "corpus": "b9be8e0bf4ee17f6adce8c3e3c1c8593f535305b754c4f8beab2749d616d877a",
+  "counts": {
+    "calls": 87619,
+    "bases": 4895,
+    "attempts": 64819,
+    "hits": 60718,
+    "rejected": 1254,
+    "exercised": 3575,
+    "exercised_errors": 1140,
+    "fallback": 2198,
+    "fallback_errors": 613,
+    "accepted": 2557,
+    "unsupported": 6
+  },
+  "by_group": {
+    "diagnostic": {
+      "calls": 699,
+      "bases": 19,
+      "attempts": 538,
+      "hits": 492,
+      "rejected": 69,
+      "exercised": 68,
+      "exercised_errors": 66,
+      "fallback": 33,
+      "fallback_errors": 33,
+      "accepted": 3
+    },
+    "warn": {
+      "calls": 666,
+      "bases": 27,
+      "attempts": 506,
+      "hits": 464,
+      "accepted": 47,
+      "exercised": 45,
+      "exercised_errors": 3,
+      "fallback": 27,
+      "fallback_errors": 3,
+      "rejected": 4
+    },
+    "cpp26": {
+      "calls": 3581,
+      "bases": 290,
+      "attempts": 2038,
+      "hits": 1914,
+      "rejected": 19,
+      "exercised": 44,
+      "exercised_errors": 19,
+      "fallback": 29,
+      "fallback_errors": 13,
+      "accepted": 25
+    },
+    "cpp23": {
+      "calls": 4658,
+      "bases": 320,
+      "attempts": 3515,
+      "hits": 3432,
+      "accepted": 59,
+      "exercised": 83,
+      "exercised_errors": 25,
+      "fallback": 61,
+      "fallback_errors": 17,
+      "rejected": 26
+    },
+    "concepts": {
+      "calls": 223,
+      "bases": 0,
+      "attempts": 203,
+      "hits": 199,
+      "accepted": 13,
+      "exercised": 21,
+      "exercised_errors": 10,
+      "fallback": 6,
+      "fallback_errors": 1,
+      "rejected": 10
+    },
+    "coroutines": {
+      "calls": 1395,
+      "bases": 41,
+      "attempts": 876,
+      "hits": 870,
+      "rejected": 9,
+      "exercised": 12,
+      "exercised_errors": 9,
+      "fallback": 11,
+      "fallback_errors": 8,
+      "accepted": 3
+    },
+    "DRs": {
+      "calls": 278,
+      "bases": 7,
+      "attempts": 186,
+      "hits": 166,
+      "accepted": 12,
+      "exercised": 13,
+      "exercised_errors": 4,
+      "fallback": 10,
+      "fallback_errors": 3,
+      "rejected": 4
+    },
+    "cpp2a": {
+      "calls": 19539,
+      "bases": 741,
+      "attempts": 15005,
+      "hits": 14200,
+      "rejected": 272,
+      "exercised": 689,
+      "exercised_errors": 245,
+      "fallback": 397,
+      "fallback_errors": 117,
+      "accepted": 468,
+      "unsupported": 2
+    },
+    "cpp1z": {
+      "calls": 8298,
+      "bases": 407,
+      "attempts": 6440,
+      "hits": 6184,
+      "accepted": 223,
+      "exercised": 297,
+      "exercised_errors": 82,
+      "fallback": 201,
+      "fallback_errors": 46,
+      "rejected": 89
+    },
+    "cpp1y": {
+      "calls": 11658,
+      "bases": 480,
+      "attempts": 8716,
+      "hits": 8457,
+      "accepted": 268,
+      "exercised": 329,
+      "exercised_errors": 76,
+      "fallback": 220,
+      "fallback_errors": 47,
+      "rejected": 89
+    },
+    "init": {
+      "calls": 3681,
+      "bases": 232,
+      "attempts": 2341,
+      "hits": 1876,
+      "accepted": 170,
+      "exercised": 221,
+      "exercised_errors": 53,
+      "fallback": 172,
+      "fallback_errors": 31,
+      "rejected": 54
+    },
+    "ext": {
+      "calls": 3169,
+      "bases": 85,
+      "attempts": 2573,
+      "hits": 2304,
+      "accepted": 157,
+      "exercised": 203,
+      "exercised_errors": 56,
+      "fallback": 115,
+      "fallback_errors": 20,
+      "rejected": 65,
+      "unsupported": 2
+    },
+    "cpp0x": {
+      "calls": 29774,
+      "bases": 2246,
+      "attempts": 21882,
+      "hits": 20160,
+      "rejected": 544,
+      "exercised": 1550,
+      "exercised_errors": 492,
+      "fallback": 916,
+      "fallback_errors": 274,
+      "accepted": 1109,
+      "unsupported": 2
+    }
+  }
+}

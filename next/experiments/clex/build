@@ -1,0 +1,10 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Load a private prerequisite for the second object before the ordinary trial rules.
+set -euo pipefail
+where=$(dirname "$(realpath "$0")")
+source "$where/../frontend.inc"
+[[ "$where" =~ ^/[[:alnum:]_./-]+$ ]] || exit 2
+export MAKEFILES="$where/lexer.mk"
+frontend_trial parser paired "$@"
+(cd "$2" && sha256sum c-lex.cc c-lex.o >> binary.sha256)
