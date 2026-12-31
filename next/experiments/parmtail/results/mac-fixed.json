@@ -1,0 +1,438 @@
+{
+  "host": [
+    "Darwin",
+    "arm64"
+  ],
+  "images": {
+    "base": "14c7005132b84f40be5d476797fc1687d126b881ce651c6fc652249b1131f387",
+    "tail": "702de26877959724dce9c50f2ed22c5cd60f4dc17aba03e990ca376a953fb9d0"
+  },
+  "rounds": 6,
+  "cases": {
+    "instance": {
+      "input": "e6fe1afcbe57488136698c08de4818a2289c408597623d604fb6a9f003e9aedb",
+      "products": [
+        0,
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "aa13984e5a7a4a898748535bc58243b2cd2b26f5d2d43c6d7d158c083bd2cce8",
+        "f2677fb7d6df4784bed8d9368f21fbed373903b88131e827ccabdf6e8fb26189"
+      ],
+      "rows": [
+        {
+          "base": [
+            1141744834,
+            1134899000
+          ],
+          "tail": [
+            1104859416,
+            1099739000
+          ]
+        },
+        {
+          "tail": [
+            1134851250,
+            1131214000
+          ],
+          "base": [
+            1321283250,
+            1289322000
+          ]
+        },
+        {
+          "base": [
+            1195293042,
+            1186507000
+          ],
+          "tail": [
+            1354549333,
+            1343794000
+          ]
+        },
+        {
+          "tail": [
+            1273697917,
+            1253781000
+          ],
+          "base": [
+            1141769375,
+            1132438000
+          ]
+        },
+        {
+          "base": [
+            1144674209,
+            1138764000
+          ],
+          "tail": [
+            1099282208,
+            1093729000
+          ]
+        },
+        {
+          "tail": [
+            1155241250,
+            1145509000
+          ],
+          "base": [
+            1079707834,
+            1074290000
+          ]
+        }
+      ]
+    },
+    "image": {
+      "input": "de7d079be5d433e8a667be2192bd08b88d2e6ab8ed1744f4748acbf98b6c224a",
+      "products": [
+        0,
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "da0c002c730dd6acb72c69d7ed2acbeeb39a619ac08abd090404f51c592035aa",
+        "a72254a29968bd94022cb80df9fda1aa78fec0b1cd06bc1ed9aeb33668bd076d"
+      ],
+      "rows": [
+        {
+          "base": [
+            1402595167,
+            1396888000
+          ],
+          "tail": [
+            1406377292,
+            1400335000
+          ]
+        },
+        {
+          "tail": [
+            1414020250,
+            1406923000
+          ],
+          "base": [
+            1691698417,
+            1661788000
+          ]
+        },
+        {
+          "base": [
+            1490677000,
+            1480714000
+          ],
+          "tail": [
+            1570212625,
+            1559846000
+          ]
+        },
+        {
+          "tail": [
+            1695391667,
+            1677851000
+          ],
+          "base": [
+            1391333042,
+            1386618000
+          ]
+        },
+        {
+          "base": [
+            1387585459,
+            1381320000
+          ],
+          "tail": [
+            1593109166,
+            1580568000
+          ]
+        },
+        {
+          "tail": [
+            1595645750,
+            1587497000
+          ],
+          "base": [
+            1493765375,
+            1485311000
+          ]
+        }
+      ]
+    },
+    "state": {
+      "input": "3b15e3035b3a5b8b7e89132aaea1cdd24889b2fde25486c00609d6be92533966",
+      "products": [
+        0,
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "c4a21a1f6e4c6b12859ded230f97ef40c2a71d74d1803e225c1708e3ce7f07bc",
+        "069f30c52bdf2273ed7743c63b3eef17bc0f28589d6d999de9e3070dd4489a7c"
+      ],
+      "rows": [
+        {
+          "base": [
+            1079319500,
+            1075989000
+          ],
+          "tail": [
+            1062394417,
+            1052215000
+          ]
+        },
+        {
+          "tail": [
+            1218117458,
+            1193165000
+          ],
+          "base": [
+            1181363375,
+            1165780000
+          ]
+        },
+        {
+          "base": [
+            1079879833,
+            1073371000
+          ],
+          "tail": [
+            1047778042,
+            1041954000
+          ]
+        },
+        {
+          "tail": [
+            1194057584,
+            1181687000
+          ],
+          "base": [
+            1524514083,
+            1488420000
+          ]
+        },
+        {
+          "base": [
+            1105806958,
+            1100282000
+          ],
+          "tail": [
+            1151869583,
+            1131425000
+          ]
+        },
+        {
+          "tail": [
+            1062897625,
+            1057449000
+          ],
+          "base": [
+            1065294750,
+            1058157000
+          ]
+        }
+      ]
+    }
+  },
+  "diagnostics": {
+    "single": {
+      "std": "98",
+      "input": "1f9c5126153a487381011396234d200dcfa2aae6f3bc07b5273421bdc4e2b7f9",
+      "products": [
+        0,
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "117d21f6c2b6122a987d9147a2953bf0c13fbd32b7229068a4cce89988658fa0",
+        "e8824e7709b555b7623a77cf5ac131c0c0e9843670a7b33d83a7b85bc4ed523a"
+      ]
+    },
+    "nested": {
+      "std": "98",
+      "input": "5b49421bacea6562acec8b367b0350adbc9cd02351b129f0bcc2aa48f489ad47",
+      "products": [
+        0,
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "96579bb4dd9ba6b2ebc8135fe045a14c9fab568fc63e9e14297962eab6a27e65",
+        "ca6e44a30dd14b8b252e131af1607be80f7ac953029e60c463c0c617849e3d97"
+      ]
+    },
+    "dependent": {
+      "std": "11",
+      "input": "f084cec7c67a83b75c90ccf4fbf791a357dc1b4354ae6d6ea0ad111a13e1ec99",
+      "products": [
+        0,
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "d3b492ab48955e4caa64e9999b7a2720de4e2136762f6b1773316a02460e57ae",
+        "eba0ac371e5321799f8bb1db05ec6858652a955fc96ba48c8d874da65f4cab64"
+      ]
+    },
+    "shadowed_scopes": {
+      "std": "11",
+      "input": "61a632e89f932c0a9024b0d484a93c1132bc051ad8519e5c7ef70e6c3ddc7ca5",
+      "products": [
+        0,
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "2eb225d2b69c5bc99bcac022ea66908d55bc723ce09c741dc42b8c97b196de16",
+        "524f166ea93d5b14a19450db9429b172ffc09b4f3fa76c1c94d9f99e961000b3"
+      ]
+    },
+    "pack": {
+      "std": "14",
+      "input": "656f18135a0b78a256af3fcc408aad05d08d656c432507fb3c2748b548950a09",
+      "products": [
+        0,
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "ac06d31e4ab22db7ea96b0875dd9d3ae8c5cd66a3ab593264cdb5e76b0b7625a",
+        "e2fb795003fb891c7e99a40f84817f8b51a88f559fa4062dedd6cad545a72cd8"
+      ]
+    },
+    "mixed": {
+      "std": "17",
+      "input": "4a4091e93379b6e29d1a777d1f30d60f2c42e8ec6b4ecb9554ef82bff27478d3",
+      "products": [
+        0,
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "0a86faa97d6189700b40a0112a57ffda3dcbbf3367390888f194f6dd5a6c0faf",
+        "790c073f4091d2a1e0879f4973a4d2a8d5e8410b76d366dc4ee7628f2bef7add"
+      ]
+    },
+    "concept": {
+      "std": "20",
+      "input": "dabb094ca99cdbc4fc7859252b9eabd4af17f67f5c52aa225e86c431ddba1b8f",
+      "products": [
+        0,
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "78a39e6dce2e6d829b6fc6cb2373a1054758738b1764f32d226e88f89f3f28a3",
+        "9c8cb7a83cfbe0a3fdea4e089dfdb08f8d0f184ee4c1e5655a84d9572bbb7e64"
+      ]
+    },
+    "explicit_implicit": {
+      "std": "20",
+      "input": "a77316196f951db2e565d7f64883c070668f8d7048beac8d76b700b3101c6dc9",
+      "products": [
+        0,
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "9bf86b977c6cc7f9717e67fd79d9375ae75cd2be220f00bccaeb32f9753d4767",
+        "e31a43115896805e740e7d9ba826be0dbaff5368a82d661534d89f3b34d637d4"
+      ]
+    },
+    "member": {
+      "std": "23",
+      "input": "e3367c1c5f9849b55edc06e1d3e4c1644de469cba030504f04788ad6423cbbb0",
+      "products": [
+        0,
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "8651f4ad8c45eebb10872ed3acb04247e049bf3aad5d309980098f13a4e8e3d4",
+        "0bf13c2cb424898a1d1e208c60e88379d88f800ce3b1bba287cee05afc990ff3"
+      ]
+    },
+    "index": {
+      "std": "26",
+      "input": "aac833a71ed06c8950c8189b9bc93350a9882a0e6014fecd20fa2c86e237f66b",
+      "products": [
+        0,
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "681011333047369858ecd47c99d9a411d20d1471ae63f99a8e1d52d3b91c271a",
+        "7545ebdd4bfa95adcff7c0c80c5ec33bd96f9dc1e894a7d6775deb7b5e76f52d"
+      ]
+    },
+    "first": {
+      "std": "20",
+      "input": "00c5855a61d091c86eb63820eeb38cc5836b10dffaead024f478f18dfb290a67",
+      "products": [
+        1,
+        "e11027519342c974960d022d8c182fce97826c9726e7423cd7680e7eeb89b9d8",
+        "277a823903f6b6148fc812b52ab9009612c64ae1015ae8326f5b6863f95813cc",
+        "dc8542ee179b20300e88b673bc6d877e6a190127fabc9a76ce823ab6653018f7"
+      ]
+    },
+    "middle": {
+      "std": "20",
+      "input": "f1a442d6b229f9dae141643e92fa4e5eebf60593bdc081f534fc94ce1400dcab",
+      "products": [
+        1,
+        "5f4c7a67909228f95706843baa4471bd7ff8457fd00349efa2e3922323a9eef8",
+        "f79e5b55dcc1953e28808e8b4c98ccbc8b14507c4461f539feaf5cc89f1871e7",
+        "e5ed1cb2eebdd66f95f517048acf61de4084e831d84d33898cfe71da475a4235"
+      ]
+    },
+    "last": {
+      "std": "20",
+      "input": "6e9d3feeb385680b2a288ecf1ef91a64caa129dbef130ba8d1760aa5fa2dc965",
+      "products": [
+        1,
+        "fbd050db0fa3f1c80df4b804a2969d2cc8bba5360fc3eb87a4d9198695c6ddce",
+        "2e380cf174a37da12abb7113087f2fa586fe5d3a0b307b4d5d389b5db8caad46",
+        "f366da6687b04ef8e23666cf2567e83fe986bd3dbf48a5c0cb9eb0878e5741dd"
+      ]
+    },
+    "two_holes": {
+      "std": "20",
+      "input": "398600f384ad1587a855db57cdbfd58a26297a39b4d2cefca67dab338b9f1659",
+      "products": [
+        1,
+        "35ae9fe72915896dacf0aa8ecfcaf8ccad724d1572c660bf4b9ccab98fe644bd",
+        "7f1e21065df172da89a9ed21e43952a1da63561e808357ca3107854c3f29ab12",
+        "c19e10f98a09e078bcd6b04a13451c07b3c304e096a652e4a784cc8ff3714c6a"
+      ]
+    },
+    "nested_hole": {
+      "std": "20",
+      "input": "b9a01bfc975d52e6799d9c49e6ac62bea1e532e0455d9aa9669235845dc11a7b",
+      "products": [
+        1,
+        "f56b61471c6b636eeb3c4f45915f2daede01c4534d1510163caff33a2550931b",
+        "cab1fd2c3bf15897351ef7c490da2c50e7af16955b98af665b78c969782a54e0",
+        "f9c2053f3e28fe5fed13b58573124eaefaefdb3be5317842a06bd8408f24e7f1"
+      ]
+    },
+    "bad_type": {
+      "std": "20",
+      "input": "dd34c1e4ceeab5740a4a834e5272de897cdfd46f797c6a4f92cb733c87f05f4c",
+      "products": [
+        1,
+        "54f5cf8a707a09d036e6e985bdb3bda6657ce1c380d4b8f9e23066f5aae26692",
+        "061f36b1f91ad1b92a6498f52d05220763d20e0eca8ae8d5f9e52088f20870a1",
+        "d8ea155c4daab845bea3c5a0db4510fcd5e945095ee8d58ad70fc1adf9e06392"
+      ]
+    },
+    "duplicate": {
+      "std": "20",
+      "input": "ecbf15157fcd1bb165a50c737b6845f92b5049ffd9e2e77f41bdf30166385502",
+      "products": [
+        1,
+        "47d513e3c6c3c4e3978b502929ea00153908ff76f2d0443b92445899fcb8906d",
+        "99e3cb854bcf44a466740c5d52aa0411ff348a5bc60a2cdc5b5e07c3661e5b55",
+        "bffff154f836432f15fb6723fca520a753e320c41b90448727ba153834fd2277"
+      ]
+    },
+    "default": {
+      "std": "20",
+      "input": "2a9b4b38156de2828e3dcb37e6be06ecada39d48bee7940310622b172de03a33",
+      "products": [
+        1,
+        "0b577dcf2a09a1ac6b1b542b956681d372290085bf99716746603c3750544f2f",
+        "6280b6b3f3f17ff492571f30215b984bc95c1b17a11a8522d3801ac6023e0d4a",
+        "883fcc5d14e439fede88a769d26677d25ca9b594588f207ee6510aa7665f9dd3"
+      ]
+    },
+    "bad_pack": {
+      "std": "20",
+      "input": "6f3a46f06a3688e1d3a4dcf3b331b08cfc3cbdf967618ebc04725dbfbd02a091",
+      "products": [
+        1,
+        "8c0ba42f669b619519a48121fd086763e3b826a1ff1a9efb9ea9298c7d24ca0b",
+        "d843a53f0c45b166b9ae5dee0f5b1d496852aab09cbb1fd210ef80e0123dc0a5",
+        "faae1b3e11707473d00384759e835f9a119120f99328a2cf4f58ca7036e0540b"
+      ]
+    },
+    "missing_type": {
+      "std": "20",
+      "input": "fedfe45a23207a8e37f2bb0b91515e58f003119ea589d647d6b78cadc5bb7ecb",
+      "products": [
+        1,
+        "f166fd49f7d51db867d2e50f4bc517842dab349d6d2a83f06339e4d0ba4ebf95",
+        "8b2db7801f1d1afa65cb91fae10a88046d34e84d73e1a6b036787a42387de80b",
+        "ea0b3d2ea95620544085404b3d4bcd4c99f448da18898fe83bf5b1588de50bd7"
+      ]
+    },
+    "many_then_hole": {
+      "std": "20",
+      "input": "d4ab2443fbfb0f9942e9924b55daa55a0a97df2961f2fc071f39c2adaf29d146",
+      "products": [
+        1,
+        "7ee2a1e669ba3b42708810ebb3a281817849c8357c4269fa2cdd2bbec97bac9e",
+        "155aac0d6d5e9d0f3abd3ca25b90b243d359b607feaae63f90b613ebd6ef1583",
+        "ac3f795e97d1ca75c3c62a0910e4909c6dc290f9d15698dd2b5c73d3be7a9767"
+      ]
+    }
+  }
+}

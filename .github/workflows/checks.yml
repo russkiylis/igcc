@@ -199,6 +199,11 @@ jobs:
           python3 -B -Werror next/experiments/asmcache/matrix/test_matrix.py
           python3 -B -Werror next/experiments/exprstack/verify.py next/experiments/exprstack/results/mac.json
           python3 -B -Werror next/experiments/exprstack/verify.py next/experiments/intconv/results/mac-qt.json --rounds 6 --qt-only
+          bash -n next/experiments/frontend.inc
+          bash -n next/experiments/parmtail/build
+          python3 -B -Werror -m unittest discover -s next/experiments/parmtail
+          bash -n next/experiments/earlytypes/build
+          python3 -B -Werror -m unittest discover -s next/experiments/earlytypes
           python3 -B -Werror next/experiments/unshare/verify.py
           python3 -B -Werror next/experiments/regions/featurebatch/test_lookup.py
           python3 -B -Werror next/experiments/regions/featurebatch/check_lookup.py next/experiments/regions/featurebatch/mac.json --parent next/experiments/regions/featuredates/mac.json.gz

@@ -31,6 +31,8 @@ The pooled median was 1.01141, with seven wins in 18 pairs. Mac timing
 noise prevents attributing this small difference to the extra instructions.
 No native x86-64 result or broader correctness claim follows from this screen.
 
+Run `python3 -B next/experiments/exprstack/verify.py next/experiments/intconv/results/mac-qt.json --rounds 6 --qt-only` from the repository root to verify the diagnostic checks, input coverage and timing pairs.
+
 ## По-русски
 
 Для целочисленной константы проверили вызов преобразования напрямую после
@@ -40,5 +42,4 @@ No native x86-64 result or broader correctness claim follows from this screen.
 Этого недостаточно для включения изменения в компилятор или переноса на
 нативный стенд. Эксперимент независим от разбора шаблонов.
 
-### 2026-12-31 17:19:20 UTC
-Run `python3 -B next/experiments/exprstack/verify.py next/experiments/intconv/results/mac-qt.json --rounds 6 --qt-only` from the repository root to verify the diagnostic checks, input coverage and timing pairs.
+Команда проверки в английском разделе пересчитывает медианы и проверяет диагностику, порядок пар и состав входов.
