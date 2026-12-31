@@ -48,7 +48,7 @@ def tail(base,partial,stats):
                 before_guard=marker-start,after_guard=len(partial)-marker-len(POISON))
 
 
-def replay(job,plugin,base,state,through):
+def replay(job,plugin,base,state,through,*,compile_asm=None):
     r.reset(job)
     events=job.out/"events"
     require(not events.exists() and state.is_file(),"replay files")
@@ -57,7 +57,7 @@ def replay(job,plugin,base,state,through):
     cmd[1:1]=[f"-fplugin={plugin}",f"-fplugin-arg-delta-rollback={state}",
               f"-fplugin-arg-delta-events={events}",f"-fplugin-arg-delta-through={through}"]
     start=now()
-    p=r.run(cmd,job.cwd)
+    p=(r.run if compile_asm is None else compile_asm)(cmd,job.cwd)
     compiled=now()
     require(not p.returncode and not p.stderr and not p.stdout and job.dep.is_file(),
             ("partial compilation failed",p.returncode,p.stderr[:400]))

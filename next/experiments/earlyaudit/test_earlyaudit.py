@@ -7,6 +7,7 @@ from pathlib import Path
 import unittest
 
 import audit
+import diagnostics
 import regress
 import semantic
 
@@ -19,7 +20,7 @@ def read(name):
 
 class Audit(unittest.TestCase):
     def test_saved_reports(self):
-        for name in ("focus","broad","semantic"):
+        for name in ("focus","broad","semantic","diagnostics"):
             data = read(name)
             counts = sum((Counter(x) for x in data["by_group"].values()),Counter())
             self.assertEqual(counts,Counter(data["counts"]))
@@ -71,6 +72,34 @@ class Audit(unittest.TestCase):
                 regress.check("recover/x",(1,diag),{})
         with self.assertRaises(ValueError):
             regress.check("modules/flat",(0,b""),dict(calls=1,attempts=1))
+
+    def test_diagnostic_matrix(self):
+        data = read("diagnostics")
+        jobs = list(diagnostics.jobs())
+        self.assertEqual(data["corpus"],audit.fingerprint(jobs))
+        self.assertEqual(len(jobs),234)
+        self.assertEqual(len({name for name, _, _ in jobs}),234)
+        self.assertEqual(set(data["by_group"]),set(diagnostics.MODES))
+        for entry in data["by_group"].values():
+            self.assertEqual(entry["rejected"],39)
+            self.assertEqual(entry["exercised_errors"],39)
+        for name, _, opts in jobs:
+            self.assertIn(opts[0],diagnostics.DIALECTS)
+            self.assertEqual(opts[1:],diagnostics.MODES[name.split("/")[0]])
+
+    def test_diagnostic_contract(self):
+        location = b"case.cc:1:22: error: missing\ncontinued.cc:710:36: error: next\n"
+        patch = b"--- case.cc\n+++ case.cc\n@@ -1,4 +1,4 @@\n"+diagnostics.CHANGE
+        for mode, payload in (("patch",patch),("fixits",diagnostics.FIX),("color",b"\x1b[0m")):
+            name = mode+"/recover/semicolon-gnu++20"
+            diagnostics.check(name,(1,location+payload),{})
+            with self.assertRaises(ValueError):
+                diagnostics.check(name,(1,location),{})
+        mutated = diagnostics.FIX.replace(b"1:23",b"1:22")
+        with self.assertRaises(ValueError):
+            diagnostics.check("fixits/recover/semicolon-c++98",(1,location+mutated),{})
+        with self.assertRaises(ValueError):
+            diagnostics.check("limit/recover/x",(1,location+b"-fmax-errors=1"),{})
 
 
 if __name__ == "__main__":

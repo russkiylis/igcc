@@ -11,6 +11,10 @@ binding. These tests run on macOS arm64 targeting Linux x86-64.
 | [Focused lookup and recovery](results/focus.json) | 291 | 117 | 174 | 0 | 2,398 |
 | [Constant evaluation](results/semantic.json) | 20 | 10 | 10 | 0 | 940 |
 
+The separate [diagnostic flag matrix](#diagnostic-flag-matrix) repeats
+existing recovery cases in 234 configurations. These repeats are excluded
+from the 4,128 above.
+
 ## What was compared
 
 The [runner](audit.py) uses three distinct binaries. The first is
@@ -71,11 +75,33 @@ and nested aliases. On the target ABI, constant evaluation must produce
 160. The correct `static_assert` passed and the wrong answer 161 failed
 in each of ten ISO/GNU modes from C++14 through C++26.
 
+### Diagnostic flag matrix
+
+[The additional runner](diagnostics.py) selects 39 recovery inputs in
+C++98, GNU C++20 and GNU C++26. Each runs with six flag sets. The three
+frontends matched in [all 234 comparisons](results/diagnostics.json),
+including the exact diagnostic byte stream, return code and any assembly
+or dependency output left by the failed compile. The independent probe
+verified 2,328 predicted misses. All cases exercised the shortcut and
+205 also used the fallback.
+
+| Flags | Additional assertion on the reference output |
+|---|---|
+| `-fdiagnostics-color=always` | Contains an ANSI escape sequence |
+| `-fdiagnostics-plain-output` | Contains no ANSI escape sequence |
+| `-fdiagnostics-parseable-fixits -fno-diagnostics-show-caret` | Missing semicolon produces the exact fix-it text at line 1, column 23 |
+| `-fdiagnostics-generate-patch` | Missing semicolon produces a unified diff naming `case.cc` with the expected removed and corrected lines |
+| `-fmax-errors=1` | Reports the limit and omits the second error location |
+| `-Werror -Wshadow -Wextra -Wall` | Still reports the second error location |
+
+Every mode except the one-error limit must reach `continued.cc:710`.
+These checks cover compiler output consumed by tools. They do not run an IDE.
+
 ## Reproduce
 
 Use the [native build workspace](../../BUILD.md). Run from this directory.
 Set `gnu` to a complete, pristine GCC 16.2 source tree with the testsuite.
-The two focused suites do not read the GNU testsuite. Keep all output
+The three focused suites do not read the GNU testsuite. Keep all output
 and compiler directories private.
 
 ~~~sh
@@ -88,6 +114,7 @@ leaf="$out/leaf/cc1plus"
 witness="$out/witness/cc1plus"
 python3 -B regress.py "$base" "$leaf" "$witness" "$out/focus.json" --jobs 2
 python3 -B semantic.py "$base" "$leaf" "$witness" "$out/semantic.json" --jobs 2
+python3 -B diagnostics.py "$base" "$leaf" "$witness" "$out/diagnostics.json" --jobs 2
 python3 -B audit.py "$base" "$leaf" "$witness" "$out/broad.json" --source "$gnu" --jobs 2
 GCC16_SOURCE="$gnu" python3 -B -Werror -m unittest discover
 ~~~
@@ -120,6 +147,12 @@ speedup, validate module imports or cover arbitrary third-party code.
 случаях сработали оба пути поиска и сохранились обе диагностики.
 Ещё десять пар проверяют вычисление выражения во время компиляции.
 Ответ 160 принят, ошибочный ответ 161 отклонён во всех десяти режимах.
+
+Отдельные 234 повтора проверяют флаги диагностики. Для пропущенной
+точки с запятой проверены точная позиция исправления, сам текст
+подсказки и строки патча. При ограничении одной ошибкой компилятор
+должен остановить диагностику до второй позиции. В остальных режимах
+проверено появление второго сообщения. Сами IDE здесь не запускались.
 
 Для пробного пакета результат обнадёживает. Перед включением по
 умолчанию стоит повторить проверку на нативной x86-64 сборке и собрать

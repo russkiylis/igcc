@@ -108,6 +108,12 @@ to the cursor. The switch still puts the two local functions at different
 addresses, so these results do not identify a particular cache or alignment
 effect. The release decision is to keep this out of the default build.
 
+### Two separate copies of the same program
+
+A second build of the baseline produced identical `parser.cc` but a different `parser.o`. The two linked images also differed in `.text` and `.rodata`. We declined that pair before timing. The cause of the differences remains open.
+
+For a separate A/A control we copied the original binary to a different directory on the same host. [control.py](control.py) required distinct inodes, identical file digests and equal compiler outputs. Over six pairs per file, the second copy took 1.008432, 1.008070 and 1.007042 times as long on state, image and instance. It was slower in all 18 pairs. This demonstrates that even identical executable bytes do not eliminate systematic differences in a comparison across files. It does not identify the cause. Prefer the same-image crossover above for attributing a small change.
+
 ## Correctness and recovery
 
 The [focused suite](diagnostics.py) exercises 10 accepted programs in
@@ -149,10 +155,15 @@ python3 -B compare.py "$a" "$b" "$out/timings" --source "$qmlcomm" --private "$p
 python3 -B verify.py "$out/timings/report.json" --reference results/mac-six.json
 python3 -B corpus.py "$a" "$b" "$work/src-igcc" "$out"
 bash build "$work" "$out/a2" base
-python3 -B control.py "$a" "$out/a2/cc1plus" "$out/control" --source "$qmlcomm" --private "$private"
+if cmp -s "$a" "$out/a2/cc1plus"; then
+  python3 -B control.py "$a" "$out/a2/cc1plus" "$out/control" --source "$qmlcomm" --private "$private"
+fi
+mkdir "$out/copy"
+cp "$a" "$out/copy/cc1plus"
+python3 -B control.py "$a" "$out/copy/cc1plus" "$out/copy-control" --source "$qmlcomm" --private "$private" --rounds 6
 bash build "$work" "$out/pair" paired
 python3 -B paired.py "$out/pair/cc1plus" "$out/crossover" --source "$qmlcomm" --private "$private" --rounds 12 --seed 162053
-python3 -B paired.py "$out/pair/cc1plus" "$out/noise" --source "$qmlcomm" --private "$private" --rounds 12 --seed 162053 --negative --cases state image instance
+python3 -B paired.py "$out/pair/cc1plus" "$out/noise" --source "$qmlcomm" --private "$private" --rounds 8 --seed 162053 --negative --cases state image instance
 GCC16_SOURCE="$work/src-igcc" python3 -B test_parmtail.py
 ~~~
 
@@ -204,6 +215,8 @@ This was a compatibility check only. No Lab6 package was relinked.
 алгоритма с обеих сторон получили 1,000018. Первоначальные 0,4%
 ускорения на Qt нельзя приписать самой правке. На 4096 параметрах
 сохранилось ускорение примерно в 7,4 раза.
+
+Повторная сборка дала другой `parser.o` при одинаковом `parser.cc`. Для контроля взяли отдельную побайтную копию исходного бинарника в другом каталоге. Во всех 18 парах она была медленнее первой, по медианам трёх файлов на 0,70–0,84%. Причину не установили. Для измерения малых эффектов основной ориентир — смена алгоритма внутри одного файла.
 
 Парсер сохраняет начало списка и указатель на его последний элемент.
 Когда очередной параметр разобран с ошибкой, прежние элементы остаются

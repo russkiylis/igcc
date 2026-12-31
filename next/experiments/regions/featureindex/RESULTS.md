@@ -36,7 +36,7 @@ Debian amd64, Ryzen 5 3600, GNU C++ 16.2, Qt 6.8.2, QmlPuppetCommunication, Debu
 | `itemmodel` | 0 | yes | 9.515 | 9.853 | 9.551 | 1.00× | 134.82 → 0.52 |
 | `transposeproxymodel` | 44 | no | 9.481 | 2.695 | 2.182 | 4.34× | 635.00 → 116.69 |
 
-The first three cases are controls. The final five repeat the [previously selected sample](../featureholdout/RESULTS.md) with an independent cache population. Both orders together took **95.085 s with GCC, 41.595 s with the per-command cache and 36.556 s with the index**. That's 2.60× vs GCC and 12.1% less elapsed time than the per-command checks. The four winning edits in that set had unchanged products. The fifth required every compiler invocation and cost 0.39% extra. A full miss bypassed the launcher in both runs.
+The first three cases are controls. The final five repeat the [previously selected sample](../featureholdout/RESULTS.md) with an independent cache population. Both orders together took **95.085 s with GCC, 41.595 s with the per-command cache and 36.556 s with the index**. That's 2.60× vs GCC and 12.1% less elapsed time than the per-command checks. The four winning edits in that set had unchanged products. The `itemmodel` edit required every compiler invocation and cost 0.39% extra. In both orders the launcher remained in the Ninja graph but used GCC directly without starting the cache dispatcher.
 
 ### Initial cost
 
@@ -61,6 +61,6 @@ The initial twelve-job format-2 report identifies the original holdout code and 
 
 В таблице для 12 задач три первых строки служат для контроля. У `touch` поменяли только время записи, содержимое оставили прежним. При `itemmodel` нужны все объекты, поэтому быстрый путь сразу уступает обычному GCC. Столбец Changed показывает, изменился ли результат обычной сборки после правки.
 
-На пяти следующих правках два прогона в разном порядке суммарно заняли 95,085 с у GCC и 36,556 с с индексом. Это **в 2,60 раза быстрее**. Четыре из этих пяти переключателей не изменили выходные файлы. Пятый заставил собрать всё и стоил лишние 0,39%. Все строки относятся к одной библиотеке и одной исходной версии. Они не моделируют цепочку последовательных изменений в рабочем проекте.
+На пяти следующих правках два прогона в разном порядке суммарно заняли 95,085 с у GCC и 36,556 с с индексом. Это **в 2,60 раза быстрее**. Четыре из этих пяти переключателей не изменили выходные файлы. При `itemmodel` пришлось собрать всё заново с затратой лишних 0,39% времени. Все строки относятся к одной библиотеке и одной исходной версии. Они не моделируют цепочку последовательных изменений в рабочем проекте.
 
-Чтобы получить такой кеш, к первой сборке добавились 1,89–1,97 с. На стенде отдельно запускали полную контрольную сборку для сверки. Её время в эту разницу не входит. В `ig++` из релиза общий индекс пока не используется.
+Чтобы получить такой кеш, к первой сборке добавились 1,88–1,97 с. На стенде отдельно запускали полную контрольную сборку для сверки. Её время в эту разницу не входит. В `ig++` из релиза общий индекс пока не используется.

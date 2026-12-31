@@ -1,5 +1,7 @@
 # GCC 16.2 constant and section events
 
+[Selective replay after two edits](SELECTIVE.md) · [Частичная генерация кода после двух правок](SELECTIVE.md#по-русски)
+
 Observe one ordinary C++ translation unit on x86-64. The probe inserts calls
 in a private copy of `gcc/varasm.cc` after checking its full SHA-256 against
 `generate.py`. It neither skips passes nor changes the replay plugin.
