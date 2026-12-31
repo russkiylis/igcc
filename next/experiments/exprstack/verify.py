@@ -23,7 +23,7 @@ def hexdigest(value):
     return isinstance(value,str) and re.fullmatch("[a-f0-9]{64}",value) is not None
 
 
-def verify(data, count=12, reference=None):
+def verify(data, count=12, reference=None, *, qt_only=False):
     images = data["images"]
     check(set(images)=={"stack","base"} and all(map(hexdigest,images.values())) and
           len(set(images.values()))==2,"compiler identity")
@@ -34,7 +34,7 @@ def verify(data, count=12, reference=None):
         check(case["input"]==digest(text+"\n") and type(code) is int and code==int(not good),name)
         check(hexdigest(diag) and (good or diag!=digest("")),name)
         check(all(hexdigest(p) or (not good and p is None) for p in (asm,dep)), name)
-    names = [*SYNTHETIC,*QT]
+    names = list(QT) if qt_only else [*SYNTHETIC,*QT]
     check(list(data["cases"]) in (names,names[::-1]),"case order")
     check(type(count) is int and count in range(2,65,2),"pair count")
     stats, qt_rows = {}, []
@@ -63,8 +63,9 @@ if __name__ == "__main__":
     cli.add_argument("report", type=Path)
     cli.add_argument("--reference", type=Path)
     cli.add_argument("--rounds", type=int, default=12)
+    cli.add_argument("--qt-only", action="store_true", help="require exactly the three Qt cases")
     args = cli.parse_args()
     data = json.loads(args.report.read_bytes())
     ref = json.loads(args.reference.read_bytes()) if args.reference else None
-    for name,metrics in verify(data,args.rounds,ref).items():
+    for name,metrics in verify(data,args.rounds,ref,qt_only=args.qt_only).items():
         print(name,metrics)
