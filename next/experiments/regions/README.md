@@ -35,6 +35,8 @@ Separate [direct](results/amd-direct.json) and [preprocessor recheck](results/am
 
 See the [47-unit permissions comparison](featurewide/), [restart with a second Qt flag](featuredates/), [sharing checks](featurebatch/), [linked program](featurelink/) and [parallel rebuilds with 2 or 12 jobs](featureparallel/RESULTS.md). A [CMake and Ninja trial](featureninja/) checks the full dependency graph and verifies a second build does no work. The trials use a private copy of the Qt headers and a frozen input tree.
 
+The [first five preselected edits](featureholdout/RESULTS.md) include a case where every object needed a rebuild. [The C++ group index](featureindex/RESULTS.md) checks 7,533 paths once per build. A [separate analysis](featureimpact/replay/) explores selective fallbacks after several inputs change. See the [assembler inputs](featureasm/), [driver checks](featureasmproof/) and [path identity](featurepaths/) for cases that need stronger evidence than an ordinary depfile.
+
 [Qt feature switches](features/) need extra checks. A seemingly unused macro can change debug information or cause a diagnostic. These checks are outside the timing above.
 
 ### macOS host, Linux target
@@ -127,6 +129,8 @@ bash "$e/build" "$WORK" "$TRACE" &&
 [Общая проверка зависимостей](batch/LIVE.md#по-русски) в отдельном опыте на Ryzen сократила поиск в кеше ещё на 55 мс. В этом режиме входные файлы должны оставаться неизменными между четырьмя командами. Замер заканчивается до линковки.
 
 Отдельные опыты охватывают [все 47 файлов](featurewide/), [перезапуск с другим флагом Qt](featuredates/), [совместную проверку зависимостей](featurebatch/), [сборку программы с линковкой](featurelink/#по-русски) и [параллельную пересборку на 2 и 12 потоках](featureparallel/RESULTS.md#по-русски). В [опыте с CMake и Ninja](featureninja/) проверяем граф зависимостей и пустой повторный запуск. Используем отдельную копию заголовков Qt и неизменяемые в течение замера исходники.
+
+В [пять заранее выбранных изменений](featureholdout/RESULTS.md#по-русски) попала и правка с полным промахом. [Групповой индекс на C++](featureindex/RESULTS.md#по-русски) проверяет 7 533 пути за один проход. Отдельно изучаем [несколько изменённых файлов](featureimpact/replay/), [зависимости ассемблера](featureasm/), [проверку его аргументов](featureasmproof/) и [смену пути к файлу](featurepaths/).
 
 [Переключатели функций Qt](features/#русский) требуют отдельных проверок. Макрос, который кажется неиспользованным, может изменить отладочную информацию или вызвать ошибку. Эти проверки в замер не входят.
 

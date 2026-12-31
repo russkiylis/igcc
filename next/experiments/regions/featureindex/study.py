@@ -13,6 +13,7 @@ import precompute as fast
 from precompute import canonical, digest, h, j, need, read
 import run_holdout as ref
 from run_holdout import g, p
+import verify_index as audit
 
 SIDES = ("gcc", "batch", "index")
 
@@ -49,22 +50,24 @@ def measured(a, identity, expected, folder, control, generation, anchor, plan):
                lookup_ns=lookup, edges=len(sources), hits=hits, compiled=len(sources)-hits,
                noop=True, outputs=digest(canonical(result)), link_deps=result["link_deps"],
                memory_bytes=live.size)
-    return row, result
+    restored = {src: pair for src, (_, pair) in decisions.items() if pair is not None}
+    return row, result, audit.receipt(restored)
 
 
 def compare(a, identity, header, old, edit, generation, anchor, baseline, plan):
     changed = old if edit == "touch" else h.flip(old, edit)
-    pairs = []
+    pairs, orders, restored = [], [], []
     with TemporaryDirectory(dir=a.work) as tmp:
         control = None
         for i in range(a.pairs):
             rows = {}
             # Always compare original and indexed validation in opposite orders.
-            for side in SIDES[::1 if i % 2 == 0 else -1]:
+            for side in audit.order(i):
                 with p.replaced(header, old, changed):
                     if side == "index":
-                        row, result = measured(a, identity, changed, Path(tmp), control,
-                                               generation, anchor, plan)
+                        row, result, pin = measured(a, identity, changed, Path(tmp), control,
+                                                    generation, anchor, plan)
+                        restored.append(pin)
                     else:
                         row, result = ref.measure(a, side, identity, changed, Path(tmp), control,
                                                   seal=generation)
@@ -73,6 +76,7 @@ def compare(a, identity, header, old, edit, generation, anchor, baseline, plan):
                     control = result
                 need(result == control and row["noop"] is True, "non-repeatable product")
             need(rows["index"]["hits"] == rows["batch"]["hits"], "changed cache coverage")
+            orders.append(list(rows))
             pairs.append(rows)
         # Check the identities of all hits and their exact payloads off the clock.
         test, sources = plan
@@ -84,7 +88,9 @@ def compare(a, identity, header, old, edit, generation, anchor, baseline, plan):
             reference = {src: pair for src, (_, pair) in slow.items() if pair is not None}
             actual = {src: pair for src, (_, pair) in quick.items() if pair is not None}
             need(actual == reference and len(actual) == rows["index"]["hits"], "changed decisions")
-    return dict(edit=edit, changed=baseline!=control, pairs=pairs, checked=len(actual))
+    need(restored == [audit.receipt(reference)] * a.pairs, "time-trial hit set changed")
+    return dict(edit=edit, changed=baseline!=control, pairs=pairs, checked=len(actual),
+                orders=orders, restored=restored, expected=audit.receipt(reference))
 
 
 def metrics(case):
@@ -100,6 +106,7 @@ def metrics(case):
 
 
 def run(a):
+    code, ref_code = audit.source(a.checker), ref.measurement()
     base, sources, ctx = j.configure(a)
     p.sources_checked(ctx)
     original = read(base.header)[0]
@@ -129,7 +136,9 @@ def run(a):
         edits.append(answer)
     need(read(test.header)[0] == original and ref.configure(a)[2] == identity,
          "source or configuration drift")
-    return dict(format=2,reference=ref.measurement(),identity=identity,generation=generation,
+    need(code == audit.source(a.checker) and ref_code == ref.measurement() and
+         digest(canonical(h.Store(ref.ROOT).load())) == generation, "changed measurement")
+    return dict(format=3,reference=ref_code,source=code,identity=identity,generation=generation,
                 anchor=anchor, paths=n,jobs=a.jobs,seed=seed,control=fresh,
                 seal_ns=sealed-t,index_ns=built-sealed,edits=edits)
 
@@ -152,7 +161,9 @@ def main():
     g.safe(a.work)
     j.native.prepare(a)
     with chdir(a.work):
-        p.store(Path("group.json"),run(a))
+        data = run(a)
+        audit.check(data, a.edits, a.pairs, a.jobs, a.checker)
+        p.store(Path("group.json"), data)
 
 
 if __name__=="__main__":

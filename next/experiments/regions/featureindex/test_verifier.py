@@ -69,6 +69,38 @@ class Receipts(unittest.TestCase):
                 fn(data)
                 self.check(data)
 
+    def test_pinned_format(self):
+        receipt = v.receipt
+        with TemporaryDirectory() as tmp:
+            checker = Path(tmp)/"inputs"
+            checker.write_bytes(b"native-1")
+            r = self.raw
+            with self.assertRaises(ValueError):
+                v.check(r, ["QT_FEATURE_A","QT_FEATURE_B"], 2, 4, checker)
+            r.update(format=3, source=v.source(checker))
+            for case in r["edits"]:
+                pin = receipt({str(i): (v.digest(str(i).encode()), b"dep")
+                               for i in range(case["checked"])})
+                case.update(orders=[["gcc","batch","index"], ["index","batch","gcc"]],
+                            restored=[pin, pin], expected=pin)
+            check = lambda: v.check(r, ["QT_FEATURE_A","QT_FEATURE_B"], 2, 4, checker)
+            self.assertEqual(check()["total"], [52]*3)
+            with self.assertRaises(ValueError):
+                self.check(r)
+            edits = r["edits"][0]
+            edits["orders"][0].reverse()
+            with self.assertRaises(ValueError):
+                check()
+            edits["orders"][0].reverse()
+            edits["restored"][1] = receipt({})
+            with self.assertRaises(ValueError):
+                check()
+            edits["restored"][1] = edits["expected"]
+            self.assertEqual(check()["total"], [52]*3)
+            checker.write_bytes(b"native-2")
+            with self.assertRaises(ValueError):
+                check()
+
     def test_published_aggregates(self):
         sample = json.loads(Path(__file__).with_name("results.json").read_bytes())
         controls, cases = sample

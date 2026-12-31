@@ -26,8 +26,10 @@ python3 -B -Werror "$lab/study.py" \
   --launcher /work/dist/lab6-1/unpacked/usr/bin/igcc-lab-launch \
   --checker "$PWD/inputs" --frozen --jobs 12 --pairs 2 --edits "$@"
 python3 -B -Werror "$lab/verify_index.py" /work/index-run/group.json \
-  --jobs 12 --pairs 2 --edits "$@"
+  --jobs 12 --pairs 2 --edits "$@" --checker "$PWD/inputs"
 ~~~
+
+Format 3 pins the group scripts, native source and checker executable before and after the run. It records the order, fingerprints each timed restoration set and checks these against the separate per-command replay. The study also validates the report before writing it. To recheck a legacy format-2 report, omit the verifier's `--checker` argument. Its original code is in commit `028d19b`.
 
 For the secondary set, start a new run in a fresh directory and use these switches in order.
 
