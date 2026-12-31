@@ -209,6 +209,8 @@ jobs:
           python3 -B -Werror -m unittest discover -s next/experiments/qtscreen
           bash -n next/experiments/scopewalk/build
           python3 -B -Werror -m unittest discover -s next/experiments/scopewalk
+          bash -n next/experiments/tokenbuffer/build
+          python3 -B -Werror -m unittest discover -s next/experiments/tokenbuffer
           python3 -B -Werror next/experiments/unshare/verify.py
           python3 -B -Werror next/experiments/regions/featurebatch/test_lookup.py
           python3 -B -Werror next/experiments/regions/featurebatch/check_lookup.py next/experiments/regions/featurebatch/mac.json --parent next/experiments/regions/featuredates/mac.json.gz
@@ -218,6 +220,7 @@ jobs:
           python3 -B -Werror -m unittest discover -s next/experiments/regions/featureholdout
           python3 -B -Werror -m unittest discover -s next/experiments/regions/featureindex
           python3 -B -Werror -m unittest discover -s next/experiments/regions/featureasm
+          python3 -B -Werror -m unittest discover -s next/experiments/regions/featureasmproof
           python3 -B -Werror -m unittest discover -s next/experiments/regions/featurepaths
           python3 -B -Werror -m unittest discover -s next/experiments/regions/featureimpact
           python3 -B -Werror -m unittest discover -s next/experiments/regions/featureimpact/replay
