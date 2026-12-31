@@ -210,6 +210,7 @@ jobs:
           python3 -B -Werror -m unittest discover -s next/experiments/regions/featurelink
           python3 -B -Werror -m unittest discover -s next/experiments/regions/featureparallel
           python3 -B -Werror -m unittest discover -s next/experiments/regions/featureninja
+          python3 -B -Werror -m unittest discover -s next/experiments/regions/featureholdout
           python3 -B -Werror -m unittest discover -s next/experiments/asmcache/varasm
           bash -n next/experiments/asmcache/varasm/build
           bash -n next/experiments/unshare/build
