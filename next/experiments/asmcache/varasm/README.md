@@ -31,6 +31,10 @@ only this directory and the build recipe, select `-p test_varasm.py` for discove
 
 ## Pinned settings.cpp
 
+**967 labels reserved, 966 emitted.** On Linux x86-64, all three [source versions](../) produced the same sequence of 136,228 numeric events, including 30,706 function starts and ends. All 965 tree constants were emitted. The RTL pool reserved two more numbers. Only one was marked and emitted. Each of the six instrumented compiles matched its own fresh `-S` control, including the depfile and diagnostics. The three assemblies differed from each other as expected.
+
+Counting `.LC` definitions would therefore miss one allocation. This observation motivates a replay test that retains the functions using the RTL pool. It does not establish the cause of any particular [interval mismatch](../sections/) on its own.
+
 With the [asmcache files and compilation plan](../README.md#files) in their
 repository locations, run
 
@@ -103,6 +107,10 @@ Neither matching traces nor a checksum establishes assembly equality.
 Compare complete outputs independently.
 
 # События констант и секций GCC 16.2
+
+**GCC зарезервировал 967 номеров, а вывел 966 меток.** На Linux x86-64 у [всех трёх версий](../) совпала последовательность из 136 228 числовых событий. В каждой было 30 706 начал и столько же концов функций. Все 965 констант на уровне деревьев попали в ассемблер. На уровне RTL компилятор выделил ещё два номера и использовал только один. Шесть сборок с наблюдением совпали со своими независимыми проверками `-S` по ассемблеру, зависимостям и диагностике. Между версиями сам ассемблер различался.
+
+Если судить по числу определений `.LC`, мы пропустим одно резервирование. Следующий опыт должен проверить, что изменится, если заново компилировать функции, обращающиеся к пулу RTL. Причину конкретных [различий между функциями](../sections/) по одному счётчику установить нельзя.
 
 Опыт отслеживает одну единицу трансляции C++ на x86-64. Генератор сверяет
 SHA-256 всего исходного `gcc/varasm.cc` и добавляет вызовы только в отдельную

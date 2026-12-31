@@ -25,7 +25,7 @@ spec.loader.exec_module(trace)
 OPTIONS = "806a5e74970bd2c2c64cab33fb410c6b48008e7a8470247f07fc9770a9be1de9"
 SOURCES = dict(A="725c276ca2f20767c2edccedd8eae1d066e92c00de7da34b8c5e0a7ea9706570",
                B="382a458e222d839a6fa2daec39af2c56df976fb71882e5b87af615eba9ea62c2",
-               C="e4989cf30bf7bbc449711e2dee97f3c99c3679c19217a10ab0d7957dee17c")
+               C="e4989cf30bf7bbc449849711e2dee97f3c99c3679c19217a10ab0d7957dee17c")
 
 
 def accounting(rows, assembly):

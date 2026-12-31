@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Exercise the pinned job interface without a compiler or Qt checkout."""
 from contextlib import ExitStack
+import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
@@ -11,6 +12,17 @@ from test_varasm import ROWS, encode, local
 
 s = local("run_settings")
 from driver import Job
+
+
+class SourcePins(unittest.TestCase):
+    def test_agree_with_ordinary_controls(self):
+        path = Path(__file__).resolve().parents[1] / "results/chain.json"
+        rows = json.loads(path.read_bytes())
+        self.assertEqual([row["step"] for row in rows], list("ABC"))
+        for row in rows:
+            step = row["step"]
+            self.assertEqual(s.SOURCES[step], row["rows"][step]["source"])
+            self.assertEqual(s.OPTIONS, row["profile"]["options"])
 
 
 class Settings(unittest.TestCase):
