@@ -2,6 +2,8 @@
 
 **A generated class with 4,096 distinct methods compiled 1.49–1.57× faster in two local trials.** Three Qt Creator source files gave conflicting results. This experiment stays out of the default compiler. [По-русски](#по-русски)
 
+The follow-up [same-executable comparison](../earlypaired/) and [six additional Qt files](../qtscreen/) isolate this change from differences in compiler layout. [Independent counters](../bindingcounts/) show how much work was avoided and check every predicted miss.
+
 ## What changes
 
 In GCC 16.2, [get_class_binding](https://github.com/gcc-mirror/gcc/blob/releases/gcc-16.2.0/gcc/cp/name-lookup.cc) calls `lookup_member` for a type, then again for a value. An incomplete class can have a long linked list of declarations. On a miss, both calls may walk the whole list.
@@ -56,6 +58,8 @@ python3 -B "$d/test_earlytypes.py"
 Repeat both timing commands with fresh output paths and `--reverse`. The runners check assembly, dependencies, exit status and diagnostics before accepting a pair. The Qt runner uses its original key `stack` for the second image. The verifier checks the image identities against `leaf`, checks input and timing records, then computes the median trial/control ratios from individual measurements. It prints aggregates only. The separate language checks cover twelve cases in fourteen ISO and GNU modes from C++98 to C++26.
 
 ## По-русски
+
+Затем запустили обе ветки в [одном исполняемом файле](../earlypaired/) и проверили [ещё шесть файлов Qt](../qtscreen/). В [отдельной сборке со счётчиками](../bindingcounts/) GCC проверил каждый из 768 800 предсказанных промахов исходным поиском. Все ответы совпали.
 
 GCC дважды ищет имя в строящемся классе, сначала как тип, потом как значение. Если у класса нет баз и имя отсутствует и в списке объявлений, и среди методов, иногда хватает одного прохода. При малейшей неоднозначности остаётся обычный поиск GCC. Результаты между вызовами не сохраняются.
 

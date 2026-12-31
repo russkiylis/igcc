@@ -209,6 +209,8 @@ jobs:
           python3 -B -Werror -m unittest discover -s next/experiments/qtscreen
           bash -n next/experiments/scopewalk/build
           python3 -B -Werror -m unittest discover -s next/experiments/scopewalk
+          bash -n next/experiments/bindingcounts/build
+          python3 -B -Werror -m unittest discover -s next/experiments/bindingcounts
           bash -n next/experiments/tokenbuffer/build
           python3 -B -Werror -m unittest discover -s next/experiments/tokenbuffer
           python3 -B -Werror next/experiments/unshare/verify.py
