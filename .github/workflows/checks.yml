@@ -215,6 +215,8 @@ jobs:
           python3 -B -Werror -m unittest discover -s next/experiments/tokenbuffer
           bash -n next/experiments/firstparam/build
           python3 -B -Werror -m unittest discover -s next/experiments/firstparam
+          bash -n next/experiments/methodset/build
+          python3 -B -Werror -m unittest discover -s next/experiments/methodset
           python3 -B -Werror next/experiments/unshare/verify.py
           python3 -B -Werror next/experiments/regions/featurebatch/test_lookup.py
           python3 -B -Werror next/experiments/regions/featurebatch/check_lookup.py next/experiments/regions/featurebatch/mac.json --parent next/experiments/regions/featuredates/mac.json.gz
