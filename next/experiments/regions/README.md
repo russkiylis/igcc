@@ -33,7 +33,7 @@ Separate [direct](results/amd-direct.json) and [preprocessor recheck](results/am
 
 [Shared header checks](batch/LIVE.md) reduced the cache lookup time by another 55 ms on Ryzen in a separate test. That trial assumes an input tree that stays still across the four commands. It stops before linking.
 
-See the [47-unit permissions comparison](featurewide/), [restart with a second Qt flag](featuredates/), [sharing checks](featurebatch/), [linked program](featurelink/) and [parallel rebuilds with 2 or 12 jobs](featureparallel/RESULTS.md). The trials use a private copy of the Qt headers and a frozen input tree.
+See the [47-unit permissions comparison](featurewide/), [restart with a second Qt flag](featuredates/), [sharing checks](featurebatch/), [linked program](featurelink/) and [parallel rebuilds with 2 or 12 jobs](featureparallel/RESULTS.md). A [CMake and Ninja trial](featureninja/) checks the full dependency graph and verifies a second build does no work. The trials use a private copy of the Qt headers and a frozen input tree.
 
 [Qt feature switches](features/) need extra checks. A seemingly unused macro can change debug information or cause a diagnostic. These checks are outside the timing above.
 
@@ -126,7 +126,7 @@ bash "$e/build" "$WORK" "$TRACE" &&
 
 [Общая проверка зависимостей](batch/LIVE.md#по-русски) в отдельном опыте на Ryzen сократила поиск в кеше ещё на 55 мс. В этом режиме входные файлы должны оставаться неизменными между четырьмя командами. Замер заканчивается до линковки.
 
-Отдельные опыты охватывают [все 47 файлов](featurewide/), [перезапуск с другим флагом Qt](featuredates/), [совместную проверку зависимостей](featurebatch/), [сборку программы с линковкой](featurelink/#по-русски) и [параллельную пересборку на 2 и 12 потоках](featureparallel/RESULTS.md#по-русски). Используем отдельную копию заголовков Qt и неизменяемые в течение замера исходники.
+Отдельные опыты охватывают [все 47 файлов](featurewide/), [перезапуск с другим флагом Qt](featuredates/), [совместную проверку зависимостей](featurebatch/), [сборку программы с линковкой](featurelink/#по-русски) и [параллельную пересборку на 2 и 12 потоках](featureparallel/RESULTS.md#по-русски). В [опыте с CMake и Ninja](featureninja/) проверяем граф зависимостей и пустой повторный запуск. Используем отдельную копию заголовков Qt и неизменяемые в течение замера исходники.
 
 [Переключатели функций Qt](features/#русский) требуют отдельных проверок. Макрос, который кажется неиспользованным, может изменить отладочную информацию или вызвать ошибку. Эти проверки в замер не входят.
 

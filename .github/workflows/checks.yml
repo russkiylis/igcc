@@ -203,6 +203,7 @@ jobs:
           python3 -B -Werror next/experiments/regions/featurebatch/check_lookup.py next/experiments/regions/featurebatch/mac.json --parent next/experiments/regions/featuredates/mac.json.gz
           python3 -B -Werror -m unittest discover -s next/experiments/regions/featurelink
           python3 -B -Werror -m unittest discover -s next/experiments/regions/featureparallel
+          python3 -B -Werror -m unittest discover -s next/experiments/regions/featureninja
           python3 -B -Werror -m unittest discover -s next/experiments/asmcache/varasm
           bash -n next/experiments/asmcache/varasm/build
           bash -n next/experiments/unshare/build
