@@ -11,6 +11,7 @@ from types import SimpleNamespace
 import unittest
 
 import jobs as j
+import critical
 import parallel as p
 import verify_parallel as v
 
@@ -179,6 +180,17 @@ class Reports(unittest.TestCase):
             for n in (2,12):
                 self.assertEqual(summary[scenario][n]["paired_speedup"],2.0)
                 self.assertEqual(summary[scenario][n]["batch_peaks"],[min(n,6)]*2)
+
+    def test_phase_aggregation(self):
+        doc = example()
+        phases = critical.phases(doc["cases"]["header"][0])
+        self.assertEqual(phases,dict(setup=60,lookup=50,build=100,
+                                    longest_changed=4,longest_other=4,archive_link=40))
+        summary = critical.summarize(doc)
+        self.assertEqual(set(summary),{"header-j2","header-j12","body-j2","body-j12"})
+        doc["cases"]["body"][0]["results"]["batch"]["row"]["total_ns"] = 0
+        with self.assertRaises(ValueError):
+            critical.summarize(doc)
 
     def test_reject_tampering(self):
         template = example()
