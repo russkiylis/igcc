@@ -1,0 +1,27 @@
+{
+  "cmake": "add269d96f9ec936d626ce695fd2314f85b5e2c53088d938c5ed59458ed4f392",
+  "legacy": [
+    "commands/changestatecommand.cpp",
+    "container/imagecontainer.cpp",
+    "container/instancecontainer.cpp"
+  ],
+  "heavy": {
+    "interfaces/nodeinstanceserverinterface.cpp": "required metatype registration",
+    "commands/valueschangedcommand.cpp": "cpu_ns",
+    "commands/childrenchangedcommand.cpp": "assembly_bytes",
+    "commands/inputeventcommand.cpp": "dependencies",
+    "commands/statepreviewimagechangedcommand.cpp": "cpu_ns",
+    "commands/informationchangedcommand.cpp": "assembly_bytes"
+  },
+  "hashes": {
+    "commands/changestatecommand.cpp": "3b15e3035b3a5b8b7e89132aaea1cdd24889b2fde25486c00609d6be92533966",
+    "container/imagecontainer.cpp": "de7d079be5d433e8a667be2192bd08b88d2e6ab8ed1744f4748acbf98b6c224a",
+    "container/instancecontainer.cpp": "e6fe1afcbe57488136698c08de4818a2289c408597623d604fb6a9f003e9aedb",
+    "interfaces/nodeinstanceserverinterface.cpp": "391523480cdbab650f31df9addb45d4507ed0d65e59a5b474e0f6c35de962b8b",
+    "commands/valueschangedcommand.cpp": "c6ca3d2472298c6e496b749a48e4aa6f40257f36b9be4ee6f29da73d5bcec4c3",
+    "commands/childrenchangedcommand.cpp": "a0cd050acf02606447330d3d032520cff53c37075615beb05f144a77a2cd161b",
+    "commands/inputeventcommand.cpp": "ae8be7dfe6f92cc2ab0b66efc29a17b17bf76fa6ed318e0b7706c8ba99c4b85f",
+    "commands/statepreviewimagechangedcommand.cpp": "8b59120bc7a88cd297fe9054000398c2611db6da0895c4fd575e49d80c42c876",
+    "commands/informationchangedcommand.cpp": "a3f3cd571829126b4337edfc931a3b70ec10d32417a629af3886e73856d70eab"
+  }
+}
