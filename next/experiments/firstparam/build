@@ -1,0 +1,11 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+set -euo pipefail
+source "$(dirname "$(realpath "$0")")/../frontend.inc"
+unset IGCC_EXPERIMENT_ARGPREFIX
+if [[ ${3:-paired} == prefix ]]; then
+    export IGCC_EXPERIMENT_ARGPREFIX=1
+    frontend_trial decl prefix "$@"
+else
+    frontend_trial decl paired "$@"
+fi
