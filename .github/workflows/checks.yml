@@ -381,6 +381,13 @@ jobs:
           python3 -B next/experiments/pass_cost/verify_large.py
           python3 -B next/experiments/heap/test_heap.py
           python3 -B next/experiments/heap/verify_heap.py
+          python3 -B -Werror next/experiments/heap/test_capacity.py
+          python3 -B -Werror next/experiments/heap/check_headroom.py
+          python3 -B -Werror next/experiments/heap/defer/test_defer.py
+          python3 -B -Werror next/experiments/heap/defer/compare.py --help
+          bash -n next/experiments/heap/defer/build
+          python3 -B -Werror next/experiments/heap/defer/controls.py --help
+          python3 -B -Werror next/experiments/heap/defer/measurements.py
           bash -n next/experiments/mark/build
           python3 -B next/experiments/mark/test_mark.py
           python3 -B next/experiments/mark/verify_mark.py
