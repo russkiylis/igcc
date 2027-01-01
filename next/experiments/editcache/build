@@ -16,7 +16,7 @@ mkdir "$out/bin"
 env -i PATH=/usr/bin:/bin LC_ALL=C TMPDIR="$out" gcc-14 -std=c17 -Wall -Wextra -Werror \
     -Wpedantic -Wformat=2 -Wshadow -O2 -D_FORTIFY_SOURCE=3 -fstack-protector-strong \
     -fPIE -pie -Wl,-z,relro,-z,now -DIGCC_NATIVE -DIGCC_EDIT_DEFAULT \
-    '-DCACHE_KEY="16.2.0-exp2-edits1"' "$src/igcc.c" -o "$out/bin/ig++"
+    '-DCACHE_KEY="16.2.0-exp2-edits2"' "$src/igcc.c" -o "$out/bin/ig++"
 ln "$out/bin/ig++" "$out/bin/igcc"
 for driver in igcc ig++; do
     test "$("$out/bin/$driver" -dumpfullversion)" = 16.2.0

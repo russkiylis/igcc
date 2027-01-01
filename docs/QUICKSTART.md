@@ -116,6 +116,40 @@ In your own project replace `hello` with the name before the first colon. With a
 
 On our [Qt graph](../releases/0.4.0/github/README.md#выбор-цели-ninja), asking for two example programs saved another 0.95 s across three igcc edits. GCC and Clang also benefited. This is a build setting. Keep the target identical on both sides of a compiler comparison.
 
+### Rebuild after a shared header changes
+
+Use [igcc-edits](../next/experiments/editcache/) on **Debian 13 amd64** with the exp2 package and ccache installed above. It helps most when many files include the header but only a few use the changed code. A cold cache or a change that affects every file can cost time. [Compare both cases](../next/experiments/editcache/results/).
+
+Download the edits2 `.deb` and its `.deb.sha256` from [Releases](https://github.com/russkiylis/igcc/releases) to `~/Downloads`. Install the add-on once.
+
+~~~sh
+(
+  cd "$HOME/Downloads" &&
+  file=igcc-edits_0.5.1.edits2_amd64.deb &&
+  sha256sum -c "$file.sha256" &&
+  sudo apt install "./$file"
+)
+~~~
+
+From the project root, choose fresh build and cache directories. Leave out any extra ccache launcher supplied by the project or IDE.
+
+~~~sh
+export CCACHE_DIR="$PWD/out/cache-edits2"
+mkdir -p "$CCACHE_DIR"
+unset IGCC_CACHE CCACHE_DISABLE
+cmake -S . -B out/edits2 -G Ninja \
+  -DCMAKE_C_COMPILER=/usr/lib/igcc-edits/bin/igcc \
+  -DCMAKE_CXX_COMPILER=/usr/lib/igcc-edits/bin/ig++ \
+  -DCMAKE_C_COMPILER_LAUNCHER= -DCMAKE_CXX_COMPILER_LAUNCHER= \
+  -DCMAKE_DISABLE_PRECOMPILE_HEADERS=ON -DCMAKE_UNITY_BUILD=OFF
+/usr/bin/time -f '%e s' cmake --build out/edits2 -j4
+ccache -s
+~~~
+
+**Edit a shared header now.** Repeat the last two commands in the same shell. In `ccache -s` compare how many hits and misses were added. Look for hits under `Preprocessed`. Run the project tests as usual. To compare with the old policy, repeat the exercise in another fresh build and cache with `export IGCC_CACHE=auto` before either build. Keep the edit, build type and concurrency identical. After saving only a `.cpp` file, expect just that file and its downstream steps to run.
+
+In CLion, Qt Creator or VS Code, use both compiler paths above in a separate profile or kit. Set `CCACHE_DIR` in the build environment to the absolute cache path. To switch back, choose the original profile. Remove the optional drivers with `sudo apt remove igcc-edits`. The separate build and cache directories remain yours to keep or delete.
+
 ### Faster rebuilds with igcc-lab
 
 On **Debian 13 amd64**, the optional [lab6 preview](https://github.com/russkiylis/igcc/releases/tag/v0.5.1-lab6) keeps parsed C++ headers in memory between edits. It can follow individual source files and groups with shared headers. Use a trusted local CMake/Ninja project. Install **igcc 0.5.0 exp2** first. Download the lab deb and checksum to `~/Downloads`.
@@ -268,6 +302,7 @@ For legacy qmake projects, use a separate build folder, run `qmake6 ../app.pro Q
 |---|---|
 | `IGCC_TRACE=1` | Print the decision for each invocation to standard error. Off by default. |
 | `IGCC_CACHE=auto` | Use ccache for ordinary eligible `-c -MD` commands. `1` also tries other eligible compilations. `0` turns off igcc's cache launcher. External launchers can still run. |
+| `IGCC_CACHE=adaptive` | Default for [igcc-edits](../next/experiments/editcache/) from edits2. An existing object older than the source selects dependency mode. Other eligible `-MD` commands allow preprocessor fallback. A newer source can save work on a miss. Dates never grant hits. |
 | `IGCC_CACHE=preprocess` | With the [edits driver](../next/experiments/editcache/) or a current source build, let ccache try its preprocessor fallback on eligible `-c -MD` commands. The released 0.5.0 exp2 driver predates this option. |
 | `IGCC_PIPE=auto` | For ordinary builds with debug info, pass assembly to the assembler through a pipe. `1` also tries eligible builds without debug info. `0` stops igcc adding `-pipe`. |
 | `IGCC_LD=auto` | Keeps GCC's default linker, as does `system`. Use `mold`, `bfd`, `gold` or `lld` if installed. An explicit project linker wins. |
@@ -510,6 +545,40 @@ igcc-run ./out/igcc-check/hello
 
 На [нашем примере с Qt](../releases/0.4.0/github/README.md#выбор-цели-ninja) выбор двух программ сэкономил ещё 0,95 с в сумме трёх правок на igcc. GCC и Clang тоже получили выигрыш. Это эффект настройки сборки. При сравнении компиляторов указывай одну и ту же цель с обеих сторон.
 
+### Пересборка после изменения общего заголовка
+
+На **Debian 13 amd64** к установленным выше exp2 и ccache можно добавить [igcc-edits](../next/experiments/editcache/#по-русски). Больше всего это помогает, когда общий заголовок подключают десятки файлов, а исправленную часть используют единицы. Первая сборка и изменения, затронувшие все файлы, могут занять больше времени. [Посмотреть оба случая](../next/experiments/editcache/results/#по-русски).
+
+Скачай из [релизов](https://github.com/russkiylis/igcc/releases) пакет edits2 и соседний файл `.deb.sha256` в `~/Downloads`. Установи дополнение один раз.
+
+~~~sh
+(
+  cd "$HOME/Downloads" &&
+  file=igcc-edits_0.5.1.edits2_amd64.deb &&
+  sha256sum -c "$file.sha256" &&
+  sudo apt install "./$file"
+)
+~~~
+
+В корне проекта выбери новые папки для сборки и кеша. Отключи дополнительный запуск ccache в проекте и IDE.
+
+~~~sh
+export CCACHE_DIR="$PWD/out/cache-edits2"
+mkdir -p "$CCACHE_DIR"
+unset IGCC_CACHE CCACHE_DISABLE
+cmake -S . -B out/edits2 -G Ninja \
+  -DCMAKE_C_COMPILER=/usr/lib/igcc-edits/bin/igcc \
+  -DCMAKE_CXX_COMPILER=/usr/lib/igcc-edits/bin/ig++ \
+  -DCMAKE_C_COMPILER_LAUNCHER= -DCMAKE_CXX_COMPILER_LAUNCHER= \
+  -DCMAKE_DISABLE_PRECOMPILE_HEADERS=ON -DCMAKE_UNITY_BUILD=OFF
+/usr/bin/time -f '%e s' cmake --build out/edits2 -j4
+ccache -s
+~~~
+
+**Теперь измени общий заголовок.** Повтори последние две команды в том же терминале. В выводе `ccache -s` сравни, сколько добавилось попаданий и промахов. Строка `Preprocessed` показывает попадания после препроцессора. Запусти обычные тесты проекта. Чтобы сравнить с прежней стратегией, повтори опыт в двух других пустых папках для сборки и кеша. До первой сборки задай `export IGCC_CACHE=auto`. Оставь те же правку, тип сборки и число задач. Если меняешь только `.cpp`, обычно пересоберутся один объект и зависящие от него цели.
+
+В CLion, Qt Creator или VS Code заведи отдельный профиль или комплект с обоими путями к компиляторам из примера. В окружении сборки задай `CCACHE_DIR` с абсолютным путём к кешу. Для отката выбери прежний профиль. Пакет дополнения удаляется командой `sudo apt remove igcc-edits`. Свои папки сборки и кеша можно оставить или удалить отдельно.
+
 ### Быстрая пересборка с igcc-lab
 
 На **Debian 13 amd64** установи основной **igcc 0.5.0 exp2** по инструкции выше. Скачай дополнение [lab6](https://github.com/russkiylis/igcc/releases/tag/v0.5.1-lab6) и его файл `.sha256` в `~/Downloads`. Оно оставляет разобранные заголовки C++ в памяти между правками. Команда `edit` сама подхватывает подходящие файлы. Используй её на доверенном локальном проекте с CMake и Ninja.
@@ -662,6 +731,7 @@ printf 'q\n' | IGCC_CACHE=0 IGCC_PIPE=0 igcc-lab edit out/live6 -j2 --report out
 |---|---|
 | `IGCC_TRACE=1` | Печатает в поток ошибок решения драйвера на каждом вызове. Обычно выключена. |
 | `IGCC_CACHE=auto` | Подключает ccache к подходящим командам `-c -MD`. При `1` пробует и другие подходящие компиляции. При `0` сам igcc кеш не запускает. Внешний кеш проекта может остаться. |
+| `IGCC_CACHE=adaptive` | Включён по умолчанию в [igcc-edits](../next/experiments/editcache/#по-русски) начиная с edits2. Если исходник новее объекта, используется режим зависимостей. Для остальных подходящих команд с `-MD` разрешена дополнительная проверка препроцессором. Одних дат для возврата файла недостаточно. |
 | `IGCC_CACHE=preprocess` | В [драйвере для пересборок](../next/experiments/editcache/#по-русски) и новой сборке из исходников разрешает ccache проверить результат препроцессора после прямого промаха на подходящих командах `-c -MD`. В старом драйвере 0.5.0 exp2 этого значения нет. |
 | `IGCC_PIPE=auto` | При обычной сборке с отладочной информацией передаёт ассемблерный текст по каналу без промежуточного файла. При `1` пробует это и без отладочной информации. При `0` перестаёт добавлять `-pipe`. |
 | `IGCC_LD=auto` | Как и `system`, сохраняет линковщик GCC. Можно выбрать установленный `mold`, `bfd`, `gold` или `lld`. Явный выбор проекта главнее. |

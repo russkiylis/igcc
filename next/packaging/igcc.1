@@ -40,6 +40,9 @@ ccache on other eligible compilations. Default auto. Requires /usr/bin/ccache.
 Set to preprocess for full \-MD compilations to allow ccache to run the
 preprocessor on a direct miss. This can recover cache hits after a header
 edit at the cost of extra work for a true miss.
+Set to adaptive to use dependency mode for a single source newer than its
+existing object (explicit \-o FILE), with preprocessor fallback otherwise.
+Timestamps select a policy only. The cache validates the inputs in both modes.
 .TP
 .B IGCC_PIPE
 Set to 0 to disable automatic \-pipe, auto for eligible debug builds, or 1 for

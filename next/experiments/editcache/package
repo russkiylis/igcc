@@ -15,8 +15,8 @@ out=$(realpath -m "$1")
 mkdir "$out"
 temp=$(mktemp -d "$out/.build.XXXXXXXX")
 trap 'rm -rf -- "$temp"' EXIT
-name=igcc-edits-0.5.1-edits1
-file=igcc-edits_0.5.1.edits1_amd64
+name=igcc-edits-0.5.1-edits2
+file=igcc-edits_0.5.1.edits2_amd64
 dir=next/experiments/editcache
 root="$temp/pkg"
 bin="$root/usr/lib/igcc-edits/bin"
@@ -49,7 +49,7 @@ size=$(find "$root/usr" -printf '%y %s %i\n' |
     awk '$1=="d" {n++;next} $1=="f" {if (!seen[$3]++) n+=int(($2+1023)/1024); next} {exit 1} END {print n}')
 cat >"$root/DEBIAN/control" <<END
 Package: igcc-edits
-Version: 0.5.1~edits1
+Version: 0.5.1~edits2
 Architecture: amd64
 Section: devel
 Priority: optional

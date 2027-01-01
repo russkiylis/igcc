@@ -49,19 +49,57 @@ class Driver(unittest.TestCase):
             self.assertEqual(raw[:2], [str(self.root/"ccache"),
                                        "depend_mode="+("true" if expected == "depend" else "false")])
             raw = raw[2:]
+            if expected == "preprocess":
+                self.assertEqual(raw[0], "run_second_cpp=true")
+                raw = raw[1:]
         self.assertEqual(raw, [str(self.root/"prefix/bin"/("g++" if name == "ig++" else "gcc")), *argv])
+
+    def test_packaged_python(self):
+        for script in ("smoke.py", "verify_policy.py"):
+            file = Path(__file__).with_name(script)
+            compile(file.read_bytes(), str(file), "exec")
 
     def test_policies(self):
         for name in ("ig++", "igcc"):
             cmd = ["-c", "-MD", "-MF", "out file.d", "-o", "out file.o", "unit.cpp"]
             for label in ("stock", "edit"):
                 self.route(label, cmd, "preprocess" if label == "edit" else "depend", name)
+                self.route(label, cmd, "preprocess", name, IGCC_CACHE="preprocess", CCACHE_NOCPP2="1")
                 for mode, expected in (("auto", "depend"), ("1", "depend"),
                                        ("preprocess", "preprocess"), ("0", "off")):
                     self.route(label, cmd, expected, name, IGCC_CACHE=mode)
                 for argv in (["-c", "a.c"], ["-c", "-MMD", "a.c"]):
                     self.route(label, argv, "off", name, IGCC_CACHE="preprocess")
                     self.route(label, argv, "on", name, IGCC_CACHE="1")
+
+    def test_adaptive_strategy(self):
+        source, obj = self.root/"changed source.cpp", self.root/"changed object.o"
+        source.touch()
+        stamp = 1700000000000000000
+        def apply(name, ns):
+            os.utime(name, ns=(stamp, stamp+ns))
+        def check(expected, files=None, mode="adaptive", key="-o"):
+            argv = ["-c", "-MD", "-MF", "out file.d", key, str(obj),
+                    *(files if files is not None else [str(source)])]
+            self.route("edit", argv, expected, IGCC_CACHE=mode)
+        check("preprocess")
+        obj.touch()
+        apply(obj, 12345)
+        for ns in (12344, 12345, -10, 12346, 1_000_000_001):
+            apply(source, ns)
+            check("depend" if ns > 12345 else "preprocess")
+        self.route("edit", ["-MD", "-c", str(source), "-o", str(obj)], "depend")
+        check("preprocess", [str(source), "other.cc"])
+        check("preprocess", [str(source), "-o", str(obj)])
+        check("preprocess", ["missing.cc"])
+        check("preprocess", key="-MT")
+        check("preprocess", mode="preprocess")
+        check("depend", mode="auto")
+        check("off", mode="0")
+        check("off", [str(source), "-MMD"])
+        obj.unlink()
+        obj.mkdir()
+        check("preprocess")
 
     def test_stock_fallbacks(self):
         for flags in (["-S"], ["-E"], ["-fmodules-ts"], ["-MD", "-MMD"], ["-fsyntax-only"],

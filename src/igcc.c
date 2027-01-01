@@ -22,6 +22,8 @@
 struct request {
     bool stock, no_link, no_cache, compile, md, mmd;
     bool custom_link, user_linker, debug, no_pipe, source;
+    const char *input, *output;
+    bool ambiguous_output;
     size_t objects;
 };
 
@@ -170,6 +172,10 @@ static struct request classify(int argc, char **argv) {
             r.no_cache = true;
         if (takes_value(a) && i + 1 < argc) {
             if (argv[i+1][0] == '@') r.stock = true;
+            if (eq(a, "-o")) {
+                r.ambiguous_output = r.output != NULL;
+                r.output = argv[i+1];
+            }
             if (eq(a, "-x") && ends(argv[i+1], "-header")) r.no_cache = true;
             ++i;
         } else if (*a != '-' && ends(a, ".o")) {
@@ -177,10 +183,31 @@ static struct request classify(int argc, char **argv) {
         } else if (*a != '-' && (ends(a, ".c") || ends(a, ".C") ||
                    ends(a, ".cpp") || ends(a, ".cc") || ends(a, ".cxx") ||
                    ends(a, ".c++"))) {
+            r.input = r.source ? NULL : a;
             r.source = true;
         }
     }
     return r;
+}
+
+/* A newer source usually causes a real miss. Avoid paying for a second
+   preprocessing pass then. File dates only select the lookup strategy.
+   The cache still has to validate its entries in either mode. */
+static bool source_newer(const struct request *r) {
+    struct stat src, obj;
+    if (!r->input || !r->output || r->ambiguous_output ||
+        stat(r->output, &obj) || !S_ISREG(obj.st_mode) ||
+        stat(r->input, &src) || !S_ISREG(src.st_mode))
+        return false;
+    if (src.st_mtime != obj.st_mtime)
+        return src.st_mtime > obj.st_mtime;
+#if defined(__APPLE__) && !defined(_DARWIN_C_SOURCE)
+    return src.st_mtimensec > obj.st_mtimensec;
+#elif defined(__APPLE__)
+    return src.st_mtimespec.tv_nsec > obj.st_mtimespec.tv_nsec;
+#else
+    return src.st_mtim.tv_nsec > obj.st_mtim.tv_nsec;
+#endif
 }
 
 #ifndef IGCC_NATIVE
@@ -240,16 +267,18 @@ int main(int argc, char **argv) {
     /* On large header edits a direct miss can still yield a preprocessor
        hit. Keep the normal -MD eligibility and all bypass decisions. */
 #ifdef IGCC_EDIT_DEFAULT
-    if (!cache_mode) cache_mode = "preprocess";
+    if (!cache_mode) cache_mode = "adaptive";
 #endif
     const bool full_deps = r.md && !r.mmd;
-    const bool preprocess = cache_mode && eq(cache_mode, "preprocess");
-    const bool depend = full_deps && !preprocess;
+    const bool adaptive = cache_mode && eq(cache_mode, "adaptive");
+    const bool fallback = adaptive || (cache_mode && eq(cache_mode, "preprocess"));
     const bool cache = !stock && r.compile && !r.no_cache &&
         !getenv("CCACHE_DISABLE") && !getenv("CCACHE_PREFIX") &&
         ((cache_mode && eq(cache_mode, "1")) ||
-         (full_deps && (!cache_mode || eq(cache_mode, "auto") || preprocess))) &&
+         (full_deps && (!cache_mode || eq(cache_mode, "auto") || fallback))) &&
         !access("/usr/bin/ccache", X_OK) && cache_available();
+    const bool preprocess = cache && fallback && !(adaptive && source_newer(&r));
+    const bool depend = full_deps && !preprocess;
     /* Debug info can make the intermediate assembly substantially larger.
        Keep special outputs, PCH, assembler flags and explicit pipelines intact. */
     const char *pipe_mode = getenv("IGCC_PIPE");
@@ -295,7 +324,7 @@ int main(int argc, char **argv) {
         fail(driver);
     }
     /* Prepend instead of appending options: never consume a trailing -o. */
-    char **args = calloc((size_t)argc + 5, sizeof(*args));
+    char **args = calloc((size_t)argc + 6, sizeof(*args));
     if (!args) fail("igcc: calloc");
     size_t n = 0;
     if (cache) {
@@ -309,6 +338,9 @@ int main(int argc, char **argv) {
         free(key);
         args[n++] = "/usr/bin/ccache";
         args[n++] = depend ? "depend_mode=true" : "depend_mode=false";
+        /* On a real miss keep GCC's original input, including macro contexts
+           used in diagnostics, even if a local ccache config disables CPP2. */
+        if (preprocess) args[n++] = "run_second_cpp=true";
         args[n++] = argv[0];
     } else {
         args[n++] = argv[0];

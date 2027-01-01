@@ -31,9 +31,15 @@ def edits(names):
             set(names) <= set(EDITS) and ("body" not in names or names[0] == "body"))
 
 
-def order(i):
-    k = (i//2) % len(MODES)
-    modes = MODES[k:] + MODES[:k]
+def policies(version):
+    need(type(version) is int and version in (1, 2), "unknown schedule")
+    return MODES if version == 1 else (*MODES, "adaptive")
+
+
+def order(i, version=1):
+    base = policies(version)
+    k = (i//2) % len(base)
+    modes = base[k:] + base[:k]
     return modes if i%2 == 0 else modes[::-1]
 
 
@@ -55,14 +61,14 @@ def step(record, edit, mode):
 
 
 def validate(doc, names, jobs, pairs):
-    need(set(doc) == TOP and type(doc["format"]) is int and doc["format"] == 1
+    need(set(doc) == TOP and policies(doc["format"])
          and doc["compiler"] == FRONTEND and pin(doc["driver"]) and pin(doc["settings"])
          and re.fullmatch(r"ccache version [0-9]+(?:[.][0-9]+)+", doc["version"])
          and doc["edits"] == names and edits(names) and type(doc["jobs"]) is int
          and 1 <= doc["jobs"] == jobs <= 12 and type(doc["pairs"]) is int
          and doc["pairs"] == pairs and pairs in (1, 2, 6), "different experiment")
     cases = ["cold", *names]
-    scheduled = [(name, mode) for i in range(pairs) for name in cases for mode in order(i)]
+    scheduled = [(name, mode) for i in range(pairs) for name in cases for mode in order(i, doc["format"])]
     need(type(doc["records"]) is list and set(doc["changed"]) == set(cases), "missing trial")
     products = {}
     for record, (name, mode) in zip(doc["records"], scheduled, strict=True):
@@ -80,10 +86,10 @@ def validate(doc, names, jobs, pairs):
 def summary(doc):
     for name in ["cold", *doc["edits"]]:
         grouped = [[r for r in doc["records"] if r["edit"] == name and r["mode"] == m]
-                   for m in MODES]
+                   for m in policies(doc["format"])]
         totals = [round(median(r["wall_ns"] for r in series)/1e9, 4) for series in grouped]
-        speed = [round(median(a["wall_ns"]/b["wall_ns"] for a,b in zip(series, grouped[2], strict=True)), 4)
-                 for series in grouped[:2]]
+        speed = [round(median(a["wall_ns"]/b["wall_ns"] for a,b in zip(series, grouped[-1], strict=True)), 4)
+                 for series in grouped[:-1]]
         misses = [sorted({r["counters"][2] for r in series}) for series in grouped[1:]]
         print(name, "changed", doc["changed"][name], "wall", totals,
               "misses", misses, "speedup", speed)

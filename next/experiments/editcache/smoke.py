@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Run the extracted driver's public interface with no writes outside a temporary directory."""
 from argparse import ArgumentParser
+import os
 from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
@@ -93,15 +94,62 @@ class Check:
             self.invoke([candidate, "one.o", "-o", "probe"])
             self.invoke(["./probe"], success=False)
         self.header()
-        for mode in ("0","auto","1","preprocess"):
+        for mode in ("0","auto","1","preprocess","adaptive"):
             need(self.unit(candidate, source, flags, IGCC_CACHE=mode) ==
                  self.unit(ordinary, source, flags), "cache override changed output")
         bad = "bad."+suffix
-        (self.root/bad).write_text("int value = ;\n")
+        (self.root/bad).write_text("#define BAD() int value = ;\nBAD()\n")
         args = ["-MD", "-c", bad, "-o", "bad.o", "-fdiagnostics-color=never"]
         expected = self.invoke([ordinary, *args], success=False)
-        need(expected[1] and self.invoke([candidate, *args], success=False) == expected and
+        need(b"BAD" in expected[1] and self.invoke([candidate, *args], success=False,
+             CCACHE_NOCPP2="1", IGCC_CACHE="preprocess") == expected and
              not (self.root/"bad.o").exists(), "diagnostic or failed compile mismatch")
+
+    def sequence(self):
+        """Use one real tree with no deletion of previous objects between saves."""
+        build = ["cmake", "--build", "build", "-j2"]
+        before = self.stats()
+        for ext, exe in (("c", "use_c"), ("cpp", "use_cxx")):
+            # A new body invalidates only this source. Make the return value
+            # observable, unlike a comment which can hit the preprocessor.
+            source = self.root/("main."+ext)
+            source.write_text(SOURCE.replace("17", "23"))
+            out, err = self.invoke(build, IGCC_CACHE="adaptive", IGCC_TRACE="1")
+            need((out+err).count(b"cache=depend ") == 1, "did not select dependency mode")
+            self.invoke(["build/"+exe], success=False)
+            now = self.stats()
+            need([a-b for a,b in zip(now, before, strict=True)] == [0,0,1], "bad source edit")
+            before = now
+
+        # After a dependency-only insert there may be no preprocessor key
+        # for that TU yet. A miss here is correct. The next neutral change
+        # must find the preprocessed result, on the same cache.
+        for attempt in range(2):
+            self.header(other=10+attempt)
+            out, err = self.invoke(build, IGCC_CACHE="adaptive", IGCC_TRACE="1")
+            need((out+err).count(b"cache=preprocess ") == 2, "expected header policy")
+            now = self.stats()
+            delta = [a-b for a,b in zip(now, before, strict=True)]
+            need(sum(delta) == 2 and delta[0] == 0, "bad header edit accounting")
+            if attempt:
+                need(delta == [0,2,0], "did not recover preprocessor hits")
+            before = now
+            for exe in ("use_c", "use_cxx"):
+                self.invoke(["build/"+exe], success=False)
+
+        # Force Ninja to run via the header even though a content-changing
+        # source has an older mtime. The timestamp cannot authorize a hit.
+        source = self.root/"main.cpp"
+        source.write_text(SOURCE)
+        os.utime(source, (1700000000, 1700000000))
+        self.header(other=12)
+        self.invoke(build, IGCC_CACHE="adaptive")
+        self.invoke(["build/use_c"], success=False)
+        self.invoke(["build/use_cxx"])
+        self.header(visible=23)
+        self.invoke(build, IGCC_CACHE="adaptive")
+        self.invoke(["build/use_c"])
+        self.invoke(["build/use_cxx"], success=False)
 
     def project(self):
         self.header()
@@ -118,6 +166,7 @@ class Check:
             need(delta == ([0,0,2] if n == 1 else [0,2,0]), "unexpected CMake cache counters")
             for exe in ("use_c","use_cxx"):
                 self.invoke(["build/"+exe])
+        self.sequence()
         out, _ = self.invoke(["ninja", "-C", "build"])
         need(b"no work to do" in out, "CMake not clean")
 

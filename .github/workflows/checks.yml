@@ -48,6 +48,7 @@ jobs:
           python3 -B next/tools/screen.py next/results/control-arm64.json
           python3 -B next/review/inventory.py
           python3 -B next/review/test_profile_queue.py
+          python3 -B -Werror next/experiments/seqmerge/test_seqmerge.py
           python3 -B next/review/profile_queue.py --equal --top 6
           python3 -B next/review/gimplify.py
           python3 -B next/review/phases.py next/review/qt6-phases-intel.json
@@ -364,6 +365,10 @@ jobs:
           bash -n next/experiments/editcache/build
           bash -n next/experiments/editcache/package
           python3 -B -Werror -m unittest discover -s next/experiments/editcache
+          python3 -B -Werror next/experiments/editcache/measurements.py
+          python3 -B -Werror next/experiments/editcache/study.py --help
+          python3 -B -Werror next/experiments/editcache/series.py --help
+          python3 -B -Werror next/experiments/editcache/sdk.py --help
           bash -n next/experiments/leafpilot/build
           bash -n next/experiments/leafpilot/addon/rebuild
           bash -n next/experiments/leafpilot/pair/build
