@@ -1,0 +1,24 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Build two optional entry points. The installed GCC tree remains read-only.
+set -euo pipefail
+umask 077
+test "$#" = 1
+here=$(dirname "$(realpath "$0")")
+src=$(realpath "$here/../../../src")
+out=$(realpath -m "$1")
+test ! -e "$1" && test ! -L "$1"
+[[ $out =~ ^/[[:alnum:]_./-]+$ ]]
+test "$(/usr/lib/igcc/toolchains/16/bin/g++ -dumpfullversion)" = 16.2.0
+test "$(/usr/lib/igcc/toolchains/16/bin/g++ -dumpmachine)" = x86_64-linux-gnu
+mkdir "$out"
+mkdir "$out/bin"
+env -i PATH=/usr/bin:/bin LC_ALL=C TMPDIR="$out" gcc-14 -std=c17 -Wall -Wextra -Werror \
+    -Wpedantic -Wformat=2 -Wshadow -O2 -D_FORTIFY_SOURCE=3 -fstack-protector-strong \
+    -fPIE -pie -Wl,-z,relro,-z,now -DIGCC_NATIVE -DIGCC_EDIT_DEFAULT \
+    '-DCACHE_KEY="16.2.0-exp2-edits1"' "$src/igcc.c" -o "$out/bin/ig++"
+ln "$out/bin/ig++" "$out/bin/igcc"
+for driver in igcc ig++; do
+    test "$("$out/bin/$driver" -dumpfullversion)" = 16.2.0
+done
+(cd "$out" && sha256sum bin/ig++ bin/igcc > sha256)

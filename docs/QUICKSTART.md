@@ -268,6 +268,7 @@ For legacy qmake projects, use a separate build folder, run `qmake6 ../app.pro Q
 |---|---|
 | `IGCC_TRACE=1` | Print the decision for each invocation to standard error. Off by default. |
 | `IGCC_CACHE=auto` | Use ccache for ordinary eligible `-c -MD` commands. `1` also tries other eligible compilations. `0` turns off igcc's cache launcher. External launchers can still run. |
+| `IGCC_CACHE=preprocess` | With the [edits driver](../next/experiments/editcache/) or a current source build, let ccache try its preprocessor fallback on eligible `-c -MD` commands. The released 0.5.0 exp2 driver predates this option. |
 | `IGCC_PIPE=auto` | For ordinary builds with debug info, pass assembly to the assembler through a pipe. `1` also tries eligible builds without debug info. `0` stops igcc adding `-pipe`. |
 | `IGCC_LD=auto` | Keeps GCC's default linker, as does `system`. Use `mold`, `bfd`, `gold` or `lld` if installed. An explicit project linker wins. |
 | `IGCC_DISABLE=1` | Forwards this invocation to the unversioned system compiler. This can change the GCC version. |
@@ -661,6 +662,7 @@ printf 'q\n' | IGCC_CACHE=0 IGCC_PIPE=0 igcc-lab edit out/live6 -j2 --report out
 |---|---|
 | `IGCC_TRACE=1` | Печатает в поток ошибок решения драйвера на каждом вызове. Обычно выключена. |
 | `IGCC_CACHE=auto` | Подключает ccache к подходящим командам `-c -MD`. При `1` пробует и другие подходящие компиляции. При `0` сам igcc кеш не запускает. Внешний кеш проекта может остаться. |
+| `IGCC_CACHE=preprocess` | В [драйвере для пересборок](../next/experiments/editcache/#по-русски) и новой сборке из исходников разрешает ccache проверить результат препроцессора после прямого промаха на подходящих командах `-c -MD`. В старом драйвере 0.5.0 exp2 этого значения нет. |
 | `IGCC_PIPE=auto` | При обычной сборке с отладочной информацией передаёт ассемблерный текст по каналу без промежуточного файла. При `1` пробует это и без отладочной информации. При `0` перестаёт добавлять `-pipe`. |
 | `IGCC_LD=auto` | Как и `system`, сохраняет линковщик GCC. Можно выбрать установленный `mold`, `bfd`, `gold` или `lld`. Явный выбор проекта главнее. |
 | `IGCC_DISABLE=1` | Передаёт вызов системному GCC. Версия GCC при этом может измениться. |

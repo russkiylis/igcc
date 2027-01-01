@@ -1,0 +1,75 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Build unprivileged, from either a checkout or the source shipped in the deb.
+set -euo pipefail
+umask 022
+export LC_ALL=C SOURCE_DATE_EPOCH=1798761600
+unset COMPILER_PATH GCC_EXEC_PREFIX CPATH LIBRARY_PATH CPLUS_INCLUDE_PATH
+[[ $EUID -ne 0 && $# == 1 && ! -e $1 && ! -L $1 ]]
+test "$(dpkg --print-architecture)" = amd64
+frontend=$(/usr/lib/igcc/toolchains/16/bin/g++ -print-prog-name=cc1plus)
+echo "ab9964d15bd4456932677cda84ece4db71acb7e898d151610fdbc2aab0d1413c  $frontend" | sha256sum --quiet -c -
+here=$(dirname "$(realpath "$0")")
+repo=$(realpath "$here/../../..")
+out=$(realpath -m "$1")
+mkdir "$out"
+temp=$(mktemp -d "$out/.build.XXXXXXXX")
+trap 'rm -rf -- "$temp"' EXIT
+name=igcc-edits-0.5.1-edits1
+file=igcc-edits_0.5.1.edits1_amd64
+dir=next/experiments/editcache
+root="$temp/pkg"
+bin="$root/usr/lib/igcc-edits/bin"
+doc="$root/usr/share/doc/igcc-edits"
+mkdir -p "$bin" "$doc" "$root/DEBIAN"
+cd "$repo"
+inputs=(COPYING LICENSE src/igcc.c src/native.h "$dir"/{README.md,build,package,smoke.py,test_policy.py,verify_policy.py})
+for path in "${inputs[@]}"; do
+    [[ -f $path && ! -L $path ]]
+    install -Dm644 "$path" "$temp/$name/$path"
+done
+(cd "$temp/$name" && sha256sum "${inputs[@]}" > SHA256SUMS)
+tar --sort=name --format=gnu --owner=0 --group=0 --numeric-owner --mtime="@$SOURCE_DATE_EPOCH" \
+    -C "$temp" -cf - "$name" | xz -T1 -3 > "$temp/${file}_source.tar.xz"
+# The binaries are compiled directly from these exact archived inputs.
+bash "$temp/$name/$dir/build" "$temp/build"
+install -m755 "$temp/build/bin/ig++" "$bin/ig++"
+ln "$bin/ig++" "$bin/igcc"
+test -z "$(readelf -d "$bin/ig++" | grep -E 'RPATH|RUNPATH' || :)"
+install -m644 "$temp/$name/$dir/README.md" COPYING "$doc/"
+install -m644 "$temp/${file}_source.tar.xz" "$doc/source.tar.xz"
+cat >"$doc/copyright" <<'END'
+igcc-edits, part of igcc. Copyright the respective igcc contributors.
+Source: https://github.com/russkiylis/igcc
+License: GPL-3.0-or-later
+License text in COPYING. Corresponding driver code and recipes in source.tar.xz.
+GCC and ccache are separate dependencies and are not included in this archive.
+END
+size=$(find "$root/usr" -printf '%y %s %i\n' |
+    awk '$1=="d" {n++;next} $1=="f" {if (!seen[$3]++) n+=int(($2+1023)/1024); next} {exit 1} END {print n}')
+cat >"$root/DEBIAN/control" <<END
+Package: igcc-edits
+Version: 0.5.1~edits1
+Architecture: amd64
+Section: devel
+Priority: optional
+Maintainer: igcc project <igcc@localhost.invalid>
+Installed-Size: $size
+Depends: igcc (= 0.5.0~exp2), ccache (>= 4.8), libc6 (>= 2.36)
+Homepage: https://github.com/russkiylis/igcc
+Description: Optional build-cache policy for igcc and CMake projects
+ Select /usr/lib/igcc-edits/bin/igcc or /usr/lib/igcc-edits/bin/ig++.
+ Uses ccache with preprocessor fallback on eligible full dependency builds.
+ Keeps system compiler selection and existing igcc installations unchanged.
+END
+(cd "$root" && find usr -type f -print0 | sort -z | xargs -0 md5sum > DEBIAN/md5sums)
+find "$root" -exec touch -h -d "@$SOURCE_DATE_EPOCH" {} +
+dpkg-deb --root-owner-group --threads-max=1 -Zxz -z3 --build "$root" "$temp/$file.deb"
+dpkg-deb --raw-extract "$temp/$file.deb" "$temp/check"
+diff -qr "$root" "$temp/check"
+(cd "$temp/check" && md5sum --quiet -c DEBIAN/md5sums)
+python3 -B -Werror "$here/smoke.py" "$temp/check/usr/lib/igcc-edits/bin" "$temp"
+for f in "$file.deb" "${file}_source.tar.xz"; do
+    mv "$temp/$f" "$out/$f"
+    (cd "$out" && sha256sum "$f" | tee "$f.sha256")
+done

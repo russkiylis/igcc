@@ -237,11 +237,18 @@ int main(int argc, char **argv) {
         getenv("GCC_EXEC_PREFIX") || getenv("COMPILER_PATH") ||
         getenv("DEPENDENCIES_OUTPUT") || getenv("SUNPRO_DEPENDENCIES");
     const char *cache_mode = getenv("IGCC_CACHE");
-    const bool depend = r.md && !r.mmd;
+    /* On large header edits a direct miss can still yield a preprocessor
+       hit. Keep the normal -MD eligibility and all bypass decisions. */
+#ifdef IGCC_EDIT_DEFAULT
+    if (!cache_mode) cache_mode = "preprocess";
+#endif
+    const bool full_deps = r.md && !r.mmd;
+    const bool preprocess = cache_mode && eq(cache_mode, "preprocess");
+    const bool depend = full_deps && !preprocess;
     const bool cache = !stock && r.compile && !r.no_cache &&
         !getenv("CCACHE_DISABLE") && !getenv("CCACHE_PREFIX") &&
         ((cache_mode && eq(cache_mode, "1")) ||
-         (depend && (!cache_mode || eq(cache_mode, "auto")))) &&
+         (full_deps && (!cache_mode || eq(cache_mode, "auto") || preprocess))) &&
         !access("/usr/bin/ccache", X_OK) && cache_available();
     /* Debug info can make the intermediate assembly substantially larger.
        Keep special outputs, PCH, assembler flags and explicit pipelines intact. */
@@ -279,7 +286,7 @@ int main(int argc, char **argv) {
 #endif
     if (enabled("IGCC_TRACE"))
         fprintf(stderr, "igcc: driver=%s frontend=%s cache=%s pipe=%s linker=%s\n", driver,
-                frontend, cache ? (depend ? "depend" : "on") : "off",
+                frontend, cache ? (depend ? "depend" : preprocess ? "preprocess" : "on") : "off",
                 pipeline ? "added" : "gcc",
                 link_arg ? link_arg : (r.no_link ? "none" : "gcc"));
 

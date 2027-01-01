@@ -37,6 +37,9 @@ Set to 1 to run the system compiler, regardless of the selected version.
 .B IGCC_CACHE
 Set to 0 to disable ccache, auto for eligible \-MD compilations, or 1 to request
 ccache on other eligible compilations. Default auto. Requires /usr/bin/ccache.
+Set to preprocess for full \-MD compilations to allow ccache to run the
+preprocessor on a direct miss. This can recover cache hits after a header
+edit at the cost of extra work for a true miss.
 .TP
 .B IGCC_PIPE
 Set to 0 to disable automatic \-pipe, auto for eligible debug builds, or 1 for
