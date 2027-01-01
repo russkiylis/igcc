@@ -53,6 +53,16 @@ class Pilot(unittest.TestCase):
             with self.assertRaises(ValueError):
                 stage.variant_of(hashes)
 
+    def test_isolated_build_limit(self):
+        original = (HERE.parents[1]/"lab/prepare").read_bytes()
+        revised = source.pilot_prepare(original)
+        self.assertNotEqual(original, revised)
+        self.assertEqual(revised.replace(b"[[ $jobs =~ ^([1-9]|1[0-2])$ ]]", b"[[ $jobs == 1 || $jobs == 2 ]]"), original)
+        with self.assertRaises(ValueError):
+            source.pilot_prepare(revised)
+        with self.assertRaises(ValueError):
+            source.pilot_prepare(original + b"\n")
+
     def test_collector_recipe(self):
         pair = {k:dict.fromkeys(stage.sources("defer") + ["cc1plus"], digit*64)
                 for k,digit in (("base","1"),("leaf","2"))}

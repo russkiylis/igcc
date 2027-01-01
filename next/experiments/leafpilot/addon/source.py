@@ -56,6 +56,21 @@ def unpack(base, root):
         (root / name).rename(root / ("exp2-" + name))
 
 
+def pilot_prepare(original):
+    # Older add-ons pin the shared script byte-for-byte. Only the offline
+    # pilot bundle gets the extended range for parallel compiler builds.
+    need(sha256(original).hexdigest() ==
+         "a06f1543905d553c1556b786376da9c3ac3867e3eb719b8147140f08fcf8f6dc",
+         "unexpected base build script")
+    base = b"[[ $jobs == 1 || $jobs == 2 ]]"
+    need(original.count(base) == 1, "unknown parallelism limit")
+    result = original.replace(base, b"[[ $jobs =~ ^([1-9]|1[0-2])$ ]]")
+    need(sha256(result).hexdigest() ==
+         "5c3753726c02829b3343da258453c806e60da0667866c97de1e98ed2c2391076",
+         "unexpected pilot build script")
+    return result
+
+
 def overlay(root):
     files = [Path("next/lab/prepare"), *(EXPERIMENTS / p for p in EXTRA),
              *(EXPERIMENTS / "leafpilot" / p for p in PILOT)]
@@ -63,7 +78,10 @@ def overlay(root):
         src, dst = REPO / name, root / name
         need(src.is_file() and not src.is_symlink() and not dst.exists(), "missing pilot recipe")
         dst.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(src, dst)
+        if name == Path("next/lab/prepare"):
+            dst.write_bytes(pilot_prepare(src.read_bytes()))
+        else:
+            shutil.copyfile(src, dst)
         dst.chmod(0o755 if src.stat().st_mode & 0o111 else 0o644)
     for name in ("next/tools/tune", "next/tools/standard.cc", "next/patches/after.sha256"):
         need(digest(root / name) == digest(REPO / name), "exp2 recipe drift")
