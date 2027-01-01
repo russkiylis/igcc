@@ -7,11 +7,15 @@ produce one object file for each revision. [По-русски](#по-русск�
 The later [post-IPA checkpoint](one/late/) with a second parser, overlapping
 checks, streamed assembly and exception tracking cut the same two edits to
 **6.920 s against 42.301 s**. Including setup that run took 32.531 s against 63.454 s.
+Repeating B and C twice each in [both orders](results/eh-repeat-amd64.json)
+took 13.789 s against 84.658 s for four warm builds on the same host.
 It kept a much larger compiler process alive and accepted
 only five candidate sites in the original source. The separate
 [equality experiment](one/late/#extending-the-catalog-to-58-sites)
-found 53 more sites and checked one of them against fresh GCC. The earlier results
-below use a saved parser and rerun interprocedural analysis.
+found 53 more sites. A [batch trial](one/late/#eight-and-nine-changed-lines)
+checked two revisions with eight and nine changed lines. Together they
+took 6.711 s against 42.328 s. The earlier results below use a saved
+parser and rerun interprocedural analysis.
 
 **31.835 s for the two edits, 42.254 s for ordinary GCC.** In the second
 run below, overlapping the assembler, searching for literal prefixes and
@@ -54,7 +58,9 @@ and post-IPA runs with [a fresh parser](results/late-amd64.json)
 or [a saved parser](results/prefix-amd64.json),
 [the equality comparison](results/bool-amd64.json),
 [the streamed build](results/stream-amd64.json) and
-[exception tracking](results/eh-amd64.json),
+[exception tracking](results/eh-amd64.json) including
+[both orders](results/eh-repeat-amd64.json) and the
+[batch of equality edits](results/batch-amd64.json),
 field types, counts, order of controls, overlap arithmetic, setup cost,
 totals and break-even estimate. No compiler or source archive is needed.
 The public file cannot establish byte equality on its own.
@@ -279,11 +285,15 @@ time before the first function motivated the [later checkpoint](one/late/).
 парсером, параллельными проверками, передачей данных ассемблеру по мере
 готовности и учётом исключений те же правки заняли **6,920 с вместо
 42,301 с**. С учётом подготовки получили 32,531 с вместо 63,454 с.
+Повторили B и C по два раза [в разном порядке](results/eh-repeat-amd64.json)
+на том же стенде. Четыре тёплые сборки заняли 13,789 с вместо 84,658 с.
 Понадобилось больше памяти для живого процесса GCC.
 В исходном файле отбор прошли всего пять позиций. В [отдельном опыте со
 сравнением строк](one/late/#расширение-таблицы-до-58-позиций) нашли ещё
-53 позиции и проверили одну из них свежей сборкой. Ниже описана ранняя
-версия, в которой межпроцедурный анализ выполняется заново.
+53 позиции. В [следующем опыте](one/late/#изменения-в-восьми-и-девяти-строках)
+проверили две редакции с изменениями в восьми и девяти строках. Вместе
+они заняли 6,711 с вместо 42,328 с. Ниже описана ранняя версия, в которой
+межпроцедурный анализ выполняется заново.
 
 Первый последовательный опыт включал свежие контрольные сборки каждого
 варианта. Парсер запустился за 1,380 с. Это время уже входит в A.
@@ -328,8 +338,10 @@ time before the first function motivated the [later checkpoint](one/late/).
 Из корня репозитория выполни
 `python3 -B next/experiments/asmcache/prepared/live/verify_results.py`.
 Скрипт проверяет хеши [ранних замеров](results/combined-amd64.json),
-[опыта с передачей данных ассемблеру](results/stream-amd64.json)
-и [опыта с учётом исключений](results/eh-amd64.json),
+[опыта с передачей данных ассемблеру](results/stream-amd64.json),
+[опыта с учётом исключений](results/eh-amd64.json),
+[его повтора в обоих порядках](results/eh-repeat-amd64.json)
+и [опыта с несколькими сравнениями](results/batch-amd64.json),
 формат полей, количество функций, порядок контрольных сборок, учёт
 параллельной работы, суммы и оценку окупаемости. Исходный проект и компилятор
 для этого не нужны. По одним числам подтвердить совпадение байтов нельзя.

@@ -2,8 +2,9 @@
 
 **Two edits took 6.920 s against 42.301 s for ordinary GCC, a 6.11× speedup.**
 The initial build cost an extra 4.459 s. With setup and both edits the
-total was 32.531 s against 63.454 s, a 1.95× speedup. This is one sample
-per revision of one object file on one machine. [По-русски](#по-русски)
+total was 32.531 s against 63.454 s, a 1.95× speedup. Repeating these
+same two revisions in both orders gave 6.14× on warm builds. All runs
+cover one object file on one machine. [По-русски](#по-русски)
 
 The input was Qt Creator 16.0.1 `src/plugins/lua/bindings/settings.cpp`,
 GCC 16.2 on Linux x86-64, `-O0`, without a precompiled header. A is the
@@ -46,6 +47,61 @@ The paused compiler reported 1,691,668 KiB resident before A. Keeping
 the process and the 135,217,823-byte snapshot for a single file limits
 how many files can use this method simultaneously. Physical memory usage
 of all processes and speed on a complete project are separate questions.
+
+### The same revisions in both orders
+
+The [second trial](../../results/eh-repeat-amd64.json) used a fresh A
+and compiled B, C, C, B from it. These are **two distinct revisions,
+each measured twice**. In each pair the candidate ran first once and
+the fresh control ran first once. No timings from the previous trial
+enter this table.
+
+| Revision | First to run | Candidate, s | Fresh GCC, s |
+|---|---|---:|---:|
+| B | Candidate | 3.452 | 21.213 |
+| C | Fresh GCC | 3.461 | 21.164 |
+| C | Candidate | 3.441 | 21.130 |
+| B | Fresh GCC | 3.435 | 21.151 |
+| Four warm builds | | **13.789** | **84.658** |
+| Setup including A | | 25.557 | 21.182 |
+| Entire cycle | | **39.346** | **105.840** |
+
+The warm speed ratio was 6.14×. Including the one-time setup gave 2.69×.
+The complete validation session took 246.799 s. Every run required
+fresh controls, including a separate assembly comparison. The time
+spent on those independent controls is outside the candidate timings.
+The public audit used the saved controls, so its `rerun` field is zero.
+To take both orders, pass `--rounds 2` to the trial script.
+
+### Eight and nine changed lines
+
+In a [separate run](../../results/batch-amd64.json) on the same x86-64
+host, B inverted eight string comparisons in a single function.
+C included those same eight changes and a change to a loop in a second
+function. Both warm builds started from A. Each changed comparison
+had its own C++ and GIMPLE checks.
+
+| Revision | Functions changed | Candidate, s | Fresh GCC, s |
+|---|---:|---:|---:|
+| A with setup | | 25.673 | 21.124 |
+| B, eight lines | 1 | 3.281 | 21.152 |
+| C, nine lines | 2 | 3.431 | 21.176 |
+| Both warm builds | | **6.711** | **42.328** |
+| Entire cycle | | **32.385** | **63.452** |
+
+The two warm builds together were 6.31× faster. Including setup gave
+1.96×. The full validation session took 158.922 s. Candidate times exclude
+the independent GCC runs for object, assembly and dependency comparison.
+These two builds cover nine distinct lines in one translation unit.
+They give no estimate for nine separate saves or nine different files.
+
+For B the compiler processed 566 functions in order, regenerated 649 more
+and skipped 29,491. For C the corresponding counts were 901, 635 and 29,170.
+The separate executable smoke test accepted the eight changes in one
+function. It forced a fresh compile for changes crossing two functions
+and for a separate overload of `operator!=`. All three executables returned
+the expected values. To reproduce the batch, add `--bool-batch` to smoke
+and `--bool-line 101 --bool-count 8` to the exception tracking trial below.
 
 ### Overlapping assembly and verification
 
@@ -226,7 +282,9 @@ The verifier checks the SHA-256 and arithmetic of the reports for
 [a saved parser](../../results/prefix-amd64.json),
 [the equality edit](../../results/bool-amd64.json),
 [overlapping checks](../../results/stream-amd64.json) and
-[exception tracking](../../results/eh-amd64.json). The public files contain
+[exception tracking](../../results/eh-amd64.json), including
+[both orders](../../results/eh-repeat-amd64.json), and the
+[eight-comparison trial](../../results/batch-amd64.json). The public files contain
 no source, objects or compiler output. The private audit checked the saved
 A, regenerated both selectors and checked control receipts. Its
 `rerun = 0` indicates that the audit used the existing fresh controls.
@@ -371,7 +429,8 @@ after an ordinary fallback succeeds. It never licenses reuse.
 **Две правки заняли 6,920 с вместо 42,301 с у обычного GCC. Ускорение
 составило 6,11×.** Первый запуск подорожал на 4,459 с. С учётом подготовки
 и обеих правок весь цикл занял 32,531 с вместо 63,454 с, или 1,95×.
-Это один объектный файл и один замер каждой версии на одной машине.
+При повторе двух тех же редакций в разном порядке получили 6,14×
+на тёплых сборках. Все опыты проведены на одном стенде с одним объектным файлом.
 
 Из Qt Creator 16.0.1 взяли `src/plugins/lua/bindings/settings.cpp`.
 Использовали GCC 16.2 на Linux x86-64, `-O0`, без PCH. A — исходный файл.
@@ -420,8 +479,66 @@ after an ordinary fallback succeeds. It never licenses reuse.
 
 Для повтора собери отдельный образ командой
 `JOBS=2 bash "$d/build" /work /work/angle-next /work/eh --eh-counter`.
-Укажи `image=/work/eh/cc1plus`. К ключам следующего опыта добавь
+Укажи `image=/work/eh/cc1plus`. К ключам опыта с параллельной работой
+ассемблера добавь
 `--eh-counter` и для малого теста, и для основного замера.
+
+### Те же редакции в двух порядках
+
+Во [втором опыте](../../results/eh-repeat-amd64.json) заново собрали A,
+затем из этого состояния по очереди получили B, C, C, B. Это **две
+разные редакции, по два замера каждой**. Для каждой редакции один раз
+первым запускали кандидата, другой раз обычный GCC. В таблицу входят
+только замеры второго опыта.
+
+| Редакция | Кто шёл первым | Кандидат, с | Обычный GCC, с |
+|---|---|---:|---:|
+| B | Кандидат | 3,452 | 21,213 |
+| C | Обычный GCC | 3,461 | 21,164 |
+| C | Кандидат | 3,441 | 21,130 |
+| B | Обычный GCC | 3,435 | 21,151 |
+| Четыре тёплые сборки | | **13,789** | **84,658** |
+| Подготовка с A | | 25,557 | 21,182 |
+| Весь цикл | | **39,346** | **105,840** |
+
+Тёплые сборки ускорились в 6,14 раза. С разовой подготовкой получилось
+2,69 раза. Весь сеанс проверки занял 246,799 с. Для каждого замера
+обязательны свежие контрольные сборки, включая отдельную проверку
+ассемблера. Их длительность не входит во время кандидата. При выгрузке
+чисел использованы уже полученные результаты сверки, поэтому параметр
+`rerun` равен нулю. Чтобы проверить оба порядка, добавь к основной
+команде замера `--rounds 2`.
+
+### Изменения в восьми и девяти строках
+
+В [отдельном опыте](../../results/batch-amd64.json) на том же стенде x86-64
+для B поменяли восемь сравнений строк с `==` на `!=` в одной функции.
+В C сохранили те же восемь правок и изменили условие цикла во второй
+функции. Обе редакции собирали из состояния A. Каждое сравнение отдельно
+проверяли в C++ и во внутреннем представлении GCC, GIMPLE.
+
+| Редакция | Затронуто функций | Кандидат, с | Обычный GCC, с |
+|---|---:|---:|---:|
+| A с подготовкой | | 25,673 | 21,124 |
+| B, восемь строк | 1 | 3,281 | 21,152 |
+| C, девять строк | 2 | 3,431 | 21,176 |
+| Две тёплые сборки | | **6,711** | **42,328** |
+| Весь цикл | | **32,385** | **63,452** |
+
+На двух тёплых сборках вместе получили ускорение в 6,31 раза. С подготовкой
+вышло 1,96 раза. Весь сеанс проверки занял 158,922 с. Во время кандидата
+не входят независимые запуски GCC для сверки объекта, ассемблера и
+зависимостей. Две сборки покрывают девять разных строк в одной единице
+трансляции. По этому опыту нельзя оценить девять отдельных сохранений
+или изменения в девяти файлах.
+
+Для B компилятор по порядку прошёл 566 функций, заново сгенерировал
+ещё 649 и пропустил 29 491. Для C эти числа составили 901, 635 и 29 170.
+В малом тесте с запуском программ восемь замен в одной функции прошли
+отбор. Для сравнений в двух функциях и отдельной перегрузки `operator!=`
+понадобилась полная пересборка. Все три программы вернули ожидаемые
+значения. Для повтора добавь `--bool-batch` к малому тесту и
+`--bool-line 101 --bool-count 8` к замеру с учётом исключений.
 
 ### Параллельная работа ассемблера и проверок
 

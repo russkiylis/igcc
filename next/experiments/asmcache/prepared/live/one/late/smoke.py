@@ -8,7 +8,7 @@ import sys
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 
-from trial import locations, ordinary
+from trial import locations, rebuild
 from session import Parser, Catalog, c, p, r, live, build, read, require
 from driver import Job
 from snapshot import checked, inspect
@@ -112,7 +112,7 @@ def case(work, image, kind, eh_counter, prefix_probe, bool_calls=False, parallel
             except ValueError:
                 require((work/"result").is_file() and (work/"result").stat().st_size == 0,
                         "unexpected reason for refusing the overload")
-                _, direct = ordinary(job, after)
+                direct, _ = rebuild(job, after)
                 execute(job, direct.obj, 27)
                 return 0
             raise ValueError("accepted independent inequality overload")
@@ -120,7 +120,7 @@ def case(work, image, kind, eh_counter, prefix_probe, bool_calls=False, parallel
             try:
                 parser.catalog.select(after, len(index))
             except ValueError:
-                _, direct = ordinary(job, after)
+                direct, _ = rebuild(job, after)
                 execute(job, direct.obj, 13)
                 return 0
             raise ValueError("stale-caller guard failed")

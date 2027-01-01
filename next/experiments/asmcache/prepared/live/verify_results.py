@@ -19,8 +19,12 @@ STREAM = DEFAULT.with_name("stream-amd64.json")
 STREAM_PIN = "b848ea53373783edc10f268af03461dee22c864f8ca55268ac6c88ef44c881d2"
 EH = DEFAULT.with_name("eh-amd64.json")
 EH_PIN = "a06ca1ba28ac089a77056c341cbd6247078b0d35efdf7e8968aaf5086949f87c"
+EH_REPEAT = DEFAULT.with_name("eh-repeat-amd64.json")
+EH_REPEAT_PIN = "84cde71284bb9f47e43757fb2c6afb8a04d9adb81d0d8377dda8afc85c0cc674"
+BATCH = DEFAULT.with_name("batch-amd64.json")
+BATCH_PIN = "83333592e33e6df0216f5e967ea8bceb2f56b6cfad388eb7158e604edfac31a8"
 PUBLISHED = {DEFAULT: PIN, LATE: LATE_PIN, PREFIX: PREFIX_PIN, BOOLEAN: BOOLEAN_PIN,
-             STREAM: STREAM_PIN, EH: EH_PIN}
+             STREAM: STREAM_PIN, EH: EH_PIN, EH_REPEAT: EH_REPEAT_PIN, BATCH: BATCH_PIN}
 BASE = set("""kind fresh frames controls events tokens plan_bytes assembly_bytes state_bytes
               parent_kib fast_scan overlap parse_ns plugin_ns initial_ns initial_direct_ns
               initial_compile_ns initial_assemble_ns initial_save_ns derive_ns setup_ns setup_extra_ns
@@ -256,7 +260,10 @@ def main():
         data = load(path, pin)
         for i, item in enumerate(data["reports"], 1):
             print("post_ipa", item.get("post_ipa", 0), "prefix_probe", item.get("prefix_probe", 0),
-                  "boolean_sites", item.get("boolean_sites", 0), "run", i, "edits", len(item["rows"]),
+                  "boolean_sites", item.get("boolean_sites", 0), "run", i,
+                  "warm_compilations", len(item["rows"]),
+                  "distinct_revisions", len({row["edits"] for row in item["rows"]}),
+                  "max_changed_sites", max(row["edits"] for row in item["rows"]),
                   "warm_saved_ns", item["warm_saved_ns"], "net_saved_ns", item["net_saved_ns"],
                   "rerun", data["rerun"])
 

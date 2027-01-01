@@ -54,6 +54,21 @@ class Numeric(TestCase):
             with self.assertRaises(ValueError, msg=key):
                 verifier.verify(changed)
 
+    def test_exception_counter_both_orders(self):
+        data = verifier.load(verifier.EH_REPEAT, verifier.EH_REPEAT_PIN)
+        item, = data["reports"]
+        self.assertEqual(item["controls"], 5)
+        self.assertEqual((item["candidate_ns"], item["direct_ns"]), (39345543295, 105840224763))
+        self.assertEqual((item["warm_ns"], item["warm_direct_ns"]), (13788730193, 84657841547))
+        self.assertEqual((item["setup_ns"], item["validation_wall_ns"]), (25556813102, 246798684916))
+        self.assertEqual([r["edits"] for r in item["rows"]], [1, 2, 2, 1])
+        self.assertEqual([r["control_first"] for r in item["rows"]], [0, 1, 0, 1])
+        for key, value in (("control_first", 1), ("edits", 1), ("retained", 1)):
+            bad = deepcopy(data)
+            bad["reports"][0]["rows"][2][key] = value
+            with self.assertRaises(ValueError, msg=key):
+                verifier.verify(bad)
+
     def test_public_after_ipa(self):
         data = verifier.load(verifier.LATE, verifier.LATE_PIN)
         item, = data["reports"]
@@ -171,6 +186,21 @@ class Numeric(TestCase):
             item["boolean_count"] = count
             with self.assertRaises(ValueError):
                 verifier.verify(data)
+
+    def test_public_batch(self):
+        data = verifier.load(verifier.BATCH, verifier.BATCH_PIN)
+        item, = data["reports"]
+        self.assertEqual((item["boolean_line"], item["boolean_count"], item["boolean_sites"]), (101, 8, 53))
+        self.assertEqual((item["setup_ns"], item["validation_wall_ns"]), (25673362246, 158922380464))
+        self.assertEqual((item["candidate_ns"], item["direct_ns"]), (32384698201, 63451850939))
+        self.assertEqual((item["warm_ns"], item["warm_direct_ns"]), (6711335955, 42327623267))
+        self.assertEqual([(r["sites"], r["functions"], r["through"], r["retained"], r["skipped"])
+                          for r in item["rows"]], [(8, 1, 566, 649, 29491), (9, 2, 901, 635, 29170)])
+        for key, value in (("sites", 17), ("functions", 1), ("functions", 9), ("edits", 8), ("gaps", 30140)):
+            bad = deepcopy(data)
+            bad["reports"][0]["rows"][1][key] = value
+            with self.assertRaises(ValueError, msg=key):
+                verifier.verify(bad)
 
     def test_public_equalities(self):
         data = verifier.load(verifier.BOOLEAN, verifier.BOOLEAN_PIN)

@@ -28,14 +28,20 @@ def locations(exc):
     return result
 
 
-def ordinary(job, source):
-    """Discard every partial result. Rebuild in a fresh, ordinary compiler."""
-    start = now()
+def rebuild(job, source):
+    """Discard partial results and return the complete object and assembly."""
     r.reset(job)
     job.write(source)
     control, assembly = r.ordinary(job)
     require(read(job.source) == source and r.include_paths(job, control.deps) == r.headers(job)[0]
             and assembly and b"incomplete igcc experiment output" not in assembly, "bad fallback")
+    return control, assembly
+
+
+def ordinary(job, source):
+    """Keep only summary numbers and assembly for the refusal analysis."""
+    start = now()
+    control, assembly = rebuild(job, source)
     return dict(direct_ns=control.elapsed, fallback_check_ns=now()-start-control.elapsed,
                 object_bytes=len(control.obj), asm_bytes=len(assembly)), assembly
 
