@@ -95,6 +95,9 @@ the independent GCC runs for object, assembly and dependency comparison.
 These two builds cover nine distinct lines in one translation unit.
 They give no estimate for nine separate saves or nine different files.
 
+The [indexed GNU assembler trial](../QT_MANY.md) uses the same two edits
+to measure assembly separately. The two timings overlap in this pipeline.
+
 For B the compiler processed 566 functions in order, regenerated 649 more
 and skipped 29,491. For C the corresponding counts were 901, 635 and 29,170.
 The separate executable smoke test accepted the eight changes in one
@@ -531,6 +534,10 @@ after an ordinary fallback succeeds. It never licenses reuse.
 зависимостей. Две сборки покрывают девять разных строк в одной единице
 трансляции. По этому опыту нельзя оценить девять отдельных сохранений
 или изменения в девяти файлах.
+
+В [отдельном опыте с индексом для GNU as](../QT_MANY.md#по-русски)
+на тех же правках измерили время ассемблирования. Здесь ассемблер
+и компилятор уже работают параллельно.
 
 Для B компилятор по порядку прошёл 566 функций, заново сгенерировал
 ещё 649 и пропустил 29 491. Для C эти числа составили 901, 635 и 29 170.
