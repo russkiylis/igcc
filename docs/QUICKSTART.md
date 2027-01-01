@@ -120,7 +120,7 @@ On our [Qt graph](../releases/0.4.0/github/README.md#выбор-цели-ninja),
 
 On **Debian 13 amd64** with **igcc 0.5.0 exp2**, pilot3 can speed up large C++ files by spending less time on repeated expression lookups and garbage collection. [Check timings and memory use](../next/experiments/leafpilot/results/). Use an independent profile for this test. Choosing the pilot3 C++ driver bypasses the edits2 driver.
 
-Download the pilot3 package and matching checksum to `~/Downloads`. You can [extract the package without installing it](../next/experiments/leafpilot/addon/#try-it-without-installation) or install it alongside igcc.
+Download the [pilot3 package and matching checksum](https://github.com/russkiylis/igcc/releases/tag/v0.5.1-pilot3) to `~/Downloads`. You can [extract the package without installing it](../next/experiments/leafpilot/addon/#try-it-without-installation) or install it alongside igcc.
 
 ~~~sh
 (
@@ -579,7 +579,7 @@ igcc-run ./out/igcc-check/hello
 
 На **Debian 13 amd64** с **igcc 0.5.0 exp2** можно попробовать pilot3. При обработке больших файлов C++ он экономит время на повторном поиске выражений и очистке памяти. [Сколько времени и памяти потребовалось](../next/experiments/leafpilot/results/#по-русски). Заведи отдельный профиль сборки. При выборе драйвера C++ из pilot3 драйвер edits2 для этого языка не используется.
 
-Скачай пакет pilot3 и файл с его контрольной суммой в `~/Downloads`. Пакет можно [распаковать без установки](../next/experiments/leafpilot/addon/#try-it-without-installation) или установить рядом с igcc.
+Скачай [пакет pilot3 и файл с его контрольной суммой](https://github.com/russkiylis/igcc/releases/tag/v0.5.1-pilot3) в `~/Downloads`. Пакет можно [распаковать без установки](../next/experiments/leafpilot/addon/#try-it-without-installation) или установить рядом с igcc.
 
 ~~~sh
 (
