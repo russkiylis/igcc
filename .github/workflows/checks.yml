@@ -210,6 +210,10 @@ jobs:
           python3 -B -Werror -m unittest discover -s next/experiments/qtscreen
           bash -n next/experiments/shortwalk/build
           python3 -B -Werror -m unittest discover -s next/experiments/shortwalk
+          bash -n next/experiments/pathmiss/build
+          python3 -B -Werror -m unittest discover -s next/experiments/pathmiss
+          python3 -B -Werror next/experiments/pathmiss/check_paths.py --help
+          python3 -B -Werror next/experiments/pathmiss/preprocess.py --help
           bash -n next/experiments/scopewalk/build
           python3 -B -Werror -m unittest discover -s next/experiments/scopewalk
           bash -n next/experiments/bindingcounts/build

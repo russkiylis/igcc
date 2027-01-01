@@ -44,7 +44,7 @@ with extra cross-checks in the audit image.
 
 On nine Qt Creator translation units, switching the implementation inside
 one optimized executable yielded a median trial/control ratio of **0.993138**
-for elapsed time and **0.993253** for CPU time in 36 pairs (seed 162240).
+for elapsed time and **0.993253** for CPU time in [36 pairs](linux-ab.json) (seed 162240).
 The trial won 36 elapsed and 35 CPU comparisons. Median elapsed ratios by
 order were 0.993064 for AB and 0.993160 for BA. The block ratios were
 0.994768 elapsed and 0.994671 CPU. This compares two paths in one program.
@@ -156,7 +156,7 @@ to exercise the local set under sanitizers.
 собственную память.
 
 На Linux x86-64 при переключении внутри одного бинарника новая ветка
-оказалась быстрее по времени во всех 36 парах. Медиана выигрыша составила
+оказалась быстрее по времени во [всех 36 парах](linux-ab.json). Медиана выигрыша составила
 0,69% по времени и 0,67% по CPU. Для отдельно собранных бинарников нужен
 свой замер.
 
