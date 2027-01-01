@@ -116,7 +116,7 @@ In your own project replace `hello` with the name before the first colon. With a
 
 On our [Qt graph](../releases/0.4.0/github/README.md#выбор-цели-ninja), asking for two example programs saved another 0.95 s across three igcc edits. GCC and Clang also benefited. This is a build setting. Keep the target identical on both sides of a compiler comparison.
 
-### Try a faster C++ frontend
+### Try the pilot3 compiler
 
 On **Debian 13 amd64** with **igcc 0.5.0 exp2**, pilot3 can speed up large C++ files by spending less time on repeated expression lookups and garbage collection. [Check timings and memory use](../next/experiments/leafpilot/results/). Use an independent profile for this test. Choosing the pilot3 C++ driver bypasses the edits2 driver.
 
@@ -575,7 +575,7 @@ igcc-run ./out/igcc-check/hello
 
 На [нашем примере с Qt](../releases/0.4.0/github/README.md#выбор-цели-ninja) выбор двух программ сэкономил ещё 0,95 с в сумме трёх правок на igcc. GCC и Clang тоже получили выигрыш. Это эффект настройки сборки. При сравнении компиляторов указывай одну и ту же цель с обеих сторон.
 
-### Как попробовать другой компилятор C++
+### Как попробовать pilot3
 
 На **Debian 13 amd64** с **igcc 0.5.0 exp2** можно попробовать pilot3. При обработке больших файлов C++ он экономит время на повторном поиске выражений и очистке памяти. [Сколько времени и памяти потребовалось](../next/experiments/leafpilot/results/#по-русски). Заведи отдельный профиль сборки. При выборе драйвера C++ из pilot3 драйвер edits2 для этого языка не используется.
 
