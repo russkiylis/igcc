@@ -355,6 +355,12 @@ jobs:
           bash -n next/experiments/editcache/build
           bash -n next/experiments/editcache/package
           python3 -B -Werror -m unittest discover -s next/experiments/editcache
+          bash -n next/experiments/leafpilot/build
+          bash -n next/experiments/leafpilot/addon/rebuild
+          bash -n next/experiments/leafpilot/pair/build
+          bash -n next/experiments/leafpilot/init/build
+          python3 -B -Werror -m unittest discover -s next/experiments/leafpilot
+          python3 -B -Werror next/experiments/leafpilot/results/measurements.py
           bash -n next/experiments/search/build
           python3 -B next/experiments/search/test_search.py
           python3 -B next/experiments/search/verify_search.py

@@ -1,0 +1,39 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Run from the extracted source archive. Never modify the installed compiler.
+set -euo pipefail
+umask 077
+export LC_ALL=C JOBS=${JOBS:-2} PYTHONDONTWRITEBYTECODE=1
+cd "$(dirname "$(realpath "$0")")"
+[[ $EUID -ne 0 && ( $JOBS == 1 || $JOBS == 2 ) ]]
+sha256sum --quiet -c SHA256SUMS
+work=$(realpath -m "${IGCC_PILOT_WORK:-$PWD/build}")
+[[ $work =~ ^/[[:alnum:]_./-]+$ && ! -e $work && ! -L $work ]]
+read -r variant revision layout < pilot.conf
+[[ $revision =~ ^[1-9][0-9]{0,5}$ ]]
+e="$PWD/next/experiments"
+p="$e/leafpilot"
+case $variant in
+    leaf) script="$p/build" trial=leaf ;;
+    foldreuse) script="$e/foldreuse/build" trial=lean ;;
+    combined) script="$p/pair/build" trial=combined ;;
+    *) exit 2 ;;
+esac
+case $layout in none|shared|per-image) ;; *) exit 2 ;; esac
+bash next/lab/prepare "$PWD" "$work"
+bash "$script" "$work" "$work/base" base
+bash "$script" "$work" "$work/trial" "$trial"
+kit="$work/kit"
+python3 -B "$p/stage.py" "$work" "$work/base" "$work/trial" "$kit" --variant "$variant"
+if [[ $layout != none ]]; then
+    profile=profiles/pilot/base.fdata
+    args=()
+    if [[ $layout == per-image ]]; then
+        profile=profiles/cc1plus.fdata
+        args=(--replay profiles/pilot)
+    fi
+    python3 -B "$p/bolt.py" "$kit" "$profile" "$work/tuned" "${args[@]}"
+    kit="$work/tuned"
+fi
+python3 -B "$p/addon/package.py" "$kit/leaf" "$work/dist" \
+    --variant "$variant" --revision "$revision"

@@ -1,0 +1,36 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Isolate the modified backend archive, link output and ThinLTO cache.
+set -euo pipefail
+umask 077
+[[ $# == 2 ]] || exit 2
+here=$(dirname "$(realpath "$0")")
+work=$(realpath "$1")
+out=$(realpath -m "$2")
+native="$work/native"
+jobs=${JOBS:-2}
+export LC_ALL=C PYTHONDONTWRITEBYTECODE=1
+unset GCC_EXEC_PREFIX COMPILER_PATH LIBRARY_PATH
+[[ $EUID -ne 0 && $jobs =~ ^([1-9]|1[0-2])$ ]]
+[[ $work =~ ^/[[:alnum:]_./-]+$ && $out =~ ^/[[:alnum:]_./-]+$ ]]
+[[ "$out" != "$native"/* && "$out" != "$work/src-igcc"/* ]]
+[[ ! -e "$2" && ! -L "$2" ]] || exit 2
+test -s "$native/compiler.profdata"
+test -x "$native/optimized/gcc/cc1plus"
+test "$(/usr/lib/igcc/toolchains/16/bin/g++ -dumpmachine)" = x86_64-linux-gnu
+mkdir "$out"
+python3 -B "$here/generate.py" "$work/src-igcc" "$out/toplev.cc"
+export TMPDIR="$out"
+mkdir "$out/thin-cache"
+if test -d "$native/thin-cache"; then
+    cp -a --reflink=auto "$native/thin-cache/." "$out/thin-cache/"
+fi
+flags="-O3 -g0 -march=x86-64 -mtune=generic -fno-semantic-interposition -fprofile-use=$native/compiler.profdata -flto=thin -ffunction-sections -fdata-sections"
+link="-fuse-ld=lld-19 -Wl,--emit-relocs,--threads=$jobs,--thinlto-jobs=$jobs,--thinlto-cache-dir=$out/thin-cache"
+make -C "$native/optimized/gcc" -j"$jobs" -f Makefile -f "$here/../../backend.mk" \
+    -o Makefile -o mddeps.mk DEPFILES= OUT="$out" CC=clang-19 CXX=clang++-19 \
+    CFLAGS="$flags" CXXFLAGS="$flags" LDFLAGS="$link" UNIT=toplev \
+    'ALL_COMPILERFLAGS=$(ALL_CXXFLAGS) $(PICFLAG) $(CFLAGS-toplev.o)' \
+    replace-cxx >"$out/build.log" 2>&1
+test -x "$out/cc1plus"
+(cd "$out" && sha256sum toplev.cc toplev.o cc1plus "$native/compiler.profdata" >binary.sha256)
