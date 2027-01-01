@@ -35,7 +35,7 @@ Separate [direct](results/amd-direct.json) and [preprocessor recheck](results/am
 
 See the [47-unit permissions comparison](featurewide/), [restart with a second Qt flag](featuredates/), [sharing checks](featurebatch/), [linked program](featurelink/) and [parallel rebuilds with 2 or 12 jobs](featureparallel/RESULTS.md). A [CMake and Ninja trial](featureninja/) checks the full dependency graph and verifies a second build does no work. The trials use a private copy of the Qt headers and a frozen input tree.
 
-The [first five preselected edits](featureholdout/RESULTS.md) include a case where every object needed a rebuild. [The C++ group index](featureindex/RESULTS.md) checks 7,533 paths in one pass when restoration is possible. A [separate analysis](featureimpact/replay/) explores selective fallbacks after several inputs change. See the [assembler inputs](featureasm/), [driver checks](featureasmproof/) and [path identity](featurepaths/) for cases that need stronger evidence than an ordinary depfile.
+The [first five preselected edits](featureholdout/RESULTS.md) include a case where every object needed a rebuild. [The C++ group index](featureindex/RESULTS.md) checks 7,533 paths in one pass when restoration is possible. The [selective replay](featureimpact/replay/) now has a [linked test on two simultaneous edits](featuremix/). At two jobs it kept 40 objects and brought a 29.63 s build down to 6.74 s. See the [assembler inputs](featureasm/), [driver checks](featureasmproof/) and [path identity](featurepaths/) for cases that need stronger evidence than an ordinary depfile.
 
 [Qt feature switches](features/) need extra checks. A seemingly unused macro can change debug information or cause a diagnostic. These checks are outside the timing above.
 
@@ -130,7 +130,7 @@ bash "$e/build" "$WORK" "$TRACE" &&
 
 Отдельные опыты охватывают [все 47 файлов](featurewide/), [перезапуск с другим флагом Qt](featuredates/), [совместную проверку зависимостей](featurebatch/), [сборку программы с линковкой](featurelink/#по-русски) и [параллельную пересборку на 2 и 12 потоках](featureparallel/RESULTS.md#по-русски). В [опыте с CMake и Ninja](featureninja/) проверяем граф зависимостей и пустой повторный запуск. Используем отдельную копию заголовков Qt и неизменяемые в течение замера исходники.
 
-В [пять заранее выбранных изменений](featureholdout/RESULTS.md#по-русски) попала и правка с полным промахом. [Групповой индекс на C++](featureindex/RESULTS.md#по-русски) проверяет 7 533 пути за один проход при попытке восстановления. Отдельно изучаем [несколько изменённых файлов](featureimpact/replay/), [зависимости ассемблера](featureasm/), [проверку его аргументов](featureasmproof/) и [смену пути к файлу](featurepaths/).
+В [пять заранее выбранных изменений](featureholdout/RESULTS.md#по-русски) попала и правка с полным промахом. [Групповой индекс на C++](featureindex/RESULTS.md#по-русски) проверяет 7 533 пути за один проход при попытке восстановления. При [двух одновременных правках](featuremix/#по-русски) удалось сохранить 40 объектов и на двух потоках сократить время с 29,63 до 6,74 с. Отдельно изучаем [файловые зависимости](featureimpact/replay/), [зависимости ассемблера](featureasm/), [проверку его аргументов](featureasmproof/) и [смену пути к файлу](featurepaths/).
 
 [Переключатели функций Qt](features/#русский) требуют отдельных проверок. Макрос, который кажется неиспользованным, может изменить отладочную информацию или вызвать ошибку. Эти проверки в замер не входят.
 
