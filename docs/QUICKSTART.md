@@ -120,7 +120,7 @@ On our [Qt graph](../releases/0.4.0/github/README.md#выбор-цели-ninja),
 
 Use [igcc-edits](../next/experiments/editcache/) on **Debian 13 amd64** with the exp2 package and ccache installed above. It helps most when many files include the header but only a few use the changed code. A cold cache or a change that affects every file can cost time. [Compare both cases](../next/experiments/editcache/results/).
 
-Download the edits2 `.deb` and its `.deb.sha256` from [Releases](https://github.com/russkiylis/igcc/releases) to `~/Downloads`. Install the add-on once.
+Download the edits2 `.deb` and its `.deb.sha256` from [the edits2 release](https://github.com/russkiylis/igcc/releases/tag/v0.5.1-edits2) to `~/Downloads`. Install the add-on once.
 
 ~~~sh
 (
@@ -549,7 +549,7 @@ igcc-run ./out/igcc-check/hello
 
 На **Debian 13 amd64** к установленным выше exp2 и ccache можно добавить [igcc-edits](../next/experiments/editcache/#по-русски). Больше всего это помогает, когда общий заголовок подключают десятки файлов, а исправленную часть используют единицы. Первая сборка и изменения, затронувшие все файлы, могут занять больше времени. [Посмотреть оба случая](../next/experiments/editcache/results/#по-русски).
 
-Скачай из [релизов](https://github.com/russkiylis/igcc/releases) пакет edits2 и соседний файл `.deb.sha256` в `~/Downloads`. Установи дополнение один раз.
+Скачай из [релиза edits2](https://github.com/russkiylis/igcc/releases/tag/v0.5.1-edits2) пакет `.deb` и соседний файл `.deb.sha256` в `~/Downloads`. Установи дополнение один раз.
 
 ~~~sh
 (
