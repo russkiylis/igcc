@@ -24,6 +24,19 @@ line 403. GCC emitted one listing per revision. The two repetitions reverse
 the order of the full and partial assembly. This covers nine distinct
 source lines and two edited listings in a single translation unit.
 
+### Why a faster assembler did not promise a faster rebuild
+
+In [two warm builds](../results/eh-amd64.json), [four repeats](../results/eh-repeat-amd64.json)
+and [two multi-line builds](../results/batch-amd64.json), the existing pipeline
+already finished assembly **29–92 ms before compilation ended**. These were
+eight observations of four revisions. In every row of `reports[0].rows`,
+`compile_ns - checkpoint_ns - launch_ns - assemble_ns` was positive.
+The [timers](../pipeline.py) share a clock. This calculation excludes the
+final join. Shortening assembly alone would save no waiting time on that
+schedule, assuming unchanged compiler timing. Building the index would
+still cost time on A. An end-to-end test is needed if compilation gets
+shorter or several files compete for cores.
+
 ### What the index saves
 
 The [single-loop trial](QT_SECTIONS.md) walked all the symbol and relocation
@@ -101,6 +114,19 @@ The checker accepts five complete JSON lines and writes a new numeric file.
 второй функции. Для каждой редакции GCC выдал один листинг. В двух повторах
 полный и сокращённый проходы запускали в разном порядке. Всего проверили
 девять разных строк и два изменённых листинга одной единицы трансляции.
+
+### Сколько придётся ждать после правки
+
+В [двух тёплых сборках](../results/eh-amd64.json), [четырёх повторах](../results/eh-repeat-amd64.json)
+и [двух сборках с несколькими правками](../results/batch-amd64.json) ассемблер
+уже заканчивал **за 29–92 мс до конца компиляции**. Это восемь замеров
+на четырёх версиях файла. Во всех строках `reports[0].rows` разность
+`compile_ns - checkpoint_ns - launch_ns - assemble_ns` положительна.
+[Время](../pipeline.py) отсчитывалось от одних часов, этап склейки сюда
+не входит. Пока компиляция занимает столько же, ускорение ассемблера
+само по себе не сокращает ожидание. А за подготовку индекса на A
+придётся заплатить. Когда сократим время компиляции или запустим
+несколько файлов одновременно, весь цикл нужно измерить заново.
 
 ### Что даёт индекс
 
