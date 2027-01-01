@@ -1,0 +1,72 @@
+{
+  "audit": {
+    "calls": 725205,
+    "di": 391122,
+    "hits": 476466,
+    "qi": 23035,
+    "si": 62309
+  },
+  "blocks": [
+    {
+      "base": {
+        "cpu_ns": 27302781000,
+        "wall_ns": 30598612208
+      },
+      "order": "AB",
+      "trial": {
+        "cpu_ns": 23955438000,
+        "wall_ns": 25487227042
+      }
+    },
+    {
+      "base": {
+        "cpu_ns": 22802948000,
+        "wall_ns": 25202317167
+      },
+      "order": "BA",
+      "trial": {
+        "cpu_ns": 26377005000,
+        "wall_ns": 28598138417
+      }
+    }
+  ],
+  "flags": [
+    "-quiet",
+    "-std=c++20",
+    "-O0",
+    "-g0",
+    "-fPIC",
+    "-fvisibility=hidden",
+    "-fvisibility-inlines-hidden",
+    "-nostdinc",
+    "-fpreprocessed",
+    "-fdiagnostics-color=never",
+    "-frandom-seed=iramove"
+  ],
+  "images": {
+    "audit": "4de25337b83bd3e8914edafa2fa3600acc47e0c2f9fe2430fd2690ce99faf706",
+    "base": "3e6d9d5df2ea4328e1a59ac2f2a525c74ecf3b46dc200f85ce2d6361dfd1431c"
+  },
+  "input": "4cc082d044f883b48a805f36820890bd5bb6ebcad9009aa492da574c8dc58e08",
+  "products": {
+    "assembly": "13ac0af417e3ffce8e7449d79801609bae6f408d3c7ade8152043ac85cb80128",
+    "diagnostic_bytes": 7981753,
+    "diagnostics": "d4cc26170755a52440f02b75d21eea1db5380152498b8e92d0255e9ef2c7235d"
+  },
+  "rounds": 2,
+  "switched": true,
+  "trial_over_base": {
+    "cpu_ns": {
+      "AB": 0.8773991924119379,
+      "BA": 1.1567366201948976,
+      "faster": 1,
+      "median": 1.0170679063034178
+    },
+    "wall_ns": {
+      "AB": 0.8329536930873084,
+      "BA": 1.1347424217978852,
+      "faster": 1,
+      "median": 0.9838480574425967
+    }
+  }
+}

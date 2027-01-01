@@ -1,0 +1,65 @@
+{
+  "audit": null,
+  "blocks": [
+    {
+      "base": {
+        "cpu_ns": 18744018000,
+        "wall_ns": 18749458533
+      },
+      "order": "AB",
+      "trial": {
+        "cpu_ns": 18498345000,
+        "wall_ns": 18503151192
+      }
+    },
+    {
+      "base": {
+        "cpu_ns": 18745630000,
+        "wall_ns": 18750760536
+      },
+      "order": "BA",
+      "trial": {
+        "cpu_ns": 18507505000,
+        "wall_ns": 18512134346
+      }
+    }
+  ],
+  "flags": [
+    "-quiet",
+    "-std=c++20",
+    "-O0",
+    "-g0",
+    "-fPIC",
+    "-fvisibility=hidden",
+    "-fvisibility-inlines-hidden",
+    "-nostdinc",
+    "-fpreprocessed",
+    "-fdiagnostics-color=never",
+    "-frandom-seed=iramove"
+  ],
+  "images": {
+    "base": "a34e608914f3c31fc0e0f8ff5207ea64d2d631e9645e77f1e7d92bde35ac1edc"
+  },
+  "input": "4cc082d044f883b48a805f36820890bd5bb6ebcad9009aa492da574c8dc58e08",
+  "products": {
+    "assembly": "b008c02804a50182b625c7849b75ac5ae290fae91398ed2f279d9d4fb0d5f381",
+    "diagnostic_bytes": 0,
+    "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "rounds": 2,
+  "switched": true,
+  "trial_over_base": {
+    "cpu_ns": {
+      "AB": 0.986893258425168,
+      "BA": 0.9872970393633076,
+      "faster": 2,
+      "median": 0.9870951488942378
+    },
+    "wall_ns": {
+      "AB": 0.9868632291131775,
+      "BA": 0.9872737860663382,
+      "faster": 2,
+      "median": 0.9870685075897578
+    }
+  }
+}

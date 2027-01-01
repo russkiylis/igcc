@@ -1,0 +1,278 @@
+{
+  "cases": [
+    {
+      "audit": null,
+      "flags": [
+        "-std=gnu++98",
+        "-O0",
+        "-g0",
+        "-m64"
+      ],
+      "products": {
+        "assembly": "05f1d11ccd27001e50e733cc4b5d143ec9abe3fe8d2f893b29fc3091068594da",
+        "diagnostic_bytes": 0,
+        "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "audit": null,
+      "flags": [
+        "-std=c++11",
+        "-O0",
+        "-g3",
+        "-m32",
+        "-mregparm=3"
+      ],
+      "products": {
+        "assembly": "6d904d3907c8ff3fd50eacf0ccbaac467fddee853203a6f0a1e993753abca4fc",
+        "diagnostic_bytes": 0,
+        "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "audit": null,
+      "flags": [
+        "-std=c++14",
+        "-Og",
+        "-g",
+        "-m64",
+        "-mno-mmx"
+      ],
+      "products": {
+        "assembly": "b6aa159c193413d8bc0fa04f8f6f0cfd0d3ab9b1ce3662a7bc9c67184f67ae39",
+        "diagnostic_bytes": 0,
+        "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "audit": null,
+      "flags": [
+        "-std=c++17",
+        "-O2",
+        "-g0",
+        "-m64",
+        "-mno-sse2",
+        "-mno-sse",
+        "-mno-mmx"
+      ],
+      "products": {
+        "assembly": "9c265adf45187371166589a5a8eaf216586356143d5c9dfd43dc06fbb70bd1c3",
+        "diagnostic_bytes": 0,
+        "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "audit": null,
+      "flags": [
+        "-std=gnu++20",
+        "-O0",
+        "-g",
+        "-m32",
+        "-mno-sse",
+        "-mno-mmx"
+      ],
+      "products": {
+        "assembly": "59bac8b9ddfae199f68f8d4d3105302ff654258d960873012d70b836c05a3f6b",
+        "diagnostic_bytes": 0,
+        "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "audit": null,
+      "flags": [
+        "-std=c++20",
+        "-O2",
+        "-g",
+        "-m32",
+        "-mavx2"
+      ],
+      "products": {
+        "assembly": "814999af1457383df2d089195792ce9ff39bc4da93aab55fcd6047f3761ce1f7",
+        "diagnostic_bytes": 0,
+        "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "audit": null,
+      "flags": [
+        "-std=c++23",
+        "-Os",
+        "-g0",
+        "-m64",
+        "-mavx2",
+        "-fira-algorithm=priority"
+      ],
+      "products": {
+        "assembly": "74add0b0c0438c0ec10da34b38be21cef2d58c7c5a1f56b063afe4a1aa61d7f9",
+        "diagnostic_bytes": 0,
+        "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "audit": null,
+      "flags": [
+        "-std=c++26",
+        "-O3",
+        "-g3",
+        "-m64",
+        "-mavx512f",
+        "-mavx512bw",
+        "-mavx512vl"
+      ],
+      "products": {
+        "assembly": "0c9dcd9dbcbe74a3c37a820941d27f9e2f06496a73a7599fc2d2429cdcef2aa3",
+        "diagnostic_bytes": 0,
+        "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "audit": null,
+      "flags": [
+        "-std=c++20",
+        "-O0",
+        "-g0",
+        "-m64",
+        "-mavx512f",
+        "-mavx512dq",
+        "-mavx512vl"
+      ],
+      "products": {
+        "assembly": "05f1d11ccd27001e50e733cc4b5d143ec9abe3fe8d2f893b29fc3091068594da",
+        "diagnostic_bytes": 0,
+        "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "audit": null,
+      "flags": [
+        "-std=c++20",
+        "-O2",
+        "-g",
+        "-m64",
+        "-ffixed-r8",
+        "-ffixed-r9",
+        "-ffixed-r10"
+      ],
+      "products": {
+        "assembly": "f3b86a72daa6c0ab32671bdb4e39e2140b08b9f31ea6d9069f1856ee85e117cc",
+        "diagnostic_bytes": 0,
+        "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "audit": null,
+      "flags": [
+        "-std=c++20",
+        "-O0",
+        "-g",
+        "-m64",
+        "-fchecking=2"
+      ],
+      "products": {
+        "assembly": "8165a0d87570dae06a59a62e81e96b65670468c47e5b15ef171ffb69960e1991",
+        "diagnostic_bytes": 0,
+        "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "audit": null,
+      "flags": [
+        "-std=c++20",
+        "-O0",
+        "-g0",
+        "-mx32"
+      ],
+      "products": {
+        "assembly": "64aea4ac232e69cb30319fdb46933f26911cac11b765e3aca8bca8be03b705a1",
+        "diagnostic_bytes": 0,
+        "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "audit": null,
+      "flags": [
+        "-std=c++20",
+        "-O0",
+        "-g0",
+        "-m64",
+        "-mapxf"
+      ],
+      "products": {
+        "assembly": "658ad625706d412d24b2624e4a764bdb9ac6dc98e4a24e68dac114e6f50de5c6",
+        "diagnostic_bytes": 0,
+        "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "audit": null,
+      "flags": [
+        "-std=c++20",
+        "-O0",
+        "-g0",
+        "-m64",
+        "-mavx10.2"
+      ],
+      "products": {
+        "assembly": "05f1d11ccd27001e50e733cc4b5d143ec9abe3fe8d2f893b29fc3091068594da",
+        "diagnostic_bytes": 0,
+        "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "audit": null,
+      "flags": [
+        "-std=c++20",
+        "-O0",
+        "-g0",
+        "-m64",
+        "-mno-sse",
+        "-mno-sse2",
+        "-mno-mmx"
+      ],
+      "products": {
+        "assembly": "05f1d11ccd27001e50e733cc4b5d143ec9abe3fe8d2f893b29fc3091068594da",
+        "diagnostic_bytes": 0,
+        "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "audit": null,
+      "flags": [
+        "-std=c++20",
+        "-O2",
+        "-g0",
+        "-m64",
+        "-fno-pic",
+        "-ftls-model=local-exec"
+      ],
+      "products": {
+        "assembly": "83017f6505c3006d45758228cd97dd4873cf4efe5c3b793036e76284a2c0c424",
+        "diagnostic_bytes": 0,
+        "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "audit": null,
+      "flags": [
+        "-std=c++20",
+        "-O0",
+        "-g0",
+        "-m64",
+        "-fdump-rtl-ira=cost.dump",
+        "-fdump-noaddr"
+      ],
+      "products": {
+        "assembly": "05f1d11ccd27001e50e733cc4b5d143ec9abe3fe8d2f893b29fc3091068594da",
+        "diagnostic_bytes": 0,
+        "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "ira": "6efb415a9b6b685ae2c59c2a59f278377bc5328aaee404656c96071826b14c2b"
+      }
+    }
+  ],
+  "images": {
+    "0": "1f5c0afcf398ef5970eddd56a7257fab94900da3ecaba9c407579f80748cbb1e",
+    "1": "1f5c0afcf398ef5970eddd56a7257fab94900da3ecaba9c407579f80748cbb1e"
+  },
+  "input": "1453dc86ec63e3c0824d5c9c9b59cd23a7193ac8bc5e9861be7e62fbed2acaeb",
+  "totals": null
+}

@@ -1,0 +1,259 @@
+{
+  "cases": [
+    {
+      "audit": {
+        "calls": 179,
+        "di": 84,
+        "hits": 130,
+        "qi": 14,
+        "si": 32
+      },
+      "flags": [
+        "-std=gnu++98",
+        "-O0",
+        "-g0",
+        "-m64"
+      ],
+      "products": {
+        "assembly": "e87163d4290177e6039c09a88b14b39ae7aa04b230dc7e959ab3ce807892d478",
+        "diagnostic_bytes": 0,
+        "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "audit": {
+        "calls": 197,
+        "di": 22,
+        "hits": 132,
+        "qi": 14,
+        "si": 96
+      },
+      "flags": [
+        "-std=c++11",
+        "-O0",
+        "-g3",
+        "-m32",
+        "-mregparm=3"
+      ],
+      "products": {
+        "assembly": "fedfa513cd9383b90a1f39ce1a35ecc1fdb23becfa46da31c71eb5b4f146f59d",
+        "diagnostic_bytes": 0,
+        "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "audit": {
+        "calls": 146,
+        "di": 60,
+        "hits": 96,
+        "qi": 13,
+        "si": 23
+      },
+      "flags": [
+        "-std=c++14",
+        "-Og",
+        "-g",
+        "-m64",
+        "-mno-mmx"
+      ],
+      "products": {
+        "assembly": "3cd4af19f491cf09d1f13c52142469354acd1abf2f30032f661a6920431b6723",
+        "diagnostic_bytes": 0,
+        "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "audit": {
+        "calls": 120,
+        "di": 48,
+        "hits": 77,
+        "qi": 10,
+        "si": 19
+      },
+      "flags": [
+        "-std=c++17",
+        "-O2",
+        "-g0",
+        "-m64",
+        "-mno-sse2",
+        "-mno-sse",
+        "-mno-mmx"
+      ],
+      "products": {
+        "assembly": "7d201cc586edcd6e6e44c26694ea46fa767bb8cd7cc445feb4820a3049286faf",
+        "diagnostic_bytes": 0,
+        "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "audit": {
+        "calls": 180,
+        "di": 17,
+        "hits": 101,
+        "qi": 12,
+        "si": 72
+      },
+      "flags": [
+        "-std=gnu++20",
+        "-O0",
+        "-g",
+        "-m32",
+        "-mno-sse",
+        "-mno-mmx"
+      ],
+      "products": {
+        "assembly": "675831677602a24c1ef7da5511b5954aab4048dab450991d782acd51a8fc2247",
+        "diagnostic_bytes": 0,
+        "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "audit": {
+        "calls": 160,
+        "di": 12,
+        "hits": 67,
+        "qi": 11,
+        "si": 44
+      },
+      "flags": [
+        "-std=c++20",
+        "-O2",
+        "-g",
+        "-m32",
+        "-mavx2"
+      ],
+      "products": {
+        "assembly": "e1b01c82d1a1d9df0facb33735d68b73b948024486cfaea6b64f8c04df70d69d",
+        "diagnostic_bytes": 0,
+        "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "audit": {
+        "calls": 120,
+        "di": 48,
+        "hits": 77,
+        "qi": 10,
+        "si": 19
+      },
+      "flags": [
+        "-std=c++23",
+        "-Os",
+        "-g0",
+        "-m64",
+        "-mavx2",
+        "-fira-algorithm=priority"
+      ],
+      "products": {
+        "assembly": "1eb747051f0d17db4b37059fd1d1608ed129a96db55d81d58ea97fb94ada4452",
+        "diagnostic_bytes": 0,
+        "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "audit": {
+        "calls": 120,
+        "di": 48,
+        "hits": 77,
+        "qi": 10,
+        "si": 19
+      },
+      "flags": [
+        "-std=c++26",
+        "-O3",
+        "-g3",
+        "-m64",
+        "-mavx512f",
+        "-mavx512bw",
+        "-mavx512vl"
+      ],
+      "products": {
+        "assembly": "3618c226cca67badeee3e49b74a3d2969e2b48ff91c1826064b9d63e6b149ffd",
+        "diagnostic_bytes": 0,
+        "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "audit": {
+        "calls": 179,
+        "di": 84,
+        "hits": 130,
+        "qi": 14,
+        "si": 32
+      },
+      "flags": [
+        "-std=c++20",
+        "-O0",
+        "-g0",
+        "-m64",
+        "-mavx512f",
+        "-mavx512dq",
+        "-mavx512vl"
+      ],
+      "products": {
+        "assembly": "e87163d4290177e6039c09a88b14b39ae7aa04b230dc7e959ab3ce807892d478",
+        "diagnostic_bytes": 0,
+        "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "audit": {
+        "calls": 120,
+        "di": 48,
+        "hits": 77,
+        "qi": 10,
+        "si": 19
+      },
+      "flags": [
+        "-std=c++20",
+        "-O2",
+        "-g",
+        "-m64",
+        "-ffixed-r8",
+        "-ffixed-r9",
+        "-ffixed-r10"
+      ],
+      "products": {
+        "assembly": "d254a0b4ba03581b015edc8b80a37e3f93fadb50ec56df7e05900214b4f99195",
+        "diagnostic_bytes": 0,
+        "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "audit": {
+        "calls": 179,
+        "di": 0,
+        "hits": 0,
+        "qi": 0,
+        "si": 0
+      },
+      "flags": [
+        "-std=c++20",
+        "-O0",
+        "-g",
+        "-m64",
+        "-fchecking=2"
+      ],
+      "products": {
+        "assembly": "0b3bf8c6b90e140f3b6f1dbb6987534dc72730b48249bbf2ef72580cae58d658",
+        "diagnostic_bytes": 0,
+        "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    }
+  ],
+  "images": {
+    "0": "3e6d9d5df2ea4328e1a59ac2f2a525c74ecf3b46dc200f85ce2d6361dfd1431c",
+    "1": "3e6d9d5df2ea4328e1a59ac2f2a525c74ecf3b46dc200f85ce2d6361dfd1431c",
+    "audit": "4de25337b83bd3e8914edafa2fa3600acc47e0c2f9fe2430fd2690ce99faf706",
+    "base": "e6a4bb481e6bdf7dc54ed6da28bb5e3fedfdcad270db2237ecff121daff95ba8",
+    "trial": "dec41f42cd26949ff1bdcf2016279d9f684a5f0b3e8f88fa5f5b617f1ea2b851"
+  },
+  "input": "aa88508ddb9dff94b42abba1b8cb00647ab705d547914430496b8f85f3057a40",
+  "totals": {
+    "calls": 1700,
+    "di": 471,
+    "hits": 964,
+    "qi": 118,
+    "si": 375
+  }
+}

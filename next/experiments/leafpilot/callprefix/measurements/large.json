@@ -1,0 +1,74 @@
+{
+  "audit": {
+    "calls": 219407,
+    "changed": 1121,
+    "enabled": 218084,
+    "matched": 218084,
+    "restored": 361281,
+    "skipped": 17618713,
+    "unchanged": 216963
+  },
+  "blocks": [
+    {
+      "base": {
+        "cpu_ns": 27450119000,
+        "wall_ns": 30778698250
+      },
+      "order": "AB",
+      "trial": {
+        "cpu_ns": 27884858000,
+        "wall_ns": 31072581916
+      }
+    },
+    {
+      "base": {
+        "cpu_ns": 23025124000,
+        "wall_ns": 24093396292
+      },
+      "order": "BA",
+      "trial": {
+        "cpu_ns": 23636847000,
+        "wall_ns": 25217867167
+      }
+    }
+  ],
+  "flags": [
+    "-quiet",
+    "-std=c++20",
+    "-O0",
+    "-g0",
+    "-fPIC",
+    "-fvisibility=hidden",
+    "-fvisibility-inlines-hidden",
+    "-nostdinc",
+    "-fpreprocessed",
+    "-fdiagnostics-color=never",
+    "-frandom-seed=iramove"
+  ],
+  "images": {
+    "audit": "bd01a9ee8fe2d28f7cb9ffbc0de836393c63e853a25f7e62438ec34ecc073363",
+    "base": "e59afd5be3ea2af08212d75b7fdfa8052de5658faa7d8f2a8ca87ebee03328c0"
+  },
+  "input": "4cc082d044f883b48a805f36820890bd5bb6ebcad9009aa492da574c8dc58e08",
+  "products": {
+    "assembly": "13ac0af417e3ffce8e7449d79801609bae6f408d3c7ade8152043ac85cb80128",
+    "diagnostic_bytes": 7981753,
+    "diagnostics": "d4cc26170755a52440f02b75d21eea1db5380152498b8e92d0255e9ef2c7235d"
+  },
+  "rounds": 2,
+  "switched": true,
+  "trial_over_base": {
+    "cpu_ns": {
+      "AB": 1.01583741768114,
+      "BA": 1.0265676310798586,
+      "faster": 0,
+      "median": 1.0212025243804992
+    },
+    "wall_ns": {
+      "AB": 1.0095482812045178,
+      "BA": 1.0466713310722977,
+      "faster": 0,
+      "median": 1.0281098061384077
+    }
+  }
+}
