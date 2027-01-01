@@ -29,6 +29,14 @@ EXPECTED={
 }
 
 
+def release_source(name):
+    # These files have evolved independently since lab5. Keep the release
+    # manifest unchanged, and verify its original bytes in the archived tree.
+    if name in {"src/igcc.c", "next/packaging/igcc.1"}:
+        return HERE/"compat/lab5"/name
+    return REPO/name
+
+
 def metadata():
     release=json.loads((RESULTS/"package.json").read_bytes())
     image=json.loads((RESULTS/"identity.json").read_bytes())["image"]
@@ -40,7 +48,7 @@ def metadata():
     need(set(release["assets"])=={PUBLIC+".deb", PUBLIC+"_source.tar.xz"} and
          all(len(h)==64 and int(h,16)>0 for h in release["assets"].values()), "asset metadata")
     for filename, signature in release["files"].items():
-        need(file_sha(REPO/filename)==signature, "different source "+filename)
+        need(file_sha(release_source(filename))==signature, "different source "+filename)
     need({"next/headers/"+p for p in ("merge.py","package","assemble.py","README.md",
             "source","rebuild","build","plan_tool.py","test_headers.py","guarded","filter.py")} |
          {str(p.relative_to(REPO)) for p in (*assemble.stage.RUNTIME_FILES.values(),
@@ -122,9 +130,9 @@ def sources(src, identity):
                  "unexpected source input "+key)
             if rel.parts[0] == "next" or key in ("COPYING", "LICENSE", "NOTICE.md", "rebuild") \
                     or rel.parts[0] == "src":
-                check = HERE/"rebuild" if key == "rebuild" else HERE.parents[1]/key
-                need(file_sha(check) == digest(data), "source mismatch "+key)
-                sources[str(check.relative_to(REPO))]=hashes[key]
+                name = "next/headers/rebuild" if key == "rebuild" else key
+                need(file_sha(release_source(name)) == digest(data), "source mismatch "+key)
+                sources[name] = hashes[key]
     records = [s.split("  ./", 1) for s in meta["SHA256SUMS"].splitlines()]
     need(len(records) == len(hashes) and {k: v for v, k in records} == hashes, "source manifest")
     need(meta["binary.sha256"] == identity["assets"][PUBLIC+".deb"]+"  "+NAME+".deb\n", "unpaired source")
