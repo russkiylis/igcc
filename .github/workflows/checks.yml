@@ -256,6 +256,7 @@ jobs:
           python3 -B -Werror -m unittest discover -s next/experiments/asmcache/prepared/live/one
           python3 -B -Werror -m unittest discover -s next/experiments/asmcache/prepared/live/one/late
           python3 -B -Werror next/experiments/asmcache/prepared/live/verify_results.py
+          python3 -B -Werror next/experiments/asmcache/prepared/live/one/check_sections.py
           bash -n next/experiments/asmcache/prepared/live/one/build
           bash -n next/experiments/unshare/build
           bash -n next/experiments/exprstack/build

@@ -17,6 +17,10 @@ checked two revisions with eight and nine changed lines. Together they
 took 6.711 s against 42.328 s. The earlier results below use a saved
 parser and rerun interprocedural analysis.
 
+The [separate GNU assembler trial](one/QT_SECTIONS.md) measures reuse
+after GCC has emitted its listing. The assembler already overlaps other
+work in the late experiment, so the two gains cannot be multiplied.
+
 **31.835 s for the two edits, 42.254 s for ordinary GCC.** In the second
 run below, overlapping the assembler, searching for literal prefixes and
 keeping A in memory cut elapsed time by 24.7% (1.33×). Including the first
@@ -294,6 +298,11 @@ time before the first function motivated the [later checkpoint](one/late/).
 проверили две редакции с изменениями в восьми и девяти строках. Вместе
 они заняли 6,711 с вместо 42,328 с. Ниже описана ранняя версия, в которой
 межпроцедурный анализ выполняется заново.
+
+В [отдельном опыте с GNU as](one/QT_SECTIONS.md#по-русски) проверили,
+сколько работы можно сохранить после генерации листинга. В позднем
+опыте ассемблер уже работает параллельно с компилятором, поэтому
+перемножать эти ускорения нельзя.
 
 Первый последовательный опыт включал свежие контрольные сборки каждого
 варианта. Парсер запустился за 1,380 с. Это время уже входит в A.
