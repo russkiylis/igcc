@@ -31,6 +31,14 @@ class Queue(unittest.TestCase):
         # A byte-identical definition in a different file is not a review.
         self.assertEqual(analyze([unit],record,{item("plain",path="gcc/a.cc")})["total"]["reviewed"],0)
 
+    def test_driver_allocator_is_not_cc1plus(self):
+        stub=item("ggc_internal_alloc_",path="gcc/ggc-none.cc")
+        record={"assignments":[],"candidates":{stub[3]:[stub]}}
+        sample={"name":"one","counts":{stub[3]:24,"[outside]":0}}
+        r=analyze([sample],record,{stub})
+        self.assertEqual(r["work"],[])
+        self.assertEqual(r["total"],dict(total=24,outside=0,linked=0,reviewed=0))
+
     def test_zero_assignment(self):
         line=b"CPP_OPTION (pfile, warning) = 0;"
         row=item("CPP_OPTION",body=line)
@@ -44,8 +52,8 @@ class Queue(unittest.TestCase):
         document=json.loads(gzip.decompress(RECORD.read_bytes()))
         check(document)
         result=analyze(profile(),document,set())
-        self.assertEqual(result["total"],dict(total=19745,linked=10019,outside=2054,reviewed=0))
-        self.assertEqual(len(result["work"]),938)
+        self.assertEqual(result["total"],dict(total=19745,linked=9995,outside=2054,reviewed=0))
+        self.assertEqual(len(result["work"]),937)
         self.assertEqual(len(document["assignments"]),782)
         self.assertEqual(document["unique"],112218)
         self.assertEqual(result["work"][0]["samples"],518)

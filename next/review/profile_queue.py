@@ -99,6 +99,11 @@ def analyze(units,record,reviewed):
         if len(keys)!=1 or len(choices)!=1:
             continue
         item=tuple(choices[0])
+        # The sampled cc1plus links ggc-page.o. Its allocation function
+        # has two conditional spellings, but our unpreprocessed index only
+        # finds the underscored spelling in the driver's ggc-none.cc stub.
+        if item[0]=="gcc/ggc-none.cc":
+            continue
         if item[4]=="0" and item not in skipped:
             by_label[keys[0]]=item
     counts=Counter()

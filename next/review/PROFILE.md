@@ -22,7 +22,9 @@ python3 -B next/review/profile_queue.py --json > queue.json
 
 Only an unqualified identifier with one spelling in the profile and one candidate in the index can match. A parse flag, ambiguous overload, class qualifier, clone suffix or template name keeps it out. These are name-based leads. Inlining can move work into a different symbol. A note counts only for the exact path, lines, identifier, parser flag and body digest. An identical fragment elsewhere remains separate.
 
-This yields 938 candidate names accounting for 10,019 samples. Of the rest, 2,054 were recorded outside the profiled symbols. At 935 manual reviews, 65 of the 938 names had notes, accounting for 3,074 samples. That does not measure time saved, percentage of GCC implemented or percentage of a whole project reviewed.
+This leaves **937 candidate names accounting for 9,995 samples**. Another 2,054 samples fell outside the profiled symbols. An earlier queue had 938 names and 10,019 samples. We excluded 24 observations of `ggc_internal_alloc_`. GCC 16.2's `gcc/Makefile.in` puts `ggc-none.o` into the driver (line 1318) and `ggc-page.o` into the compiler (line 1415). The profile covers `cc1plus`. The index found the driver's stub but missed the compiler's [conditional definition](../../compiler/exp2/gcc/ggc-page.cc#L1381-L1393) under that spelling. We leave the samples unassigned. The raw profile and definition index are unchanged.
+
+At the original snapshot with 935 reviews, 65 candidate names had notes, covering 3,074 samples. This only helps select what to inspect next. It does not measure time saved.
 
 ### Why we keep the raw count separate
 
@@ -39,7 +41,7 @@ python3 -B next/review/test_profile_queue.py
 
 **Сразу два способа выбрать следующую функцию для ревью.** Первая команда выше показывает, где накопилось больше всего наблюдений. С `--equal` считаем долю внутри каждого файла, затем берём среднее по семи входам. Это важно, потому что один крупный файл дал 9 031 из 19 745 наблюдений. При равных весах на первое место вышел разбор выражений C++, а по общему числу наблюдений лидировал повторный анализ машинных инструкций.
 
-По имени получилось однозначно сопоставить 938 кандидатов, на них пришлось 10 019 наблюдений. В момент, когда в журнале было 935 записей, 65 из этих кандидатов уже имели заметки. На них пришлось 3 074 наблюдения. Это ориентир для выбора работы. Встраивание функций меняет распределение времени по именам. По этим цифрам нельзя оценивать выигрыш в скорости.
+Сейчас однозначно сопоставлены 937 кандидатов и 9 995 наблюдений. В прежней очереди было 938 имён и 10 019 наблюдений. Из неё исключили 24 попадания в `ggc_internal_alloc_`. В профиле измеряли `cc1plus`, а индекс под этим именем нашёл только реализацию для драйвера в `ggc-none.cc`. В компиляторе подключается `ggc-page.o`. Из-за условной компиляции индекс пропустил [другое написание функции](../../compiler/exp2/gcc/ggc-page.cc#L1381-L1393). Эти 24 наблюдения оставили без привязки. Исходные данные не меняли. Доля просмотренных функций в профиле помогает выбрать следующую задачу. По ней нельзя предсказать ускорение.
 
 **Число 116 788 обозначает фрагменты, выделенные индексатором.** Среди них 112 218 разных последовательностей байтов. Есть 7 087 пометок об ошибках разбора. Отдельно нашли 782 однострочных фрагмента вида `МАКРОС(...) = 0`, у которых индексатор ошибки не заметил. В четырёх местах `libcpp/directives.cc` руками проверили `CPP_OPTION`. Это присваивания поля внутри функции. Такие строки не засчитываем как прочитанные функции. Этот фильтр ловит только один вид подозрительных фрагментов.
 
