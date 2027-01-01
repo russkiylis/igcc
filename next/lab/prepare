@@ -12,7 +12,7 @@ bundle=$(realpath "$1")
 work=$(realpath -m "$2")
 jobs=${JOBS:-2}
 test "$EUID" -ne 0
-[[ $jobs == 1 || $jobs == 2 ]]
+[[ $jobs =~ ^([1-9]|1[0-2])$ ]]
 [[ $work =~ ^/[[:alnum:]_./-]+$ ]]
 test "$(gcc-14 -dumpmachine)" = x86_64-linux-gnu
 test "$(/usr/lib/igcc/toolchains/16/bin/g++ -dumpfullversion)" = 16.2.0

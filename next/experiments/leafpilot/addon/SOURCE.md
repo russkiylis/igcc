@@ -36,7 +36,7 @@ and compared against every staged file.
   `exp2-rebuild`, `exp2-build-info`, `exp2-binary.sha256` and `versions.txt`
   describe the original base build.
 - `next/lab/prepare` builds the native GCC tree. The pilot includes the
-  exact source generators for lookup, folding and the combined frontend,
+  exact generators for lookup, folding, the combined frontend and deferred collection,
   plus driver staging, package checks and the BOLT recipe.
 - `profiles/` holds the base execution and layout profiles. A post-link
   kit adds `profiles/pilot/base.fdata` and `profiles/pilot/leaf.fdata`.
@@ -60,6 +60,8 @@ user and enough space for a GCC build. From the extracted root run
 sha256sum --quiet -c SHA256SUMS
 JOBS=2 bash rebuild
 ```
+
+For the `defer` recipe the default is two parallel jobs. Set `JOBS` from 1 to 12 to match the memory available for the GCC build. This variable affects the build of the compiler itself. It does not set the parallelism of future projects.
 
 A fresh `build/` is created. Set `IGCC_PILOT_WORK` to use another new
 directory. The script prepares the compiler, regenerates the matched
@@ -114,6 +116,7 @@ deb, а стадия BOLT для тестового фронтенда проп�
 воспроизведения. Для сборки нужен Debian amd64 с установленным igcc exp2
 и зависимостями из `next/BUILD.md`. Распакуй архив в путь без пробелов,
 проверь `SHA256SUMS` и запусти `JOBS=2 bash rebuild` от обычного пользователя.
+В варианте `defer` для сборки самого компилятора можно выбрать от 1 до 12 заданий. По умолчанию их два. Параллелизм будущих проектов задаётся отдельно.
 Результат появится в `build/dist`. Расположение папок и версии инструментов
 могут менять байты бинарника. Установка и публикация не выполняются.
 

@@ -16,7 +16,12 @@ For a foldreuse kit, for example, run the following from this directory.
 python3 -B package.py "$kit/leaf" "$out" --variant foldreuse --revision 1
 ```
 
-The variant check accepts `leaf`, `foldreuse` and `combined`. Use a fresh
+The variant check accepts `leaf`, `foldreuse`, `combined` and `defer`.
+The [collection experiment](../../heap/defer/) keeps lean expression folding
+in both frontends and changes the collector in the candidate only. It can
+use more memory on systems that report sufficient headroom. Both explicit
+GGC parameters and limited environments retain ordinary collection.
+Use a fresh
 revision for each different package. The builder verifies the images and
 shared library dependencies, calls `dpkg-deb`, extracts the result, checks
 the exact file list, permissions and hashes, and compares the extracted

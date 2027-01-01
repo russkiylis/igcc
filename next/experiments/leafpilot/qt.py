@@ -17,16 +17,12 @@ import sys
 from tempfile import TemporaryDirectory
 from time import monotonic_ns
 
-from stage import DRIVER, SIDES, digest, need, query, variant_of, verify
+from stage import DRIVER, EXP2, SIDES, digest, need, query, variant_of, verify
 
 REGIONS = Path(__file__).resolve().parents[1] / "regions"
 sys.path[:0] = [str(REGIONS / "featureninja"), str(REGIONS / "featureimpact/native")]
 import ninja_graph as g
 import members
-
-# From igcc_0.5.0~exp2_amd64.deb. The installed driver is the packaged g++ itself.
-EXP2 = {"cxx": "2e62b9ecc46f9b11defb5c8aa32aaa11ddfef058d840f1ff02c6532a78bbd3c9",
-        "cc1plus": "ab9964d15bd4456932677cda84ece4db71acb7e898d151610fdbc2aab0d1413c"}
 
 
 def selected(a):

@@ -23,9 +23,12 @@ BASE = "b4425842b9987be18ff9e380de6674cded10fb2bb2d7cb34255a7ee0dfe06f28"
 EPOCH = 1750000000
 EXPERIMENTS = Path("next/experiments")
 EXTRA = ("frontend.inc", "specializations/trial.mk", "seen/visit.py", "seen/terminal.inc",
-         "foldreuse/build", "foldreuse/generate.py", "foldreuse/rows.inc")
+         "foldreuse/build", "foldreuse/generate.py", "foldreuse/rows.inc",
+         "heap/defer/build", "heap/defer/generate.py", "heap/defer/budget.inc",
+         "heap/defer/gate.inc", "heap/defer/probe.inc")
 PILOT = ("build", "generate.py", "guard.inc", "stage.py", "smoke.py", "bolt.py",
-         "pair/build", "pair/trial.mk", "addon/package.py", "addon/README.md",
+         "pair/build", "pair/trial.mk", "slots/generate.py", "slots/trial.mk",
+         "addon/package.py", "addon/README.md",
          "addon/rebuild", "addon/source.py", "addon/SOURCE.md")
 
 

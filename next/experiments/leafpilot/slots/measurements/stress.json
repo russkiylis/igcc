@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "images": [
+    "265e51dc930f4258cdf90640a6aab5cb45f9473a60bbbd5cd6f5b3fc135c4c39",
+    "4665188d8b5d64efdf95253155841a24a9baf3da6a2aa4c3ac32d0e4f48866f0"
+  ],
+  "source": "83b1fceab18380efdbb7e5da96c62545086bf4ae2794a7e9be1d07f36fc506bd",
+  "flags": [
+    "-nostdinc",
+    "-std=gnu++20",
+    "-frandom-seed=pilot",
+    "-fdiagnostics-color=never",
+    "--param=ggc-min-expand=10",
+    "--param=ggc-min-heapsize=256"
+  ],
+  "cases": [
+    {
+      "flags": [
+        "-O0",
+        "-g"
+      ],
+      "unit.s": "a6f9a890f9bd268dd76e214eb27f02cf9669e308ce10137e75432dcd88e8ce3c",
+      "unit.d": "2ee9f7215fb2ec5bc060605d525dc5386c4ac11309938c2afc6fafe854b7b608"
+    },
+    {
+      "flags": [
+        "-O2"
+      ],
+      "unit.s": "e0cb8ee328cdf7ccd518e2a20afa45a2a3762efc0d9209b1500ea6b6f16b3596",
+      "unit.d": "2ee9f7215fb2ec5bc060605d525dc5386c4ac11309938c2afc6fafe854b7b608"
+    },
+    {
+      "flags": [
+        "-O2",
+        "-g3",
+        "-gdwarf-5"
+      ],
+      "unit.s": "ff257c6118a4f12686f5a27ec44f409517c27daf46f73a1f018a805ed6898c85",
+      "unit.d": "2ee9f7215fb2ec5bc060605d525dc5386c4ac11309938c2afc6fafe854b7b608"
+    },
+    {
+      "flags": [
+        "-O0",
+        "-gdwarf-4",
+        "-g",
+        "-fchecking=2"
+      ],
+      "unit.s": "ff0b76dffaeef564445ffe9eed8fd6b1db7460f5a03b647e94df793b3cf9ac71",
+      "unit.d": "2ee9f7215fb2ec5bc060605d525dc5386c4ac11309938c2afc6fafe854b7b608"
+    },
+    {
+      "flags": [
+        "-O2",
+        "-fsanitize=undefined"
+      ],
+      "unit.s": "7ae9d3446c4b76cb7bbca1df5d5456e3c00251730bf9ccfef632d192e9727625",
+      "unit.d": "2ee9f7215fb2ec5bc060605d525dc5386c4ac11309938c2afc6fafe854b7b608"
+    }
+  ],
+  "traces": [
+    {
+      "unit.s": "cd6b04cd192def707276bce9608ca24d994807781be54197f268029c664dc388",
+      "unit.d": "2ee9f7215fb2ec5bc060605d525dc5386c4ac11309938c2afc6fafe854b7b608",
+      "collections": 24,
+      "heap_rows": "86887e7199882352ff47387f8ccfa213baeab955693665f3cf3a7f4b7021144a"
+    },
+    {
+      "unit.s": "cd6b04cd192def707276bce9608ca24d994807781be54197f268029c664dc388",
+      "unit.d": "2ee9f7215fb2ec5bc060605d525dc5386c4ac11309938c2afc6fafe854b7b608",
+      "collections": 24,
+      "heap_rows": "86887e7199882352ff47387f8ccfa213baeab955693665f3cf3a7f4b7021144a"
+    }
+  ]
+}

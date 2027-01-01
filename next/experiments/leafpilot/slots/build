@@ -1,0 +1,51 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# A matched pair always includes the same lean folding implementation.
+set -euo pipefail
+umask 077
+[[ $# == 3 ]] || exit 2
+case "$3" in base|plain|trial|slot|grouped) ;; *) exit 2 ;; esac
+here=$(dirname "$(realpath "$0")")
+work=$(realpath "$1")
+out=$(realpath -m "$2")
+native="$work/native"
+prefix=/usr/lib/igcc/toolchains/16
+jobs=${JOBS:-2}
+export LC_ALL=C PYTHONDONTWRITEBYTECODE=1
+unset GCC_EXEC_PREFIX COMPILER_PATH LIBRARY_PATH IGCC_TEST_FOLDREUSE
+[[ $EUID -ne 0 && $jobs =~ ^([1-9]|1[0-2])$ ]]
+[[ $work =~ ^/[[:alnum:]_./-]+$ && $out =~ ^/[[:alnum:]_./-]+$ ]]
+[[ "$out" != "$native"/* && "$out" != "$work/src-igcc"/* ]]
+[[ ! -e "$2" && ! -L "$2" ]] || exit 2
+test -s "$native/compiler.profdata"
+test -x "$native/optimized/gcc/cc1plus"
+test "$("$prefix/bin/g++" -dumpmachine)" = x86_64-linux-gnu
+test "$("$prefix/bin/g++" -dumpfullversion)" = 16.2.0
+mkdir "$out"
+python3 -B "$here/generate.py" "$work/src-igcc" "$out" "$3"
+IGCC_FOLDREUSE_BUILD_MODE=lean python3 -B "$here/../../foldreuse/generate.py" \
+    "$work/src-igcc" "$out/cp-gimplify.cc"
+test "$(tail -n +2 "$out/cp-gimplify.cc" | sha256sum | cut -d' ' -f1)" = \
+    2483386d6d2e66f2c68d00d5cb35ba647b49af8e4551e18c0e22d2aad0f0a1ef
+tmp=$(mktemp -d "$out/.work-XXXXXXXX")
+trap 'rm -rf -- "$tmp"' EXIT
+export TMPDIR="$tmp"
+mkdir "$tmp/thin-cache"
+if test -d "$native/thin-cache"; then
+    cp -a --reflink=auto "$native/thin-cache/." "$tmp/thin-cache/"
+fi
+flags="-O3 -g0 -march=x86-64 -mtune=generic -fno-semantic-interposition -fprofile-use=$native/compiler.profdata -flto=thin -ffunction-sections -fdata-sections"
+link="-fuse-ld=lld-19 -Wl,--emit-relocs,--threads=$jobs,--thinlto-jobs=$jobs,--thinlto-cache-dir=$tmp/thin-cache"
+common=(-j"$jobs" -f Makefile -f "$here/trial.mk" -o Makefile -o mddeps.mk DEPFILES=
+        OUT="$out" PILOT_TMP="$tmp" CC=clang-19 CXX=clang++-19 CFLAGS="$flags" CXXFLAGS="$flags" LDFLAGS="$link")
+make -C "$native/optimized/gcc" "${common[@]}" igcc-slots >"$out/build.log" 2>&1 || {
+    grep -m6 -E 'error:|undefined symbol|undefined reference' "$out/build.log" | cut -c1-220 || true
+    tail -5 "$out/build.log" | cut -c1-220
+    exit 1
+}
+printf '#!/bin/sh\nexec %s/bin/g++ -B%s/ "$@"\n' "$prefix" "$out" >"$out/cxx"
+chmod 700 "$out/cxx"
+test "$("$out/cxx" -print-prog-name=cc1plus)" = "$out/cc1plus"
+printf '%s\n' "$3" > "$out/mode"
+(cd "$out" && sha256sum mode cp-gimplify.cc cp-gimplify.o ggc-page.cc ggc-page.o \
+    ggc-common.cc ggc-common.o cc1plus cxx "$native/compiler.profdata" | tee binary.sha256)

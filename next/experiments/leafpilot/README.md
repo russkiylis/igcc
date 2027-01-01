@@ -119,6 +119,11 @@ variant=foldreuse
 bash pair/build "$work" "$run/base" base
 bash pair/build "$work" "$run/trial" combined
 variant=combined
+
+# Identical folding, ordinary and deferred collection
+bash ../heap/defer/build "$work" "$run/base" base
+bash ../heap/defer/build "$work" "$run/trial" trial
+variant=defer
 ```
 
 [Staging](stage.py) checks the manifests, selected sources, common

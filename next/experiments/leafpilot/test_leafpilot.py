@@ -53,6 +53,20 @@ class Pilot(unittest.TestCase):
             with self.assertRaises(ValueError):
                 stage.variant_of(hashes)
 
+    def test_collector_recipe(self):
+        pair = {k:dict.fromkeys(stage.sources("defer") + ["cc1plus"], digit*64)
+                for k,digit in (("base","1"),("leaf","2"))}
+        for k,mode in (("base",b"base\n"), ("leaf",b"trial\n")):
+            pair[k]["mode"] = sha256(mode).hexdigest()
+            pair[k]["cp-gimplify.cc"] = "3"*64
+        stage.check_pair("defer", pair)
+        for key in ("cc1plus","mode","ggc-page.o","ggc-common.cc","cp-gimplify.cc"):
+            with self.subTest(entry=key), self.assertRaises(ValueError):
+                broken = dict(pair)
+                broken["leaf"] = pair["leaf"].copy()
+                broken["leaf"][key] = "4"*64 if key == "cp-gimplify.cc" else pair["base"][key]
+                stage.check_pair("defer",broken)
+
     def test_installed_control(self):
         import qt
         kit = self.root / "kit"

@@ -3,6 +3,7 @@
 """Check two fresh frontend.inc builds and stage private C++ driver prefixes."""
 from argparse import ArgumentParser
 from hashlib import sha256
+from importlib.util import module_from_spec, spec_from_file_location
 from mmap import mmap, ACCESS_READ
 from pathlib import Path
 import json
@@ -13,11 +14,16 @@ import subprocess
 
 from generate import UNIT, render
 
+# From igcc_0.5.0~exp2_amd64.deb. The installed driver is the packaged g++ itself.
+EXP2 = {"cxx": "2e62b9ecc46f9b11defb5c8aa32aaa11ddfef058d840f1ff02c6532a78bbd3c9",
+        "cc1plus": "ab9964d15bd4456932677cda84ece4db71acb7e898d151610fdbc2aab0d1413c"}
+
 DRIVER = Path("/usr/lib/igcc/toolchains/16/bin/g++")
 ENV = dict(PATH="/usr/bin:/bin", LC_ALL="C", SOURCE_DATE_EPOCH="1750000000")
 SIDES = ("base", "leaf")
 UNITS = {"leaf": ("name-lookup",), "foldreuse": ("cp-gimplify",),
-         "combined": ("name-lookup", "cp-gimplify")}
+         "combined": ("name-lookup", "cp-gimplify"),
+         "defer": ("cp-gimplify", "ggc-page", "ggc-common")}
 BOLT = {"pre_bolt", "fdata", "prior", "bolt", "training"}
 FOLD_ORIGINAL = "579b5c69700abe1f667834457ef18456842237485532da1645227d4a27fc5b44"
 FOLD_LEAN = "2483386d6d2e66f2c68d00d5cb35ba647b49af8e4551e18c0e22d2aad0f0a1ef"
@@ -49,7 +55,8 @@ def digest(path, elf=False):
 
 
 def sources(variant):
-    return [unit + suffix for unit in UNITS[variant] for suffix in (".cc", ".o")]
+    labels = ["mode"] if variant == "defer" else []
+    return labels + [unit + suffix for unit in UNITS[variant] for suffix in (".cc", ".o")]
 
 
 def variant_of(hashes):
@@ -74,6 +81,21 @@ def check_source(root, folder, unit, base):
              "wrong folding source")
 
 
+def check_defer(root, folder, side):
+    # Keep folding identical in the two images. Both reuse the verified lean source.
+    check_source(root, folder, "cp-gimplify", False)
+    mode = {"base":"base", "leaf":"trial"}[side]
+    need((folder/"mode").read_bytes() == (mode+"\n").encode(), "different collector mode")
+    file = Path(__file__).resolve().parents[1] / "heap/defer/generate.py"
+    spec = spec_from_file_location("defer_source", file)
+    generator = module_from_spec(spec)
+    spec.loader.exec_module(generator)
+    units = generator.render(root,mode)
+    need(set(units) == {"ggc-page","ggc-common"}, "unexpected memory sources")
+    for name, text in units.items():
+        need((folder/(name+".cc")).read_bytes() == text.encode(), "wrong collector source")
+
+
 def image(work, folder, side, variant):
     private(folder)
     entries = sources(variant) + ["cc1plus", "cxx", str(work / "native/compiler.profdata")]
@@ -85,8 +107,11 @@ def image(work, folder, side, variant):
         need(sep and name == path and re.fullmatch("[a-f0-9]{64}", expected), "wrong manifest entry")
         need(digest(folder / name, name == "cc1plus") == expected, "build checksum mismatch")
         hashes[Path(name).name] = expected
-    for unit in UNITS[variant]:
-        check_source(work / "src-igcc", folder, unit, side == "base")
+    if variant == "defer":
+        check_defer(work / "src-igcc", folder, side)
+    else:
+        for unit in UNITS[variant]:
+            check_source(work / "src-igcc", folder, unit, side == "base")
     return hashes
 
 
@@ -121,6 +146,19 @@ def query(driver, flag):
     return p.stdout.strip()
 
 
+def check_pair(variant, hashes):
+    if variant == "defer":
+        for side, title in (("base", b"base\n"), ("leaf", b"trial\n")):
+            need(hashes[side]["mode"] == sha256(title).hexdigest(), "wrong collector mode")
+    for key in (*sources(variant), "cc1plus"):
+        if variant == "defer" and key in ("cp-gimplify.cc", "cp-gimplify.o"):
+            # Object files may record different build paths, even for the same source.
+            if key.endswith(".cc"):
+                need(hashes["base"][key] == hashes["leaf"][key], "different folding inputs")
+            continue
+        need(hashes["base"][key] != hashes["leaf"][key], "identical pilot images")
+
+
 def verify(kit):
     private(kit)
     hashes = json.loads((kit / "manifest.json").read_text())
@@ -146,8 +184,7 @@ def verify(kit):
                  "unexpected BOLT metadata")
             if meta["training"] == "shared":
                 need(meta["prior"] == meta["fdata"], "wrong shared BOLT profile")
-    for key in (*sources(variant), "cc1plus"):
-        need(hashes["base"][key] != hashes["leaf"][key], "identical pilot images")
+    check_pair(variant, hashes)
     drivers = {}
     for side in SIDES:
         root = kit / side

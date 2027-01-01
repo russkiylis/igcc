@@ -388,6 +388,10 @@ jobs:
           bash -n next/experiments/heap/defer/build
           python3 -B -Werror next/experiments/heap/defer/controls.py --help
           python3 -B -Werror next/experiments/heap/defer/measurements.py
+          bash -n next/experiments/leafpilot/slots/build
+          python3 -B -Werror next/experiments/leafpilot/slots/test_slots.py
+          python3 -B -Werror next/experiments/leafpilot/slots/check.py --help
+          python3 -B -Werror next/experiments/leafpilot/slots/stress.py --help
           bash -n next/experiments/mark/build
           python3 -B next/experiments/mark/test_mark.py
           python3 -B next/experiments/mark/verify_mark.py
