@@ -1,0 +1,12 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+set -euo pipefail
+if (( $# != 3 )); then
+    echo "usage: bash build WORK OUTPUT {base|paired|lean|audit}" >&2
+    exit 2
+fi
+case "$3" in base|paired|lean|audit) ;; *) exit 2 ;; esac
+export IGCC_FOLDREUSE_BUILD_MODE="$3"
+unset IGCC_TEST_FOLDREUSE
+source "$(dirname "$(realpath "$0")")/../frontend.inc"
+frontend_trial cp-gimplify foldreuse "$1" "$2" foldreuse
