@@ -412,6 +412,8 @@ jobs:
           python3 -B -Werror next/experiments/leafpilot/stackx/compare.py --help
           python3 -B -Werror next/experiments/leafpilot/stackx/make_inputs.py --help
           python3 -B -Werror next/experiments/leafpilot/stackx/postlink.py --help
+          python3 -B -Werror next/experiments/leafpilot/stackx/results/verify.py
+          python3 -B -Werror -m unittest discover -s next/experiments/leafpilot/stackx/results
           bash -n next/experiments/mark/build
           python3 -B next/experiments/mark/test_mark.py
           python3 -B next/experiments/mark/verify_mark.py

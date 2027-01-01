@@ -8,6 +8,8 @@
 | Lua bindings, `gui.cpp` | 10.613 s | 10.121 s | 4.63% | 4.63% |
 | Sum for the two files | 27.662 s | 26.373 s | 4.66% | 4.66% |
 
+[Clean build measurements](results/) include 14 Lua binding files, a linked 47-object Qt target, and direct comparisons with the exp2 and pilot3 releases. The three changes are experimental.
+
 ## What changed
 
 Both states use the pilot3 source changes to [fold C++ expressions](../../foldreuse/) and [defer garbage collection when enough memory is available](../../heap/defer/). They use the same compiler profile and link settings. The control is state 0 of this experiment, built before BOLT. The packaged pilot3 has its own post-link profile.
@@ -79,6 +81,8 @@ python3 -B "$D/postlink.py" check "$work" "$out/base" "$out/trio" "$out/kit" "$o
 ```
 
 ## По-русски
+
+[Замеры чистой сборки](results/#по-русски) охватывают 14 файлов привязок Lua и 47 объектов Qt с линковкой. Есть прямые сравнения с выпущенными пакетами exp2 и pilot3. Три правки остаются экспериментальными.
 
 **На двух больших файлах Qt Creator удалось сэкономить около 1,29 секунды из 27,66.** Для `settings.cpp` время сократилось с 17,049 до 16,251 с, для `gui.cpp` с 10,613 до 10,121 с. Выигрыш по сумме составил 4,66%. Он сохранился в обоих порядках запуска на каждом файле.
 

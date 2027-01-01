@@ -86,6 +86,8 @@ The default driver can use ccache and add `-pipe` for eligible commands. To meas
 
 The package contains a modified build of GNU GCC. Profile-guided optimization, ThinLTO and BOLT optimize the compiler executables. The [six source changes](next/PORTING.md) cover C++ type visibility, x86 target attributes, input scanning, memory management, diagnostics and PCH descriptor handling. Your target CPU and optimization level still come from your own build flags. [Inspect the code review](next/review/) and [run the tests](next/tests/).
 
+[Register allocation experiments](next/experiments/leafpilot/stackx/results/) · Three GCC backend changes saved **2.29%** on 14 Qt Creator files before BOLT and **3.55%** with separate BOLT profiles, compared with controls built the same way. A 47-object build with linking saved **1.22%** at `-O2 -g` against the matched BOLT control. These changes are still experimental.
+
 [Rebuilding after a shared Qt header changes](next/experiments/regions/featurecompare/) · After editing a C++ function and the Qt `datestring` option together, a linked rebuild at `-j2` took **29.64 s with GCC, 10.16 s with ccache and 5.16 s with our selective index**. Three of 47 objects changed. With 12 jobs the same comparison took 9.49, 5.00 and 3.90 s. Recording the index added 2.77 s to the first build at `-j12`. This research prototype requires a frozen project and is separate from the packages.
 
 [Inside the C++ frontend](next/experiments/earlypaired/) · A class lookup shortcut cut median frontend time by 0.58% on three Qt files and 0.37% on [six heavier files](next/experiments/qtscreen/) using a single x86-64 compiler image. [A separate counter run](next/experiments/bindingcounts/) checked all 768,800 predicted misses against the original lookup.
@@ -185,6 +187,8 @@ igcc-run ctest --test-dir build-igcc --output-on-failure
 **[Готовые файлы GCC с нашими изменениями](compiler/#по-русски)** · [Запуск на C](src/igcc.c#L207) · [Типы C++](compiler/exp2/gcc/cp/decl2.cc#L3184) · [Сканер AVX2](compiler/exp2/libcpp/lex.cc#L294) · [Правки парсера](compiler/changes/parser.patch)
 
 В пакете собственная сборка GNU GCC. Профиль выполнения, ThinLTO и BOLT ускоряют программы самого компилятора. [Шесть групп изменений](next/PORTING.md) затрагивают видимость типов C++, атрибуты процессора x86, чтение исходников, работу с памятью, диагностику и закрытие файла PCH. Процессор и уровень оптимизации твоего приложения по-прежнему задаются флагами проекта.
+
+[Опыты с распределением регистров](next/experiments/leafpilot/stackx/results/#по-русски) · На 14 файлах Qt Creator три изменения в GCC сократили время на **2,29%** до BOLT и на **3,55%** с отдельными профилями BOLT. На 47 объектах с линковкой при `-O2 -g` выигрыш с BOLT составил **1,22%**. Для каждого сравнения контрольный компилятор собран тем же способом. Изменения пока экспериментальные.
 
 [Пересборка после правки общего заголовка Qt](next/experiments/regions/featurecompare/#по-русски) · После одновременной правки функции C++ и параметра Qt `datestring` сборка с линковкой на двух задачах заняла **29,64 с у GCC, 10,16 с с ccache и 5,16 с с выборочным индексом**. Изменились три объекта из 47. При 12 задачах получили 9,49, 5,00 и 3,90 с. Первичная запись индекса при `-j12` добавила 2,77 с. Прототип требует фиксированного окружения проекта и пока в пакеты не входит.
 
