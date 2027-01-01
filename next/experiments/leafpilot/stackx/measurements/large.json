@@ -1,0 +1,123 @@
+{
+  "base": "base",
+  "cases": {
+    "gui": {
+      "audit": null,
+      "blocks": [
+        {
+          "base": {
+            "cpu_ns": 10620509000,
+            "wall_ns": 10623264787
+          },
+          "order": "AB",
+          "trial": {
+            "cpu_ns": 10131626000,
+            "wall_ns": 10134147856
+          }
+        },
+        {
+          "base": {
+            "cpu_ns": 10599208000,
+            "wall_ns": 10601938466
+          },
+          "order": "BA",
+          "trial": {
+            "cpu_ns": 10105850000,
+            "wall_ns": 10108671689
+          }
+        }
+      ],
+      "input": "090dd7a0a9bb8b6294b2b60ee831e96b23fb93cf7a237111006dd96b643b13b1",
+      "products": {
+        "assembly": "18ed24fd9af411ce20dd89f58a1c435aa859b80d05ec9d2a6232c25bfeb755f2",
+        "diagnostic_bytes": 0,
+        "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "trial_over_base": {
+        "cpu_ns": {
+          "AB": 0.9539680254496277,
+          "BA": 0.9534533146250173,
+          "faster": 2,
+          "median": 0.9537106700373225
+        },
+        "wall_ns": {
+          "AB": 0.9539579459980564,
+          "BA": 0.9534739068160142,
+          "faster": 2,
+          "median": 0.9537159264070353
+        }
+      }
+    },
+    "settings": {
+      "audit": null,
+      "blocks": [
+        {
+          "base": {
+            "cpu_ns": 17042535000,
+            "wall_ns": 17047893144
+          },
+          "order": "AB",
+          "trial": {
+            "cpu_ns": 16215239000,
+            "wall_ns": 16219552412
+          }
+        },
+        {
+          "base": {
+            "cpu_ns": 17046440000,
+            "wall_ns": 17050675328
+          },
+          "order": "BA",
+          "trial": {
+            "cpu_ns": 16278711000,
+            "wall_ns": 16282799423
+          }
+        }
+      ],
+      "input": "4cc082d044f883b48a805f36820890bd5bb6ebcad9009aa492da574c8dc58e08",
+      "products": {
+        "assembly": "b008c02804a50182b625c7849b75ac5ae290fae91398ed2f279d9d4fb0d5f381",
+        "diagnostic_bytes": 0,
+        "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "trial_over_base": {
+        "cpu_ns": {
+          "AB": 0.9514569868860472,
+          "BA": 0.954962502434526,
+          "faster": 2,
+          "median": 0.9532097446602865
+        },
+        "wall_ns": {
+          "AB": 0.951410961753269,
+          "BA": 0.954965073803322,
+          "faster": 2,
+          "median": 0.9531880177782954
+        }
+      }
+    }
+  },
+  "experiment": "stackx",
+  "flags": [
+    "-quiet",
+    "-std=c++20",
+    "-O0",
+    "-g0",
+    "-fPIC",
+    "-fvisibility=hidden",
+    "-fvisibility-inlines-hidden",
+    "-nostdinc",
+    "-fpreprocessed",
+    "-fdiagnostics-color=never",
+    "-frandom-seed=iramove"
+  ],
+  "images": {
+    "pair": {
+      "mode": "paired",
+      "sha256": "0bdc800d508dffb29093ebf14034a6f04bd9b44245b17c2bd08061a7bc3dd003"
+    }
+  },
+  "rounds": 2,
+  "states": "02",
+  "switched": true,
+  "trial": "trio"
+}

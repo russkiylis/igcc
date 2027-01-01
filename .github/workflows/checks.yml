@@ -400,6 +400,12 @@ jobs:
           python3 -B -Werror -m unittest discover -s next/experiments/leafpilot/callprefix
           bash -n next/experiments/leafpilot/costrow/build
           python3 -B -Werror -m unittest discover -s next/experiments/leafpilot/costrow
+          bash -n next/experiments/leafpilot/stackx/build
+          python3 -B -Werror -m unittest discover -s next/experiments/leafpilot/stackx
+          python3 -B -Werror next/experiments/leafpilot/stackx/report.py
+          python3 -B -Werror next/experiments/leafpilot/stackx/compare.py --help
+          python3 -B -Werror next/experiments/leafpilot/stackx/make_inputs.py --help
+          python3 -B -Werror next/experiments/leafpilot/stackx/postlink.py --help
           bash -n next/experiments/mark/build
           python3 -B next/experiments/mark/test_mark.py
           python3 -B next/experiments/mark/verify_mark.py

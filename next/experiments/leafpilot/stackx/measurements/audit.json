@@ -1,0 +1,1270 @@
+{
+  "cases": [
+    {
+      "audit": {
+        "calls": {
+          "calls": 57,
+          "changed": 1,
+          "enabled": 53,
+          "matched": 53,
+          "restored": 328,
+          "skipped": 4020,
+          "unchanged": 52
+        },
+        "cost": {
+          "calls": 304,
+          "hard_store": 37,
+          "hits": 173,
+          "load": 92,
+          "registers": 17,
+          "store": 27
+        },
+        "ira": {
+          "calls": 366,
+          "di": 189,
+          "hits": 250,
+          "qi": 14,
+          "si": 47
+        }
+      },
+      "flags": [
+        "-std=gnu++98",
+        "-O0",
+        "-g0",
+        "-m64"
+      ],
+      "input": "0be654f3110994576ea16a922da5d92785d27a959fd2153bcdf8c4e0e115abe0",
+      "kind": "plain",
+      "products": {
+        "assembly": "94a30c81f9204ef4d46915467f037868b4d5f8510ac053172e96e0c5e33ae9e5",
+        "diagnostic_bytes": 0,
+        "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "audit": {
+        "calls": {
+          "calls": 58,
+          "changed": 1,
+          "enabled": 51,
+          "matched": 51,
+          "restored": 252,
+          "skipped": 4037,
+          "unchanged": 50
+        },
+        "cost": {
+          "calls": 375,
+          "hard_store": 0,
+          "hits": 132,
+          "load": 80,
+          "registers": 19,
+          "store": 33
+        },
+        "ira": {
+          "calls": 386,
+          "di": 35,
+          "hits": 191,
+          "qi": 12,
+          "si": 144
+        }
+      },
+      "flags": [
+        "-std=c++11",
+        "-O0",
+        "-g3",
+        "-m32"
+      ],
+      "input": "0be654f3110994576ea16a922da5d92785d27a959fd2153bcdf8c4e0e115abe0",
+      "kind": "plain",
+      "products": {
+        "assembly": "b5fe5398bb398cede3e256e9e38383c43a08032a71cdc947d2abfb6d9c834839",
+        "diagnostic_bytes": 0,
+        "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "audit": {
+        "calls": {
+          "calls": 537,
+          "changed": 1,
+          "enabled": 122,
+          "matched": 122,
+          "restored": 672,
+          "skipped": 9588,
+          "unchanged": 121
+        },
+        "cost": {
+          "calls": 186,
+          "hard_store": 0,
+          "hits": 72,
+          "load": 18,
+          "registers": 40,
+          "store": 14
+        },
+        "ira": {
+          "calls": 373,
+          "di": 37,
+          "hits": 218,
+          "qi": 13,
+          "si": 168
+        }
+      },
+      "flags": [
+        "-std=c++14",
+        "-Og",
+        "-g",
+        "-m32",
+        "-mregparm=3"
+      ],
+      "input": "0be654f3110994576ea16a922da5d92785d27a959fd2153bcdf8c4e0e115abe0",
+      "kind": "plain",
+      "products": {
+        "assembly": "e82822b00000e346e1a19ca7b51c2a06af50348d19f264ff3801f8254ef0841a",
+        "diagnostic_bytes": 0,
+        "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "audit": {
+        "calls": {
+          "calls": 780,
+          "changed": 2,
+          "enabled": 141,
+          "matched": 98,
+          "restored": 820,
+          "skipped": 7222,
+          "unchanged": 96
+        },
+        "cost": {
+          "calls": 250,
+          "hard_store": 0,
+          "hits": 35,
+          "load": 13,
+          "registers": 7,
+          "store": 15
+        },
+        "ira": {
+          "calls": 279,
+          "di": 120,
+          "hits": 156,
+          "qi": 10,
+          "si": 26
+        }
+      },
+      "flags": [
+        "-std=c++17",
+        "-O2",
+        "-g0",
+        "-m64",
+        "-foptimize-sibling-calls"
+      ],
+      "input": "0be654f3110994576ea16a922da5d92785d27a959fd2153bcdf8c4e0e115abe0",
+      "kind": "plain",
+      "products": {
+        "assembly": "8f20cb43720e9b78e25222bf9508c9ea492c828056626934be4200a97511889c",
+        "diagnostic_bytes": 0,
+        "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "audit": {
+        "calls": {
+          "calls": 78,
+          "changed": 1,
+          "enabled": 74,
+          "matched": 74,
+          "restored": 328,
+          "skipped": 5754,
+          "unchanged": 73
+        },
+        "cost": {
+          "calls": 330,
+          "hard_store": 38,
+          "hits": 185,
+          "load": 97,
+          "registers": 22,
+          "store": 28
+        },
+        "ira": {
+          "calls": 407,
+          "di": 212,
+          "hits": 276,
+          "qi": 14,
+          "si": 50
+        }
+      },
+      "flags": [
+        "-std=c++20",
+        "-O0",
+        "-g",
+        "-m64",
+        "-fexceptions"
+      ],
+      "input": "60b6361584a0d0b22826c4839e5f70f1b3ceada5182b28d5c38f4356781f0523",
+      "kind": "exception",
+      "products": {
+        "assembly": "1cc4c664e4ac9f9b7b856bc0d31b403d12b0d5e14eecdf3e24b5a70c98093eb2",
+        "diagnostic_bytes": 0,
+        "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "audit": {
+        "calls": {
+          "calls": 1079,
+          "changed": 2,
+          "enabled": 220,
+          "matched": 220,
+          "restored": 756,
+          "skipped": 17779,
+          "unchanged": 218
+        },
+        "cost": {
+          "calls": 628,
+          "hard_store": 0,
+          "hits": 70,
+          "load": 45,
+          "registers": 11,
+          "store": 14
+        },
+        "ira": {
+          "calls": 434,
+          "di": 32,
+          "hits": 159,
+          "qi": 11,
+          "si": 116
+        }
+      },
+      "flags": [
+        "-std=c++23",
+        "-O2",
+        "-g3",
+        "-m32",
+        "-fexceptions"
+      ],
+      "input": "60b6361584a0d0b22826c4839e5f70f1b3ceada5182b28d5c38f4356781f0523",
+      "kind": "exception",
+      "products": {
+        "assembly": "edded927ee6f7914131e06709f069460bf06c2877b0f26d625691633aaa61932",
+        "diagnostic_bytes": 0,
+        "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "audit": {
+        "calls": {
+          "calls": 69,
+          "changed": 1,
+          "enabled": 65,
+          "matched": 65,
+          "restored": 328,
+          "skipped": 5004,
+          "unchanged": 64
+        },
+        "cost": {
+          "calls": 343,
+          "hard_store": 39,
+          "hits": 185,
+          "load": 100,
+          "registers": 19,
+          "store": 27
+        },
+        "ira": {
+          "calls": 416,
+          "di": 215,
+          "hits": 276,
+          "qi": 14,
+          "si": 47
+        }
+      },
+      "flags": [
+        "-std=c++26",
+        "-O0",
+        "-g0",
+        "-m64"
+      ],
+      "input": "ace972745cf43ae4b46f2cf665f2e14d519aa92b3848534e611eaef830281a08",
+      "kind": "target",
+      "products": {
+        "assembly": "81e6ace7cdfec9bee9637f31f52e82f2f736ebd646933d181c9ef3ee1988c1a6",
+        "diagnostic_bytes": 0,
+        "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "audit": {
+        "calls": {
+          "calls": 929,
+          "changed": 2,
+          "enabled": 140,
+          "matched": 109,
+          "restored": 656,
+          "skipped": 8288,
+          "unchanged": 107
+        },
+        "cost": {
+          "calls": 296,
+          "hard_store": 0,
+          "hits": 40,
+          "load": 16,
+          "registers": 6,
+          "store": 18
+        },
+        "ira": {
+          "calls": 307,
+          "di": 135,
+          "hits": 171,
+          "qi": 10,
+          "si": 26
+        }
+      },
+      "flags": [
+        "-std=c++20",
+        "-Os",
+        "-g",
+        "-m64",
+        "-mavx2"
+      ],
+      "input": "ace972745cf43ae4b46f2cf665f2e14d519aa92b3848534e611eaef830281a08",
+      "kind": "target",
+      "products": {
+        "assembly": "9f010649fcdb81b71dd91f1c7ff09fb12b5c5e8d1e01f2c160822a46c0ce417f",
+        "diagnostic_bytes": 0,
+        "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "audit": {
+        "calls": {
+          "calls": 868,
+          "changed": 2,
+          "enabled": 141,
+          "matched": 98,
+          "restored": 810,
+          "skipped": 7134,
+          "unchanged": 96
+        },
+        "cost": {
+          "calls": 250,
+          "hard_store": 0,
+          "hits": 35,
+          "load": 13,
+          "registers": 7,
+          "store": 15
+        },
+        "ira": {
+          "calls": 279,
+          "di": 120,
+          "hits": 156,
+          "qi": 10,
+          "si": 26
+        }
+      },
+      "flags": [
+        "-std=c++20",
+        "-O3",
+        "-g",
+        "-m64",
+        "-ffixed-r9",
+        "-fcall-saved-r10"
+      ],
+      "input": "0be654f3110994576ea16a922da5d92785d27a959fd2153bcdf8c4e0e115abe0",
+      "kind": "plain",
+      "products": {
+        "assembly": "96b5520533943692435cbc42084774ec0a86176e15500b1b204fbdeb583e99fb",
+        "diagnostic_bytes": 0,
+        "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "audit": {
+        "calls": {
+          "calls": 817,
+          "changed": 2,
+          "enabled": 165,
+          "matched": 111,
+          "restored": 902,
+          "skipped": 8207,
+          "unchanged": 109
+        },
+        "cost": {
+          "calls": 250,
+          "hard_store": 0,
+          "hits": 35,
+          "load": 13,
+          "registers": 7,
+          "store": 15
+        },
+        "ira": {
+          "calls": 279,
+          "di": 120,
+          "hits": 156,
+          "qi": 10,
+          "si": 26
+        }
+      },
+      "flags": [
+        "-std=c++20",
+        "-O2",
+        "-g0",
+        "-m64",
+        "-fno-plt",
+        "-fno-omit-frame-pointer"
+      ],
+      "input": "0be654f3110994576ea16a922da5d92785d27a959fd2153bcdf8c4e0e115abe0",
+      "kind": "plain",
+      "products": {
+        "assembly": "2d34b133fbd8c29568a31b80892650da2f147acaf08971b2f5c01f032ec18e4c",
+        "diagnostic_bytes": 0,
+        "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "audit": {
+        "calls": {
+          "calls": 60,
+          "changed": 0,
+          "enabled": 56,
+          "matched": 0,
+          "restored": 0,
+          "skipped": 0,
+          "unchanged": 0
+        },
+        "cost": {
+          "calls": 312,
+          "hard_store": 38,
+          "hits": 177,
+          "load": 94,
+          "registers": 18,
+          "store": 27
+        },
+        "ira": {
+          "calls": 379,
+          "di": 199,
+          "hits": 260,
+          "qi": 14,
+          "si": 47
+        }
+      },
+      "flags": [
+        "-std=gnu++17",
+        "-O0",
+        "-g",
+        "-m64"
+      ],
+      "input": "388b5f27bbfc837eadc04aaa84ab4e3fc61c415d753b4ace999fd9f2fc2ee938",
+      "kind": "global",
+      "products": {
+        "assembly": "86d6a01760508d3c1abb281a8f4786b5571656da31fb2344a1b4a99a75eb4b92",
+        "diagnostic_bytes": 0,
+        "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "audit": {
+        "calls": {
+          "calls": 728,
+          "changed": 0,
+          "enabled": 0,
+          "matched": 0,
+          "restored": 0,
+          "skipped": 0,
+          "unchanged": 0
+        },
+        "cost": {
+          "calls": 304,
+          "hard_store": 0,
+          "hits": 0,
+          "load": 0,
+          "registers": 0,
+          "store": 0
+        },
+        "ira": {
+          "calls": 366,
+          "di": 0,
+          "hits": 0,
+          "qi": 0,
+          "si": 0
+        }
+      },
+      "flags": [
+        "-std=c++20",
+        "-O0",
+        "-g",
+        "-m64",
+        "-fchecking=2"
+      ],
+      "input": "0be654f3110994576ea16a922da5d92785d27a959fd2153bcdf8c4e0e115abe0",
+      "kind": "plain",
+      "products": {
+        "assembly": "f30b1537b4f242e63e0eb509259f9a4201271dfc0b7c05fe91982a5341925939",
+        "diagnostic_bytes": 0,
+        "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "audit": {
+        "calls": {
+          "calls": 57,
+          "changed": 1,
+          "enabled": 53,
+          "matched": 53,
+          "restored": 328,
+          "skipped": 4020,
+          "unchanged": 52
+        },
+        "cost": {
+          "calls": 304,
+          "hard_store": 37,
+          "hits": 173,
+          "load": 92,
+          "registers": 17,
+          "store": 27
+        },
+        "ira": {
+          "calls": 366,
+          "di": 189,
+          "hits": 250,
+          "qi": 14,
+          "si": 47
+        }
+      },
+      "flags": [
+        "-std=gnu++98",
+        "-O0",
+        "-g0",
+        "-m64"
+      ],
+      "input": "0be654f3110994576ea16a922da5d92785d27a959fd2153bcdf8c4e0e115abe0",
+      "kind": "plain",
+      "products": {
+        "assembly": "94a30c81f9204ef4d46915467f037868b4d5f8510ac053172e96e0c5e33ae9e5",
+        "diagnostic_bytes": 0,
+        "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "audit": {
+        "calls": {
+          "calls": 58,
+          "changed": 1,
+          "enabled": 51,
+          "matched": 51,
+          "restored": 336,
+          "skipped": 3953,
+          "unchanged": 50
+        },
+        "cost": {
+          "calls": 326,
+          "hard_store": 36,
+          "hits": 173,
+          "load": 91,
+          "registers": 19,
+          "store": 27
+        },
+        "ira": {
+          "calls": 400,
+          "di": 40,
+          "hits": 266,
+          "qi": 14,
+          "si": 212
+        }
+      },
+      "flags": [
+        "-std=c++11",
+        "-O0",
+        "-g3",
+        "-m32",
+        "-mregparm=3"
+      ],
+      "input": "0be654f3110994576ea16a922da5d92785d27a959fd2153bcdf8c4e0e115abe0",
+      "kind": "plain",
+      "products": {
+        "assembly": "e468e23ea1ad1dc3a46a2d53b8f11e04afcf37e9d520df3f69fa9ee949e5ad2a",
+        "diagnostic_bytes": 0,
+        "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "audit": {
+        "calls": {
+          "calls": 508,
+          "changed": 1,
+          "enabled": 121,
+          "matched": 121,
+          "restored": 656,
+          "skipped": 9271,
+          "unchanged": 120
+        },
+        "cost": {
+          "calls": 163,
+          "hard_store": 0,
+          "hits": 71,
+          "load": 14,
+          "registers": 42,
+          "store": 15
+        },
+        "ira": {
+          "calls": 335,
+          "di": 157,
+          "hits": 204,
+          "qi": 13,
+          "si": 34
+        }
+      },
+      "flags": [
+        "-std=c++14",
+        "-Og",
+        "-g",
+        "-m64",
+        "-mno-mmx"
+      ],
+      "input": "0be654f3110994576ea16a922da5d92785d27a959fd2153bcdf8c4e0e115abe0",
+      "kind": "plain",
+      "products": {
+        "assembly": "fc5f91c00188b999104619bcdc864a713bdbf45e3f57360111f5e1e89dba868f",
+        "diagnostic_bytes": 0,
+        "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "audit": {
+        "calls": {
+          "calls": 780,
+          "changed": 2,
+          "enabled": 141,
+          "matched": 98,
+          "restored": 820,
+          "skipped": 7222,
+          "unchanged": 96
+        },
+        "cost": {
+          "calls": 250,
+          "hard_store": 0,
+          "hits": 35,
+          "load": 13,
+          "registers": 7,
+          "store": 15
+        },
+        "ira": {
+          "calls": 279,
+          "di": 120,
+          "hits": 156,
+          "qi": 10,
+          "si": 26
+        }
+      },
+      "flags": [
+        "-std=c++17",
+        "-O2",
+        "-g0",
+        "-m64",
+        "-mno-sse2",
+        "-mno-sse",
+        "-mno-mmx"
+      ],
+      "input": "0be654f3110994576ea16a922da5d92785d27a959fd2153bcdf8c4e0e115abe0",
+      "kind": "plain",
+      "products": {
+        "assembly": "8f20cb43720e9b78e25222bf9508c9ea492c828056626934be4200a97511889c",
+        "diagnostic_bytes": 0,
+        "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "audit": {
+        "calls": {
+          "calls": 58,
+          "changed": 1,
+          "enabled": 51,
+          "matched": 51,
+          "restored": 252,
+          "skipped": 4037,
+          "unchanged": 50
+        },
+        "cost": {
+          "calls": 375,
+          "hard_store": 0,
+          "hits": 132,
+          "load": 80,
+          "registers": 19,
+          "store": 33
+        },
+        "ira": {
+          "calls": 386,
+          "di": 35,
+          "hits": 191,
+          "qi": 12,
+          "si": 144
+        }
+      },
+      "flags": [
+        "-std=gnu++20",
+        "-O0",
+        "-g",
+        "-m32",
+        "-mno-sse",
+        "-mno-mmx"
+      ],
+      "input": "0be654f3110994576ea16a922da5d92785d27a959fd2153bcdf8c4e0e115abe0",
+      "kind": "plain",
+      "products": {
+        "assembly": "91c8f3bb9ad17e6db2d6619951f9ee79ad0caa7eab29cb9bd1c4ea8b1944b177",
+        "diagnostic_bytes": 0,
+        "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "audit": {
+        "calls": {
+          "calls": 923,
+          "changed": 2,
+          "enabled": 150,
+          "matched": 150,
+          "restored": 756,
+          "skipped": 11859,
+          "unchanged": 148
+        },
+        "cost": {
+          "calls": 564,
+          "hard_store": 0,
+          "hits": 60,
+          "load": 39,
+          "registers": 7,
+          "store": 14
+        },
+        "ira": {
+          "calls": 382,
+          "di": 26,
+          "hits": 134,
+          "qi": 11,
+          "si": 97
+        }
+      },
+      "flags": [
+        "-std=c++20",
+        "-O2",
+        "-g",
+        "-m32",
+        "-mavx2"
+      ],
+      "input": "0be654f3110994576ea16a922da5d92785d27a959fd2153bcdf8c4e0e115abe0",
+      "kind": "plain",
+      "products": {
+        "assembly": "4327f73a1907d2f032490ef95ddca55b6e858833581309cfa21cbf8637401931",
+        "diagnostic_bytes": 0,
+        "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "audit": {
+        "calls": {
+          "calls": 748,
+          "changed": 2,
+          "enabled": 114,
+          "matched": 83,
+          "restored": 656,
+          "skipped": 6156,
+          "unchanged": 81
+        },
+        "cost": {
+          "calls": 272,
+          "hard_store": 0,
+          "hits": 40,
+          "load": 16,
+          "registers": 6,
+          "store": 18
+        },
+        "ira": {
+          "calls": 275,
+          "di": 119,
+          "hits": 155,
+          "qi": 10,
+          "si": 26
+        }
+      },
+      "flags": [
+        "-std=c++23",
+        "-Os",
+        "-g0",
+        "-m64",
+        "-mavx2",
+        "-fira-algorithm=priority"
+      ],
+      "input": "0be654f3110994576ea16a922da5d92785d27a959fd2153bcdf8c4e0e115abe0",
+      "kind": "plain",
+      "products": {
+        "assembly": "befa71f43683959f72404c6a21faa8bd0ee20dcc9267e22ef8b59933281d8b19",
+        "diagnostic_bytes": 0,
+        "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "audit": {
+        "calls": {
+          "calls": 896,
+          "changed": 2,
+          "enabled": 141,
+          "matched": 98,
+          "restored": 820,
+          "skipped": 7222,
+          "unchanged": 96
+        },
+        "cost": {
+          "calls": 250,
+          "hard_store": 0,
+          "hits": 35,
+          "load": 13,
+          "registers": 7,
+          "store": 15
+        },
+        "ira": {
+          "calls": 279,
+          "di": 120,
+          "hits": 156,
+          "qi": 10,
+          "si": 26
+        }
+      },
+      "flags": [
+        "-std=c++26",
+        "-O3",
+        "-g3",
+        "-m64",
+        "-mavx512f",
+        "-mavx512bw",
+        "-mavx512vl"
+      ],
+      "input": "0be654f3110994576ea16a922da5d92785d27a959fd2153bcdf8c4e0e115abe0",
+      "kind": "plain",
+      "products": {
+        "assembly": "759b1ff916a6360325a278c00201e76a864d9444cbdd9aa011de0371af9f7829",
+        "diagnostic_bytes": 0,
+        "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "audit": {
+        "calls": {
+          "calls": 57,
+          "changed": 1,
+          "enabled": 53,
+          "matched": 53,
+          "restored": 328,
+          "skipped": 4020,
+          "unchanged": 52
+        },
+        "cost": {
+          "calls": 304,
+          "hard_store": 37,
+          "hits": 173,
+          "load": 92,
+          "registers": 17,
+          "store": 27
+        },
+        "ira": {
+          "calls": 366,
+          "di": 189,
+          "hits": 250,
+          "qi": 14,
+          "si": 47
+        }
+      },
+      "flags": [
+        "-std=c++20",
+        "-O0",
+        "-g0",
+        "-m64",
+        "-mavx512f",
+        "-mavx512dq",
+        "-mavx512vl"
+      ],
+      "input": "0be654f3110994576ea16a922da5d92785d27a959fd2153bcdf8c4e0e115abe0",
+      "kind": "plain",
+      "products": {
+        "assembly": "8fe09ded647bca8849ee508e4367d93206507efc86a7e0c0fc248e0af538a856",
+        "diagnostic_bytes": 0,
+        "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "audit": {
+        "calls": {
+          "calls": 843,
+          "changed": 2,
+          "enabled": 141,
+          "matched": 98,
+          "restored": 820,
+          "skipped": 7222,
+          "unchanged": 96
+        },
+        "cost": {
+          "calls": 250,
+          "hard_store": 0,
+          "hits": 35,
+          "load": 13,
+          "registers": 7,
+          "store": 15
+        },
+        "ira": {
+          "calls": 279,
+          "di": 120,
+          "hits": 156,
+          "qi": 10,
+          "si": 26
+        }
+      },
+      "flags": [
+        "-std=c++20",
+        "-O2",
+        "-g",
+        "-m64",
+        "-ffixed-r8",
+        "-ffixed-r9",
+        "-ffixed-r10"
+      ],
+      "input": "0be654f3110994576ea16a922da5d92785d27a959fd2153bcdf8c4e0e115abe0",
+      "kind": "plain",
+      "products": {
+        "assembly": "81789da8d071606265cea55574734d68602f3a107fccd03edd231956a3cde267",
+        "diagnostic_bytes": 0,
+        "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "audit": {
+        "calls": {
+          "calls": 728,
+          "changed": 0,
+          "enabled": 0,
+          "matched": 0,
+          "restored": 0,
+          "skipped": 0,
+          "unchanged": 0
+        },
+        "cost": {
+          "calls": 304,
+          "hard_store": 0,
+          "hits": 0,
+          "load": 0,
+          "registers": 0,
+          "store": 0
+        },
+        "ira": {
+          "calls": 366,
+          "di": 0,
+          "hits": 0,
+          "qi": 0,
+          "si": 0
+        }
+      },
+      "flags": [
+        "-std=c++20",
+        "-O0",
+        "-g",
+        "-m64",
+        "-fchecking=2"
+      ],
+      "input": "0be654f3110994576ea16a922da5d92785d27a959fd2153bcdf8c4e0e115abe0",
+      "kind": "plain",
+      "products": {
+        "assembly": "f30b1537b4f242e63e0eb509259f9a4201271dfc0b7c05fe91982a5341925939",
+        "diagnostic_bytes": 0,
+        "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "audit": {
+        "calls": {
+          "calls": 57,
+          "changed": 1,
+          "enabled": 53,
+          "matched": 53,
+          "restored": 82,
+          "skipped": 4266,
+          "unchanged": 52
+        },
+        "cost": {
+          "calls": 335,
+          "hard_store": 17,
+          "hits": 176,
+          "load": 87,
+          "registers": 24,
+          "store": 48
+        },
+        "ira": {
+          "calls": 419,
+          "di": 82,
+          "hits": 274,
+          "qi": 14,
+          "si": 178
+        }
+      },
+      "flags": [
+        "-std=c++20",
+        "-O0",
+        "-g0",
+        "-mx32"
+      ],
+      "input": "7d061ef69993d2f1f9dc3b0dbb7562ef66f822f425bc7181d762d44521e26f07",
+      "kind": "plain",
+      "products": {
+        "assembly": "5bb9fbaa340108b7e22dc97a46cd1498a59914094ffec759476b9108b5a820a2",
+        "diagnostic_bytes": 0,
+        "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "audit": {
+        "calls": {
+          "calls": 57,
+          "changed": 1,
+          "enabled": 53,
+          "matched": 53,
+          "restored": 328,
+          "skipped": 4020,
+          "unchanged": 52
+        },
+        "cost": {
+          "calls": 284,
+          "hard_store": 37,
+          "hits": 153,
+          "load": 72,
+          "registers": 17,
+          "store": 27
+        },
+        "ira": {
+          "calls": 346,
+          "di": 172,
+          "hits": 230,
+          "qi": 14,
+          "si": 44
+        }
+      },
+      "flags": [
+        "-std=c++20",
+        "-O0",
+        "-g0",
+        "-m64",
+        "-mapxf"
+      ],
+      "input": "0be654f3110994576ea16a922da5d92785d27a959fd2153bcdf8c4e0e115abe0",
+      "kind": "plain",
+      "products": {
+        "assembly": "125396b75778c6f56298b74ee10477940e3fd52b75df0e2fbb30a804d1f72066",
+        "diagnostic_bytes": 0,
+        "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "audit": {
+        "calls": {
+          "calls": 57,
+          "changed": 1,
+          "enabled": 53,
+          "matched": 53,
+          "restored": 328,
+          "skipped": 4020,
+          "unchanged": 52
+        },
+        "cost": {
+          "calls": 304,
+          "hard_store": 37,
+          "hits": 173,
+          "load": 92,
+          "registers": 17,
+          "store": 27
+        },
+        "ira": {
+          "calls": 366,
+          "di": 189,
+          "hits": 250,
+          "qi": 14,
+          "si": 47
+        }
+      },
+      "flags": [
+        "-std=c++20",
+        "-O0",
+        "-g0",
+        "-m64",
+        "-mavx10.2"
+      ],
+      "input": "0be654f3110994576ea16a922da5d92785d27a959fd2153bcdf8c4e0e115abe0",
+      "kind": "plain",
+      "products": {
+        "assembly": "8fe09ded647bca8849ee508e4367d93206507efc86a7e0c0fc248e0af538a856",
+        "diagnostic_bytes": 0,
+        "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "audit": {
+        "calls": {
+          "calls": 57,
+          "changed": 1,
+          "enabled": 53,
+          "matched": 53,
+          "restored": 328,
+          "skipped": 4020,
+          "unchanged": 52
+        },
+        "cost": {
+          "calls": 304,
+          "hard_store": 37,
+          "hits": 173,
+          "load": 92,
+          "registers": 17,
+          "store": 27
+        },
+        "ira": {
+          "calls": 366,
+          "di": 189,
+          "hits": 250,
+          "qi": 14,
+          "si": 47
+        }
+      },
+      "flags": [
+        "-std=c++20",
+        "-O0",
+        "-g0",
+        "-m64",
+        "-mno-sse",
+        "-mno-sse2",
+        "-mno-mmx"
+      ],
+      "input": "0be654f3110994576ea16a922da5d92785d27a959fd2153bcdf8c4e0e115abe0",
+      "kind": "plain",
+      "products": {
+        "assembly": "8fe09ded647bca8849ee508e4367d93206507efc86a7e0c0fc248e0af538a856",
+        "diagnostic_bytes": 0,
+        "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "audit": {
+        "calls": {
+          "calls": 770,
+          "changed": 2,
+          "enabled": 141,
+          "matched": 98,
+          "restored": 820,
+          "skipped": 7222,
+          "unchanged": 96
+        },
+        "cost": {
+          "calls": 250,
+          "hard_store": 0,
+          "hits": 35,
+          "load": 13,
+          "registers": 7,
+          "store": 15
+        },
+        "ira": {
+          "calls": 279,
+          "di": 119,
+          "hits": 155,
+          "qi": 10,
+          "si": 26
+        }
+      },
+      "flags": [
+        "-std=c++20",
+        "-O2",
+        "-g0",
+        "-m64",
+        "-fno-pic",
+        "-ftls-model=local-exec"
+      ],
+      "input": "0be654f3110994576ea16a922da5d92785d27a959fd2153bcdf8c4e0e115abe0",
+      "kind": "plain",
+      "products": {
+        "assembly": "efffbbfdf0856cddccdb76efffd8ded2829960acf3b9c7afb9d37421117406c9",
+        "diagnostic_bytes": 0,
+        "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "audit": {
+        "calls": {
+          "calls": 57,
+          "changed": 1,
+          "enabled": 34,
+          "matched": 34,
+          "restored": 246,
+          "skipped": 2543,
+          "unchanged": 33
+        },
+        "cost": {
+          "calls": 304,
+          "hard_store": 0,
+          "hits": 0,
+          "load": 0,
+          "registers": 0,
+          "store": 0
+        },
+        "ira": {
+          "calls": 366,
+          "di": 189,
+          "hits": 250,
+          "qi": 14,
+          "si": 47
+        }
+      },
+      "flags": [
+        "-std=c++20",
+        "-O0",
+        "-g0",
+        "-m64",
+        "-fdump-rtl-ira=cost.dump",
+        "-fdump-noaddr"
+      ],
+      "input": "0be654f3110994576ea16a922da5d92785d27a959fd2153bcdf8c4e0e115abe0",
+      "kind": "plain",
+      "products": {
+        "assembly": "8fe09ded647bca8849ee508e4367d93206507efc86a7e0c0fc248e0af538a856",
+        "diagnostic_bytes": 0,
+        "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "ira": "589e69005217c38d8ddff8ec2187b1c62e56c10d6f45a32b36eea7d311758238"
+      }
+    }
+  ],
+  "images": {
+    "audit": {
+      "mode": "audit",
+      "sha256": "4d56d3884b1d24dcf53a0c0cdaa6eb787213b335224c8afb7290317cc59d6230"
+    },
+    "pair": {
+      "mode": "paired",
+      "sha256": "69a037d69809e0d2552d1f5b6d06b37c37ebe46795fd5bf24c10ca3ac3515dba"
+    }
+  },
+  "states": "012",
+  "totals": {
+    "calls": {
+      "calls": 12771,
+      "changed": 37,
+      "enabled": 2631,
+      "matched": 2201,
+      "restored": 13756,
+      "skipped": 168106,
+      "unchanged": 2164
+    },
+    "cost": {
+      "calls": 8971,
+      "hard_store": 390,
+      "hits": 2776,
+      "load": 1400,
+      "registers": 403,
+      "store": 583
+    },
+    "ira": {
+      "calls": 10126,
+      "di": 3469,
+      "hits": 5596,
+      "qi": 330,
+      "si": 1797
+    }
+  }
+}
