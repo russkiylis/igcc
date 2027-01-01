@@ -15,6 +15,8 @@ from late_source import HERE, SPLICE, generate, pinned
 sys.path.insert(0, str(HERE.parent))
 import combined as c
 from combined import live, p, r, digest, require, read
+import refusal
+from refusal import Stage
 
 for filename in ("semantic.py", "tokens.py"):
     pinned(filename)
@@ -155,17 +157,26 @@ class Parser(c.Parser):
 
     def prepare(self, through):
         work = self.trial.out
+        self.decline_phase = Stage.MAP
+        self.decline_info = dict(through=through)
         require(self.catalog is not None and not any(os.path.lexists(work/n)
                 for n in ("result", "request", "delta", "inspect.s", "inspect.d")), "stale request")
         selected = self.catalog.select(read(self.trial.source), through)
+        bodies = {site[0] for _, _, site in selected}
+        self.decline_info.update(selected_sites=len(selected), selected_bodies=len(bodies),
+                                 first_body=min(bodies), last_body=max(bodies))
         sem.write(work/"request", [item[1].key for item in selected])
+        self.decline_phase = Stage.PROBE
         start = now()
         self.probe()
         elapsed = now()-start
         observed = read(work/"result", 1 << 18)
         typed = sem.facts(work/"result")
+        self.decline_phase = Stage.PROOF
+        self.decline_info["probe_sites"] = sum(map(len, typed.values()))
         require(observed == read(work/"result", 1 << 18), "changed observation")
         entries = self.catalog.prove(selected, typed)
+        self.decline_info["verified_sites"] = len(entries)
         for path in (work/"request", work/"result", self.inspect.asm, self.inspect.dep):
             path.unlink(missing_ok=True)
         sem.write(work/"request", entries)
@@ -196,18 +207,27 @@ class Parser(c.Parser):
             with (work/"events.through").open("xb") as out:
                 out.write(encoded)
         send = now()
+        if not fresh:
+            self.decline_phase = Stage.NATIVE
         require(self.proc.stdin.write(b"b" if fresh else b"e") == 1, "late request")
         status, rss, faults = self.receive(b"done", 3)
         received = now()
         diag = self.diagnostics()
         if status or diag:
             live.report_failure(status, diag)
-            raise ValueError("worker failed")
+            exc = ValueError("worker failed")
+            refusal.annotate(exc, Stage.NATIVE, refusal.worker, status, diag)
+            raise exc
         require(rss > 0 and faults > 0, "invalid worker")
         log = read(work/"events", 1 << 24)
-        require(live.diagnose.refusal(log) is None, "compiler resumed")
+        declined = live.diagnose.refusal(log)
+        if declined is not None:
+            exc = ValueError("compiler resumed")
+            refusal.annotate(exc, Stage.NATIVE, refusal.rollback, declined)
+            raise exc
         self.metrics = dict(worker_kib=rss, minor_faults=faults, backend_ns=received-send)
         if not fresh:
+            self.decline_phase = Stage.RANGES
             require(read(work/"events.through", 5) == encoded and read(work/"request", 1 << 14) == request,
                     "worker request changed")
             self.catalog.validate(records, read(work/"delta", 1 << 18), log)
@@ -217,4 +237,6 @@ class Parser(c.Parser):
         for src, dst in ((self.job.asm, job.asm), (self.job.dep, job.dep)):
             with dst.open("xb") as out:
                 out.write(read(src))
+        if not fresh:
+            self.decline_phase = Stage.JOIN
         return SimpleNamespace(returncode=0, stdout=b"", stderr=b"")

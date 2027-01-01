@@ -1,15 +1,78 @@
 # Reusing compiler state after interprocedural analysis
 
-**Two edits took 11.765 s against 42.172 s for ordinary GCC, a 3.585× speedup.**
-The initial build cost an extra 6.873 s. With setup and both edits the
-total was 39.752 s against 63.286 s, a 1.59× speedup. These measurements
-cover one object file on one machine. [По-русски](#по-русски)
+**Two edits took 6.920 s against 42.301 s for ordinary GCC, a 6.11× speedup.**
+The initial build cost an extra 4.459 s. With setup and both edits the
+total was 32.531 s against 63.454 s, a 1.95× speedup. This is one sample
+per revision of one object file on one machine. [По-русски](#по-русски)
 
 The input was Qt Creator 16.0.1 `src/plugins/lua/bindings/settings.cpp`,
 GCC 16.2 on Linux x86-64, `-O0`, without a precompiled header. A is the
 original. B changes `i <= options.size()` to `i < options.size()` on line
 403. C also changes the return on line 512 from `TriState::Default` to
 `TriState::Enabled`. Each edit starts independently from A.
+
+### Tracking exception labels
+
+| Stage | With exception tracking, s | Fresh GCC, s |
+|---|---:|---:|
+| Build plugin and check compiler | 1.018 | — |
+| A with both checkpoints | 24.594 | 21.153 |
+| Setup including A | **25.611** | **21.153** |
+| B | 3.448 | 21.128 |
+| C | 3.472 | 21.172 |
+| B + C | **6.920** | **42.301** |
+| Setup + B + C | **32.531** | **63.454** |
+
+GCC numbers exception call sites across functions. Skipping one
+function can shift the labels of later functions. We recorded each
+counter change in A and matched all 7,604 sites to start and end labels
+in the same function. The first attempt still failed the suffix check.
+An offline inspection found one deferred DWARF reference used only by
+skipped functions. GCC emits the pooled references at the end of the
+file. Among the functions with paired exception labels, the revised
+selector regenerates the first user of each reference and all functions
+containing local `.LDFCM` labels.
+
+In [the verified run](../../results/eh-amd64.json), B and C each
+regenerated the first 901 functions and 635 later functions, skipping
+29,170 of 30,706. The previous run regenerated 2,716 later functions.
+The runner compared every regenerated suffix body, all 29,805 gaps and
+the complete assembly, object, dependency output, diagnostics and exit
+status. Automatic fallback remains mandatory on any difference. The
+experiment with independent controls took 159.064 s. The timing table
+separates those controls from the candidate and uses unrounded totals.
+
+The paused compiler reported 1,691,668 KiB resident before A. Keeping
+the process and the 135,217,823-byte snapshot for a single file limits
+how many files can use this method simultaneously. Physical memory usage
+of all processes and speed on a complete project are separate questions.
+
+### Overlapping assembly and verification
+
+| Stage | Streamed build, s | Fresh GCC, s |
+|---|---:|---:|
+| Build plugin and check compiler | 1.008 | — |
+| A with both checkpoints | 24.555 | 21.202 |
+| Setup including A | **25.563** | **21.202** |
+| B | 4.985 | 21.199 |
+| C | 4.990 | 21.162 |
+| B + C | **9.975** | **42.360** |
+| Setup + B + C | **35.539** | **63.562** |
+
+In [this run](../../results/stream-amd64.json), the assembler received
+all 80,222,815 bytes of A while GCC was still producing and checking
+its output. The 11.145 s of assembler time includes waiting for input.
+Of that time, 10.359 s overlapped compilation and reading, and a further
+0.741 s overlapped selection of reusable functions. Totals use nanoseconds
+before rounding and count each overlap once.
+
+Each edit recompiled the first 901 functions. Of the 29,805 remaining
+functions, 2,716 still needed code generation. The experiment could
+skip 27,089 and checked every intervening gap. It also started the
+inspector during analysis and ran the input checks alongside the typed
+probe. Several options changed together, so this comparison cannot
+isolate the contribution of each one. Fresh controls remained mandatory.
+The complete trial including those controls took 162.164 s.
 
 ### A second parser for checking edits
 
@@ -62,7 +125,7 @@ and the independent controls. The candidate column includes its own input,
 state and output checks. It excludes the time spent compiling each revision
 again with ordinary GCC to establish byte equality.
 
-### Where the time went
+### Timing with a fresh parser for each check
 
 In an earlier [parser experiment](../../README.md) GCC still spent most
 of its time before generating the first function. Here the compiler stays
@@ -95,11 +158,11 @@ controls. Both edits passed.
 ### Limits and refusal
 
 Only **5 of 20 candidate sites** had the required unambiguous mapping in
-the two runs above. The two tested changes exercise an integral comparison and a
+the runs above. The two tested changes exercise an integral comparison and a
 return of a named object already read by the function. The code checks
 the owner, source position, declaration and emitted statement. It rejects
 ambiguous mappings, visible copies in another owner, clones, constexpr
-and forced inlining. Two edits to one function are out of scope. The
+and forced inlining. The default route accepts one edit per function. The
 smoke test checks a normal edit and four cases where an old value could
 survive in a caller. It links and executes the outputs, including the
 ordinary fallback.
@@ -121,7 +184,7 @@ The fresh controls below exercised **one** of those new sites. The other
 
 On line 101 B changed `key == "settingsKey"` to `key != "settingsKey"`.
 C combined that change with the loop edit on line 403. This trial started
-a fresh parser for each check. It used different edits from the two runs
+a fresh parser for each check. It used different edits from the runs
 above.
 
 | Stage | Equality trial, s | Fresh GCC, s |
@@ -160,8 +223,10 @@ python3 -B -Werror "$d/verify_results.py"
 
 The verifier checks the SHA-256 and arithmetic of the reports for
 [a fresh parser](../../results/late-amd64.json),
-[a saved parser](../../results/prefix-amd64.json) and
-[the equality edit](../../results/bool-amd64.json). The public files contain
+[a saved parser](../../results/prefix-amd64.json),
+[the equality edit](../../results/bool-amd64.json),
+[overlapping checks](../../results/stream-amd64.json) and
+[exception tracking](../../results/eh-amd64.json). The public files contain
 no source, objects or compiler output. The private audit checked the saved
 A, regenerated both selectors and checked control receipts. Its
 `rerun = 0` indicates that the audit used the existing fresh controls.
@@ -184,6 +249,14 @@ Add `--repeat` to the audit for another complete trial with independent
 controls. Omit `--prefix-probe` on smoke and trial to measure the fresh
 parser version in another directory.
 
+For the streamed run, pass `--prefix-probe --parallel-setup` to both
+scripts and add `--parallel-checks --stream-first --drop-reads` to
+`trial.py`. Leave `--eh-counter` off. Choose a new report directory.
+
+For exception tracking, use the same streamed settings with an image
+built by `JOBS=2 bash "$d/build" /work /work/angle-next /work/eh --eh-counter`.
+Set `image=/work/eh/cc1plus` and add `--eh-counter` to smoke and trial.
+
 ### Additional experiments
 
 These options belong to the private scripts. Each trial uses a new
@@ -203,21 +276,101 @@ directory and the same fresh control policy.
   requests backend work. After replay it repeats both checks alongside
   the comparison of generated functions and gaps. A shared interval is
   counted once even when both checks run at the same time.
+* `smoke.py --bool-batch` tries eight independent comparisons in one
+  function. It also tests a change spanning two owners and an unrelated
+  inequality overload. With `trial.py --bool-line 101 --bool-count 8
+  --parallel-checks`, B changes eight comparisons on lines 101–122.
+  C adds the loop edit in a different function. Each line needs its own
+  C++ and GIMPLE evidence, a unique position and the same reference
+  parameter and operator. Only the final assembly range is shared.
+  The report distinguishes changed lines (`sites`) from changed bodies
+  (`functions`). A batch cannot establish the result of each edit alone.
 * With `--prefix-probe --parallel-setup`, smoke and trial start the
   checker while the main worker processes C++. The measured overlap
   cannot exceed the time from the first header boundary to the first
   `expand`. Both parser sessions must be ready before A runs.
+* `trial.py --stream-first` sends A to a private assembler as GCC writes
+  the file. A temporary end of file only pauses the reader. On completion
+  the runner compares every byte sent with the final assembly and still
+  checks both assembly and object against fresh GCC. Any warning, timeout,
+  file replacement or mismatch rejects the trial. The assembler clock
+  includes waiting for GCC. The report separates its overlap with
+  compilation and reading from its overlap with deriving the selector.
 * `--eh-counter` on smoke and trial requires a compiler built with the
   [additional exception counter](../counter.py). The recording compares
   per-function counter movements with paired DWARF exception labels.
+  The first version was rejected on B. An [offline check](../eh_diagnose.py)
+  found a deferred DWARF reference used only in skipped functions.
+  The revised selector keeps the first user of each such reference.
   Trial also accepts `--drop-reads` for functions that only read an
   already emitted constant. The complete byte checks still apply.
 
+### Sharing the header parser
+
+The main compiler normally keeps its original header process parked.
+The independent inspector can keep a second copy of that state.
+`--shared-header` forks both roles from the first header process.
+The main child stops after interprocedural analysis. Each probe gets a
+new child that reads the edited source and writes assembly to a private
+file in memory. The parent
+waits for each child and rejects stale inputs or a broken exchange.
+No compiler remains running between trials.
+
+Use a separate image and a fresh directory on the isolated Linux rig.
+The order of the two build options below matters.
+
+~~~sh
+JOBS=2 bash "$d/build" /work /work/angle-next /work/shared --eh-counter --shared-header
+image=/work/shared/cc1plus
+python3 -B -Werror "$d/late/smoke.py" "$image" /work --shared-header --eh-counter
+python3 -B -Werror "$d/late/trial.py" /work/ide.tar.gz "$image" /work/late-shared \
+  --shared-header --parent-memory --eh-counter --drop-reads --parallel-checks --stream-first
+~~~
+
+For comparison, keep the same image and use `--prefix-probe --parallel-setup`
+in place of `--shared-header` for smoke and trial. Choose a different output
+directory. The modes are mutually exclusive. `--parent-memory` samples Linux
+`smaps_rollup` just before A, covering two parked compilers in shared mode
+or three in the other mode. PSS divides shared pages among their owners.
+RSS counts shared pages in each process. Private pages combine clean and
+dirty private pages. This one sample excludes the driver, test runner and
+peak memory during compilation.
+
+### Investigating a refusal
+
+If a trial declines after selecting the workload, it discards the result
+and attempts an ordinary build of that revision. When the test directory
+is writable, the script records the stage, numeric counters and outcome
+of the ordinary build in `declined.json`. It never treats this file as an
+accepted timing report. For example, run
+
+~~~sh
+python3 -B -Werror "$d/../refusal.py" /work/late-shared/declined.json
+~~~
+
+When control assembly differs, `difference_offset` is the first differing
+byte, counted from zero. `difference_region` classifies that position in
+the candidate as 1 before the first edited function, 2 inside an edited
+function, 3 outside one but still before the checkpoint, or 4 from the
+checkpoint onward. For region 2, `changed_body` gives the frame number
+and `body_offset` the byte within it. Earlier checks can instead report
+the first changed frame or gap. A missing field means the test could
+not establish that fact. The file contains no expressions, filenames,
+diagnostic strings, object bytes or assembly.
+
+Even if rejection happened before replay, the runner can compare the
+ordinary assembly with the verified A still in memory. An exact count
+in `ordinary_bodies` requires stable symbols, matching function boundaries
+and byte equality everywhere else. `ordinary_covered = 0` leaves the count
+unknown. `ordinary_offset` and `ordinary_body_offset` then locate the first
+difference when possible, relative to A. This optional scan happens only
+after an ordinary fallback succeeds. It never licenses reuse.
+
 ## По-русски
 
-**Две правки заняли 11,765 с вместо 42,172 с у обычного GCC. Ускорение
-составило 3,585×.** Первый запуск подорожал на 6,873 с. С учётом подготовки
-и обеих правок весь цикл занял 39,752 с вместо 63,286 с, или 1,59×.
+**Две правки заняли 6,920 с вместо 42,301 с у обычного GCC. Ускорение
+составило 6,11×.** Первый запуск подорожал на 4,459 с. С учётом подготовки
+и обеих правок весь цикл занял 32,531 с вместо 63,454 с, или 1,95×.
 Это один объектный файл и один замер каждой версии на одной машине.
 
 Из Qt Creator 16.0.1 взяли `src/plugins/lua/bindings/settings.cpp`.
@@ -226,6 +379,79 @@ directory and the same fresh control policy.
 В C к этой правке добавили замену `TriState::Default` на
 `TriState::Enabled` в возврате на строке 512. Обе версии собрали из
 одного состояния A независимо друг от друга.
+
+### Учёт меток исключений
+
+| Этап | С учётом исключений, с | Обычный GCC, с |
+|---|---:|---:|
+| Сборка плагина и проверка компилятора | 1,018 | — |
+| A с двумя контрольными точками | 24,594 | 21,153 |
+| Вся подготовка с A | **25,611** | **21,153** |
+| B | 3,448 | 21,128 |
+| C | 3,472 | 21,172 |
+| B + C | **6,920** | **42,301** |
+| Подготовка + B + C | **32,531** | **63,454** |
+
+У GCC общий счётчик участков кода, из которых может вылететь исключение.
+Пропуск одной функции может сдвинуть метки в следующих. Для сборки A
+записали каждое изменение счётчика и сверили все 7 604 участка с парами
+меток внутри соответствующих функций. Первый вариант всё равно не прошёл
+проверку остатка файла. В сохранённой A нашли ссылку DWARF, которую
+использовали только пропущенные функции. Такие ссылки GCC собирает
+вместе и выводит в конце файла. Среди функций с парными метками исключений
+теперь заново генерируем первую функцию с каждой такой ссылкой и все
+функции с локальными метками `.LDFCM`.
+
+В [проверенном опыте](../../results/eh-amd64.json) обе правки заново
+прошли первые 901 функцию и ещё 635 после контрольной точки. Генерацию
+кода удалось пропустить для 29 170 из 30 706 функций. В предыдущем
+опыте после контрольной точки требовалось 2 716 функций. Сверили каждое
+заново полученное тело в этой части файла, все 29 805 промежутков,
+полный ассемблер, объект, зависимости, диагностику и код завершения.
+При расхождении скрипт запускает обычную сборку. С независимыми
+контрольными сборками весь опыт занял 159,064 с. В таблице их время
+отделено от времени кандидата. Итоги посчитаны до округления.
+
+Перед A приостановленный компилятор занимал 1 691 668 КиБ резидентной
+памяти. Для одного файла нужен этот процесс и снимок на 135 217 823 байта.
+Поэтому для множества файлов одновременно такой режим дорог. Отдельно
+нужно измерить фактический расход памяти всей группы процессов и
+скорость сборки проекта целиком.
+
+Для повтора собери отдельный образ командой
+`JOBS=2 bash "$d/build" /work /work/angle-next /work/eh --eh-counter`.
+Укажи `image=/work/eh/cc1plus`. К ключам следующего опыта добавь
+`--eh-counter` и для малого теста, и для основного замера.
+
+### Параллельная работа ассемблера и проверок
+
+| Этап | С передачей данных по мере готовности, с | Обычный GCC, с |
+|---|---:|---:|
+| Сборка плагина и проверка компилятора | 1,008 | — |
+| A с двумя контрольными точками | 24,555 | 21,202 |
+| Вся подготовка с A | **25,563** | **21,202** |
+| B | 4,985 | 21,199 |
+| C | 4,990 | 21,162 |
+| B + C | **9,975** | **42,360** |
+| Подготовка + B + C | **35,539** | **63,562** |
+
+В [этом опыте](../../results/stream-amd64.json) ассемблер получил
+80 222 815 байт первой сборки по мере готовности. Из 11,145 с его
+работы вместе с ожиданием данных 10,359 с совпали с компиляцией и
+чтением, ещё 0,741 с с выбором функций. При подсчёте итогов общее
+время учитывается один раз. Округление идёт в самом конце.
+
+В обеих правках первые 901 функцию собрали заново. Из следующих 29 805
+функций для 2 716 пришлось снова сгенерировать код. Для 27 089 этот
+этап удалось пропустить. Все промежутки между функциями проверили.
+Отдельный парсер запускали во время анализа, входные файлы проверяли
+параллельно с типами изменённых выражений. Одновременно изменилось
+несколько параметров, поэтому вклад каждого в отдельности неизвестен.
+Весь опыт с обязательными контрольными сборками занял 162,164 с.
+
+Для повтора передай обоим скриптам `--prefix-probe --parallel-setup`,
+для `trial.py` добавь `--parallel-checks --stream-first --drop-reads`.
+Оставь `--eh-counter` выключенным и выбери новый каталог отчёта.
 
 ### Отдельный парсер для проверки правок
 
@@ -278,7 +504,7 @@ directory and the same fresh control policy.
 **Первый исследовательский запуск занял 166,726 с** вместе с подготовкой
 тестового проекта и этими обязательными контрольными сборками.
 
-### Откуда взялся выигрыш
+### Замеры с новым парсером для каждой проверки
 
 В [предыдущем опыте с парсером](../../README.md) GCC тратил основное
 время до генерации первой функции. Здесь процесс остаётся живым после
@@ -311,13 +537,13 @@ directory and the same fresh control policy.
 
 ### Границы применимости
 
-В двух опытах выше однозначная связь между исходным кодом и внутренними
+В опытах выше однозначная связь между исходным кодом и внутренними
 командами нашлась только **в 5 из 20 мест**. Менялись целочисленное сравнение и
 возврат именованного объекта, который функция уже читает. Проверяем
 функцию, координаты, объявление и сгенерированную команду. При
 неоднозначности, найденной копии в другой функции, клонировании,
 `constexpr` и принудительном встраивании отказываемся от ускорения.
-Две правки в одной функции пока не поддерживаем. Малый тест собирает
+Базовый режим допускает одну правку на функцию. Малый тест собирает
 и запускает программы для одной допустимой правки и четырёх ситуаций,
 когда старое значение могло остаться в вызывающем коде.
 
@@ -337,7 +563,7 @@ directory and the same fresh control policy.
 
 В B на строке 101 заменили `key == "settingsKey"` на `key != "settingsKey"`.
 В C добавили к этой замене правку цикла на строке 403. Для каждой проверки
-парсер запускался заново. Набор правок здесь отличается от двух опытов выше.
+парсер запускался заново. Набор правок здесь отличается от опытов выше.
 
 | Этап | Опыт со сравнением, с | Обычный GCC, с |
 |---|---:|---:|
@@ -395,12 +621,88 @@ directory and the same fresh control policy.
   после успешного завершения всех трёх проверок. Затем заголовки и снимок
   сверяются снова, параллельно проверке функций и промежутков. Общее
   время двух проверок учитывается один раз.
+* Ключ `smoke.py --bool-batch` проверяет восемь сравнений в одной функции.
+  Отдельно проверяются отказ для двух разных функций и отказ при выборе
+  собственной перегрузки неравенства. С `trial.py --bool-line 101
+  --bool-count 8 --parallel-checks` версия B меняет восемь сравнений на
+  строках 101–122. В C добавляется правка цикла в другой функции.
+  Каждая строка требует собственного подтверждения в C++ и GIMPLE,
+  уникальной позиции, того же ссылочного параметра и оператора. Общим
+  остаётся только диапазон ассемблера. Отчёт разделяет число изменённых
+  строк (`sites`) и тел функций (`functions`). Проверка группы не доказывает
+  результат каждой отдельной правки.
 * С `--prefix-probe --parallel-setup` оба скрипта запускают проверяющий
   парсер, пока основной процесс разбирает C++. Перекрытие ограничено
   временем между границей заголовков и первым проходом `expand`.
   Для запуска A обязательно дождаться обоих процессов.
+* С `trial.py --stream-first` ассемблер получает A по мере записи файла.
+  Если данные временно закончились, читатель ждёт продолжения. После
+  завершения GCC скрипт сверяет каждый переданный байт с готовым файлом,
+  затем проверяет ассемблер и объект свежими запусками GCC. Предупреждение,
+  истечение времени, подмена файла или несовпадение отменяют результат.
+  Во время работы ассемблера входит ожидание GCC. Отчёт отдельно считает
+  его пересечение с компиляцией и чтением, затем с отбором функций.
 * Ключ `--eh-counter` у обоих скриптов требует компилятора с
   [дополнительным счётчиком исключений](../counter.py). Для каждой
   функции проверяем изменение счётчика по парным меткам DWARF.
+  Первый вариант отклонили на B. [Проверка сохранённой A](../eh_diagnose.py)
+  нашла ссылку DWARF, которую использовали только пропущенные функции.
+  Теперь первую функцию с каждой такой ссылкой собираем заново.
   Ключ `--drop-reads` у `trial.py` позволяет пропускать функции, которые
   только читают уже выведенную константу. Все побайтовые проверки остаются.
+
+### Один общий парсер заголовков
+
+После разбора заголовков основной компилятор сохраняет родительский
+процесс. Отдельная проверка правок обычно хранит ещё одну копию состояния.
+С `--shared-header` обе задачи получают дочерние процессы от первого
+парсера. Основной процесс приостанавливается после межпроцедурного анализа.
+Каждая проверка правки запускается в новом процессе, читает изменённый
+исходник и пишет ассемблер в отдельный файл в памяти. Родитель дожидается завершения дочерних
+процессов. Любое расхождение во входных данных или нарушение протокола
+прерывает опыт. Между запусками компилятор в памяти не остаётся.
+
+Команды для отдельного образа и нового каталога приведены
+[выше](#sharing-the-header-parser). Порядок двух ключей сборки важен.
+Для сравнения оставь тот же образ и укажи `--prefix-probe --parallel-setup`
+вместо `--shared-header` в обоих скриптах. Совмещать эти режимы нельзя.
+Выбери новый путь для результата.
+
+Ключ `--parent-memory` перед A читает в Linux `smaps_rollup` двух
+приостановленных компиляторов с общим парсером или трёх с отдельным.
+PSS делит общие страницы памяти между владельцами, RSS считает их у
+каждого. Для частной памяти складываем чистые и изменённые страницы.
+Это разовый снимок без драйвера, тестовых скриптов и пика потребления
+во время компиляции.
+
+### Как разобрать отказ
+
+При отказе после выбора теста скрипт отбрасывает результат и пробует
+собрать ту же редакцию обычным GCC. Если в каталог можно записать файл,
+в `declined.json` останутся стадия, числовые счётчики и исход обычной
+сборки. Такой отчёт не засчитывается как успешный замер. Его можно прочитать
+по-русски следующей командой.
+
+~~~sh
+python3 -B -Werror "$d/../refusal.py" /work/late-shared/declined.json --ru
+~~~
+
+Если разошёлся ассемблер, `difference_offset` указывает первый различный
+байт от начала файла, считая с нуля. По границам пробной сборки
+`difference_region` принимает значение 1 до первой правки, 2 внутри
+изменённой функции, 3 вне неё до контрольной точки и 4 начиная с этой
+точки. В случае 2 поле `changed_body` сообщает номер функции в трассе,
+а `body_offset` показывает смещение в байтах от её начала. Если проверка
+прервалась раньше, может быть известен только номер первой изменившейся
+функции или промежутка. Пропущенное поле означает, что установить
+соответствующий факт не удалось. В файле нет исходного текста, имён
+файлов, сообщений компилятора, байтов объекта или ассемблера.
+
+Даже при отказе до запуска бэкенда скрипт может сравнить ассемблер
+обычной сборки со снимком A в памяти. Точное число изменённых функций
+`ordinary_bodies` появляется только при совпадении символов, границ
+функций и каждого байта снаружи. Если `ordinary_covered = 0`, число
+неизвестно. При наличии `ordinary_offset` и `ordinary_body_offset` можно
+найти первое отличие в A от начала файла и соответствующей функции.
+Эта дополнительная проверка запускается только после успешной обычной
+сборки при отказе и не разрешает повторное использование кода.

@@ -135,6 +135,75 @@ class Export(TestCase):
             with self.assertRaises(ValueError):
                 r.summarize(bad)
 
+    def test_one_shared_header(self):
+        doc = data()
+        doc["engine_and_plugin_ns"] = doc.pop("plugin_ns")
+        doc.update(post_ipa=True, prefix_probe=True, overlap=True, shared_header=True)
+        doc["parser"] = dict(parent_kib=400, to_first_expand_ns=1, preamble_bytes=10, header_ns=1,
+                             header_tokens=8, header_kib=90, candidates=5, allowed=2, foreign=0, derived=1,
+                             parked_rss_kib=490, parked_pss_kib=420, parked_private_kib=320, parked_processes=2,
+                             parked_sample_ns=2)
+        doc["baseline"].update(resident_ns=1, resident_bytes=100, catalog_ns=1, fast_scan=True,
+                               total_ns=27, save_ns=2, prep_ns=3)
+        for row in doc["rows"]:
+            row.update(checkpoint_ns=3, launch_ns=1, after_checkpoint_ns=5, overlap_ns=2,
+                       sites=row["edits"], backend_ns=4, probe_ns=2, prepare_edits_ns=1,
+                       inspect_kib=100, inspect_faults=4)
+        result = r.summarize(doc)
+        self.assertEqual((result["shared_header"], result["parked_processes"]), (1, 2))
+        self.assertNotIn("inspector_ns", result)
+        for key, value in (("inspector_ns", 0), ("parked_processes", 3), ("parked_sample_ns", 3),
+                           ("parked_pss_kib", 500), ("parked_private_kib", 450)):
+            bad = deepcopy(doc)
+            bad["parser"][key] = value
+            with self.assertRaises(ValueError):
+                r.summarize(bad)
+
+    def test_several_lines_in_one_body(self):
+        doc = data()
+        doc["engine_and_plugin_ns"] = doc.pop("plugin_ns")
+        doc.update(post_ipa=True, overlap=True, parallel_checks=True, boolean_line=101, boolean_count=8)
+        doc["parser"] = dict(parent_kib=400, to_first_expand_ns=1, preamble_bytes=10,
+                             candidates=12, allowed=10, boolean_sites=9, foreign=0, derived=1)
+        doc["baseline"].update(resident_ns=1, resident_bytes=100, catalog_ns=1, fast_scan=True,
+                               total_ns=25, save_ns=2)
+        for i, row in enumerate(doc["rows"]):
+            row.update(checkpoint_ns=3, launch_ns=1, after_checkpoint_ns=5, overlap_ns=2,
+                       sites=8+i, edits=8+i, batch_frames=[2, 3][:i+1], backend_ns=4, probe_ns=2,
+                       prepare_edits_ns=1, input_headers_ns=2, input_snapshot_ns=1, input_wait_ns=1,
+                       input_shared_ns=2, output_headers_ns=1, output_snapshot_ns=1, output_shared_ns=1)
+        self.assertEqual([x["functions"] for x in r.summarize(doc)["rows"]], [1, 2])
+        for key, value in (("sites", 8), ("edits", 2), ("batch_frames", [2, 2]),
+                           ("batch_frames", [1, 3]), ("batch_frames", [2, 4])):
+            bad = deepcopy(doc)
+            bad["rows"][1][key] = value
+            with self.assertRaises(ValueError):
+                r.summarize(bad)
+
+    def test_streamed_recording(self):
+        doc = data()
+        doc["engine_and_plugin_ns"] = doc.pop("plugin_ns")
+        doc["post_ipa"] = doc["overlap"] = doc["stream_first"] = True
+        doc["parser"] = dict(parent_kib=400, to_first_expand_ns=1, preamble_bytes=10,
+                             candidates=4, allowed=2, foreign=0, derived=1)
+        doc["baseline"].update(resident_ns=1, resident_bytes=100, catalog_ns=1, fast_scan=True,
+                               total_ns=26, save_ns=2, assemble_ns=8, stream_start_ns=12, stream_tail_ns=2,
+                               stream_overlap_ns=5, overlap_ns=1, derive_delay_ns=1, scheduler_ns=1,
+                               stream_bytes=50, early_bytes=44)
+        for row in doc["rows"]:
+            row.update(checkpoint_ns=3, launch_ns=1, after_checkpoint_ns=5, overlap_ns=2,
+                       sites=row["edits"], backend_ns=4, probe_ns=2, prepare_edits_ns=1)
+        self.assertEqual(r.summarize(doc)["stream_overlap_ns"], 5)
+        for key, value in (("stream_start_ns", 15), ("stream_tail_ns", 8), ("stream_bytes", 30),
+                           ("early_bytes", False), ("stream_overlap_ns", 6), ("derive_delay_ns", 3)):
+            bad = deepcopy(doc)
+            bad["baseline"][key] = value
+            with self.assertRaises(ValueError):
+                r.summarize(bad)
+        del doc["stream_first"]
+        with self.assertRaises(ValueError):
+            r.summarize(doc)
+
     def test_smoke_has_no_claim_against_timed_control(self):
         doc = data()
         with TemporaryDirectory() as tmp:

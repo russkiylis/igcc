@@ -15,7 +15,12 @@ PREFIX = DEFAULT.with_name("prefix-amd64.json")
 PREFIX_PIN = "2a03be3f0571b77847e91157cd4deb94236accdbb99401c5d9abe5bb21f3605a"
 BOOLEAN = DEFAULT.with_name("bool-amd64.json")
 BOOLEAN_PIN = "6f93e95ae62a01bf36e9985fc6f63ed5004518a4b1438a0ab2a6c5fd8bfd8970"
-PUBLISHED = {DEFAULT: PIN, LATE: LATE_PIN, PREFIX: PREFIX_PIN, BOOLEAN: BOOLEAN_PIN}
+STREAM = DEFAULT.with_name("stream-amd64.json")
+STREAM_PIN = "b848ea53373783edc10f268af03461dee22c864f8ca55268ac6c88ef44c881d2"
+EH = DEFAULT.with_name("eh-amd64.json")
+EH_PIN = "a06ca1ba28ac089a77056c341cbd6247078b0d35efdf7e8968aaf5086949f87c"
+PUBLISHED = {DEFAULT: PIN, LATE: LATE_PIN, PREFIX: PREFIX_PIN, BOOLEAN: BOOLEAN_PIN,
+             STREAM: STREAM_PIN, EH: EH_PIN}
 BASE = set("""kind fresh frames controls events tokens plan_bytes assembly_bytes state_bytes
               parent_kib fast_scan overlap parse_ns plugin_ns initial_ns initial_direct_ns
               initial_compile_ns initial_assemble_ns initial_save_ns derive_ns setup_ns setup_extra_ns
@@ -48,7 +53,7 @@ def integers(row, skip=()):
             check(type(val) is int and abs(val) < 1 << 62 and (key in SIGNED or val >= 0))
 
 
-def edit(row, index, frames, overlap, late, prefix, parallel):
+def edit(row, index, frames, overlap, late, prefix, parallel, first=1):
     integers(row)
     keys = ROW | PARALLEL if overlap else ROW.copy()
     if late:
@@ -67,8 +72,11 @@ def edit(row, index, frames, overlap, late, prefix, parallel):
                   and max(after) <= row["check_ns"] and row["input_wait_ns"] <= row["prepare_edits_ns"]
                   and row["input_shared_ns"] <= min(sum(before), row["probe_ns"])
                   and row["output_shared_ns"] <= min(sum(after), row["check_ns"]))
+    if first > 1:
+        keys.add("functions")
+        check(row["functions"] == 1+row["sites"]-first)
     check(set(row) == keys)
-    check(row["control_first"] == index % 2 and row["edits"] == (1, 2, 2, 1)[index % 4])
+    check(row["control_first"] == index % 2 and row["edits"] == first+(0, 1, 1, 0)[index % 4])
     check(all(row[k] > 0 for k in ROW-{"control_first"}))
     check(row["through"]+row["gaps"] == frames and row["retained"]+row["skipped"] == row["gaps"])
     check(row["prep_ns"]+row["replay_ns"]+row["check_ns"] == row["total_ns"])
@@ -90,6 +98,7 @@ def measurement(data, rerun):
     check(frames == 30706 and data["events"] == 136228)
     late = "post_ipa" in data
     prefix = data.get("prefix_probe", 0)
+    shared = "shared_header" in data
     parallel = "parallel_checks" in data
     if late:
         keys -= {"parse_ns", "tokens"}
@@ -103,13 +112,27 @@ def measurement(data, rerun):
             keys.update(("boolean_line", "boolean_sites"))
             check(0 < data["boolean_line"] <= 738 and data["boolean_line"] != 403
                   and 0 < data["boolean_sites"] < data["allowed"])
+            if "boolean_count" in data:
+                keys.add("boolean_count")
+                check(parallel and 2 <= data["boolean_count"] <= min(15, data["boolean_sites"]))
         if parallel:
             keys.add("parallel_checks")
             check(data["parallel_checks"] == 1)
         if prefix:
-            keys.update(("header_tokens", "header_ns", "header_kib", "inspector_kib", "inspector_ns"))
+            keys.update(("header_tokens", "header_ns", "header_kib"))
             check(data["header_tokens"] == 1203094 and 0 < data["header_ns"] <= data["to_first_expand_ns"]
-                  and min(data["inspector_ns"], data["header_kib"], data["inspector_kib"]) > 0)
+                  and data["header_kib"] > 0)
+            if shared:
+                keys.add("shared_header")
+                check(data["shared_header"] == 1 and "inspector_overlap_ns" not in data)
+            else:
+                keys.update(("inspector_kib", "inspector_ns"))
+                check(min(data["inspector_ns"], data["inspector_kib"]) > 0)
+            if "parked_processes" in data:
+                keys.update(("parked_processes", "parked_rss_kib", "parked_pss_kib", "parked_private_kib",
+                             "parked_sample_ns"))
+                check(data["parked_processes"] == (2 if shared else 3) and data["parked_sample_ns"] > 0
+                      and 0 < data["parked_private_kib"] <= data["parked_pss_kib"] <= data["parked_rss_kib"])
             if "inspector_overlap_ns" in data:
                 keys.add("inspector_overlap_ns")
                 check(data["inspector_overlap_ns"] <= min(data["inspector_ns"],
@@ -136,17 +159,35 @@ def measurement(data, rerun):
     check(data["plan_bytes"] == 8+frames*(12 if "eh_sites" in data else 8))
     first = [data[k] for k in ("initial_compile_ns", "initial_assemble_ns", "initial_save_ns", "derive_ns")]
     first.append(data["to_first_expand_ns"] if late else data["parse_ns"])
-    if prefix:
+    if prefix and not shared:
         first.append(data["inspector_ns"])
+    if "parked_sample_ns" in data:
+        first.append(data["parked_sample_ns"])
+    if "stream_bytes" in data:
+        keys.update(("stream_bytes", "early_bytes", "stream_start_ns", "stream_tail_ns", "stream_overlap_ns",
+                     "derive_delay_ns", "initial_read_ns", "initial_prep_ns", "initial_check_ns"))
+        check(late and 0 < data["early_bytes"] <= data["stream_bytes"] == data["assembly_bytes"] < 1 << 28)
+        start = data["stream_start_ns"]
+        end = start+data["initial_assemble_ns"]
+        loaded = data["initial_compile_ns"]+data["initial_read_ns"]
+        derive_at = loaded+data["derive_delay_ns"]
+        check(start < data["initial_compile_ns"] <= end and 0 < data["stream_tail_ns"] < data["initial_assemble_ns"]
+              and min(data["initial_check_ns"], data["initial_read_ns"]) > 0
+              and min(loaded, end)-start == data["stream_overlap_ns"]
+              and min(data["derive_ns"], max(0, end-derive_at)) == data["initial_overlap_ns"]
+              and data["initial_scheduler_ns"] >= max(0, derive_at-max(loaded, end))
+              and data["initial_prep_ns"] >= sum(first[4:])-data.get("inspector_overlap_ns", 0)
+              and data["initial_ns"] == sum(first[:4])+data["initial_scheduler_ns"]+data["initial_check_ns"]
+              +data["initial_read_ns"]+data["initial_prep_ns"]-data["initial_overlap_ns"]-data["stream_overlap_ns"])
     check(min(first) > 0 and min(data["initial_direct_ns"], data["plugin_ns"]) > 0)
     check(data["initial_ns"] >= sum(first)+data.get("initial_scheduler_ns", 0)
-          -data.get("initial_overlap_ns", 0)-data.get("inspector_overlap_ns", 0))
+          -data.get("initial_overlap_ns", 0)-data.get("inspector_overlap_ns", 0)-data.get("stream_overlap_ns", 0))
     rows = data["rows"]
     check(type(rows) is list and 2 <= len(rows) <= 20 and not len(rows) % 2
           and data["controls"] == len(rows)+1)
     observed = {}
     for i, row in enumerate(rows):
-        edit(row, i, frames, data["overlap"], late, prefix, parallel)
+        edit(row, i, frames, data["overlap"], late, prefix, parallel, data.get("boolean_count", 1))
         shape = tuple(row[k] for k in SHAPE[2:])
         check(observed.setdefault(row["edits"], shape) == shape)
     setup = data["plugin_ns"]+data["initial_ns"]+data.get("seal_final_ns", 0)
@@ -170,7 +211,8 @@ def measurement(data, rerun):
         for key in ("controls", "overlap", "fast_scan", "frames", "events", "tokens", "state_bytes",
                     "assembly_bytes", "plan_bytes", "sealed_bytes", "omitted_reads", "omitted_eh", "eh_sites",
                     "prefix_probe", "allowed", "candidates", "foreign", "derived", "header_tokens",
-                    "boolean_line", "boolean_sites", "parallel_checks"):
+                    "boolean_line", "boolean_count", "boolean_sites", "parallel_checks", "shared_header",
+                    "parked_processes"):
             check(other.get(key) == data.get(key))
         for left, right in zip(rows, other["rows"], strict=True):
             check(all(left[k] == right[k] for k in SHAPE))

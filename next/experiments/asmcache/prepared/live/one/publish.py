@@ -50,7 +50,9 @@ def plugin(doc):
         raw = counter.generate(raw)
     if doc.get("post_ipa"):
         sys.path.insert(0, str(c.HERE/"late"))
-        if doc.get("prefix_probe"):
+        if doc.get("shared_header"):
+            import single as source
+        elif doc.get("prefix_probe"):
             import nested as source
         else:
             import late_source as source
@@ -64,13 +66,17 @@ def plugin(doc):
 def check_rows(doc, anchor, sources, first, keep):
     a = doc["baseline"]
     limits = {}
-    for i, slot in enumerate(("B", "C"), 1):
+    count = doc.get("boolean_count", 1)
+    for i, slot in enumerate(("B", "C"), count):
         limit, mapped = p.probe.predict(anchor.spans, sources["A"], sources[slot])
         require(len(mapped) == i, "different edits")
         through, active = p.warm.window(first, keep, limit, len(anchor.index))
-        limits[i] = through, len(active)
+        limits[i] = through, len(active), mapped
     for row in doc["rows"]:
-        through, retained = limits[row["edits"]]
+        through, retained, mapped = limits[row["edits"]]
+        if count > 1:
+            import batch
+            batch.check_frames(mapped, row["batch_frames"], count)
         require(row["through"] == through and row["retained"] == retained
                 and row["skipped"] == len(anchor.index)-through-retained
                 and row["gaps"] == len(anchor.index)-through
@@ -93,6 +99,8 @@ def verify(root, doc, sources, image_hash):
             json.loads(manifest)["receipt"] == dict(a["receipt"], asm=digest(anchor.assembly)),
             "different A")
     blobs = anchor.state, anchor.assembly, anchor.events
+    if doc.get("stream_first"):
+        require(a["stream_bytes"] == len(anchor.assembly), "different stream")
     witness = read(root/"witness.bin", p.s.trace.LIMIT+1)
     drop = "omitted_reads" in a
     def reproduce(fast):
@@ -109,7 +117,10 @@ def verify(root, doc, sources, image_hash):
         require(a["resident_bytes"] == sum(map(len, blobs)), "wrong resident size")
     if "sealed_bytes" in a:
         require(a["sealed_bytes"] == len(anchor.state), "wrong sealed size")
-    if "boolean_line" in doc:
+    if "boolean_count" in doc:
+        import batch
+        sources = batch.versions(sources, doc["boolean_line"], doc["boolean_count"])
+    elif "boolean_line" in doc:
         import bool_cases
         sources = bool_cases.versions(sources, doc["boolean_line"])
     check_rows(doc, anchor, sources, first, keep)
@@ -123,7 +134,7 @@ def verify(root, doc, sources, image_hash):
 
 def consistent(old, new):
     for key in ("format", "source", "image", "engine", "overlap", "post_ipa", "prefix_probe",
-                "boolean_line", "parallel_checks"):
+                "boolean_line", "boolean_count", "parallel_checks", "stream_first", "shared_header"):
         require(old.get(key, False) == new.get(key, False), "repeat variant")
     for key in ("seal", "context", "receipt", "frames", "counts", "events", "witness", "plan",
                 "retained", "first", "inherited", "fast_scan", "resident_bytes", "sealed_bytes", "omitted_reads",
@@ -140,7 +151,10 @@ def consistent(old, new):
                     "different inspector schedule")
     for key in fields:
         require(old["parser"][key] == new["parser"][key], "parser drift")
+    require(old["parser"].get("parked_processes") == new["parser"].get("parked_processes"),
+            "other process sample")
     for left, right in zip(old["rows"], new["rows"], strict=True):
+        require(left.get("batch_frames") == right.get("batch_frames"), "different batch mapping")
         for key in ("receipt", "control_first", "edits", "through", "skipped", "retained", "gaps"):
             require(left[key] == right[key], "repeated edit changed")
 
@@ -159,7 +173,10 @@ def repeat(root, doc, archive, image, sources, image_hash):
                 fresh = trial.run(archive, image, where, len(doc["rows"])//2, "omitted_reads" in a,
                                   "eh_sites" in a, doc.get("prefix_probe", False), workspace=root,
                                   bool_line=doc.get("boolean_line"), parallel=doc.get("parallel_checks", False),
-                                  parallel_setup="inspector_overlap_ns" in doc["parser"])
+                                  parallel_setup="inspector_overlap_ns" in doc["parser"],
+                                  stream_first=doc.get("stream_first", False), bool_count=doc.get("boolean_count", 1),
+                                  shared_header=doc.get("shared_header", False),
+                                  parent_memory="parked_processes" in doc["parser"])
                 require(fresh is not None, "repeat declined")
             else:
                 fresh = c.run(archive, image, where, len(doc["rows"])//2, doc.get("overlap", False),

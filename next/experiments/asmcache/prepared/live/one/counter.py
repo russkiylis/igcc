@@ -4,6 +4,7 @@
 from argparse import ArgumentParser
 from hashlib import sha256
 from pathlib import Path
+import re
 from struct import Struct
 from types import SimpleNamespace
 
@@ -11,11 +12,37 @@ PIN = "90ef6fe4750300cb1985cb1df0af450cc0d806dad85874f631bfd8e411e0e5f0"
 MAGIC = 0x32504749  # IGP2
 ROW = Struct("<III")
 INT_MAX = (1 << 31)-1
+INDIRECT = re.compile(rb"DW\.ref\.[A-Za-z0-9_.$@]+")
 
 
 def require(ok, why):
     if not ok:
         raise ValueError(why)
+
+
+def indirect_origins(base, sites):
+    """Keep the initial materialization of each entry in GCC's deferred DWARF pool."""
+    text = base.assembly
+    origins, seen = set(), set()
+    for i in sorted(sites):
+        start, end = base.index[i-1]
+        # Local non-COMDAT names use a second counter. We do not model it.
+        if text.find(b".LDFCM", start, end) >= 0:
+            origins.add(i)
+        cursor = start
+        while (pos := text.find(b"DW.ref.", cursor, end)) >= 0:
+            match = INDIRECT.match(text, pos, end)
+            if match is None or match.end() == end or text[match.end()] not in b"\t \n,-:+":
+                # Keep ambiguous spellings too. An unknown reference never
+                # discharges a subsequent obligation for an ordinary one.
+                origins.add(i)
+                cursor = pos+7
+                continue
+            cursor = match.end()
+            if match[0] not in seen:
+                seen.add(match[0])
+                origins.add(i)
+    return origins
 
 
 def render(root):
@@ -82,6 +109,12 @@ def derive(blobs, original, witness, recorded, *, fast_scan, drop_reads):
     previous = old | set(range(1, prefix+1))
     require(numbers == observed and not bad and labels == 2*sum(sites.values())
             and previous == effects | hits | set(sites), "unexplained side effects")
+    # dw2_force_const_mem registers global type references during expansion.
+    # dw2_output_indirect_constants emits them only at the end of the unit.
+    # Advancing call_site_base alone would lose a reference if all its users
+    # were skipped. Preserve the first consumer, even for a known read.
+    effects |= indirect_origins(base, sites)
+    hits -= effects
     eh_only = set(sites) - effects - hits
     require(eh_only, "no exception-only groups")
     keep = effects if drop_reads else effects | hits

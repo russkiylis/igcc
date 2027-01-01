@@ -194,9 +194,22 @@ def validate(anchor, partial, marks, stats, active, mapped):
     stats["pool"] = retained
     stats["discarded"] = probe.anchored.tail(anchor, data, stats)
     intervals = probe.compare(anchor, data, gaps, stats)
-    require(probe.accepted(stats, intervals), "changed interval or retained function")
+    if not probe.accepted(stats, intervals):
+        import refusal
+        failure = ValueError("changed interval or retained function")
+        refusal.annotate(failure, refusal.Stage.SUFFIX, refusal.suffix, retained, intervals)
+        raise failure
     return dict(skipped=retained["skipped"], retained=retained["compiled"],
                 gaps=sum(intervals["counts"].values()))
+
+
+def match(control, assembly, candidate, joined, stats):
+    try:
+        return checked(control, assembly, candidate, joined)
+    except Exception as exc:
+        import refusal
+        refusal.annotate(exc, refusal.Stage.CONTROL, refusal.compare, control, assembly, candidate, joined, stats)
+        raise
 
 
 def one(parser, root, meta, plugin, prep, original, edited, prior, verify, reverse, *,
@@ -264,7 +277,7 @@ def one(parser, root, meta, plugin, prep, original, edited, prior, verify, rever
     if verify:
         if not reverse:
             control, ordinary_s = r.ordinary(job)
-        require(checked(control, ordinary_s, candidate, joined) == receipt, "new control mismatch")
+        require(match(control, ordinary_s, candidate, joined, stats) == receipt, "new control mismatch")
         row.update(control_first=reverse, direct_ns=control.elapsed)
     return row
 

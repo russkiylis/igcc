@@ -5,6 +5,7 @@ from pathlib import Path
 from shutil import which
 from subprocess import run
 from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 from unittest import TestCase, skipUnless
 
 import combined as c
@@ -39,6 +40,21 @@ def specimen():
 
 
 class Counters(TestCase):
+    def test_reserve_first_dwarf_reference_per_target(self):
+        first = b"\t.cfi_personality 0x9b,DW.ref.personality\n"
+        bodies = (first, first, first+b"\t.long DW.ref.type_info-.\n",
+                  b"\t.long DW.ref.type_info-.\n", b"\t.long .LDFCM9-.\n",
+                  b"\t.long DW.ref.name?\n", b"\t.long DW.ref.name-.\n",
+                  b"\t.long DW.ref.name-.\n", b"\t.long DW.ref.")
+        text, index = b"", []
+        for body in bodies:
+            index.append((len(text), len(text)+len(body)))
+            text += body
+        base = SimpleNamespace(assembly=text, index=index)
+        required = counter.indirect_origins(base, range(len(index), 0, -1))
+        self.assertEqual(required, {1, 3, 5, 6, 7, 9})
+        self.assertEqual(counter.indirect_origins(base, [2, 4]), {2, 4})
+
     def test_source_pin(self):
         with TemporaryDirectory() as folder:
             root = Path(folder)

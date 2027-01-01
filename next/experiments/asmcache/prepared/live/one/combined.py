@@ -117,37 +117,53 @@ def derive(blobs, original, witness, numbers, fast_scan, drop_reads=False, eh_co
 
 
 def record(parser, root, original, profile, inputs, source_pin, engine, start, overlap,
-           fast_scan, drop_reads, eh_counter):
+           fast_scan, drop_reads, eh_counter, *, stream_first=False):
     job = parser.trial
     work = job.out
     r.reset(job)
+    session, extra = nullcontext(), {}
+    if stream_first:
+        import initial_stream
+        require(overlap, "streaming needs concurrent derive")
+        session = initial_stream.session(parser.job.asm, job.obj, [r.TOOL], job.cwd)
     token = work/"events.first"
     with token.open("xb") as fp:
         fp.write(b"A")
     ready = now()
-    parser.worker(parser.expected, job.cwd)
-    token.unlink()
-    compiled = now()
-    state = parser.store.lock() if parser.store else read(parser.state)
-    blobs = state, read(job.asm), read(work/"events", 1 << 24)
-    witness = read(work/"witness.bin", p.s.trace.LIMIT+1)
-    numbers = read(work/"events.positions", p.s.trace.CAP*(8 if eh_counter else 4)+1)
-    loaded = now()
-    if overlap:
-        with ThreadPoolExecutor(max_workers=1) as executor:
-            task = executor.submit(assemble, job)
+    with session as stream:
+        parser.worker(parser.expected, job.cwd)
+        token.unlink()
+        compiled = now()
+        if stream:
+            stream[0].set()
+        state = parser.store.lock() if parser.store else read(parser.state)
+        blobs = state, read(job.asm), read(work/"events", 1 << 24)
+        witness = read(work/"witness.bin", p.s.trace.LIMIT+1)
+        numbers = read(work/"events.positions", p.s.trace.CAP*(8 if eh_counter else 4)+1)
+        loaded = now()
+        if stream:
             first, keep, plan, info, d0, d1 = derive(blobs, original, witness, numbers, fast_scan,
                                                     drop_reads, eh_counter)
-            product, a0, a1 = task.result()
-    else:
-        product, a0, a1 = assemble(job)
-        first, keep, plan, info, d0, d1 = derive(blobs, original, witness, numbers, fast_scan,
-                                                drop_reads, eh_counter)
+            feed = stream[1].result()
+            extra = initial_stream.check(feed, blobs[1], ready, compiled, loaded, d0)
+            a0, a1 = feed.begin, feed.end
+            product = job.result(0, b"", a1-a0).success()
+            feed.data.clear()
+        elif overlap:
+            with ThreadPoolExecutor(max_workers=1) as executor:
+                task = executor.submit(assemble, job)
+                first, keep, plan, info, d0, d1 = derive(blobs, original, witness, numbers, fast_scan,
+                                                        drop_reads, eh_counter)
+                product, a0, a1 = task.result()
+        else:
+            product, a0, a1 = assemble(job)
+            first, keep, plan, info, d0, d1 = derive(blobs, original, witness, numbers, fast_scan,
+                                                    drop_reads, eh_counter)
     both = max(0, min(d1, a1)-max(d0, a0))
     for file in (work/"events", work/"events.positions"):
         file.unlink()
     done = now()
-    scheduler = done-loaded-(a1-a0)-(d1-d0)+both
+    scheduler = done-loaded-(a1-a0)-(d1-d0)+both+extra.get("stream_overlap_ns", 0)
     require(scheduler >= 0, "bad pipeline timing")
     require(r.include_paths(job, product.deps) == inputs[0] and read(job.source) == original
             and r.headers(job) == inputs and r.sha_file(work/"delta.so") == profile["plugin"]
@@ -170,7 +186,7 @@ def record(parser, root, original, profile, inputs, source_pin, engine, start, o
     parser.pin = None if parser.store else digest(blobs[0])
     prep = p.Prepared(profile, inputs, context, seal, first, keep, plan)
     end = now()
-    doc = dict(**info, context=context, seal=seal, traced=engine, receipt=control.signatures(), fast_scan=fast_scan,
+    doc = dict(**info, **extra, context=context, seal=seal, traced=engine, receipt=control.signatures(), fast_scan=fast_scan,
                prep_ns=ready-start, compile_ns=compiled-ready, read_ns=loaded-compiled,
                assemble_ns=a1-a0, derive_ns=d1-d0, check_ns=before-done,
                overlap_ns=both, scheduler_ns=scheduler,

@@ -46,12 +46,12 @@ def load(path, pin):
     return doc
 
 
-def checked_rows(rows, frames, fresh, prior=None):
+def checked_rows(rows, frames, fresh, prior=None, first=1):
     need(type(rows) is list and 2 <= len(rows) <= 20 and len(rows) % 2 == 0)
     seen, public = {}, []
     for i, row in enumerate(rows):
         n = number(row["edits"], 1)
-        need(n == (1, 2, 2, 1)[i % 4])
+        need(n == first+(0, 1, 1, 0)[i % 4])
         receipt(row["receipt"])
         need(seen.setdefault(n, row["receipt"]) == row["receipt"])
         if prior:
@@ -76,7 +76,7 @@ def checked_rows(rows, frames, fresh, prior=None):
         else:
             need("direct_ns" not in row and "control_first" not in row)
         public.append(out)
-    need(seen[1]["obj"] != seen[2]["obj"])
+    need(seen[first]["obj"] != seen[first+1]["obj"])
     return public, seen
 
 
@@ -86,9 +86,17 @@ def summarize(doc, recording_path=None):
     fresh, initial = True, 0
     late, prefix = doc.get("post_ipa", False), doc.get("prefix_probe", False)
     need(type(late) is bool and type(prefix) is bool and (late or not prefix))
+    shared = doc.get("shared_header", False)
+    need(type(shared) is bool and (prefix or not shared))
     need(late or "boolean_line" not in doc)
     parallel = doc.get("parallel_checks", False)
     need(type(parallel) is bool and (late or not parallel))
+    first = 1
+    if "boolean_count" in doc:
+        first = number(doc["boolean_count"], 2)
+        need(late and "boolean_line" in doc and parallel and first <= 15)
+    streaming = doc.get("stream_first", False)
+    need(type(streaming) is bool and (late or not streaming))
     prior = None
     if "baseline" in doc:
         a = doc["baseline"]
@@ -105,6 +113,23 @@ def summarize(doc, recording_path=None):
         if "overlap_ns" in a or "scheduler_ns" in a:
             need(kind == 3 and number(a["overlap_ns"]) <= min(a["assemble_ns"], a["derive_ns"]))
             capture += number(a["scheduler_ns"])-a["overlap_ns"]
+        stream_fields = {"stream_bytes", "early_bytes", "stream_start_ns", "stream_tail_ns",
+                         "stream_overlap_ns", "derive_delay_ns"}
+        if streaming:
+            need(kind == 3 and stream_fields <= a.keys() and "overlap_ns" in a)
+            values = {key:number(a[key]) for key in stream_fields}
+            start = values["stream_start_ns"]
+            end = start+a["assemble_ns"]
+            loaded = a["compile_ns"]+a["read_ns"]
+            derive_at = loaded+values["derive_delay_ns"]
+            need(0 < values["early_bytes"] <= values["stream_bytes"] < 1 << 28
+                 and start < a["compile_ns"] <= end and 0 < values["stream_tail_ns"] < a["assemble_ns"]
+                 and values["stream_overlap_ns"] == min(loaded, end)-start
+                 and a["overlap_ns"] == min(a["derive_ns"], max(0, end-derive_at))
+                 and a["scheduler_ns"] >= max(0, derive_at-max(loaded, end)))
+            capture -= values["stream_overlap_ns"]
+        else:
+            need(not stream_fields & a.keys())
         need(number(a["total_ns"]) == capture + sum(number(a[k], 1) for k in
                                                     ("prep_ns", "derive_ns", "check_ns", "save_ns")))
         setup = plugin+a["total_ns"]
@@ -114,6 +139,9 @@ def summarize(doc, recording_path=None):
                       initial_assemble_ns=a["assemble_ns"], initial_save_ns=a["save_ns"])
         if "overlap_ns" in a:
             result.update(initial_overlap_ns=a["overlap_ns"], initial_scheduler_ns=a["scheduler_ns"])
+        if streaming:
+            result.update(**values, initial_read_ns=a["read_ns"], initial_prep_ns=a["prep_ns"],
+                          initial_check_ns=a["check_ns"])
         if "resident_ns" in a:
             need(kind == 3 and number(a["resident_ns"], 1) <= a["save_ns"])
             result.update(resident_ns=a["resident_ns"], payload_bytes=number(a["resident_bytes"], 1))
@@ -160,16 +188,34 @@ def summarize(doc, recording_path=None):
                           boolean_sites=number(parser["boolean_sites"], 1))
             need(result["boolean_sites"] < result["allowed"] and result["boolean_line"] != 403
                  and result["boolean_line"] <= 738)
+            if first > 1:
+                need(first <= result["boolean_sites"])
+                result["boolean_count"] = first
         if prefix:
-            for name in ("header_tokens", "header_kib", "header_ns", "inspector_kib", "inspector_ns"):
+            for name in ("header_tokens", "header_kib", "header_ns"):
                 result[name] = number(parser[name], 1)
             need(result["header_ns"] <= result["to_first_expand_ns"])
+            if shared:
+                need(not {"inspector_kib", "inspector_ns", "inspector_overlap_ns"} & parser.keys())
+                result["shared_header"] = 1
+            else:
+                for name in ("inspector_kib", "inspector_ns"):
+                    result[name] = number(parser[name], 1)
         if "inspector_overlap_ns" in parser:
             result["inspector_overlap_ns"] = number(parser["inspector_overlap_ns"])
             need(prefix and result["inspector_overlap_ns"] <= min(result["inspector_ns"],
                         result["to_first_expand_ns"]-result["header_ns"]))
-        need(setup >= result["plugin_ns"]+result["to_first_expand_ns"]+result.get("inspector_ns", 0)
-             -result.get("inspector_overlap_ns", 0))
+        metrics = {"parked_processes", "parked_rss_kib", "parked_pss_kib", "parked_private_kib", "parked_sample_ns"}
+        if metrics & parser.keys():
+            need(prefix and metrics <= parser.keys())
+            result.update({k:number(parser[k]) for k in metrics})
+            need(result["parked_sample_ns"] > 0 and result["parked_processes"] == (2 if shared else 3)
+                 and 0 < result["parked_private_kib"] <= result["parked_pss_kib"] <= result["parked_rss_kib"])
+        startup = (result["to_first_expand_ns"]+result.get("inspector_ns", 0)
+                   -result.get("inspector_overlap_ns", 0)+result.get("parked_sample_ns", 0))
+        need(setup >= result["plugin_ns"]+startup)
+        if shared or "parked_sample_ns" in result:
+            need(a["prep_ns"] >= startup)
     elif kind in (2, 3):
         parser = doc["parser"]
         result.update(parent_kib=number(parser["parent_kib"], 1), tokens=number(parser["tokens"], 1),
@@ -178,18 +224,26 @@ def summarize(doc, recording_path=None):
     scan = doc.get("baseline", doc).get("fast_scan", False)
     need(type(scan) is bool)
     result["fast_scan"] = int(scan)
-    rows, seen = checked_rows(doc["rows"], frames, fresh, prior)
+    rows, seen = checked_rows(doc["rows"], frames, fresh, prior, first)
     if late:
         if parallel:
             result["parallel_checks"] = 1
         costs = ("input_headers_ns", "input_snapshot_ns", "input_shared_ns", "input_wait_ns",
                  "output_headers_ns", "output_snapshot_ns", "output_shared_ns")
+        expected_frames = {}
         for row, raw in zip(rows, doc["rows"], strict=True):
             for name in ("probe_ns", "backend_ns", "prepare_edits_ns", "sites"):
                 row[name] = number(raw[name], 1)
             need(row["probe_ns"]+row["backend_ns"]+row["prepare_edits_ns"] <= row["compile_ns"]
                  and row["probe_ns"]+row["prepare_edits_ns"] <= row["checkpoint_ns"]
                  and row["sites"] == row["edits"])
+            need(("batch_frames" in raw) == (first > 1))
+            if first > 1:
+                ordinals = raw["batch_frames"]
+                need(type(ordinals) is list and len(ordinals) == 1+row["sites"]-first
+                     and all(number(n, 1) <= row["through"] and expected_frames.setdefault(i, n) == n
+                             for i, n in enumerate(ordinals)) and len(set(ordinals)) == len(ordinals))
+                row["functions"] = len(ordinals)
             if prefix:
                 row.update(inspect_kib=number(raw["inspect_kib"], 1), inspect_faults=number(raw["inspect_faults"]))
             need(bool(set(costs).intersection(raw)) == parallel)

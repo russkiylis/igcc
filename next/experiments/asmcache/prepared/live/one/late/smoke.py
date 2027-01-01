@@ -55,7 +55,8 @@ def execute(job, blob, expected):
     program.unlink()
 
 
-def case(work, image, kind, eh_counter, prefix_probe, bool_calls=False, parallel_setup=False):
+def case(work, image, kind, eh_counter, prefix_probe, bool_calls=False, parallel_setup=False,
+         bool_batch=False, shared_header=False):
     factory, constructor = build, Parser
     if prefix_probe:
         import nested
@@ -64,9 +65,16 @@ def case(work, image, kind, eh_counter, prefix_probe, bool_calls=False, parallel
         import overlap_setup
         require(prefix_probe, "a second parser requires --prefix-probe")
         constructor = overlap_setup.Parser
-    plugin, _, driver, _ = factory(work, image, eh_counter, bool_calls=bool_calls)
+    if shared_header:
+        import single
+        require(prefix_probe and not parallel_setup, "shared header schedule")
+        factory, constructor = single.build, single.Parser
+    plugin, _, driver, _ = factory(work, image, eh_counter, bool_calls=bool_calls or bool_batch)
     source, table = pair, Catalog
-    if bool_calls:
+    if bool_batch:
+        import batch
+        source, table = batch.pair, batch.catalog(batch.SAMPLE)
+    elif bool_calls:
         import bool_cases, bool_catalog
         source, table = bool_cases.pair, bool_catalog.Catalog
     before, after = source(kind)
@@ -96,7 +104,8 @@ def case(work, image, kind, eh_counter, prefix_probe, bool_calls=False, parallel
         if kind == "overload":
             # A is eligible. Only an actual parse of B can show that the
             # rewritten call was replaced with a different function.
-            require(len(parser.catalog.select(after, len(index))) == 1, "missing original call")
+            expected = batch.SAMPLE if bool_batch else 1
+            require(len(parser.catalog.select(after, len(index))) == expected, "missing original call")
             job.write(after)
             try:
                 parser.prepare(len(index))
@@ -107,7 +116,7 @@ def case(work, image, kind, eh_counter, prefix_probe, bool_calls=False, parallel
                 execute(job, direct.obj, 27)
                 return 0
             raise ValueError("accepted independent inequality overload")
-        if kind not in ("ordinary", "equal", "standard"):
+        if kind not in ("ordinary", "equal", "standard", "batch"):
             try:
                 parser.catalog.select(after, len(index))
             except ValueError:
@@ -116,6 +125,9 @@ def case(work, image, kind, eh_counter, prefix_probe, bool_calls=False, parallel
                 return 0
             raise ValueError("stale-caller guard failed")
         through, mapped = p.probe.predict(spans, before, after)
+        if bool_batch:
+            mapped, frames = parser.catalog.group(after, through, mapped)
+            require(len(frames) == 1, "one original body")
         keep = set(range(through+2, len(index)+1))
         require(keep, "short fixture")
         numbers = [v[0] for v in (p.PAIR if eh_counter else c.WORD).iter_unpack(raw)]
@@ -146,21 +158,27 @@ def main():
     cli.add_argument("root", type=Path)
     cli.add_argument("--eh-counter", action="store_true")
     cli.add_argument("--prefix-probe", action="store_true")
-    cli.add_argument("--bool-calls", action="store_true", help="exercise guarded equality rewrites")
+    booleans = cli.add_mutually_exclusive_group()
+    booleans.add_argument("--bool-calls", action="store_true", help="exercise guarded equality rewrites")
+    booleans.add_argument("--bool-batch", action="store_true", help="eight edits inside one function")
     cli.add_argument("--parallel-setup", action="store_true", help="start the second parser during analysis")
+    cli.add_argument("--shared-header", action="store_true", help="reuse one header parent for both roles")
     a = cli.parse_args()
     os.umask(0o077)
     root = a.root.absolute()
     with TemporaryDirectory(prefix="late-", dir=root) as where:
         cases = KINDS
-        if a.bool_calls:
+        if a.bool_batch:
+            import batch
+            cases = batch.KINDS
+        elif a.bool_calls:
             import bool_cases
             cases = bool_cases.KINDS
         for i, kind in enumerate(cases):
             folder = Path(where)/str(i)
             folder.mkdir(mode=0o700)
-            accepted = case(folder, a.cc1plus.absolute(), kind, a.eh_counter, a.prefix_probe, a.bool_calls,
-                            a.parallel_setup)
+            accepted = case(folder, a.cc1plus.absolute(), kind, a.eh_counter, a.prefix_probe or a.shared_header,
+                            a.bool_calls, a.parallel_setup, a.bool_batch, a.shared_header)
             print("case", i, "replayed", accepted, "ordinary", 1-accepted, flush=True)
 
 

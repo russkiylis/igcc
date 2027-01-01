@@ -4,9 +4,10 @@ This experiment runs Qt Creator 16.0.1 Lua `settings.cpp` through an isolated
 GCC 16.2 x86-64 compiler at -O0. There is no PCH. It measures the time to
 produce one object file for each revision. [По-русски](#по-русски)
 
-The later [post-IPA checkpoint](one/late/) with a second parser cut the
-same two edits to **11.765 s against 42.172 s**. Including setup that run
-took 39.752 s against 63.286 s. It kept a much larger compiler process alive and accepted
+The later [post-IPA checkpoint](one/late/) with a second parser, overlapping
+checks, streamed assembly and exception tracking cut the same two edits to
+**6.920 s against 42.301 s**. Including setup that run took 32.531 s against 63.454 s.
+It kept a much larger compiler process alive and accepted
 only five candidate sites in the original source. The separate
 [equality experiment](one/late/#extending-the-catalog-to-58-sites)
 found 53 more sites and checked one of them against fresh GCC. The earlier results
@@ -50,8 +51,10 @@ changed together, so this pair cannot separate their effects.
 Run `python3 -B next/experiments/asmcache/prepared/live/verify_results.py`
 from the repository root. It checks the pinned [parser runs](results/combined-amd64.json)
 and post-IPA runs with [a fresh parser](results/late-amd64.json)
-or [a saved parser](results/prefix-amd64.json) and
+or [a saved parser](results/prefix-amd64.json),
 [the equality comparison](results/bool-amd64.json),
+[the streamed build](results/stream-amd64.json) and
+[exception tracking](results/eh-amd64.json),
 field types, counts, order of controls, overlap arithmetic, setup cost,
 totals and break-even estimate. No compiler or source archive is needed.
 The public file cannot establish byte equality on its own.
@@ -120,11 +123,27 @@ incpath.o from one build. The recipe copies the backend archive, relinks
 a separate cc1plus and leaves the input compiler trees in place. Choose
 new directories. Run one benchmark at a time.
 
+To create those objects from a checkout on Debian 13 amd64, first follow
+the [native compiler instructions](../../../../../compiler/README.md#compile-the-checked-in-c-directly).
+Use the extracted lab6 source bundle and the matching installed exp2 compiler.
+Replace `/work` throughout with a new directory under your own account.
+The example uses it for the output of `compiler/prepare`.
+Skip that first command when using an existing prepared base.
+Place [the pinned Qt Creator archive](../../README.md#files) at
+`/work/ide.tar.gz`. The four lab6 objects are used before BOLT.
+
+~~~sh
+JOBS=2 bash compiler/prepare ../igcc-lab_0.5.1.lab6_amd64_source /work
+python3 -B -Werror compiler/lab6/source.py
+python3 -B -Werror compiler/lab6/source.py --stage /work/angle-src
+JOBS=2 bash /work/angle-src/compiler/compile /work /work/angle-next
+~~~
+
 ~~~
 d=next/experiments/asmcache/prepared
 python3 -B -Werror -m unittest discover -s "$d/live"
 python3 -B -Werror -m unittest discover -s "$d/live/one"
-JOBS=2 bash "$d/live/one/build" /work /work/angle/next /work/parser-trace
+JOBS=2 bash "$d/live/one/build" /work /work/angle-next /work/parser-trace
 python3 -B -Werror "$d/live/one/combined.py" /work/ide.tar.gz \
   /work/parser-trace/cc1plus /work/combined --rounds 1
 python3 -B -Werror "$d/report.py" /work/combined/combined.json
@@ -257,8 +276,10 @@ time before the first function motivated the [later checkpoint](one/late/).
 на один settings.cpp из Qt Creator 16.0.1, GCC 16.2 x86-64, -O0, без PCH.
 
 В [опыте после межпроцедурного анализа](one/late/#по-русски) с отдельным
-парсером те же правки заняли **11,765 с вместо 42,172 с**. С учётом
-подготовки получили 39,752 с вместо 63,286 с. Понадобилось больше памяти для живого процесса GCC.
+парсером, параллельными проверками, передачей данных ассемблеру по мере
+готовности и учётом исключений те же правки заняли **6,920 с вместо
+42,301 с**. С учётом подготовки получили 32,531 с вместо 63,454 с.
+Понадобилось больше памяти для живого процесса GCC.
 В исходном файле отбор прошли всего пять позиций. В [отдельном опыте со
 сравнением строк](one/late/#расширение-таблицы-до-58-позиций) нашли ещё
 53 позиции и проверили одну из них свежей сборкой. Ниже описана ранняя
@@ -306,7 +327,9 @@ time before the first function motivated the [later checkpoint](one/late/).
 
 Из корня репозитория выполни
 `python3 -B next/experiments/asmcache/prepared/live/verify_results.py`.
-Скрипт проверяет хеш [опубликованных чисел](results/combined-amd64.json),
+Скрипт проверяет хеши [ранних замеров](results/combined-amd64.json),
+[опыта с передачей данных ассемблеру](results/stream-amd64.json)
+и [опыта с учётом исключений](results/eh-amd64.json),
 формат полей, количество функций, порядок контрольных сборок, учёт
 параллельной работы, суммы и оценку окупаемости. Исходный проект и компилятор
 для этого не нужны. По одним числам подтвердить совпадение байтов нельзя.
@@ -333,6 +356,15 @@ combined.json, записанный сразу после замера. Для �
 поэтому проверка и склейка выполняются на копии.
 
 Для нового замера используй команды из раздела **Fresh measurement**.
+На Debian 13 amd64 сначала подготовь [базовый компилятор и исходники
+lab6](../../../../../compiler/README.md#по-русски). Во всех командах
+замени `/work` на новый каталог внутри своей рабочей папки. В примере
+`compiler/prepare` создаёт новый каталог `/work`. Если база уже готова,
+пропусти эту команду. Помести [архив Qt Creator](../../README.md#files)
+в `/work/ide.tar.gz`. Скрипт сборки берёт четыре файла
+`libcpp.a`, `parser.o`, `cp-gimplify.o` и `incpath.o` из одного каталога
+`/work/angle-next` и собирает отдельный `cc1plus`. BOLT для этого не нужен.
+
 Время запуска парсера входит в A, сборка плагина учитывается один раз.
 Проверяем все промежутки между функциями и заново сгенерированные тела.
 Отдельно запускаем контрольные -c и -S, требуем совпадения .o, .s и .d,

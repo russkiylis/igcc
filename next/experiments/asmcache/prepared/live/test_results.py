@@ -13,6 +13,47 @@ class Numeric(TestCase):
         self.assertEqual([left["net_saved_ns"], right["net_saved_ns"]], [5605542863, 6065713029])
         self.assertEqual(right["warm_saved_ns"], 10419182772)
 
+    def test_public_stream(self):
+        data = verifier.load(verifier.STREAM, verifier.STREAM_PIN)
+        item, = data["reports"]
+        self.assertEqual((item["candidate_ns"], item["direct_ns"]), (35538634602, 63561915382))
+        self.assertEqual((item["warm_ns"], item["warm_direct_ns"]), (9975368549, 42360335334))
+        self.assertEqual((item["setup_ns"], item["warm_saved_ns"]), (25563266053, 32384966785))
+        self.assertEqual((item["stream_bytes"], item["omitted_reads"]), (80222815, 846))
+        for row in item["rows"]:
+            self.assertEqual((row["through"], row["skipped"], row["retained"]), (901, 27089, 2716))
+        for key, value in (("stream_overlap_ns", item["stream_overlap_ns"]-1),
+                           ("initial_overlap_ns", item["initial_overlap_ns"]+1),
+                           ("stream_bytes", item["stream_bytes"]+1), ("early_bytes", item["stream_bytes"]+1),
+                           ("parallel_checks", 0), ("inspector_overlap_ns", item["inspector_ns"]+1),
+                           ("omitted_reads", 0)):
+            changed = deepcopy(data)
+            changed["reports"][0][key] = value
+            with self.assertRaises(ValueError, msg=key):
+                verifier.verify(changed)
+        for key in ("input_shared_ns", "output_shared_ns"):
+            changed = deepcopy(data)
+            changed["reports"][0]["rows"][0][key] = item["candidate_ns"]
+            with self.assertRaises(ValueError, msg=key):
+                verifier.verify(changed)
+
+    def test_public_exception_counter(self):
+        data = verifier.load(verifier.EH, verifier.EH_PIN)
+        item, = data["reports"]
+        self.assertEqual((item["candidate_ns"], item["direct_ns"]), (32531497680, 63453501615))
+        self.assertEqual((item["warm_ns"], item["warm_direct_ns"]), (6920275040, 42300938642))
+        self.assertEqual((item["setup_ns"], item["warm_saved_ns"]), (25611222640, 35380663602))
+        self.assertEqual((item["counter_bytes"], item["plan_bytes"]), (245648, 368480))
+        self.assertEqual((item["omitted_eh"], item["omitted_reads"], item["eh_sites"]), (1340, 1650, 7604))
+        for row in item["rows"]:
+            self.assertEqual((row["through"], row["skipped"], row["retained"]), (901, 29170, 635))
+        for key, value in (("counter_bytes", 245647), ("plan_bytes", 245656), ("omitted_reads", 0),
+                           ("omitted_eh", 7605), ("eh_sites", 1339)):
+            changed = deepcopy(data)
+            changed["reports"][0][key] = value
+            with self.assertRaises(ValueError, msg=key):
+                verifier.verify(changed)
+
     def test_public_after_ipa(self):
         data = verifier.load(verifier.LATE, verifier.LATE_PIN)
         item, = data["reports"]
@@ -58,6 +99,25 @@ class Numeric(TestCase):
         with self.assertRaises(ValueError):
             verifier.verify(data)
 
+    def test_stream_overlap(self):
+        data = verifier.load(verifier.PREFIX, verifier.PREFIX_PIN)
+        item, = data["reports"]
+        item.update(stream_bytes=item["assembly_bytes"], early_bytes=52, stream_tail_ns=100,
+                    stream_start_ns=item["initial_compile_ns"]-100, initial_read_ns=30, initial_check_ns=20,
+                    stream_overlap_ns=130, derive_delay_ns=1)
+        item["initial_prep_ns"] = item["initial_ns"]-sum(item[k] for k in (
+            "initial_compile_ns", "initial_read_ns", "initial_assemble_ns", "derive_ns",
+            "initial_check_ns", "initial_save_ns", "initial_scheduler_ns"
+        ))+item["initial_overlap_ns"]+item["stream_overlap_ns"]
+        verifier.verify(data)
+        for key, value in (("early_bytes", 0), ("stream_tail_ns", 0), ("stream_overlap_ns", 131),
+                           ("stream_bytes", item["assembly_bytes"]-1), ("initial_prep_ns", 1),
+                           ("initial_read_ns", 31), ("derive_delay_ns", item["initial_assemble_ns"])):
+            changed = deepcopy(data)
+            changed["reports"][0][key] = value
+            with self.assertRaises(ValueError):
+                verifier.verify(changed)
+
     def test_parallel_checks(self):
         data = verifier.load(verifier.PREFIX, verifier.PREFIX_PIN)
         item, = data["reports"]
@@ -74,6 +134,43 @@ class Numeric(TestCase):
             changed["reports"][0]["rows"][0][key] = value
             with self.assertRaises(ValueError):
                 verifier.verify(changed)
+
+    def test_parked_processes(self):
+        data = verifier.load(verifier.PREFIX, verifier.PREFIX_PIN)
+        item, = data["reports"]
+        item.update(parked_processes=3, parked_rss_kib=490, parked_pss_kib=420,
+                    parked_private_kib=320, parked_sample_ns=3)
+        verifier.verify(data)
+        item.update(shared_header=1, parked_processes=2)
+        with self.assertRaises(ValueError):
+            verifier.verify(data)
+        del item["inspector_ns"], item["inspector_kib"]
+        verifier.verify(data)
+        for key, value in (("inspector_overlap_ns", 0), ("parked_processes", 3), ("parked_pss_kib", 500),
+                           ("parked_private_kib", 430), ("parked_sample_ns", 1 << 42)):
+            changed = deepcopy(data)
+            changed["reports"][0][key] = value
+            with self.assertRaises(ValueError):
+                verifier.verify(changed)
+
+    def test_batch_proof(self):
+        data = verifier.load(verifier.BOOLEAN, verifier.BOOLEAN_PIN)
+        item, = data["reports"]
+        item.update(boolean_count=8, parallel_checks=1)
+        for i, row in enumerate(item["rows"]):
+            row.update(edits=8+i, sites=8+i, functions=1+i,
+                       input_headers_ns=25, input_snapshot_ns=20, input_wait_ns=10, input_shared_ns=30,
+                       output_headers_ns=22, output_snapshot_ns=19, output_shared_ns=26)
+        verifier.verify(data)
+        for key, value in (("edits", 1), ("sites", 1), ("functions", 2)):
+            changed = deepcopy(data)
+            changed["reports"][0]["rows"][0][key] = value
+            with self.assertRaises(ValueError):
+                verifier.verify(changed)
+        for count in (1, 7, 16, True):
+            item["boolean_count"] = count
+            with self.assertRaises(ValueError):
+                verifier.verify(data)
 
     def test_public_equalities(self):
         data = verifier.load(verifier.BOOLEAN, verifier.BOOLEAN_PIN)

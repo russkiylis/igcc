@@ -80,7 +80,7 @@ def submit(pool, parser, frozen, root, prep, original, edited):
 
 
 def one(parser, root, meta, plugin, prep, original, edited, prior, verify, reverse, *,
-        overlap, frozen):
+        overlap, frozen, grouped=False):
     """Limited to late trials with independent controls and a fully checked resident A."""
     require(verify is True and overlap is True and frozen is not None and frozen.store is None
             and set(prior) == {"edits"} and parser.pending is None and parser.accepted is None,
@@ -101,6 +101,8 @@ def one(parser, root, meta, plugin, prep, original, edited, prior, verify, rever
         limit, mapped = p.probe.predict(anchor.spans, original, edited)
         require(len(mapped) == prior["edits"], "edit count")
         through, active = p.warm.window(prep.first, prep.keep, limit, len(anchor.index))
+        if grouped:
+            mapped, frames = parser.catalog.group(edited, through, mapped)
         path = job.out/"events.plan"
         with path.open("xb") as stream:
             stream.write(prep.plan)
@@ -124,14 +126,17 @@ def one(parser, root, meta, plugin, prep, original, edited, prior, verify, rever
     end = now()
     receipt = dict(**candidate.signatures(), asm=digest(joined))
     live.receipt_ok(receipt, joined)
-    row = dict(edits=len(mapped), through=through, **counts, **parser.metrics, **timings,
+    row = dict(edits=prior["edits"], through=through, **counts, **parser.metrics, **timings,
                prep_ns=ready-start, replay_ns=assembled-ready, check_ns=end-assembled,
                compile_ns=stats["compile_ns"], join_ns=stats["prepare_ns"],
                assemble_ns=stats["assemble_ns"], total_ns=end-start, receipt=receipt)
     row.update({key: stats[key] for key in
                 ("checkpoint_ns", "launch_ns", "after_checkpoint_ns", "overlap_ns")})
+    if grouped:
+        require(row["sites"] == row["edits"] and len(frames) == len(mapped), "batch count")
+        row["batch_frames"] = frames
     if not reverse:
         control, ordinary_s = r.ordinary(job)
-    require(live.checked(control, ordinary_s, candidate, joined) == receipt, "fresh control mismatch")
+    require(live.match(control, ordinary_s, candidate, joined, stats) == receipt, "fresh control mismatch")
     row.update(control_first=reverse, direct_ns=control.elapsed)
     return row

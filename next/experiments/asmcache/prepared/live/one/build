@@ -3,6 +3,11 @@
 # Private Debian relink from existing GCC native objects, no install.
 set -euo pipefail
 umask 077
+shared=0
+if (( $# >= 4 )) && [[ ${!#} == --shared-header ]]; then
+  shared=1
+  set -- "${@:1:$#-1}"
+fi
 [[ "$#" -eq 3 || ( "$#" -eq 4 && "${4-}" == --eh-counter ) ]]
 export LC_ALL=C
 unset IGCC_EXPERIMENT_REGIONS IGCC_EXPERIMENT_SEARCH IGCC_EXPERIMENT_FEATURES
@@ -42,7 +47,14 @@ if test -d "$native/thin-cache"; then
 fi
 flags="-O3 -g0 -march=x86-64 -mtune=generic -fno-semantic-interposition -fprofile-use=$native/compiler.profdata -flto=thin -ffunction-sections -fdata-sections"
 link="-fuse-ld=lld-19 -Wl,--emit-relocs,--threads=$jobs,--thinlto-jobs=$jobs,--thinlto-cache-dir=$out/thin-cache"
-common=(-j"$jobs" -f Makefile -f "$here/lab.mk" -f "$recipe" -o Makefile -o mddeps.mk DEPFILES=
+overlay=()
+if (( shared )); then
+  python3 -B -Werror "$here/late/shared_parser.py" "$out/parser.cc"
+  overlay=(-f "$here/late/shared.mk")
+  link+=" -Wl,--export-dynamic-symbol=igcc_late_role_16"
+  extra+=(parser.cc parser.o)
+fi
+common=(-j"$jobs" -f Makefile -f "$here/lab.mk" "${overlay[@]}" -f "$recipe" -o Makefile -o mddeps.mk DEPFILES=
         LAB="$lab" CPPLIB="$lab/libcpp.a" OUT="$out" CC=clang-19 CXX=clang++-19 CFLAGS="$flags" CXXFLAGS="$flags" LDFLAGS="$link")
 make -C "$native/optimized/gcc" "${common[@]}" UNIT=varasm replace-cxx >"$out/build.log" 2>&1 || {
   echo 'private compiler relink failed' >&2
@@ -51,5 +63,8 @@ make -C "$native/optimized/gcc" "${common[@]}" UNIT=varasm replace-cxx >"$out/bu
 printf '#!/bin/sh\nexec %s/bin/g++ -B%s/ "$@"\n' "$prefix" "$out" >"$out/cxx"
 chmod 700 "$out/cxx"
 test "$("$out/cxx" -print-prog-name=cc1plus)" = "$out/cc1plus"
+if (( shared )); then
+  nm -D --defined-only "$out/cc1plus" | awk '$3 == "igcc_late_role_16" { ++matches } END { exit matches != 1 }'
+fi
 (cd "$lab" && sha256sum --status -c "$out/lab.sha256")
 (cd "$out" && sha256sum varasm.cc varasm.o "${extra[@]}" cc1plus cxx >binary.sha256 && cat binary.sha256)
