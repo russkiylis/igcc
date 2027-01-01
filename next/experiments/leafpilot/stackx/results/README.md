@@ -1,4 +1,4 @@
-# Clean C++ builds with three changes to register allocation
+# Clean C++ builds with changes to register allocation and dataflow
 
 **On 14 Qt Creator files the experimental build took 22.32 seconds compared with 25.18 for igcc exp2.** With a control built from the same sources except for the three changes, the time saved was **2.29% before BOLT and 3.55% after BOLT**. A 47-object build with linking saved **1.22%** against that second control at `-O2 -g`. These changes are not in pilot3.
 
@@ -41,7 +41,7 @@ The QmlPuppetCommunication fixture includes 46 Qt Creator sources and a generate
 
 Each row has two clean builds per compiler in opposite orders. Wall and CPU seconds are medians of the two runs on each side. Time saved is one minus the ratio of those medians, using nanoseconds before rounding. A negative result means more time. The [two-file experiment](../) instead looked at an internal switch in one executable with preprocessed sources. The tests answer different questions.
 
-For all 14 files, every measured build had to match the first build’s SHA-256 hashes for both the object and dependency file, with no diagnostics. Only timings and compiler identities are retained here for these runs. The linked test compared object and dependency files, the static archive and its member order, the executable and program output within each comparison. Separate build directories can leave different paths in debug data. No equality across directories is claimed. The [driver tests](../../smoke.py) exercise 48 linked programs, 32 diagnostic cases and two threaded CMake projects. These small samples cannot predict a whole-project speedup.
+For all 14 files, every measured build had to match the first build’s SHA-256 hashes for both the object and dependency file, with no diagnostics. Only timings and compiler identities are retained here for these runs. The linked test compared object and dependency files, the static archive and its member order, the executable and program output within each comparison. Separate build directories can leave different paths in debug data. No equality across directories is claimed. The [driver tests](../../smoke.py) cover 48 compile-and-link cases (16 dialects and three flag combinations), 32 diagnostic checks, and one threaded CMake project built through both `g++` and `ig++`. These small samples cannot predict a whole-project speedup.
 
 ### Reproduction
 
@@ -69,6 +69,21 @@ python3 -B "$D/postlink.py" check "$work" "$out/base" "$out/trio" "$out/kit" \
 
 For [the second pilot3 series](repeat.json), run the direct comparison again with `repeat.json` as the output. For the other linked comparisons, change `--opt 2` to `--opt 0` or omit `--installed` to use the matching BOLT control. Use a different final directory each time. Newly built compiler hashes can vary across environments.
 
+### Replaying the compiler profiles
+
+Replaying both saved BOLT profiles on the same inputs reproduced the two optimized `cc1plus` executables, their profiles and the manifest byte for byte. This checks the post-link step only. Use the same original exp2 profile and a new destination.
+
+~~~sh
+python3 -B "$D/postlink.py" build "$work" "$out/base" "$out/trio" "$profile" \
+  "$out/replay" --replay "$out/kit"
+cmp "$out/kit/manifest.json" "$out/replay/manifest.json"
+for side in base leaf
+do
+  cmp "$out/kit/$side/libexec/cc1plus" "$out/replay/$side/libexec/cc1plus" || exit 1
+  cmp "$out/kit/profiles/$side.fdata" "$out/replay/profiles/$side.fdata" || exit 1
+done
+~~~
+
 ## По-русски
 
 **На 14 файлах Qt Creator опытная версия потратила 22,32 секунды против 25,18 у igcc exp2.** Когда оба компилятора собрали одинаковым способом и меняли только три участка исходного кода, время сократилось на **2,29% до BOLT и на 3,55% после BOLT**. На сборке 47 объектов с линковкой при `-O2 -g` с тем же контролем после BOLT выигрыш составил **1,22%**. Этих изменений в пакете pilot3 ещё нет.
@@ -88,6 +103,8 @@ For [the second pilot3 series](repeat.json), run the direct comparison again wit
 В первых двух строках сравниваются компиляторы, собранные одинаковым способом. В обоих работают ускорение свёртки выражений и отложенная очистка памяти. В опытном компиляторе добавлены три изменения распределения регистров. Для второй строки обучили BOLT отдельно на каждом варианте. При сравнении с опубликованными пакетами на результат влияет ещё и расположение кода. Проценты из разных строк складывать нельзя.
 
 В отдельных запусках складывали объём анонимной памяти, которую активные процессы `cc1plus` держали в оперативной памяти в момент замера. Пик по выборке для exp2 и опытной версии составил **5 943 и 6 197 МиБ**. До BOLT получили 6 521 и 6 258 МиБ. Файловые страницы и память других процессов сюда не входят.
+
+Повторная оптимизация BOLT с сохранёнными профилями дала побайтно те же два файла `cc1plus`, профили и манифест. Здесь воспроизведён только этап после линковки. Проверка драйверов включала 48 сборок с линковкой, 32 проверки диагностики и один многопоточный проект CMake через оба имени драйвера, `g++` и `ig++`.
 
 ### Библиотека с линковкой
 
