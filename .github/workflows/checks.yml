@@ -244,6 +244,12 @@ jobs:
           python3 -B -Werror next/experiments/regions/featurecompare/measurements.py
           python3 -B -Werror -m unittest discover -s next/experiments/asmcache/varasm
           bash -n next/experiments/asmcache/varasm/build
+          python3 -B -Werror -m unittest discover -s next/experiments/asmcache/prepared
+          python3 -B -Werror -m unittest discover -s next/experiments/asmcache/prepared/live
+          python3 -B -Werror -m unittest discover -s next/experiments/asmcache/prepared/live/one
+          python3 -B -Werror -m unittest discover -s next/experiments/asmcache/prepared/live/one/late
+          python3 -B -Werror next/experiments/asmcache/prepared/live/verify_results.py
+          bash -n next/experiments/asmcache/prepared/live/one/build
           bash -n next/experiments/unshare/build
           bash -n next/experiments/exprstack/build
           python3 -B next/experiments/angle/test_angle.py

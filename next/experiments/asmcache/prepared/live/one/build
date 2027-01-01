@@ -1,0 +1,55 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Private Debian relink from existing GCC native objects, no install.
+set -euo pipefail
+umask 077
+[[ "$#" -eq 3 || ( "$#" -eq 4 && "${4-}" == --eh-counter ) ]]
+export LC_ALL=C
+unset IGCC_EXPERIMENT_REGIONS IGCC_EXPERIMENT_SEARCH IGCC_EXPERIMENT_FEATURES
+unset IGCC_VARASM_LOG IGCC_VARASM_FIRST IGCC_EXPERIMENT_CUT GCC_EXEC_PREFIX COMPILER_PATH LIBRARY_PATH
+here=$(dirname "$(realpath "$0")")
+work=$(realpath "$1")
+lab=$(realpath "$2")
+out=$(realpath -m "$3")
+native="$work/native"
+prefix=/usr/lib/igcc/toolchains/16
+jobs=${JOBS:-2}
+test "$EUID" -ne 0 && test -s "$native/compiler.profdata" || exit 2
+test -x "$native/optimized/gcc/cc1plus"
+[[ $jobs =~ ^([1-9]|1[0-2])$ && $work =~ ^/[[:alnum:]_./-]+$ && $out =~ ^/[[:alnum:]_./-]+$ ]]
+[[ $lab =~ ^/[[:alnum:]_./-]+$ && "$out" != "$lab"/* ]]
+[[ "$out" != "$native"/* && "$out" != "$work/src-igcc"/* ]]
+test ! -e "$3" && test ! -L "$3" || exit 2
+for member in parser.o incpath.o cp-gimplify.o libcpp.a; do
+    test -s "$lab/$member"
+done
+test "$("$prefix/bin/g++" -dumpmachine)" = x86_64-linux-gnu
+test "$("$prefix/bin/g++" -dumpfullversion)" = 16.2.0
+mkdir "$out"
+(cd "$lab" && sha256sum parser.o incpath.o cp-gimplify.o libcpp.a) >"$out/lab.sha256"
+python3 -B "$here/trace.py" "$work/src-igcc" "$out/varasm.cc"
+recipe="$here/../../../../backend.mk"
+extra=()
+if test "$#" -eq 4; then
+  python3 -B "$here/counter.py" "$work/src-igcc" "$out/except.cc"
+  recipe="$here/counter.mk"
+  extra=(except.cc except.o)
+fi
+export TMPDIR="$out"
+mkdir "$out/thin-cache"
+if test -d "$native/thin-cache"; then
+  cp -a --reflink=auto "$native/thin-cache/." "$out/thin-cache/"
+fi
+flags="-O3 -g0 -march=x86-64 -mtune=generic -fno-semantic-interposition -fprofile-use=$native/compiler.profdata -flto=thin -ffunction-sections -fdata-sections"
+link="-fuse-ld=lld-19 -Wl,--emit-relocs,--threads=$jobs,--thinlto-jobs=$jobs,--thinlto-cache-dir=$out/thin-cache"
+common=(-j"$jobs" -f Makefile -f "$here/lab.mk" -f "$recipe" -o Makefile -o mddeps.mk DEPFILES=
+        LAB="$lab" CPPLIB="$lab/libcpp.a" OUT="$out" CC=clang-19 CXX=clang++-19 CFLAGS="$flags" CXXFLAGS="$flags" LDFLAGS="$link")
+make -C "$native/optimized/gcc" "${common[@]}" UNIT=varasm replace-cxx >"$out/build.log" 2>&1 || {
+  echo 'private compiler relink failed' >&2
+  exit 1
+}
+printf '#!/bin/sh\nexec %s/bin/g++ -B%s/ "$@"\n' "$prefix" "$out" >"$out/cxx"
+chmod 700 "$out/cxx"
+test "$("$out/cxx" -print-prog-name=cc1plus)" = "$out/cc1plus"
+(cd "$lab" && sha256sum --status -c "$out/lab.sha256")
+(cd "$out" && sha256sum varasm.cc varasm.o "${extra[@]}" cc1plus cxx >binary.sha256 && cat binary.sha256)
