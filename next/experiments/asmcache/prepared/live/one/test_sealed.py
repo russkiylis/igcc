@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Bounds, replay and descriptor lifetime tests. No GCC sources or cache required."""
+import fcntl
 import os
 from pathlib import Path
 from shutil import which
@@ -150,13 +151,41 @@ int main(int argc, char **argv) {
             path = self.root/"state.bin"
             path.write_bytes(data)
             state.bind(path, data)
+            for _ in range(2):
+                self.call(state.fd, "replay")
+                state.verify(path)
+            state.attest(path)
+
+    @skipUnless(hasattr(os, "memfd_create"), "Linux memfd required")
+    def test_denied_changes_preserve_bytes_and_seals(self):
+        with sealed.State() as state:
+            self.call(state.fd, "record")
+            data = state.lock()
+            self.assertEqual(data, fixture())
             with self.assertRaises(PermissionError):
                 os.write(state.fd, b"?")
             with self.assertRaises(PermissionError):
                 os.ftruncate(state.fd, len(data)-1)
             with self.assertRaises(PermissionError):
                 os.ftruncate(state.fd, len(data)+1)
-            for _ in range(2):
-                self.call(state.fd, "replay")
-                state.verify(path)
-            state.attest(path)
+            self.assertEqual(os.pread(state.fd, len(data)+1, 0), data)
+            self.assertEqual(fcntl.fcntl(state.fd, fcntl.F_GET_SEALS), state.required)
+            self.call(state.fd, "replay")
+            # Some kernels update timestamps on a denied operation. In that case
+            # our stricter snapshot check must still reject the changed stamp.
+            current = sealed.stamp(os.fstat(state.fd), 0)
+            self.assertEqual(current[:-2], state.immutable[:-2])
+            if current == state.immutable:
+                state.confirm()
+            else:
+                with self.assertRaises(ValueError):
+                    state.confirm()
+
+    @skipUnless(hasattr(os, "memfd_create"), "Linux memfd required")
+    def test_changed_mode_blocks_reuse(self):
+        with sealed.State() as state:
+            self.call(state.fd, "record")
+            state.lock()
+            os.fchmod(state.fd, (os.fstat(state.fd).st_mode & 0o777) ^ 0o040)
+            with self.assertRaises(ValueError):
+                state.confirm()
