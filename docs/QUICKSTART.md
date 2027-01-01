@@ -116,6 +116,36 @@ In your own project replace `hello` with the name before the first colon. With a
 
 On our [Qt graph](../releases/0.4.0/github/README.md#выбор-цели-ninja), asking for two example programs saved another 0.95 s across three igcc edits. GCC and Clang also benefited. This is a build setting. Keep the target identical on both sides of a compiler comparison.
 
+### Try a faster C++ frontend
+
+On **Debian 13 amd64** with **igcc 0.5.0 exp2**, pilot3 can speed up large C++ files by spending less time on repeated expression lookups and garbage collection. [Check timings and memory use](../next/experiments/leafpilot/results/). Use an independent profile for this test. Choosing the pilot3 C++ driver bypasses the edits2 driver.
+
+Download the pilot3 package and matching checksum to `~/Downloads`. You can [extract the package without installing it](../next/experiments/leafpilot/addon/#try-it-without-installation) or install it alongside igcc.
+
+~~~sh
+(
+  cd "$HOME/Downloads" &&
+  file=igcc-leafpilot_0.5.1.pilot3_amd64.deb &&
+  sha256sum -c "$file.sha256" &&
+  sudo apt install "./$file"
+)
+~~~
+
+From the project root, use a new build directory. The printed frontend path should end in `igcc-leafpilot/libexec/cc1plus`.
+
+~~~sh
+cxx=/usr/lib/igcc-leafpilot/bin/ig++
+"$cxx" -print-prog-name=cc1plus
+cmake -S . -B out/pilot3 -G Ninja \
+  -DCMAKE_C_COMPILER=igcc -DCMAKE_CXX_COMPILER="$cxx" \
+  -DCMAKE_C_COMPILER_LAUNCHER= -DCMAKE_CXX_COMPILER_LAUNCHER= \
+  -DCMAKE_DISABLE_PRECOMPILE_HEADERS=ON -DCMAKE_UNITY_BUILD=OFF
+/usr/bin/time -f '%e s' cmake --build out/pilot3 -j4
+ctest --test-dir out/pilot3 --output-on-failure
+~~~
+
+In CLion, Qt Creator or VS Code, keep `igcc` as C compiler and select the absolute `ig++` path above as C++ compiler. If memory is tight, start with `-j2`. To compare, repeat in a second empty directory with `-DCMAKE_CXX_COMPILER=ig++` and the same flags, cache settings and job count. Check that the project actually honors those options. To undo, return to your original profile. Remove the add-on with `sudo apt remove igcc-leafpilot`.
+
 ### Rebuild after a shared header changes
 
 Use [igcc-edits](../next/experiments/editcache/) on **Debian 13 amd64** with the exp2 package and ccache installed above. It helps most when many files include the header but only a few use the changed code. A cold cache or a change that affects every file can cost time. [Compare both cases](../next/experiments/editcache/results/).
@@ -544,6 +574,36 @@ igcc-run ./out/igcc-check/hello
 В своём проекте подставь вместо `hello` имя до двоеточия. При ручной настройке используй `IGCC_CACHE=0 cmake --build out/manual --target MyApp -j4`. [CMake принимает и несколько имён](https://cmake.org/cmake/help/v3.31/manual/cmake.1.html#build-a-project) через пробел. Зависимости цели соберутся автоматически. Тесты, плагины и вспомогательные программы могут быть отдельными целями. Перед сдачей изменений выполни привычную полную сборку и тесты.
 
 На [нашем примере с Qt](../releases/0.4.0/github/README.md#выбор-цели-ninja) выбор двух программ сэкономил ещё 0,95 с в сумме трёх правок на igcc. GCC и Clang тоже получили выигрыш. Это эффект настройки сборки. При сравнении компиляторов указывай одну и ту же цель с обеих сторон.
+
+### Как попробовать другой компилятор C++
+
+На **Debian 13 amd64** с **igcc 0.5.0 exp2** можно попробовать pilot3. При обработке больших файлов C++ он экономит время на повторном поиске выражений и очистке памяти. [Сколько времени и памяти потребовалось](../next/experiments/leafpilot/results/#по-русски). Заведи отдельный профиль сборки. При выборе драйвера C++ из pilot3 драйвер edits2 для этого языка не используется.
+
+Скачай пакет pilot3 и файл с его контрольной суммой в `~/Downloads`. Пакет можно [распаковать без установки](../next/experiments/leafpilot/addon/#try-it-without-installation) или установить рядом с igcc.
+
+~~~sh
+(
+  cd "$HOME/Downloads" &&
+  file=igcc-leafpilot_0.5.1.pilot3_amd64.deb &&
+  sha256sum -c "$file.sha256" &&
+  sudo apt install "./$file"
+)
+~~~
+
+Запусти из корня проекта с новым каталогом сборки. Путь к фронтенду должен заканчиваться на `igcc-leafpilot/libexec/cc1plus`.
+
+~~~sh
+cxx=/usr/lib/igcc-leafpilot/bin/ig++
+"$cxx" -print-prog-name=cc1plus
+cmake -S . -B out/pilot3 -G Ninja \
+  -DCMAKE_C_COMPILER=igcc -DCMAKE_CXX_COMPILER="$cxx" \
+  -DCMAKE_C_COMPILER_LAUNCHER= -DCMAKE_CXX_COMPILER_LAUNCHER= \
+  -DCMAKE_DISABLE_PRECOMPILE_HEADERS=ON -DCMAKE_UNITY_BUILD=OFF
+/usr/bin/time -f '%e s' cmake --build out/pilot3 -j4
+ctest --test-dir out/pilot3 --output-on-failure
+~~~
+
+В CLion, Qt Creator или VS Code оставь `igcc` для C, а для C++ укажи полный путь к `ig++` из примера. Если памяти мало, начни с `-j2`. Для сравнения повтори сборку в другом пустом каталоге с `-DCMAKE_CXX_COMPILER=ig++` и теми же флагами, настройками кеша и числом задач. Убедись, что проект учитывает эти параметры. Для отката вернись к старому профилю. Само дополнение можно удалить командой `sudo apt remove igcc-leafpilot`.
 
 ### Пересборка после изменения общего заголовка
 

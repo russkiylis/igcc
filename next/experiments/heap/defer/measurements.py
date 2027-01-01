@@ -15,17 +15,22 @@ IMAGES = {
     "base": "315eed7fffa0a7464203b743253435c5284066f5a94c3a325a8bbc4d7fad00a9",
     "trial": "fcdc8f01ec11b08d6342822b7c20537a9646a7073db8025d4de37ea597f2ed98"
 }
+PILOT = {
+    "base": "ab9964d15bd4456932677cda84ece4db71acb7e898d151610fdbc2aab0d1413c",
+    "trial": "5f60f6eaabf1899fbde0c39d7a2d21a497fc0e5c1772598edc4b41b834e761b2"
+}
 HEAVY = ["settings","gui","utils","texteditor"]
 
 
-def check(doc, *, monitored, parallel):
+def check(doc, *, monitored, parallel, pilot=False):
+    require(not pilot or (parallel and not monitored), "pilot job or counters")
     names = DISCOVERY + HELD_OUT if parallel else HEAVY
     jobs = 12 if parallel else 4
     keys = {"format","names","defaults","images","jobs","results","sampled","gc","observed","stock"}
     require(set(doc) == keys and type(doc["format"]) is int and doc["format"] == 1
             and type(doc["jobs"]) is int and doc["jobs"] == jobs
             and doc["stock"] is parallel and doc["names"] == names
-            and doc["images"] == IMAGES and doc["defaults"] == {"expand":100, "heapsize":262144}
+            and doc["images"] == (PILOT if pilot else IMAGES) and doc["defaults"] == {"expand":100, "heapsize":262144}
             and all(type(v) is int for v in doc["defaults"].values()), "different experiment")
     modes = list(IMAGES)
     if parallel:
@@ -45,9 +50,9 @@ def check(doc, *, monitored, parallel):
     return check_arms(doc["results"], modes, names, jobs)
 
 
-def report(stem, monitored=False, parallel=False):
+def report(stem, monitored=False, parallel=False, pilot=False):
     data = json.loads((HERE/(stem+".json")).read_bytes())
-    groups = check(data, monitored=monitored, parallel=parallel)
+    groups = check(data, monitored=monitored, parallel=parallel, pilot=pilot)
     times = {}
     for key, arms in groups.items():
         wall = times[key] = median(a["total_ns"] for a in arms)
@@ -69,3 +74,4 @@ if __name__ == "__main__":
     report("heavy")
     report("visible", monitored=True)
     report("parallel", monitored=True, parallel=True)
+    report("pilot3", parallel=True, pilot=True)

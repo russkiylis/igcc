@@ -1,6 +1,6 @@
 # Let GCC delay a collection when memory is available
 
-**The trial compiled 14 Qt Creator files in 23.29 s instead of 25.89 s.** With 12 jobs, the difference was 10.05% of elapsed time. The sampled peak of anonymous memory across the compiler processes rose by 632 MiB in a separate pass. This experiment is outside the published packages. [По-русски](#по-русски)
+**The trial compiled 14 Qt Creator files in 23.29 s instead of 25.89 s.** With 12 jobs, the difference was 10.05% of elapsed time. The sampled peak of anonymous memory across the compiler processes rose by 632 MiB in a separate pass. Only the optional pilot3 C++ frontend enables this policy. [По-русски](#по-русски)
 
 Both images are native C++ compilers derived from GCC 16.2 on Linux x86-64. They share the [folding change](../../foldreuse/) and the same build recipe. The trial changes how `ggc_collect` in `gcc/ggc-page.cc` handles an automatic collection that is already due. The availability check lives in `gcc/ggc-common.cc`. The modified code runs inside `cc1plus`. Both images start with the same `ggc-min-heapsize=262144` and `ggc-min-expand=100`. There is no change to the program's allocator.
 
@@ -17,6 +17,12 @@ Each row uses two fresh builds per compiler, first control then trial, then the 
 The four files were `settings.cpp`, `gui.cpp`, `utils.cpp` and `texteditor.cpp`. Without the memory data, the trial retained the ordinary collection schedule. We treat the first row as a negative control. The last row includes the four files, so it is a broader workload with some overlap. Individual 12-job results were 25.933 → 23.484 s and 25.845 → 23.092 s. All object and dependency bytes, exit status and diagnostics matched across the two images. The 14-file run also checked the installed igcc 0.5.0 exp2 compiler on each input.
 
 The [sampler](../capacity.py) polls the anonymous RSS of live `cc1plus` children about every 20 ms. The 12-job control reached 5.759 GiB and the trial reached 6.376 GiB. This is an estimate of simultaneous usage. It can miss short peaks and excludes other processes, the filesystem cache and shared file mappings. The largest process in the table is a different measurement, taken in the timed runs.
+
+## Installed compiler vs pilot3
+
+The [packaged comparison](pilot3.json) uses the installed igcc 0.5.0 exp2 as the control. The candidate includes the folding change, this collection policy and its own BOLT profile. All three differences count in this comparison. The 14 files took **25.035 → 22.729 s** with 12 jobs, saving **9.21%**. CPU time fell from 125.545 to 116.170 s. The largest compiler process grew from 2,089 to 2,519 MiB. In separate passes, the peak of simultaneous anonymous RSS grew from 5.783 to 6.264 GiB, about 492 MiB extra.
+
+[Compare with a linked Qt library](../../leafpilot/results/) or [try the package](../../leafpilot/addon/). The control here differs from the one in the first table. Do not add the two percentages.
 
 ## How the compiler decides
 
@@ -69,4 +75,6 @@ GCC хранит в памяти деревья выражений и други
 
 Мы сравнили два компилятора с одинаковыми исходными параметрами. В первом опыте изоляция скрывала лимиты памяти, и GCC оставил прежнюю частоту очистки. После того как стали видны три числовых показателя памяти, те же четыре файла собрали за 20,68 вместо 22,61 с. На `gui.cpp` из отчёта пропала строка очистки, занимавшая 0,92 с. Явно указали прежний порог и снова получили 0,92 с. На всех 14 файлах проверили совпадение объектов и зависимостей с установленным exp2.
 
-Время включает создание объектных файлов и зависимостей без PCH и кеша. Линковка не измерялась. Обе пары запусков на одном ПК дали выигрыш. Другие проекты, ограничения памяти и число процессов могут изменить результат. Несколько компиляторов могут одновременно увидеть один и тот же запас памяти. Поэтому в опубликованных пакетах настройку оставили прежней.
+Время включает создание объектных файлов и зависимостей без PCH и кеша. Линковка не измерялась. Обе пары запусков на одном ПК дали выигрыш. Другие проекты, ограничения памяти и число процессов могут изменить результат. Несколько компиляторов могут одновременно увидеть один и тот же запас памяти. В основном пакете порядок очистки остался прежним.
+
+Для [отдельного дополнения pilot3](pilot3.json) взяли другой контроль, установленный igcc 0.5.0 exp2. В дополнении вместе работают ускоренная свёртка выражений, отложенная очистка и своя оптимизация BOLT. На тех же 14 файлах получили **22,729 с вместо 25,035 с**. Экономия составила **9,21%**. Суммарный пик анонимной памяти процессов компилятора при отдельном замере вырос примерно на 492 МиБ. Время [сборки библиотеки с линковкой](../../leafpilot/results/#по-русски) сократилось меньше. Складывать эти проценты с результатами первого опыта нельзя.

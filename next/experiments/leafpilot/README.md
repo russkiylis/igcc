@@ -6,6 +6,8 @@ diagnostic cases and two threaded CMake tests. The first class-lookup
 change alone made no measurable difference to a 47-object Qt target.
 [По-русски](#по-русски)
 
+**For a ready-made C++ compiler**, use the [pilot3 add-on](addon/) with igcc 0.5.0 exp2. Select `/usr/lib/igcc-leafpilot/bin/ig++` as the C++ compiler in a new CMake build. [Measurements](results/) include both memory use on large C++ files and timings with linking.
+
 Select a prepared kit in a separate build directory. The existing igcc exp2
 driver, C compiler, standard headers, libraries, assembler and linker stay
 in place. Only C++ compilation uses the selected private `cc1plus`.
@@ -36,6 +38,7 @@ the compiler sources, profiles and rebuild steps together.
 | `leaf` | Recompiled original `name-lookup.cc` | [Early return](guard.inc) for a missing name in the current class |
 | `foldreuse` | Recompiled original `cp-gimplify.cc` | [Bounded lookup tables](../foldreuse/) in lean mode |
 | `combined` | Both original objects | Both changes, preserving link and checksum order |
+| `defer` (pilot3) | Lean folding | Lean folding with [memory-aware collection](../heap/defer/) |
 
 The [generator](generate.py) checks the pristine GCC 16.2 source hash and
 pins both the clean patch and the generated translation unit. Its output
@@ -162,6 +165,8 @@ Use `--opt 2` to test `-O2 -g` on the Qt target. The [startup study](init/)
 has a separate experimental backend and a separate measurement protocol.
 
 ## По-русски
+
+Если у тебя установлен igcc 0.5.0 exp2, возьми [дополнение pilot3](addon/) и выбери `/usr/lib/igcc-leafpilot/bin/ig++` в новом профиле CMake. Вариант `defer` проверяет доступную память перед очисткой внутренних объектов GCC. [Результаты](results/#по-русски) включают сравнение с установленным компилятором и замеры с линковкой.
 
 В отдельном профиле CMake укажи полный путь к `$kit/leaf/bin/ig++` или
 `$kit/leaf/bin/g++`. Проверить выбор фронтенда можно командой
