@@ -5,6 +5,8 @@ All six are unmodified Unix translation units from Qt Creator's
 `QmlPuppetCommunication`. The [manifest](manifest.json) fixes the set and
 source hashes before any trial is measured. [По-русски](#по-русски)
 
+Two experiments use the combined nine-file set on Debian x86-64. See [missing header paths](../pathmiss/) for a comparison against a same-compiler control, and [short C++ traversals](../shortwalk/) for a 0.69% median reduction in elapsed time. Both used a switch inside one executable. Both include raw measurements.
+
 ## Baseline and selection
 
 The [census](results/mac-census.json) used the exp2 macOS arm64 frontend
@@ -116,6 +118,8 @@ python3 -B select_cases.py "$out/first/report.json" "$out/local.json" --repeat "
 ~~~
 
 ## По-русски
+
+На всех девяти файлах провели два опыта под Debian x86-64. Для [поиска отсутствующих заголовков](../pathmiss/#по-русски) есть контрольный запуск одного и того же компилятора. В опыте с [короткими обходами структур C++](../shortwalk/#по-русски) медиана выигрыша составила 0,69%. В обоих случаях варианты переключали внутри одного исполняемого файла. Исходные замеры доступны по ссылкам.
 
 К прежним трём файлам Qt Creator добавили шесть более тяжёлых. Выбор
 зафиксировали по исходному компилятору до проверки изменений. На Mac
