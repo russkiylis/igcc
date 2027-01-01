@@ -29,20 +29,30 @@ against the original shortening function.
 
 ## Measurements on Debian x86-64
 
-Each pair used the same optimized executable. The control selected
-ordinary GCC path shortening, and the trial selected the extra probe.
-The table gives trial time divided by control time. Values below one
-favor the trial. The full [Qt workload](../qtscreen/) used four rounds
-with seed 162271. The median control elapsed time was 1,338.58 ms.
+Each pair used the same optimized executable. Side A selected ordinary
+GCC path shortening. Side B enabled the probe in A/B and repeated the
+original lookup in A/A. The table gives B time divided by A time.
+AB and BA show the medians by execution order. Values below one favor
+side B. The full [Qt workload](../qtscreen/) used four rounds.
+The [A/B comparison](linux-ab.json) used seed 162271 with a median
+control elapsed time of 1,338.58 ms. The [A/A control](linux-aa.json)
+used seed 162276 with both sides on the original lookup. Both reports
+have the same executable, input and output hashes.
 
-| Measure | Median | Trial wins | AB | BA | Median block | Block range |
+| Measure | Median | B faster | AB | BA | Median block | Block range |
 |---|---:|---:|---:|---:|---:|---:|
-| Elapsed | 0.990079 | 36/36 | 0.990119 | 0.990028 | 0.992298 | 0.991839–0.992757 |
-| CPU | 0.990073 | 36/36 | 0.990083 | 0.990063 | 0.992300 | 0.991846–0.992754 |
+| A/B elapsed | 0.990079 | 36/36 | 0.990119 | 0.990028 | 0.992298 | 0.991839–0.992757 |
+| A/B CPU | 0.990073 | 36/36 | 0.990083 | 0.990063 | 0.992300 | 0.991846–0.992754 |
+| A/A elapsed | 1.000030 | 18/36 | 1.000319 | 0.999640 | 1.000218 | 0.999806–1.000630 |
+| A/A CPU | 0.999967 | 19/36 | 1.000302 | 0.999651 | 1.000224 | 0.999812–1.000635 |
 
 The six heavier files had an elapsed median of 0.991561 with 24 wins
-in 24 comparisons. This is a compiler-process result. It does not
-measure linking, parallel project builds or incremental rebuilds.
+in 24 comparisons. Taking the median CPU time saved per file gave a
+range of **12.223 to 14.204 ms** across the nine inputs. That similar
+absolute saving corresponded to a 0.25% median CPU reduction on
+`node` and 1.37% on `state`. This is a compiler-process result.
+It does not measure linking, parallel project builds or incremental
+rebuilds.
 
 ## Why the host matters
 
@@ -81,6 +91,10 @@ These are cumulative measurements across nine files under variable load.
 
 For the full compilation the CPU medians were 0.957902 for AB and
 0.958821 for BA. CPU block ratios ranged from 0.963809 to 0.982914.
+Eight of nine inputs improved by their own median CPU ratio. One
+measured 1.004642 even though its preprocessing ratio was 0.805646.
+The preprocessing CPU medians across files ranged from 0.741654 to
+0.843152, versus 0.934742 to 1.042346 with both sides on the control.
 Preprocessing is one phase of compilation. Its percentage cannot be
 applied to the whole build. The high background load also limits how
 precisely these Mac results predict a second run.
@@ -167,6 +181,14 @@ python3 -B "$D/preprocess.py" "$OUT/paired/cc1plus" "$OUT/pre-disabled.json" \
 Оба варианта запускались внутри одного компилятора. Отдельно собранные
 бинарники нужно проверять своим замером.
 
+В [сравнении A/B](linux-ab.json) медианная экономия процессорного времени
+для каждого файла составила от **12,223 до 14,204 мс**. На тяжёлом
+`node` разница в процентах составила 0,25%, а на `state` уже 1,37%.
+В [контрольном прогоне A/A](linux-aa.json) оба раза работала исходная
+ветка. Соотношение времени составило 1,000030 по часам и 0,999967 по
+затратам процессора. Хеши компилятора, входов и результатов совпали
+между двумя прогонами.
+
 GCC перебирает несколько каталогов в поисках каждого системного
 заголовка. Даже для отсутствующих файлов он пытается развернуть
 символические ссылки и сократить путь. Пробная версия сначала вызывает
@@ -177,7 +199,9 @@ GCC перебирает несколько каталогов в поисках
 На Mac отсутствовали 12 400 из 16 812 кандидатов. Здесь пути были на
 девять компонентов длиннее, а системная библиотека проверяла их иначе.
 На этапе препроцессора медиана времени сократилась примерно на 20%,
-на полной компиляции этих файлов на 4,68%. Параллельно менялась нагрузка.
+на полной компиляции этих файлов на 4,68%. У одного файла препроцессор
+сэкономил около 19% процессорного времени, а полная компиляция заняла
+на 0,46% больше процессорного времени. Параллельно менялась нагрузка.
 Переносить результат на весь проект или другую машину нельзя.
 
 На Debian x86-64 и Mac совпали все 17 специальных проверок в одном

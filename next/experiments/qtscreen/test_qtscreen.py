@@ -18,6 +18,29 @@ def read(name):
 
 
 class Screening(unittest.TestCase):
+    def test_linux_cpp_paths(self):
+        reports = [
+            ("shortwalk", "ab", 162240, "bf560c2cb989e3312b3358c2283dcff93e4300e91f068a13a4ea139d741fd82c"),
+            ("pathmiss", "ab", 162271, "3321b00f433a77a0a47e154daae7398bca9be7521e75c24f59824c22880812de"),
+            ("pathmiss", "aa", 162276, "3321b00f433a77a0a47e154daae7398bca9be7521e75c24f59824c22880812de"),
+        ]
+        for name, kind, seed, image in reports:
+            with self.subTest(name=name, kind=kind):
+                path = HERE.parent/name/("linux-"+kind+".json")
+                data = json.loads(path.read_bytes())
+                self.assertEqual(data["host"], ["Linux", "x86_64"])
+                self.assertEqual(data["switch"], name)
+                self.assertEqual(data["seed"], seed)
+                self.assertEqual(data["rounds"], 4)
+                self.assertEqual(data["images"], [image, image])
+                self.assertIs(data["negative"], kind == "aa")
+                stats = verify(data)["all"]
+                for clock in ("wall", "cpu"):
+                    self.assertEqual(stats[clock]["pairs"], 36)
+                if kind == "aa":
+                    trial = json.loads(path.with_name("linux-ab.json").read_bytes())
+                    self.assertEqual(data["products"], trial["products"])
+
     def test_frozen(self):
         data = read("census")
         self.assertEqual(freeze(data),MANIFEST)
