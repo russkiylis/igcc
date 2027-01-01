@@ -12,7 +12,7 @@ import sys
 
 import kit
 import bolt
-from stage import BOLT, DRIVER, SIDES, digest, need, private, query
+from stage import BOLT, DRIVER, EXP2, SIDES, digest, need, private, query
 
 shared = kit.shared
 STANDARD = Path(__file__).resolve().parents[3] / "tools/standard.cc"
@@ -63,11 +63,10 @@ def select(a):
     drivers, metadata, _ = shared.selected(a, validate=validate)
     active = dict(metadata)
     if a.installed:
-        import qt
         drivers["base"] = DRIVER
         image = Path(query(DRIVER, "-print-prog-name=cc1plus")).resolve(strict=True)
         active["base"] = dict(cxx=digest(DRIVER), cc1plus=digest(image, elf=True))
-        need(active["base"] == qt.EXP2, "expected the original installed exp2")
+        need(active["base"] == EXP2, "expected the original installed exp2")
     return drivers, metadata, active
 
 

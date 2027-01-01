@@ -29,6 +29,19 @@ class Unit(TestCase):
         self.assertIs(post.shared, shared)
         self.assertEqual(post.kit.recipe.UNITS, ("ira", "df-scan", "ira-costs", "ggc-page", "ggc-common"))
 
+    def test_installed_selection_without_qt_modules(self):
+        installed = SimpleNamespace(installed=True)
+        for image in (post.EXP2["cc1plus"], "0" * 64):
+            with patch.dict("sys.modules", {"qt": None}), \
+                 patch.object(shared, "selected", return_value=({}, {}, None)), \
+                 patch.object(post, "query", return_value=__file__), \
+                 patch.object(post, "digest", side_effect=[post.EXP2["cxx"], image]):
+                if image == post.EXP2["cc1plus"]:
+                    self.assertEqual(post.select(installed)[2]["base"], post.EXP2)
+                else:
+                    with self.assertRaisesRegex(ValueError, "original installed"):
+                        post.select(installed)
+
     def test_evidence(self):
         full, check, audit = map(report.read, ("large", "check", "audit"))
         summary = report.validate(full, check, audit)
